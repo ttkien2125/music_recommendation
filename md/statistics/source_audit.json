@@ -1,0 +1,30 @@
+{
+  "rows": 4213960,
+  "unique_raw_artist_track": 382728,
+  "unique_normalized_artist_track": 382727,
+  "unique_nonempty_track_ids": 383674,
+  "events_missing_track_id": 0,
+  "events_missing_track_index": 1052019,
+  "events_track_index_zero": 1016,
+  "track_index_min": 0,
+  "track_index_max": 110000,
+  "events_index_ge_catalog_rows": 688310,
+  "users_grouped": true,
+  "duplicate_user_timestamp_normalized_track_keys": 0,
+  "unique_user_session_pairs": 421396,
+  "session_size_counts": {
+    "10": 421396
+  },
+  "first_timestamp": "2005-02-14T00:00:07",
+  "last_timestamp": "2009-06-19T19:48:39",
+  "catalog_rows": 50029,
+  "catalog_unique_artist_track": 50000,
+  "catalog_keys_observed": 49962,
+  "catalog_matched_events": 2484851,
+  "source": "D:\\Project\\music_recommendation\\dataset\\MMMR-Data-LLM\\MMMR-Data-LLM\\Completion Ratio\\user_sessions_with_completion.csv",
+  "source_sha256": "8dd53f66fef037f748b04963a27a40d2b6f451e2a8fbffee3f8e0c60df1fd331",
+  "archive_md5": "69f98a0ebf0a11eaeadd4a6c08592c5f",
+  "archive_bytes": 1732493015,
+  "zenodo_expected_md5": "69f98a0ebf0a11eaeadd4a6c08592c5f",
+  "archive_md5_matches_zenodo": true
+}

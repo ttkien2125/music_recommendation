@@ -1,0 +1,1762 @@
+{
+  "queries": 595,
+  "final_params": {
+    "tau": 90,
+    "w_artist": 0,
+    "delta": 0,
+    "N": 3,
+    "lam": 0.7,
+    "art_w": 2,
+    "art_recent": 1,
+    "art_prefix": 5,
+    "als_w": 0.2,
+    "cfart_w": 0,
+    "knn_w": 1,
+    "mk_w": 1,
+    "gamma": 0.1,
+    "pop_w": 0
+  },
+  "ablation": [
+    {
+      "stage": "ALS gốc",
+      "chosen": {},
+      "params": {},
+      "seconds": 10.7,
+      "queries": 595,
+      "recall@10": 0.005238095238095238,
+      "ndcg@10": 0.003861834164341389,
+      "hit@10": 0.013445378151260505,
+      "coverage_ceiling": 0.8231186966640807,
+      "recall_by_bucket": {
+        "0": 0.0,
+        "1": 0.0,
+        "2-4": 0.0,
+        "5-9": 0.0,
+        ">=10": 0.0084
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.008039673187415573,
+      "mean_log_pop": 4.984959405437524,
+      "grid": [
+        {
+          "params": {},
+          "ndcg@10": 0.003861834164341389
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.0010057524060829305,
+        0.008301867277672858
+      ]
+    },
+    {
+      "stage": "+D4 độ mới (tau)",
+      "chosen": {
+        "tau": 90
+      },
+      "params": {
+        "tau": 90
+      },
+      "seconds": 36.9,
+      "queries": 595,
+      "recall@10": 0.006502601040416165,
+      "ndcg@10": 0.004911550498988513,
+      "hit@10": 0.01680672268907563,
+      "coverage_ceiling": 0.8231186966640807,
+      "recall_by_bucket": {
+        "0": 0.0,
+        "1": 0.0,
+        "2-4": 0.0,
+        "5-9": 0.0,
+        ">=10": 0.0136
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.006552973790717666,
+      "mean_log_pop": 5.123682556762516,
+      "grid": [
+        {
+          "params": {
+            "tau": null
+          },
+          "ndcg@10": 0.003861834164341389
+        },
+        {
+          "params": {
+            "tau": 90
+          },
+          "ndcg@10": 0.004911550498988513
+        },
+        {
+          "params": {
+            "tau": 180
+          },
+          "ndcg@10": 0.002605512510669165
+        },
+        {
+          "params": {
+            "tau": 365
+          },
+          "ndcg@10": 0.002604398277133655
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.0019086171610976593,
+        0.008365684539618098
+      ]
+    },
+    {
+      "stage": "+D2 nghệ sĩ (w, delta)",
+      "chosen": {
+        "w_artist": 0,
+        "delta": 0
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0
+      },
+      "seconds": 60.0,
+      "queries": 595,
+      "recall@10": 0.006502601040416165,
+      "ndcg@10": 0.004911550498988513,
+      "hit@10": 0.01680672268907563,
+      "coverage_ceiling": 0.8231186966640807,
+      "recall_by_bucket": {
+        "0": 0.0,
+        "1": 0.0,
+        "2-4": 0.0,
+        "5-9": 0.0,
+        ">=10": 0.0136
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.006552973790717666,
+      "mean_log_pop": 5.123682556762516,
+      "grid": [
+        {
+          "params": {
+            "w_artist": 0,
+            "delta": 0
+          },
+          "ndcg@10": 0.004911550498988513
+        },
+        {
+          "params": {
+            "w_artist": 0.1,
+            "delta": 0
+          },
+          "ndcg@10": 0.00482613677386381
+        },
+        {
+          "params": {
+            "w_artist": 0.1,
+            "delta": 0.5
+          },
+          "ndcg@10": 0.00482613677386381
+        },
+        {
+          "params": {
+            "w_artist": 0.1,
+            "delta": 1
+          },
+          "ndcg@10": 0.0
+        },
+        {
+          "params": {
+            "w_artist": 0.5,
+            "delta": 0
+          },
+          "ndcg@10": 0.004227966516503206
+        },
+        {
+          "params": {
+            "w_artist": 0.5,
+            "delta": 0.5
+          },
+          "ndcg@10": 0.004227966516503206
+        },
+        {
+          "params": {
+            "w_artist": 0.5,
+            "delta": 1
+          },
+          "ndcg@10": 0.002339351931521311
+        },
+        {
+          "params": {
+            "w_artist": 1,
+            "delta": 0
+          },
+          "ndcg@10": 0.002645650222775661
+        },
+        {
+          "params": {
+            "w_artist": 1,
+            "delta": 0.5
+          },
+          "ndcg@10": 0.0029435313770345647
+        },
+        {
+          "params": {
+            "w_artist": 1,
+            "delta": 1
+          },
+          "ndcg@10": 0.0012705346673416542
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.0019086171610976593,
+        0.008365684539618098
+      ]
+    },
+    {
+      "stage": "+D3a phiên gần nhất (N, lam)",
+      "chosen": {
+        "N": 3,
+        "lam": 0.7
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0,
+        "N": 3,
+        "lam": 0.7
+      },
+      "seconds": 64.3,
+      "queries": 595,
+      "recall@10": 0.008515406162464986,
+      "ndcg@10": 0.007948400068729381,
+      "hit@10": 0.021848739495798318,
+      "coverage_ceiling": 0.8231186966640807,
+      "recall_by_bucket": {
+        "0": 0.0,
+        "1": 0.0,
+        "2-4": 0.0,
+        "5-9": 0.0,
+        ">=10": 0.0199
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.0067907411810507225,
+      "mean_log_pop": 5.074814514988816,
+      "grid": [
+        {
+          "params": {
+            "N": 1,
+            "lam": 0
+          },
+          "ndcg@10": 0.004911550498988513
+        },
+        {
+          "params": {
+            "N": 0,
+            "lam": 0.1
+          },
+          "ndcg@10": 0.005050619442358798
+        },
+        {
+          "params": {
+            "N": 0,
+            "lam": 0.3
+          },
+          "ndcg@10": 0.005265473447120014
+        },
+        {
+          "params": {
+            "N": 0,
+            "lam": 0.5
+          },
+          "ndcg@10": 0.0056011151836488264
+        },
+        {
+          "params": {
+            "N": 0,
+            "lam": 0.7
+          },
+          "ndcg@10": 0.0071665121679443085
+        },
+        {
+          "params": {
+            "N": 1,
+            "lam": 0.1
+          },
+          "ndcg@10": 0.005001760019232174
+        },
+        {
+          "params": {
+            "N": 1,
+            "lam": 0.3
+          },
+          "ndcg@10": 0.0054816059575002124
+        },
+        {
+          "params": {
+            "N": 1,
+            "lam": 0.5
+          },
+          "ndcg@10": 0.006190511261224214
+        },
+        {
+          "params": {
+            "N": 1,
+            "lam": 0.7
+          },
+          "ndcg@10": 0.007684245378146853
+        },
+        {
+          "params": {
+            "N": 3,
+            "lam": 0.1
+          },
+          "ndcg@10": 0.005001760019232174
+        },
+        {
+          "params": {
+            "N": 3,
+            "lam": 0.3
+          },
+          "ndcg@10": 0.00562860868924799
+        },
+        {
+          "params": {
+            "N": 3,
+            "lam": 0.5
+          },
+          "ndcg@10": 0.005889568875061248
+        },
+        {
+          "params": {
+            "N": 3,
+            "lam": 0.7
+          },
+          "ndcg@10": 0.007948400068729381
+        },
+        {
+          "params": {
+            "N": 5,
+            "lam": 0.1
+          },
+          "ndcg@10": 0.00511110598106652
+        },
+        {
+          "params": {
+            "N": 5,
+            "lam": 0.3
+          },
+          "ndcg@10": 0.005858859221753321
+        },
+        {
+          "params": {
+            "N": 5,
+            "lam": 0.5
+          },
+          "ndcg@10": 0.005931797588275701
+        },
+        {
+          "params": {
+            "N": 5,
+            "lam": 0.7
+          },
+          "ndcg@10": 0.007815160108569913
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.003105916604098935,
+        0.013854383058986015
+      ]
+    },
+    {
+      "stage": "+ưa thích nghệ sĩ",
+      "chosen": {
+        "art_w": 2,
+        "art_recent": 1,
+        "art_prefix": 5,
+        "als_w": 0.2
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0,
+        "N": 3,
+        "lam": 0.7,
+        "art_w": 2,
+        "art_recent": 1,
+        "art_prefix": 5,
+        "als_w": 0.2
+      },
+      "seconds": 433.3,
+      "queries": 595,
+      "recall@10": 0.16345338135254103,
+      "ndcg@10": 0.13354714190221903,
+      "hit@10": 0.2638655462184874,
+      "coverage_ceiling": 0.9705197827773467,
+      "recall_by_bucket": {
+        "0": 0.0943,
+        "1": 0.175,
+        "2-4": 0.1939,
+        "5-9": 0.1453,
+        ">=10": 0.1948
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.01422423816454026,
+      "mean_log_pop": 3.24822860738169,
+      "grid": [
+        {
+          "params": {
+            "art_w": 0,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.007948400068729381
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.00869701068898862
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.009567700859320872
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.01039213876476602
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.00580255117514577
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.011211217142912226
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.015667126241958654
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.0341157340055462
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.011521928180100262
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.019280640989725043
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.05188318054001352
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.009070347730914256
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.010415433084160737
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.012271814260840407
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.01112162873171567
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.010741423653467445
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.01560560740278007
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.029782194495805273
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08411539367990167
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.011460421057618127
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.018955875273896375
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.04443255562143214
+        },
+        {
+          "params": {
+            "art_w": 0.25,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08662360155960881
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.009567700859320872
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.010527597643993587
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.010976951734487785
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.00580255117514577
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.015667126241958654
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.02729934223832569
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.08195481213171978
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.019280640989725043
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.039107539166045105
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.10706739850876026
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.010415433084160737
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.011350582536846305
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.014047551650075945
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.01112162873171567
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.01560560740278007
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.02558992121106328
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.05774758355769656
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08411539367990167
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.018955875273896375
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.03464660331133404
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.08946707230289941
+        },
+        {
+          "params": {
+            "art_w": 0.5,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08662360155960881
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.010527597643993587
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.010593671538768596
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.009418415818173792
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.00580255117514577
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.02729934223832569
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.06367196923938631
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.12184547741424667
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.039107539166045105
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.09112139136284911
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.13120281655187946
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.011350582536846305
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.01346658152504212
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.016580766309597955
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.01112162873171567
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.02558992121106328
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.047401402869247274
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.0904352316124664
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08411539367990167
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.03464660331133404
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.07453684176743573
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.11887480792840278
+        },
+        {
+          "params": {
+            "art_w": 1,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08662360155960881
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.010593671538768596
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.01005914671635093
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.007945941906963459
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.00580255117514577
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.06367196923938631
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.11137458018577547
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.1332612499938272
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.09112139136284911
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.12871766883531435
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.1334152302404661
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 0,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08171513940287362
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 1
+          },
+          "ndcg@10": 0.01346658152504212
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.016013182056801585
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.018434324438626797
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 0,
+            "als_w": 0
+          },
+          "ndcg@10": 0.01112162873171567
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 1
+          },
+          "ndcg@10": 0.047401402869247274
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.07860902784442057
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.11354217831336445
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 1,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08411539367990167
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 1
+          },
+          "ndcg@10": 0.07453684176743573
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.5
+          },
+          "ndcg@10": 0.11377192142942626
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0.2
+          },
+          "ndcg@10": 0.13354714190221903
+        },
+        {
+          "params": {
+            "art_w": 2,
+            "art_recent": 1,
+            "art_prefix": 5,
+            "als_w": 0
+          },
+          "ndcg@10": 0.08662360155960881
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.11247658246407077,
+        0.1542750541670649
+      ]
+    },
+    {
+      "stage": "+D2 CF nghệ sĩ (cfart)",
+      "chosen": {
+        "cfart_w": 0
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0,
+        "N": 3,
+        "lam": 0.7,
+        "art_w": 2,
+        "art_recent": 1,
+        "art_prefix": 5,
+        "als_w": 0.2,
+        "cfart_w": 0
+      },
+      "seconds": 20.5,
+      "queries": 595,
+      "recall@10": 0.16345338135254103,
+      "ndcg@10": 0.13354714190221903,
+      "hit@10": 0.2638655462184874,
+      "coverage_ceiling": 0.9705197827773467,
+      "recall_by_bucket": {
+        "0": 0.0943,
+        "1": 0.175,
+        "2-4": 0.1939,
+        "5-9": 0.1453,
+        ">=10": 0.1948
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.01422423816454026,
+      "mean_log_pop": 3.24822860738169,
+      "grid": [
+        {
+          "params": {
+            "cfart_w": 0
+          },
+          "ndcg@10": 0.13354714190221903
+        },
+        {
+          "params": {
+            "cfart_w": 0.25
+          },
+          "ndcg@10": 0.13354714190221903
+        },
+        {
+          "params": {
+            "cfart_w": 0.5
+          },
+          "ndcg@10": 0.13354714190221903
+        },
+        {
+          "params": {
+            "cfart_w": 1
+          },
+          "ndcg@10": 0.13354714190221903
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.11247658246407077,
+        0.1542750541670649
+      ]
+    },
+    {
+      "stage": "+D3b ItemKNN-phiên",
+      "chosen": {
+        "knn_w": 1
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0,
+        "N": 3,
+        "lam": 0.7,
+        "art_w": 2,
+        "art_recent": 1,
+        "art_prefix": 5,
+        "als_w": 0.2,
+        "cfart_w": 0,
+        "knn_w": 1
+      },
+      "seconds": 33.9,
+      "queries": 595,
+      "recall@10": 0.2292717086834734,
+      "ndcg@10": 0.1939218661921065,
+      "hit@10": 0.3243697478991597,
+      "coverage_ceiling": 0.9705197827773467,
+      "recall_by_bucket": {
+        "0": 0.0855,
+        "1": 0.2583,
+        "2-4": 0.3052,
+        "5-9": 0.2783,
+        ">=10": 0.2817
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.014203335536818672,
+      "mean_log_pop": 3.221190728028919,
+      "grid": [
+        {
+          "params": {
+            "knn_w": 0
+          },
+          "ndcg@10": 0.13354714190221903
+        },
+        {
+          "params": {
+            "knn_w": 0.1
+          },
+          "ndcg@10": 0.1507702925055706
+        },
+        {
+          "params": {
+            "knn_w": 0.3
+          },
+          "ndcg@10": 0.17053403970220096
+        },
+        {
+          "params": {
+            "knn_w": 1
+          },
+          "ndcg@10": 0.1939218661921065
+        },
+        {
+          "params": {
+            "knn_w": 3
+          },
+          "ndcg@10": 0.17743842221186004
+        },
+        {
+          "params": {
+            "knn_w": 10
+          },
+          "ndcg@10": 0.13772870543665444
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.16898387488254632,
+        0.21878039842544011
+      ]
+    },
+    {
+      "stage": "+D3c Markov",
+      "chosen": {
+        "mk_w": 1
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0,
+        "N": 3,
+        "lam": 0.7,
+        "art_w": 2,
+        "art_recent": 1,
+        "art_prefix": 5,
+        "als_w": 0.2,
+        "cfart_w": 0,
+        "knn_w": 1,
+        "mk_w": 1
+      },
+      "seconds": 31.1,
+      "queries": 595,
+      "recall@10": 0.23565026010404158,
+      "ndcg@10": 0.2044986215870777,
+      "hit@10": 0.3378151260504202,
+      "coverage_ceiling": 0.9705197827773467,
+      "recall_by_bucket": {
+        "0": 0.0855,
+        "1": 0.2583,
+        "2-4": 0.3148,
+        "5-9": 0.2882,
+        ">=10": 0.289
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.014171981595236291,
+      "mean_log_pop": 3.2039302589563166,
+      "grid": [
+        {
+          "params": {
+            "mk_w": 0
+          },
+          "ndcg@10": 0.1939218661921065
+        },
+        {
+          "params": {
+            "mk_w": 0.1
+          },
+          "ndcg@10": 0.19844278967110246
+        },
+        {
+          "params": {
+            "mk_w": 0.3
+          },
+          "ndcg@10": 0.2010094104666394
+        },
+        {
+          "params": {
+            "mk_w": 1
+          },
+          "ndcg@10": 0.2044986215870777
+        },
+        {
+          "params": {
+            "mk_w": 3
+          },
+          "ndcg@10": 0.20372822890460054
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.17885965812867027,
+        0.23038189213551435
+      ]
+    },
+    {
+      "stage": "+D5 khung giờ (gamma)",
+      "chosen": {
+        "gamma": 0.1
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0,
+        "N": 3,
+        "lam": 0.7,
+        "art_w": 2,
+        "art_recent": 1,
+        "art_prefix": 5,
+        "als_w": 0.2,
+        "cfart_w": 0,
+        "knn_w": 1,
+        "mk_w": 1,
+        "gamma": 0.1
+      },
+      "seconds": 25.3,
+      "queries": 595,
+      "recall@10": 0.23443377350940375,
+      "ndcg@10": 0.20527025718125932,
+      "hit@10": 0.33613445378151263,
+      "coverage_ceiling": 0.9705197827773467,
+      "recall_by_bucket": {
+        "0": 0.0855,
+        "1": 0.2625,
+        "2-4": 0.3148,
+        "5-9": 0.2808,
+        ">=10": 0.288
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.014169368766771093,
+      "mean_log_pop": 3.2043482241918655,
+      "grid": [
+        {
+          "params": {
+            "gamma": 0
+          },
+          "ndcg@10": 0.2044986215870777
+        },
+        {
+          "params": {
+            "gamma": 0.1
+          },
+          "ndcg@10": 0.20527025718125932
+        },
+        {
+          "params": {
+            "gamma": 0.2
+          },
+          "ndcg@10": 0.204211525317653
+        },
+        {
+          "params": {
+            "gamma": 0.3
+          },
+          "ndcg@10": 0.20386304022171414
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.17966822683813302,
+        0.2301544297802245
+      ]
+    },
+    {
+      "stage": "+phổ biến / beta",
+      "chosen": {
+        "pop_w": 0
+      },
+      "params": {
+        "tau": 90,
+        "w_artist": 0,
+        "delta": 0,
+        "N": 3,
+        "lam": 0.7,
+        "art_w": 2,
+        "art_recent": 1,
+        "art_prefix": 5,
+        "als_w": 0.2,
+        "cfart_w": 0,
+        "knn_w": 1,
+        "mk_w": 1,
+        "gamma": 0.1,
+        "pop_w": 0
+      },
+      "seconds": 51.5,
+      "queries": 595,
+      "recall@10": 0.23443377350940375,
+      "ndcg@10": 0.20527025718125932,
+      "hit@10": 0.33613445378151263,
+      "coverage_ceiling": 0.9705197827773467,
+      "recall_by_bucket": {
+        "0": 0.0855,
+        "1": 0.2625,
+        "2-4": 0.3148,
+        "5-9": 0.2808,
+        ">=10": 0.288
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.014169368766771093,
+      "mean_log_pop": 3.2043482241918655,
+      "grid": [
+        {
+          "params": {
+            "pop_w": 0
+          },
+          "ndcg@10": 0.20527025718125932
+        },
+        {
+          "params": {
+            "pop_w": -0.5
+          },
+          "ndcg@10": 0.19032535331707182
+        },
+        {
+          "params": {
+            "pop_w": -0.2
+          },
+          "ndcg@10": 0.20425668697588703
+        },
+        {
+          "params": {
+            "pop_w": -0.1
+          },
+          "ndcg@10": 0.20430010345149585
+        },
+        {
+          "params": {
+            "pop_w": 0.1
+          },
+          "ndcg@10": 0.20155849212596824
+        },
+        {
+          "params": {
+            "pop_w": 0.25
+          },
+          "ndcg@10": 0.19796667533469178
+        },
+        {
+          "params": {
+            "pop_w": 0.5
+          },
+          "ndcg@10": 0.18941072627585756
+        },
+        {
+          "params": {
+            "pop_w": 1
+          },
+          "ndcg@10": 0.16902934811514236
+        }
+      ],
+      "ndcg@10_ci95": [
+        0.17966822683813302,
+        0.2301544297802245
+      ]
+    }
+  ],
+  "alone": {
+    "ItemKNN-phiên (riêng)": {
+      "queries": 595,
+      "recall@10": 0.11184473789515807,
+      "ndcg@10": 0.08546891392838292,
+      "hit@10": 0.1899159663865546,
+      "coverage_ceiling": 0.8231186966640807,
+      "recall_by_bucket": {
+        "0": 0.0,
+        "1": 0.1625,
+        "2-4": 0.1766,
+        "5-9": 0.1576,
+        ">=10": 0.134
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.014386233529382562,
+      "mean_log_pop": 2.5143421323205777
+    },
+    "Markov (riêng)": {
+      "queries": 595,
+      "recall@10": 0.07671868747498999,
+      "ndcg@10": 0.08808242862115438,
+      "hit@10": 0.21176470588235294,
+      "coverage_ceiling": 0.8231186966640807,
+      "recall_by_bucket": {
+        "0": 0.0,
+        "1": 0.0292,
+        "2-4": 0.071,
+        "5-9": 0.0813,
+        ">=10": 0.1539
+      },
+      "target_share_by_bucket": {
+        "0": 0.1769,
+        "1": 0.0931,
+        "2-4": 0.2021,
+        "5-9": 0.1575,
+        ">=10": 0.3704
+      },
+      "catalog_coverage": 0.0077261337715917614,
+      "mean_log_pop": 5.032581234364203
+    }
+  },
+  "seconds": 775.4
+}

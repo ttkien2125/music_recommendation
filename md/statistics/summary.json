@@ -1,0 +1,192 @@
+{
+  "source": "D:\\Project\\music_recommendation\\dataset\\MMMR-Data-LLM\\MMMR-Data-LLM\\Completion Ratio\\user_sessions_with_completion.csv",
+  "source_sha256": "8dd53f66fef037f748b04963a27a40d2b6f451e2a8fbffee3f8e0c60df1fd331",
+  "created_at": "2026-10-08T10:34:28+07:00",
+  "identity": "lower(strip(artist)), lower(strip(track))",
+  "rejected_rows": {},
+  "statistics": {
+    "user_events": {
+      "min": 500,
+      "max": 41110,
+      "mean": 5176.855036855037,
+      "median": 3505.0,
+      "p25": 1632.5,
+      "p75": 6960.0,
+      "p90": 11657.0,
+      "p95": 15060.499999999996,
+      "p99": 21867.5
+    },
+    "user_songs": {
+      "min": 157,
+      "max": 18515,
+      "mean": 2093.653562653563,
+      "median": 1571.5,
+      "p25": 857.5,
+      "p75": 2788.75,
+      "p90": 4264.500000000002,
+      "p95": 5334.699999999998,
+      "p99": 8093.040000000001
+    },
+    "item_events": {
+      "min": 1,
+      "max": 1016,
+      "mean": 11.01035463920758,
+      "median": 5,
+      "p25": 2.0,
+      "p75": 10.0,
+      "p90": 22.0,
+      "p95": 39.0,
+      "p99": 115.0
+    },
+    "item_users": {
+      "min": 1,
+      "max": 235,
+      "mean": 4.452871106558983,
+      "median": 2,
+      "p25": 1.0,
+      "p75": 4.0,
+      "p90": 9.0,
+      "p95": 16.0,
+      "p99": 43.0
+    }
+  },
+  "filters": [
+    {
+      "min_user_songs": 1,
+      "min_item_users": 1,
+      "users": 814,
+      "items": 382727,
+      "events": 4213960,
+      "pairs": 1704234,
+      "density": 0.005470357624765336,
+      "sparsity": 0.9945296423752347
+    },
+    {
+      "min_user_songs": 100,
+      "min_item_users": 1,
+      "users": 814,
+      "items": 382727,
+      "events": 4213960,
+      "pairs": 1704234,
+      "density": 0.005470357624765336,
+      "sparsity": 0.9945296423752347
+    },
+    {
+      "min_user_songs": 500,
+      "min_item_users": 1,
+      "users": 752,
+      "items": 380701,
+      "events": 4159890,
+      "pairs": 1679677,
+      "density": 0.005867105765193403,
+      "sparsity": 0.9941328942348066
+    },
+    {
+      "min_user_songs": 1000,
+      "min_item_users": 1,
+      "users": 558,
+      "items": 370052,
+      "events": 3842370,
+      "pairs": 1535790,
+      "density": 0.007437635326810798,
+      "sparsity": 0.9925623646731893
+    },
+    {
+      "min_user_songs": 1,
+      "min_item_users": 2,
+      "users": 814,
+      "items": 230852,
+      "events": 3683796,
+      "pairs": 1552359,
+      "density": 0.00826102844495581,
+      "sparsity": 0.9917389715550442
+    },
+    {
+      "min_user_songs": 1,
+      "min_item_users": 5,
+      "users": 814,
+      "items": 86101,
+      "events": 2826524,
+      "pairs": 1167378,
+      "density": 0.016656314178991036,
+      "sparsity": 0.983343685821009
+    },
+    {
+      "min_user_songs": 1,
+      "min_item_users": 10,
+      "users": 814,
+      "items": 36654,
+      "events": 2141584,
+      "pairs": 850328,
+      "density": 0.028499726977382896,
+      "sparsity": 0.9715002730226171
+    },
+    {
+      "min_user_songs": 500,
+      "min_item_users": 5,
+      "users": 752,
+      "items": 86101,
+      "events": 2790031,
+      "pairs": 1149807,
+      "density": 0.017758198745807436,
+      "sparsity": 0.9822418012541926
+    },
+    {
+      "min_user_songs": 1000,
+      "min_item_users": 5,
+      "users": 558,
+      "items": 86101,
+      "events": 2568896,
+      "pairs": 1045111,
+      "density": 0.021753043302191695,
+      "sparsity": 0.9782469566978083
+    },
+    {
+      "min_user_songs": 1000,
+      "min_item_users": 10,
+      "users": 558,
+      "items": 36654,
+      "events": 1941582,
+      "pairs": 757122,
+      "density": 0.037017773295290865,
+      "sparsity": 0.9629822267047091
+    }
+  ],
+  "source_audit": {
+    "rows": 4213960,
+    "unique_raw_artist_track": 382728,
+    "unique_normalized_artist_track": 382727,
+    "unique_nonempty_track_ids": 383674,
+    "events_missing_track_id": 0,
+    "events_missing_track_index": 1052019,
+    "events_track_index_zero": 1016,
+    "track_index_min": 0,
+    "track_index_max": 110000,
+    "events_index_ge_catalog_rows": 688310,
+    "users_grouped": true,
+    "duplicate_user_timestamp_normalized_track_keys": 0,
+    "unique_user_session_pairs": 421396,
+    "session_size_counts": {
+      "10": 421396
+    },
+    "first_timestamp": "2005-02-14T00:00:07",
+    "last_timestamp": "2009-06-19T19:48:39",
+    "catalog_rows": 50029,
+    "catalog_unique_artist_track": 50000,
+    "catalog_keys_observed": 49962,
+    "catalog_matched_events": 2484851,
+    "source": "D:\\Project\\music_recommendation\\dataset\\MMMR-Data-LLM\\MMMR-Data-LLM\\Completion Ratio\\user_sessions_with_completion.csv",
+    "source_sha256": "8dd53f66fef037f748b04963a27a40d2b6f451e2a8fbffee3f8e0c60df1fd331",
+    "archive_md5": "69f98a0ebf0a11eaeadd4a6c08592c5f",
+    "archive_bytes": 1732493015,
+    "zenodo_expected_md5": "69f98a0ebf0a11eaeadd4a6c08592c5f",
+    "archive_md5_matches_zenodo": true
+  },
+  "users": 814,
+  "items": 382727,
+  "events": 4213960,
+  "pairs": 1704234,
+  "cells": 311539778,
+  "density": 0.005470357624765336,
+  "sparsity": 0.9945296423752347
+}

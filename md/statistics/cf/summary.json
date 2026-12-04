@@ -1,0 +1,574 @@
+{
+  "source": "D:\\Project\\music_recommendation\\dataset\\MMMR-Data-LLM\\MMMR-Data-LLM\\Completion Ratio\\user_sessions_with_completion.csv",
+  "item_identity": "lower(strip(artist)) || lower(strip(track))",
+  "quality": {
+    "rows": 4213960,
+    "rows_kept": 4213960,
+    "rows_dropped_missing_user_artist_track": 0,
+    "missing_per_column": {
+      "user_id": 0,
+      "timestamp": 0,
+      "session_id": 0,
+      "artist_name": 0,
+      "track_name": 0,
+      "track_id": 0,
+      "track_index": 1052019,
+      "song_duration_seconds": 1052019,
+      "user_listening_duration_seconds": 421396,
+      "completion_ratio": 1363837
+    },
+    "duplicate_full_rows": 0,
+    "duplicate_user_ts_item": 0,
+    "duplicate_user_ts_any_item": 1483,
+    "raw_artist_track_keys": 382728,
+    "normalized_keys": 382727,
+    "track_ids": 383674,
+    "keys_with_multiple_track_ids": 1014,
+    "track_ids_with_multiple_keys": 96
+  },
+  "overview": {
+    "users": 814,
+    "items": 382727,
+    "artists": 43405,
+    "events": 4213960,
+    "pairs": 1704234,
+    "cells": 311539778,
+    "density": 0.00547,
+    "sparsity": 0.99453,
+    "events_beyond_first_listen": 0.595574,
+    "artist_level_density": 0.010094,
+    "first_ts": "2005-02-14 00:00:07",
+    "last_ts": "2009-06-19 19:48:39",
+    "sessions": 421396
+  },
+  "distributions": {
+    "user_events": {
+      "min": 500.0,
+      "p25": 1632.5,
+      "median": 3505.0,
+      "mean": 5176.855037,
+      "p75": 6960.0,
+      "p90": 11657.0,
+      "p95": 15060.5,
+      "p99": 21867.5,
+      "max": 41110.0
+    },
+    "user_items": {
+      "min": 157.0,
+      "p25": 857.5,
+      "median": 1571.5,
+      "mean": 2093.653563,
+      "p75": 2788.75,
+      "p90": 4264.5,
+      "p95": 5334.7,
+      "p99": 8093.04,
+      "max": 18515.0
+    },
+    "user_artists": {
+      "min": 20.0,
+      "p25": 199.5,
+      "median": 326.5,
+      "mean": 438.130221,
+      "p75": 564.75,
+      "p90": 912.9,
+      "p95": 1127.35,
+      "p99": 1790.62,
+      "max": 2725.0
+    },
+    "user_repeat_share": {
+      "min": 0.003125,
+      "p25": 0.370397,
+      "median": 0.526882,
+      "mean": 0.504679,
+      "p75": 0.657717,
+      "p90": 0.745566,
+      "p95": 0.783721,
+      "p99": 0.849216,
+      "max": 0.898862
+    },
+    "user_span_days": {
+      "min": 19.0,
+      "p25": 461.0,
+      "median": 870.0,
+      "mean": 828.287469,
+      "p75": 1170.0,
+      "p90": 1422.2,
+      "p95": 1516.35,
+      "p99": 1575.0,
+      "max": 1585.0
+    },
+    "user_active_days": {
+      "min": 20.0,
+      "p25": 118.0,
+      "median": 237.0,
+      "mean": 309.858722,
+      "p75": 427.0,
+      "p90": 686.0,
+      "p95": 807.35,
+      "p99": 1097.57,
+      "max": 1298.0
+    },
+    "item_events": {
+      "min": 1.0,
+      "p25": 2.0,
+      "median": 5.0,
+      "mean": 11.010355,
+      "p75": 10.0,
+      "p90": 22.0,
+      "p95": 39.0,
+      "p99": 115.0,
+      "max": 1016.0
+    },
+    "item_users": {
+      "min": 1.0,
+      "p25": 1.0,
+      "median": 2.0,
+      "mean": 4.452871,
+      "p75": 4.0,
+      "p90": 9.0,
+      "p95": 16.0,
+      "p99": 43.0,
+      "max": 235.0
+    },
+    "artist_users": {
+      "min": 1.0,
+      "p25": 1.0,
+      "median": 2.0,
+      "mean": 8.216519,
+      "p75": 4.0,
+      "p90": 16.0,
+      "p95": 34.8,
+      "p99": 125.0,
+      "max": 545.0
+    },
+    "pair_play_count": {
+      "min": 1.0,
+      "p25": 1.0,
+      "median": 1.0,
+      "mean": 2.472642,
+      "p75": 3.0,
+      "p90": 5.0,
+      "p95": 8.0,
+      "p99": 16.0,
+      "max": 172.0
+    },
+    "pair_play_count_buckets": {
+      "1": 0.546223,
+      "2-4": 0.330721,
+      "5-9": 0.091776,
+      ">=10": 0.03128
+    }
+  },
+  "long_tail": {
+    "gini_item_events": 0.640655,
+    "gini_item_users": 0.595106,
+    "top_1pct_items_event_share": 0.181541,
+    "top_10pct_items_event_share": 0.543668,
+    "top_20pct_items_event_share": 0.688837,
+    "items_for_50pct_events": 30717,
+    "items_for_80pct_events": 127595,
+    "users_per_item_buckets": {
+      "1": {
+        "items": 151875,
+        "item_share": 0.396823,
+        "events": 530164,
+        "event_share": 0.125811
+      },
+      "2-4": {
+        "items": 144751,
+        "item_share": 0.37821,
+        "events": 857272,
+        "event_share": 0.203436
+      },
+      "5-9": {
+        "items": 49447,
+        "item_share": 0.129197,
+        "events": 684940,
+        "event_share": 0.162541
+      },
+      "10-49": {
+        "items": 33787,
+        "item_share": 0.08828,
+        "events": 1523193,
+        "event_share": 0.361464
+      },
+      ">=50": {
+        "items": 2867,
+        "item_share": 0.007491,
+        "events": 618391,
+        "event_share": 0.146748
+      }
+    }
+  },
+  "sessions": {
+    "size_counts": {
+      "10": 421396
+    },
+    "distinct_items_per_session": {
+      "min": 8.0,
+      "p25": 10.0,
+      "median": 10.0,
+      "mean": 9.999801,
+      "p75": 10.0,
+      "p90": 10.0,
+      "p95": 10.0,
+      "p99": 10.0,
+      "max": 10.0
+    },
+    "duration_minutes": {
+      "min": 0.0,
+      "p25": 35.066667,
+      "median": 41.333333,
+      "mean": 44.386735,
+      "p75": 50.4,
+      "p90": 61.583333,
+      "p95": 70.133333,
+      "p99": 92.7675,
+      "max": 1622.266667
+    },
+    "gap_to_previous_session_minutes": {
+      "min": 20.016667,
+      "p25": 241.133333,
+      "median": 851.008333,
+      "mean": 2265.361852,
+      "p75": 1544.129167,
+      "p90": 4189.031667,
+      "p95": 7207.13,
+      "p99": 24228.656333,
+      "max": 1863291.983333
+    },
+    "gap_le_20min_share": 0.0,
+    "new_to_user_events_per_session": {
+      "min": 0.0,
+      "p25": 1.0,
+      "median": 3.0,
+      "mean": 4.044331,
+      "p75": 7.0,
+      "p90": 10.0,
+      "p95": 10.0,
+      "p99": 10.0,
+      "max": 10.0
+    },
+    "sessions_without_new_song_share": 0.238465
+  },
+  "completion_ratio": {
+    "missing_share": 0.323647,
+    "observed": {
+      "min": 0.0,
+      "p25": 0.970082,
+      "median": 1.0,
+      "mean": 0.940289,
+      "p75": 1.0,
+      "p90": 1.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    },
+    "eq_1_share_of_observed": 0.563075,
+    "lt_0_2_share_of_observed": 0.009337,
+    "lt_0_5_share_of_observed": 0.026972,
+    "mean_first_listen": 0.938623,
+    "mean_repeat_listen": 0.941253
+  },
+  "split": {
+    "T1": "2008-06-08 07:58:11.500000",
+    "T2": "2008-11-30 23:30:51.500000",
+    "parts": {
+      "train": {
+        "events": 2949710,
+        "sessions": 294971,
+        "users": 706,
+        "items": 331518,
+        "pairs": 1240659,
+        "sparsity": 0.994699
+      },
+      "val": {
+        "events": 631940,
+        "sessions": 63194,
+        "users": 666,
+        "items": 178400,
+        "pairs": 385252,
+        "sparsity": 0.996758
+      },
+      "test": {
+        "events": 632100,
+        "sessions": 63210,
+        "users": 689,
+        "items": 173641,
+        "pairs": 386396,
+        "sparsity": 0.99677
+      },
+      "cross": {
+        "events": 210,
+        "sessions": 21,
+        "users": 21,
+        "items": 210,
+        "pairs": 210,
+        "sparsity": 0.952381
+      }
+    },
+    "train_items_support": {
+      "min": 1.0,
+      "p25": 1.0,
+      "median": 2.0,
+      "mean": 3.742358,
+      "p75": 3.0,
+      "p90": 8.0,
+      "p95": 13.0,
+      "p99": 35.0,
+      "max": 202.0
+    },
+    "train_items_with_ge2_users": 181136,
+    "train_items_with_ge5_users": 61233,
+    "val": {
+      "users_without_train_history": 67,
+      "all_sessions": {
+        "sessions": 63194,
+        "users": 666,
+        "share_with_new_target": 0.732649,
+        "share_with_train_catalog_target": 0.656439,
+        "share_with_support2_target": 0.616593,
+        "new_targets_per_session": {
+          "min": 0.0,
+          "p25": 0.0,
+          "median": 3.0,
+          "mean": 3.715875,
+          "p75": 7.0,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        },
+        "train_catalog_targets_per_session": {
+          "min": 0.0,
+          "p25": 0.0,
+          "median": 2.0,
+          "mean": 3.017945,
+          "p75": 5.0,
+          "p90": 9.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        }
+      },
+      "first_session_per_user_with_train_history": {
+        "sessions": 599,
+        "users": 599,
+        "share_with_new_target": 0.796327,
+        "share_with_train_catalog_target": 0.741235,
+        "share_with_support2_target": 0.702838,
+        "new_targets_per_session": {
+          "min": 0.0,
+          "p25": 1.0,
+          "median": 4.0,
+          "mean": 4.804674,
+          "p75": 9.0,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        },
+        "train_catalog_targets_per_session": {
+          "min": 0.0,
+          "p25": 0.0,
+          "median": 3.0,
+          "mean": 3.979967,
+          "p75": 7.5,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        }
+      },
+      "new_targets": 234821,
+      "target_train_support_buckets": {
+        "0 (không có trong train)": {
+          "targets": 44105,
+          "share": 0.187824
+        },
+        "1": {
+          "targets": 26103,
+          "share": 0.111161
+        },
+        "2-4": {
+          "targets": 46837,
+          "share": 0.199458
+        },
+        "5-9": {
+          "targets": 36060,
+          "share": 0.153564
+        },
+        "10-49": {
+          "targets": 66700,
+          "share": 0.284046
+        },
+        ">=50": {
+          "targets": 15016,
+          "share": 0.063947
+        }
+      },
+      "target_in_train_popular_top": {
+        "10": 0.000707,
+        "100": 0.007027,
+        "1000": 0.044336,
+        "10000": 0.205616
+      },
+      "target_artist_known_share": 0.640701
+    },
+    "test": {
+      "users_without_train_history": 107,
+      "all_sessions": {
+        "sessions": 63210,
+        "users": 689,
+        "share_with_new_target": 0.716232,
+        "share_with_train_catalog_target": 0.623509,
+        "share_with_support2_target": 0.584401,
+        "new_targets_per_session": {
+          "min": 0.0,
+          "p25": 0.0,
+          "median": 2.0,
+          "mean": 3.617608,
+          "p75": 7.0,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        },
+        "train_catalog_targets_per_session": {
+          "min": 0.0,
+          "p25": 0.0,
+          "median": 1.0,
+          "mean": 2.81302,
+          "p75": 5.0,
+          "p90": 8.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        }
+      },
+      "first_session_per_user_with_train_history": {
+        "sessions": 582,
+        "users": 582,
+        "share_with_new_target": 0.768041,
+        "share_with_train_catalog_target": 0.685567,
+        "share_with_support2_target": 0.656357,
+        "new_targets_per_session": {
+          "min": 0.0,
+          "p25": 1.0,
+          "median": 4.0,
+          "mean": 4.386598,
+          "p75": 8.0,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        },
+        "train_catalog_targets_per_session": {
+          "min": 0.0,
+          "p25": 0.0,
+          "median": 2.0,
+          "mean": 3.482818,
+          "p75": 6.0,
+          "p90": 9.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10.0
+        }
+      },
+      "new_targets": 228669,
+      "target_train_support_buckets": {
+        "0 (không có trong train)": {
+          "targets": 50858,
+          "share": 0.222409
+        },
+        "1": {
+          "targets": 23970,
+          "share": 0.104824
+        },
+        "2-4": {
+          "targets": 43459,
+          "share": 0.190052
+        },
+        "5-9": {
+          "targets": 33238,
+          "share": 0.145354
+        },
+        "10-49": {
+          "targets": 62401,
+          "share": 0.272888
+        },
+        ">=50": {
+          "targets": 14743,
+          "share": 0.064473
+        }
+      },
+      "target_in_train_popular_top": {
+        "10": 0.000818,
+        "100": 0.006665,
+        "1000": 0.044492,
+        "10000": 0.200871
+      },
+      "target_artist_known_share": 0.64439
+    },
+    "users_inactive_after_T1": 84,
+    "users_first_seen_after_T2": 41,
+    "artist_jaccard_train_vs_test_per_user": {
+      "min": 0.0,
+      "p25": 0.081859,
+      "median": 0.15701,
+      "mean": 0.173783,
+      "p75": 0.239859,
+      "p90": 0.33618,
+      "p95": 0.406389,
+      "p99": 0.515456,
+      "max": 0.683333
+    }
+  },
+  "filters_on_train": [
+    {
+      "min_item_users_train": 1,
+      "train_items": 331518,
+      "train_events": 2949710,
+      "train_event_share": 1.0,
+      "train_users": 706,
+      "train_sparsity": 0.994699,
+      "test_new_targets_reachable_share": 0.777591
+    },
+    {
+      "min_item_users_train": 2,
+      "train_items": 181136,
+      "train_events": 2501053,
+      "train_event_share": 0.847898,
+      "train_users": 706,
+      "train_sparsity": 0.991474,
+      "test_new_targets_reachable_share": 0.672767
+    },
+    {
+      "min_item_users_train": 3,
+      "train_items": 114930,
+      "train_events": 2208934,
+      "train_event_share": 0.748865,
+      "train_users": 706,
+      "train_sparsity": 0.988195,
+      "test_new_targets_reachable_share": 0.591322
+    },
+    {
+      "min_item_users_train": 5,
+      "train_items": 61233,
+      "train_events": 1832633,
+      "train_event_share": 0.621293,
+      "train_users": 706,
+      "train_sparsity": 0.98202,
+      "test_new_targets_reachable_share": 0.482715
+    },
+    {
+      "min_item_users_train": 10,
+      "train_items": 25260,
+      "train_events": 1343055,
+      "train_event_share": 0.455318,
+      "train_users": 706,
+      "train_sparsity": 0.969316,
+      "test_new_targets_reachable_share": 0.337361
+    }
+  ]
+}
