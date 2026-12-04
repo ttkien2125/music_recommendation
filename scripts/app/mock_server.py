@@ -10,6 +10,8 @@ Run (from the repo root):
 
 import argparse
 import json
+import random
+import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -115,12 +117,43 @@ def _artists_of(song_ids):
     return out
 
 
+def team_draft(a, b, k, rng):
+    """Team-draft interleaving (Radlinski et al. 2008): each round a coin decides which list picks first;
+    each list adds its best song not yet taken. Every item is tagged with the list that contributed it."""
+    out, taken, ia, ib = [], set(), 0, 0
+    while len(out) < k and (ia < len(a) or ib < len(b)):
+        order = (("accurate", a), ("explore", b)) if rng.random() < 0.5 else (("explore", b), ("accurate", a))
+        for name, lst in order:
+            if len(out) >= k:
+                break
+            i = ia if name == "accurate" else ib
+            while i < len(lst) and lst[i]["song_id"] in taken:
+                i += 1
+            if i < len(lst):
+                taken.add(lst[i]["song_id"])
+                out.append(dict(lst[i], list=name))
+                i += 1
+            if name == "accurate":
+                ia = i
+            else:
+                ib = i
+    for rank, it in enumerate(out, 1):
+        it["rank"] = rank
+    return out
+
+
 def recommend(body):
     mode = body.get("mode", "accurate")
+    if mode == "interleave":
+        k = body.get("k", 10)
+        a = recommend({**body, "mode": "accurate"})
+        b = recommend({**body, "mode": "explore"})
+        rng = random.Random(a["request_id"])
+        return {**a, "mode": "interleave", "items": team_draft(a["items"], b["items"], k, rng)}
     k = body.get("k", 10)
     session = body.get("session", [])
     if mode not in ("accurate", "explore"):
-        raise ApiError(400, "INVALID_INPUT", "'mode' phải là 'accurate' hoặc 'explore'")
+        raise ApiError(400, "INVALID_INPUT", "'mode' phải là 'accurate', 'explore' hoặc 'interleave'")
     if not isinstance(k, int) or not 1 <= k <= 50:
         raise ApiError(400, "INVALID_INPUT", "'k' phải là số nguyên 1–50")
     if not isinstance(session, list) or len(session) > 9 or not all(isinstance(x, int) for x in session):
@@ -219,6 +252,9 @@ class Handler(BaseHTTPRequestHandler):
                 for f in ("request_id", "song_id", "action"):
                     if f not in body:
                         raise ApiError(400, "INVALID_INPUT", f"Thiếu '{f}'")
+                if body["action"] not in ("like", "dislike"):
+                    raise ApiError(400, "INVALID_INPUT", "'action' phải là 'like' hoặc 'dislike'")
+                body["received_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
                 with FEEDBACK_LOG.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(body, ensure_ascii=False) + "\n")
                 return self._send(200, {"ok": True})

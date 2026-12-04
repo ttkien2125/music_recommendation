@@ -228,6 +228,21 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - Theo góp ý (3), API nhận `session` = 0–9 bài đã nghe trong phiên thay cho "đúng 3 bài đầu". Mô hình hiện tại không cần
   học lại: phần phiên (ItemKNN-phiên, Markov, ưa thích nghệ sĩ trong phiên, vector phiên) tính lúc gợi ý từ các bài đã có.
 
+**05/12/2026 — Chốt cách làm phần đánh giá theo L8**
+- (1) Các độ đo L8 (MAP, MRR, Precision, novelty, diversity, serendipity, tỷ lệ nghệ sĩ quen, Recall khử bias phổ biến,
+  nhóm user, tách C thành bài nghe lại / bài mới) tính trên **test**, bằng cách chạy lại mô hình với đúng tham số đã chốt
+  (seed 42). **Chỉ đo thêm, không chọn lại tham số**; NDCG/Recall chạy lại phải khớp `step7_test_*.json`.
+- (2) Phiên có 1, 2, 4+ bài dùng trọng số của B; vẽ đường NDCG theo số bài đã nghe (0–5) trên validation. Việc chọn
+  trọng số riêng cho từng độ dài phiên để xem lại sau khi có đường này.
+- (3) Đánh giá online: thiết kế trong báo cáo, kèm chạy thử interleaving (Chính xác vs Khám phá) nếu app kịp; quyết định
+  cuối lúc chốt code tối 08/12.
+- (4) Đầu mối kỹ thuật cho người làm app: Thành.
+- Bàn giao bổ sung: nút 👍/👎 (`/api/feedback`, `action` = like/dislike, kèm mã người thử) và `mode = "interleave"`:
+  server tự trộn danh sách Chính xác và Khám phá theo team-draft (Radlinski et al. 2008), gắn nhãn `list` cho từng bài;
+  app không tự trộn và không hiện nhãn cho người thử. Đóng gói lại `dist/app_demo_handover.zip`.
+- Gợi ý đầu phiên đã dùng toàn bộ lịch sử (trọng số giảm theo tuổi, τ = 90 ngày) + phiên gần nhất (10 bài). Đã thử
+  10 / 30 / 50 bài gần nhất trên validation A: NDCG@10 0,0086 / 0,0084 / 0,0086, không khác biệt → giữ 10.
+
 ---
 
 ## Việc tiếp theo

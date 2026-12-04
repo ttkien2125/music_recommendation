@@ -84,7 +84,7 @@ Endpoint chính. Gửi **đúng một** trong hai: `user_id` (user mẫu) hoặc
 | `user_id` | string | một trong hai | User mẫu, lấy từ `/api/users` |
 | `seeds` | object | một trong hai | `{ "artist_ids": [int], "song_ids": [int] }`, ít nhất 1 phần tử. Khuyến nghị 3 trở lên |
 | `session` | int[] | không | Các `song_id` đã nghe **trong phiên hiện tại**, theo thứ tự nghe, 0–9 bài. Mặc định `[]` |
-| `mode` | string | không | `"accurate"` (mặc định) hoặc `"explore"` (ưu tiên nghệ sĩ mới) |
+| `mode` | string | không | `"accurate"` (mặc định), `"explore"` (ưu tiên nghệ sĩ mới) hoặc `"interleave"` (trộn hai danh sách, dùng cho thử nghiệm online, xem cuối tài liệu) |
 | `k` | int | không | Số bài trả về, 1–50, mặc định 10 |
 
 **`session` là cách gợi ý thay đổi theo phiên:** mỗi lần người dùng "nghe" thêm một bài, app thêm `song_id`
@@ -123,15 +123,36 @@ vào cuối `session` rồi gọi lại endpoint này. `session` rỗng nghĩa l
 | `items[].reasons` | 1–3 lý do, cái quan trọng nhất đứng đầu. Hiện `text`; `type` ∈ `artist`, `session`, `next`, `similar_users`, `time`, `popular`, dùng để chọn icon |
 | `items[].score` | Chỉ để tham khảo, **không** cần hiển thị |
 | `request_id` | Gửi kèm khi gọi `/api/feedback` |
+| `items[].list` | Chỉ có khi `mode = "interleave"`: `"accurate"` hoặc `"explore"`, danh sách đã đóng góp bài này. **Không hiển thị** cho người thử; chỉ gửi lại trong `/api/feedback` |
 | `mock` | Chỉ có ở server giả |
 
 Gợi ý không bao giờ chứa bài đã có trong `session` hoặc `seeds.song_ids`. Với user mẫu, API thật còn loại mọi bài
 user đã từng nghe; server giả chưa loại đủ.
 
-## `POST /api/feedback` (chỉ cần nếu làm Mức 3)
+## `POST /api/feedback`
+Ghi một lần bấm 👍 / 👎 của người dùng trên một bài gợi ý.
 
 ```json
-{ "request_id": "a1b2c3d4e5f6", "song_id": 257808, "action": "like", "list": "A" }
+{ "request_id": "772ae373679a", "song_id": 257808, "action": "like", "list": "accurate", "tester": "nguoi-thu-03" }
 ```
-`action` ∈ `like`, `skip`. `list` là danh sách gốc của bài khi trộn xen kẽ hai danh sách (không bắt buộc).
-Phản hồi: `{ "ok": true }`.
+
+| Trường | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `request_id` | có | Lấy từ phản hồi `/api/recommend` chứa bài đó |
+| `song_id` | có | Bài được bấm |
+| `action` | có | `"like"` hoặc `"dislike"` |
+| `list` | khi trộn | Giá trị `items[].list` của bài (chỉ có ở `mode = "interleave"`) |
+| `tester` | không | Mã người thử, ví dụ nhập một lần ở đầu buổi thử. Dùng để đếm theo từng người |
+
+Phản hồi: `{ "ok": true }`. Server ghi mỗi lần bấm thành một dòng JSON vào file log để nhóm phân tích sau.
+
+## Thử nghiệm online: trộn danh sách (interleaving)
+
+Mục đích (slide L8, tr.15): so sánh chế độ Chính xác và Khám phá trên **cùng một người, cùng một lúc**.
+
+1. App gọi `/api/recommend` với `mode = "interleave"`. **Server tự trộn** hai danh sách theo cách team-draft:
+   mỗi lượt tung đồng xu xem danh sách nào chọn trước, mỗi danh sách thêm bài tốt nhất của nó chưa có trong
+   danh sách chung. App **không** cần tự trộn.
+2. App hiển thị danh sách trộn **như một danh sách bình thường**, không cho người thử biết bài nào từ đâu.
+3. Mỗi lần người thử bấm 👍 hoặc 👎, app gọi `/api/feedback` kèm `list` của bài đó.
+4. Nhóm đếm: trong mỗi lượt gợi ý, danh sách nào nhận nhiều 👍 hơn thì thắng lượt đó.

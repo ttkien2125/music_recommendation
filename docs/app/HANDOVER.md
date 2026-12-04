@@ -36,6 +36,18 @@ Cổng 8000 bị chiếm thì thêm `--port 8001`.
 Nếu bạn không có repo, chỉ cần 2 thứ: file `scripts/app/mock_server.py` và thư mục `docs/app/mock/`, giữ đúng
 cấu trúc thư mục.
 
+### Dữ liệu mẫu có gì
+
+| File trong `docs/app/mock/` | Nội dung |
+|---|---|
+| `users.json` | 8 user mẫu, trải từ nghe ít (khoảng 900 lượt) đến nghe nhiều (khoảng 20.000 lượt) |
+| `histories.json` | 50 lượt nghe gần nhất của từng user mẫu (dữ liệu thật) |
+| `artists.json` | 300 nghệ sĩ có nhiều người nghe nhất, mỗi nghệ sĩ 10 bài nổi bật, dùng cho form user mới |
+| `songs.json` | Khoảng 4.300 bài để thử ô tìm kiếm |
+| `recommendations.json` | Danh sách gợi ý dựng sẵn bằng luật đơn giản (không phải mô hình) |
+
+Bạn không cần đọc các file này trực tiếp: hãy gọi qua server giả, vì API thật cũng trả đúng định dạng đó.
+
 ## 3. Màn hình cần làm
 
 Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không cần phát nhạc thật.
@@ -67,9 +79,19 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
 - Mục đích: cho thấy hệ thống có thể giảm việc chỉ gợi ý nghệ sĩ quen. Nhóm dùng phần này để trả lời câu hỏi
   về bias dữ liệu.
 
-### Mức 3 — làm nếu còn thời gian
+### Mức 3 — thử nghiệm online (nên làm ngay sau Mức 1, trước thứ 3)
 
-- Nút 👍 / 👎 trên mỗi bài, gọi `POST /api/feedback`. Phần trộn hai danh sách để so sánh sẽ bàn sau, đừng làm trước.
+Nhóm dùng phần này để cho 10–20 bạn thử thật, so sánh chế độ Chính xác và Khám phá (slide L8: đánh giá online).
+Chi tiết kỹ thuật ở cuối [API.md](API.md).
+
+- **Nút 👍 / 👎** trên mỗi bài gợi ý. Bấm thì gọi `POST /api/feedback` với `request_id`, `song_id`,
+  `action` (`like` / `dislike`), và `list` nếu có. Bấm rồi thì làm mờ nút để không bấm lại.
+- **Chế độ thử nghiệm:** một công tắc ẩn hoặc một đường dẫn riêng, ví dụ `?test=1`. Khi bật:
+  - đầu buổi hỏi **mã người thử** (ví dụ `nguoi-thu-03`), gửi kèm mọi `feedback` trong trường `tester`;
+  - gọi `/api/recommend` với `mode = "interleave"`. Server tự trộn hai danh sách, app **không** cần tự trộn;
+  - hiển thị danh sách như bình thường. **Không** hiện trường `list`, **không** hiện nhãn "Nghệ sĩ mới",
+    và ẩn công tắc Chính xác / Khám phá, để người thử không biết bài nào từ chế độ nào.
+- Người thử chọn một user mẫu hoặc điền form user mới, nghe vài bài, rồi bấm 👍 / 👎 cho các bài gợi ý.
 
 ### Không cần
 
@@ -82,6 +104,7 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
 3. Bấm "Nghe" 1 bài, rồi bài thứ 2, thứ 3. Danh sách đổi sau mỗi bài, lý do chuyển sang dạng "vừa nghe ... trong phiên".
 4. Bật "Khám phá": danh sách chuyển sang nghệ sĩ mới.
 5. Sang Màn 2: chọn 3 nghệ sĩ, nhận gợi ý, "nghe" 1 bài, gợi ý đổi.
+6. (Nếu có Mức 3) Bật chế độ thử nghiệm, bấm 👍 / 👎 vài bài để minh họa cách nhóm thu đánh giá online.
 
 ## 5. Lưu ý về dữ liệu
 
@@ -96,14 +119,14 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
 | Ngày | Việc |
 |---|---|
 | Thứ 7–CN, 5–6/12 | Dựng Màn 1 và Màn 2 với server giả |
-| Thứ 2, 7/12 | Nhận API thật và hướng dẫn chạy; đổi sang API thật; làm Mức 2 |
+| Thứ 2, 7/12 | Nhận API thật và hướng dẫn chạy; đổi sang API thật; làm Mức 2 và Mức 3 |
 | **Tối thứ 3, 8/12** | **Chốt code**: sau mốc này chỉ sửa lỗi |
 | Thứ 4, 9/12 | Tổng duyệt trên laptop trình bày; chụp ảnh màn hình cho báo cáo |
 
 ## 7. Khi xong, gửi lại
 
 - Mã nguồn app và lệnh chạy (ví dụ `npm install && npm run dev`).
-- 4–5 ảnh chụp màn hình: Màn 1 đầu phiên, Màn 1 sau 3 bài, chế độ Khám phá, Màn 2.
+- 4–5 ảnh chụp màn hình: Màn 1 đầu phiên, Màn 1 sau 3 bài, chế độ Khám phá, Màn 2, chế độ thử nghiệm.
 - Danh sách thư viện đã dùng. Báo cáo bắt buộc phải liệt kê phần dùng lại của người khác.
 
 Có thắc mắc về API hoặc dữ liệu: hỏi Thành.
