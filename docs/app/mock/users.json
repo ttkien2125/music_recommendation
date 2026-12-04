@@ -1,0 +1,116 @@
+{
+ "users": [
+  {
+   "user_id": "user_000315",
+   "listening_events": 910,
+   "distinct_songs": 351,
+   "first_played_at": "2008-08-24T06:47:48",
+   "last_played_at": "2008-12-05T05:30:59",
+   "top_artists": [
+    "Pixies",
+    "The Brian Jonestown Massacre",
+    "Yo La Tengo",
+    "Beat Happening",
+    "Tom Waits"
+   ]
+  },
+  {
+   "user_id": "user_000417",
+   "listening_events": 1630,
+   "distinct_songs": 698,
+   "first_played_at": "2006-05-07T18:14:30",
+   "last_played_at": "2007-04-08T18:53:18",
+   "top_artists": [
+    "Pink Floyd",
+    "Ac/Dc",
+    "Frank Zappa",
+    "The Beatles",
+    "Spın̈Al Tap"
+   ]
+  },
+  {
+   "user_id": "user_000050",
+   "listening_events": 2600,
+   "distinct_songs": 1659,
+   "first_played_at": "2006-08-31T19:40:28",
+   "last_played_at": "2009-04-08T05:55:12",
+   "top_artists": [
+    "The Shins",
+    "Belle And Sebastian",
+    "Love Is All",
+    "Cansei De Ser Sexy",
+    "Elliott Smith"
+   ]
+  },
+  {
+   "user_id": "user_000325",
+   "listening_events": 3500,
+   "distinct_songs": 1803,
+   "first_played_at": "2006-07-24T21:07:07",
+   "last_played_at": "2009-03-02T18:53:50",
+   "top_artists": [
+    "Kent",
+    "Pantera",
+    "Vreid",
+    "Death",
+    "Katatonia"
+   ]
+  },
+  {
+   "user_id": "user_000210",
+   "listening_events": 4670,
+   "distinct_songs": 3715,
+   "first_played_at": "2006-09-05T18:17:24",
+   "last_played_at": "2009-05-07T11:59:43",
+   "top_artists": [
+    "Yo La Tengo",
+    "Colleen",
+    "Goldmund",
+    "The Clientele",
+    "Saint Etienne"
+   ]
+  },
+  {
+   "user_id": "user_000436",
+   "listening_events": 6970,
+   "distinct_songs": 1810,
+   "first_played_at": "2006-01-19T14:50:28",
+   "last_played_at": "2009-04-29T19:48:54",
+   "top_artists": [
+    "Craig Armstrong",
+    "Damien Rice",
+    "A Perfect Circle",
+    "Fiona Apple",
+    "Thomas Newman"
+   ]
+  },
+  {
+   "user_id": "user_000205",
+   "listening_events": 11660,
+   "distinct_songs": 2900,
+   "first_played_at": "2006-08-07T04:12:29",
+   "last_played_at": "2009-06-16T03:57:46",
+   "top_artists": [
+    "Shakira",
+    "Snow Patrol",
+    "Christina Aguilera",
+    "The Black Eyed Peas",
+    "Belanova"
+   ]
+  },
+  {
+   "user_id": "user_000273",
+   "listening_events": 20030,
+   "distinct_songs": 3493,
+   "first_played_at": "2005-03-23T23:45:56",
+   "last_played_at": "2009-04-30T22:23:24",
+   "top_artists": [
+    "The Beatles",
+    "Yo La Tengo",
+    "Pixies",
+    "Elliott Smith",
+    "A Tribe Called Quest"
+   ]
+  }
+ ]
+}

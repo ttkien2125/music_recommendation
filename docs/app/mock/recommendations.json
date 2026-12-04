@@ -1,0 +1,4730 @@
+{
+ "user_000315": {
+  "default_session_prefix": [
+   {
+    "song_id": 248952,
+    "track": "Slaves",
+    "artist": "Pink Mountaintops"
+   },
+   {
+    "song_id": 351356,
+    "track": "Train Song",
+    "artist": "Tom Waits"
+   },
+   {
+    "song_id": 100652,
+    "track": "The Cutter",
+    "artist": "Echo & The Bunnymen"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 249370,
+     "track": "Where Is My Mind?",
+     "artist": "Pixies",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 112 lượt của Pixies"
+      }
+     ]
+    },
+    {
+     "song_id": 313903,
+     "track": "Who?",
+     "artist": "The Brian Jonestown Massacre",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 101 lượt của The Brian Jonestown Massacre"
+      }
+     ]
+    },
+    {
+     "song_id": 373037,
+     "track": "Stockholm Syndrome",
+     "artist": "Yo La Tengo",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 97 lượt của Yo La Tengo"
+      }
+     ]
+    },
+    {
+     "song_id": 33639,
+     "track": "What'S Important",
+     "artist": "Beat Happening",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 40 lượt của Beat Happening"
+      }
+     ]
+    },
+    {
+     "song_id": 351351,
+     "track": "Time",
+     "artist": "Tom Waits",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 32 lượt của Tom Waits"
+      }
+     ]
+    },
+    {
+     "song_id": 336402,
+     "track": "Bastards Of Young",
+     "artist": "The Replacements",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 29 lượt của The Replacements"
+      }
+     ]
+    },
+    {
+     "song_id": 315727,
+     "track": "London Calling",
+     "artist": "The Clash",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 25 lượt của The Clash"
+      }
+     ]
+    },
+    {
+     "song_id": 312766,
+     "track": "10 A.M. Automatic",
+     "artist": "The Black Keys",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 23 lượt của The Black Keys"
+      }
+     ]
+    },
+    {
+     "song_id": 221575,
+     "track": "Only Shallow",
+     "artist": "My Bloody Valentine",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 20 lượt của My Bloody Valentine"
+      }
+     ]
+    },
+    {
+     "song_id": 286617,
+     "track": "Alison",
+     "artist": "Slowdive",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 18 lượt của Slowdive"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 257753,
+     "track": "Karma Police",
+     "artist": "Radiohead",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe Radiohead"
+      }
+     ]
+    },
+    {
+     "song_id": 311422,
+     "track": "Eleanor Rigby",
+     "artist": "The Beatles",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe The Beatles"
+      }
+     ]
+    },
+    {
+     "song_id": 34003,
+     "track": "Girl",
+     "artist": "Beck",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe Beck"
+      }
+     ]
+    },
+    {
+     "song_id": 22987,
+     "track": "Rebellion (Lies)",
+     "artist": "Arcade Fire",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe Arcade Fire"
+      }
+     ]
+    },
+    {
+     "song_id": 317508,
+     "track": "Just Like Heaven",
+     "artist": "The Cure",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe The Cure"
+      }
+     ]
+    },
+    {
+     "song_id": 150830,
+     "track": "Evil",
+     "artist": "Interpol",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe Interpol"
+      }
+     ]
+    },
+    {
+     "song_id": 340680,
+     "track": "Last Nite",
+     "artist": "The Strokes",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe The Strokes"
+      }
+     ]
+    },
+    {
+     "song_id": 339402,
+     "track": "This Charming Man",
+     "artist": "The Smiths",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe The Smiths"
+      }
+     ]
+    },
+    {
+     "song_id": 44554,
+     "track": "Song 2",
+     "artist": "Blur",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe Blur"
+      }
+     ]
+    },
+    {
+     "song_id": 366775,
+     "track": "Say It Ain'T So",
+     "artist": "Weezer",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe Weezer"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 248948,
+     "track": "New Drug Queens",
+     "artist": "Pink Mountaintops",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Pink Mountaintops"
+      }
+     ]
+    },
+    {
+     "song_id": 351351,
+     "track": "Time",
+     "artist": "Tom Waits",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Tom Waits"
+      }
+     ]
+    },
+    {
+     "song_id": 100658,
+     "track": "The Killing Moon",
+     "artist": "Echo & The Bunnymen",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Echo & The Bunnymen"
+      }
+     ]
+    },
+    {
+     "song_id": 249370,
+     "track": "Where Is My Mind?",
+     "artist": "Pixies",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 112 lượt của Pixies"
+      }
+     ]
+    },
+    {
+     "song_id": 313903,
+     "track": "Who?",
+     "artist": "The Brian Jonestown Massacre",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 101 lượt của The Brian Jonestown Massacre"
+      }
+     ]
+    },
+    {
+     "song_id": 373037,
+     "track": "Stockholm Syndrome",
+     "artist": "Yo La Tengo",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 97 lượt của Yo La Tengo"
+      }
+     ]
+    },
+    {
+     "song_id": 33639,
+     "track": "What'S Important",
+     "artist": "Beat Happening",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 40 lượt của Beat Happening"
+      }
+     ]
+    },
+    {
+     "song_id": 351308,
+     "track": "Singapore",
+     "artist": "Tom Waits",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Tom Waits"
+      }
+     ]
+    },
+    {
+     "song_id": 336402,
+     "track": "Bastards Of Young",
+     "artist": "The Replacements",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 29 lượt của The Replacements"
+      }
+     ]
+    },
+    {
+     "song_id": 315727,
+     "track": "London Calling",
+     "artist": "The Clash",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 25 lượt của The Clash"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 340192,
+     "track": "Nature Boy",
+     "artist": "The Stevenson Davidians",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe The Stevenson Davidians"
+      }
+     ]
+    },
+    {
+     "song_id": 312034,
+     "track": "And You Lied To Me",
+     "artist": "The Besnard Lakes",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe The Besnard Lakes"
+      }
+     ]
+    },
+    {
+     "song_id": 73920,
+     "track": "Call To Love",
+     "artist": "Crooked Fingers",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe Crooked Fingers"
+      }
+     ]
+    },
+    {
+     "song_id": 162372,
+     "track": "On The Sunny Side Of The Ocean",
+     "artist": "John Fahey",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe John Fahey"
+      }
+     ]
+    },
+    {
+     "song_id": 328913,
+     "track": "Worry A Lot",
+     "artist": "The Like Young",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe The Like Young"
+      }
+     ]
+    },
+    {
+     "song_id": 96379,
+     "track": "Dream",
+     "artist": "Doug Martsch",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe Doug Martsch"
+      }
+     ]
+    },
+    {
+     "song_id": 82179,
+     "track": "Nothin' No",
+     "artist": "David Vandervelde",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe David Vandervelde"
+      }
+     ]
+    },
+    {
+     "song_id": 28475,
+     "track": "Opís Helpus",
+     "artist": "Avey Tare & Kría Brekkan",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe Avey Tare & Kría Brekkan"
+      }
+     ]
+    },
+    {
+     "song_id": 332583,
+     "track": "And I Keep Holding On",
+     "artist": "The Night Marchers",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe The Night Marchers"
+      }
+     ]
+    },
+    {
+     "song_id": 329451,
+     "track": "Navigator",
+     "artist": "The Lovetones",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Mountaintops cũng hay nghe The Lovetones"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "user_000417": {
+  "default_session_prefix": [
+   {
+    "song_id": 337261,
+    "track": "Street Fighting Man",
+    "artist": "The Rolling Stones"
+   },
+   {
+    "song_id": 337141,
+    "track": "Like A Rolling Stone",
+    "artist": "The Rolling Stones"
+   },
+   {
+    "song_id": 337189,
+    "track": "Not Fade Away",
+    "artist": "The Rolling Stones"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 248621,
+     "track": "Eclipse",
+     "artist": "Pink Floyd",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 229 lượt của Pink Floyd"
+      }
+     ]
+    },
+    {
+     "song_id": 6301,
+     "track": "For Those About To Rock (We Salute You)",
+     "artist": "Ac/Dc",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 180 lượt của Ac/Dc"
+      }
+     ]
+    },
+    {
+     "song_id": 120659,
+     "track": "Don'T Eat The Yellow Snow",
+     "artist": "Frank Zappa",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 110 lượt của Frank Zappa"
+      }
+     ]
+    },
+    {
+     "song_id": 311422,
+     "track": "Eleanor Rigby",
+     "artist": "The Beatles",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 79 lượt của The Beatles"
+      }
+     ]
+    },
+    {
+     "song_id": 293304,
+     "track": "Heavy Duty",
+     "artist": "Spın̈Al Tap",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 65 lượt của Spın̈Al Tap"
+      }
+     ]
+    },
+    {
+     "song_id": 256473,
+     "track": "We Will Rock You",
+     "artist": "Queen",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 64 lượt của Queen"
+      }
+     ]
+    },
+    {
+     "song_id": 84967,
+     "track": "Burn",
+     "artist": "Deep Purple",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 61 lượt của Deep Purple"
+      }
+     ]
+    },
+    {
+     "song_id": 259012,
+     "track": "Blitzkrieg Bop",
+     "artist": "Ramones",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 49 lượt của Ramones"
+      }
+     ]
+    },
+    {
+     "song_id": 307449,
+     "track": "Wonderboy",
+     "artist": "Tenacious D",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 43 lượt của Tenacious D"
+      }
+     ]
+    },
+    {
+     "song_id": 327470,
+     "track": "A Well Respected Man",
+     "artist": "The Kinks",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 38 lượt của The Kinks"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 230694,
+     "track": "Smells Like Teen Spirit",
+     "artist": "Nirvana",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe Nirvana"
+      }
+     ]
+    },
+    {
+     "song_id": 317508,
+     "track": "Just Like Heaven",
+     "artist": "The Cure",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe The Cure"
+      }
+     ]
+    },
+    {
+     "song_id": 69709,
+     "track": "The Scientist",
+     "artist": "Coldplay",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe Coldplay"
+      }
+     ]
+    },
+    {
+     "song_id": 45284,
+     "track": "Like A Rolling Stone",
+     "artist": "Bob Dylan",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe Bob Dylan"
+      }
+     ]
+    },
+    {
+     "song_id": 261264,
+     "track": "Scar Tissue",
+     "artist": "Red Hot Chili Peppers",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe Red Hot Chili Peppers"
+      }
+     ]
+    },
+    {
+     "song_id": 339019,
+     "track": "1979",
+     "artist": "The Smashing Pumpkins",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe The Smashing Pumpkins"
+      }
+     ]
+    },
+    {
+     "song_id": 256980,
+     "track": "Losing My Religion",
+     "artist": "R.E.M.",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe R.E.M."
+      }
+     ]
+    },
+    {
+     "song_id": 87030,
+     "track": "Enjoy The Silence",
+     "artist": "Depeche Mode",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe Depeche Mode"
+      }
+     ]
+    },
+    {
+     "song_id": 34003,
+     "track": "Girl",
+     "artist": "Beck",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe Beck"
+      }
+     ]
+    },
+    {
+     "song_id": 44554,
+     "track": "Song 2",
+     "artist": "Blur",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pink Floyd cũng hay nghe Blur"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 336967,
+     "track": "Angie",
+     "artist": "The Rolling Stones",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: The Rolling Stones"
+      }
+     ]
+    },
+    {
+     "song_id": 248621,
+     "track": "Eclipse",
+     "artist": "Pink Floyd",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 229 lượt của Pink Floyd"
+      }
+     ]
+    },
+    {
+     "song_id": 6301,
+     "track": "For Those About To Rock (We Salute You)",
+     "artist": "Ac/Dc",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 180 lượt của Ac/Dc"
+      }
+     ]
+    },
+    {
+     "song_id": 120659,
+     "track": "Don'T Eat The Yellow Snow",
+     "artist": "Frank Zappa",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 110 lượt của Frank Zappa"
+      }
+     ]
+    },
+    {
+     "song_id": 311422,
+     "track": "Eleanor Rigby",
+     "artist": "The Beatles",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 79 lượt của The Beatles"
+      }
+     ]
+    },
+    {
+     "song_id": 293304,
+     "track": "Heavy Duty",
+     "artist": "Spın̈Al Tap",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 65 lượt của Spın̈Al Tap"
+      }
+     ]
+    },
+    {
+     "song_id": 256473,
+     "track": "We Will Rock You",
+     "artist": "Queen",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 64 lượt của Queen"
+      }
+     ]
+    },
+    {
+     "song_id": 84967,
+     "track": "Burn",
+     "artist": "Deep Purple",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 61 lượt của Deep Purple"
+      }
+     ]
+    },
+    {
+     "song_id": 259012,
+     "track": "Blitzkrieg Bop",
+     "artist": "Ramones",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 49 lượt của Ramones"
+      }
+     ]
+    },
+    {
+     "song_id": 307449,
+     "track": "Wonderboy",
+     "artist": "Tenacious D",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 43 lượt của Tenacious D"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 45284,
+     "track": "Like A Rolling Stone",
+     "artist": "Bob Dylan",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe Bob Dylan"
+      }
+     ]
+    },
+    {
+     "song_id": 344128,
+     "track": "Seven Nation Army",
+     "artist": "The White Stripes",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe The White Stripes"
+      }
+     ]
+    },
+    {
+     "song_id": 34003,
+     "track": "Girl",
+     "artist": "Beck",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe Beck"
+      }
+     ]
+    },
+    {
+     "song_id": 230694,
+     "track": "Smells Like Teen Spirit",
+     "artist": "Nirvana",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe Nirvana"
+      }
+     ]
+    },
+    {
+     "song_id": 315727,
+     "track": "London Calling",
+     "artist": "The Clash",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe The Clash"
+      }
+     ]
+    },
+    {
+     "song_id": 317508,
+     "track": "Just Like Heaven",
+     "artist": "The Cure",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe The Cure"
+      }
+     ]
+    },
+    {
+     "song_id": 340680,
+     "track": "Last Nite",
+     "artist": "The Strokes",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe The Strokes"
+      }
+     ]
+    },
+    {
+     "song_id": 22987,
+     "track": "Rebellion (Lies)",
+     "artist": "Arcade Fire",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe Arcade Fire"
+      }
+     ]
+    },
+    {
+     "song_id": 256980,
+     "track": "Losing My Religion",
+     "artist": "R.E.M.",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe R.E.M."
+      }
+     ]
+    },
+    {
+     "song_id": 69709,
+     "track": "The Scientist",
+     "artist": "Coldplay",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Rolling Stones cũng hay nghe Coldplay"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "user_000050": {
+  "default_session_prefix": [
+   {
+    "song_id": 372229,
+    "track": "Heads Will Roll",
+    "artist": "Yeah Yeah Yeahs"
+   },
+   {
+    "song_id": 372272,
+    "track": "Soft Shock",
+    "artist": "Yeah Yeah Yeahs"
+   },
+   {
+    "song_id": 372270,
+    "track": "Skeletons",
+    "artist": "Yeah Yeah Yeahs"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 338431,
+     "track": "Girl On The Wing",
+     "artist": "The Shins",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 166 lượt của The Shins"
+      }
+     ]
+    },
+    {
+     "song_id": 34967,
+     "track": "Get Me Away From Here, I'M Dying",
+     "artist": "Belle And Sebastian",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 110 lượt của Belle And Sebastian"
+      }
+     ]
+    },
+    {
+     "song_id": 192495,
+     "track": "Trying Too Hard",
+     "artist": "Love Is All",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 96 lượt của Love Is All"
+      }
+     ]
+    },
+    {
+     "song_id": 57756,
+     "track": "Let'S Make Love And Listen Death From Above",
+     "artist": "Cansei De Ser Sexy",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 67 lượt của Cansei De Ser Sexy"
+      }
+     ]
+    },
+    {
+     "song_id": 104260,
+     "track": "Needle In The Hay",
+     "artist": "Elliott Smith",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 50 lượt của Elliott Smith"
+      }
+     ]
+    },
+    {
+     "song_id": 343740,
+     "track": "The Reasons",
+     "artist": "The Weakerthans",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 48 lượt của The Weakerthans"
+      }
+     ]
+    },
+    {
+     "song_id": 42877,
+     "track": "Pioneers",
+     "artist": "Bloc Party",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 48 lượt của Bloc Party"
+      }
+     ]
+    },
+    {
+     "song_id": 266437,
+     "track": "Mirror Mirror",
+     "artist": "Robots In Disguise",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 43 lượt của Robots In Disguise"
+      }
+     ]
+    },
+    {
+     "song_id": 57028,
+     "track": "Teenager",
+     "artist": "Camera Obscura",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 41 lượt của Camera Obscura"
+      }
+     ]
+    },
+    {
+     "song_id": 209237,
+     "track": "Combat Baby",
+     "artist": "Metric",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 41 lượt của Metric"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 34003,
+     "track": "Girl",
+     "artist": "Beck",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe Beck"
+      }
+     ]
+    },
+    {
+     "song_id": 257753,
+     "track": "Karma Police",
+     "artist": "Radiohead",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe Radiohead"
+      }
+     ]
+    },
+    {
+     "song_id": 150830,
+     "track": "Evil",
+     "artist": "Interpol",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe Interpol"
+      }
+     ]
+    },
+    {
+     "song_id": 340680,
+     "track": "Last Nite",
+     "artist": "The Strokes",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe The Strokes"
+      }
+     ]
+    },
+    {
+     "song_id": 344128,
+     "track": "Seven Nation Army",
+     "artist": "The White Stripes",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe The White Stripes"
+      }
+     ]
+    },
+    {
+     "song_id": 327288,
+     "track": "Somebody Told Me",
+     "artist": "The Killers",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe The Killers"
+      }
+     ]
+    },
+    {
+     "song_id": 249370,
+     "track": "Where Is My Mind?",
+     "artist": "Pixies",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe Pixies"
+      }
+     ]
+    },
+    {
+     "song_id": 317508,
+     "track": "Just Like Heaven",
+     "artist": "The Cure",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe The Cure"
+      }
+     ]
+    },
+    {
+     "song_id": 293124,
+     "track": "I Turn My Camera On",
+     "artist": "Spoon",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe Spoon"
+      }
+     ]
+    },
+    {
+     "song_id": 228370,
+     "track": "Pink Moon",
+     "artist": "Nick Drake",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Shins cũng hay nghe Nick Drake"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 372245,
+     "track": "Maps",
+     "artist": "Yeah Yeah Yeahs",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Yeah Yeah Yeahs"
+      }
+     ]
+    },
+    {
+     "song_id": 338431,
+     "track": "Girl On The Wing",
+     "artist": "The Shins",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 166 lượt của The Shins"
+      }
+     ]
+    },
+    {
+     "song_id": 34967,
+     "track": "Get Me Away From Here, I'M Dying",
+     "artist": "Belle And Sebastian",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 110 lượt của Belle And Sebastian"
+      }
+     ]
+    },
+    {
+     "song_id": 192495,
+     "track": "Trying Too Hard",
+     "artist": "Love Is All",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 96 lượt của Love Is All"
+      }
+     ]
+    },
+    {
+     "song_id": 57756,
+     "track": "Let'S Make Love And Listen Death From Above",
+     "artist": "Cansei De Ser Sexy",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 67 lượt của Cansei De Ser Sexy"
+      }
+     ]
+    },
+    {
+     "song_id": 104260,
+     "track": "Needle In The Hay",
+     "artist": "Elliott Smith",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 50 lượt của Elliott Smith"
+      }
+     ]
+    },
+    {
+     "song_id": 343740,
+     "track": "The Reasons",
+     "artist": "The Weakerthans",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 48 lượt của The Weakerthans"
+      }
+     ]
+    },
+    {
+     "song_id": 42877,
+     "track": "Pioneers",
+     "artist": "Bloc Party",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 48 lượt của Bloc Party"
+      }
+     ]
+    },
+    {
+     "song_id": 266437,
+     "track": "Mirror Mirror",
+     "artist": "Robots In Disguise",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 43 lượt của Robots In Disguise"
+      }
+     ]
+    },
+    {
+     "song_id": 57028,
+     "track": "Teenager",
+     "artist": "Camera Obscura",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 41 lượt của Camera Obscura"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 150830,
+     "track": "Evil",
+     "artist": "Interpol",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe Interpol"
+      }
+     ]
+    },
+    {
+     "song_id": 257753,
+     "track": "Karma Police",
+     "artist": "Radiohead",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe Radiohead"
+      }
+     ]
+    },
+    {
+     "song_id": 34003,
+     "track": "Girl",
+     "artist": "Beck",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe Beck"
+      }
+     ]
+    },
+    {
+     "song_id": 340680,
+     "track": "Last Nite",
+     "artist": "The Strokes",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe The Strokes"
+      }
+     ]
+    },
+    {
+     "song_id": 344128,
+     "track": "Seven Nation Army",
+     "artist": "The White Stripes",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe The White Stripes"
+      }
+     ]
+    },
+    {
+     "song_id": 249370,
+     "track": "Where Is My Mind?",
+     "artist": "Pixies",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe Pixies"
+      }
+     ]
+    },
+    {
+     "song_id": 81442,
+     "track": "Ziggy Stardust",
+     "artist": "David Bowie",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe David Bowie"
+      }
+     ]
+    },
+    {
+     "song_id": 290024,
+     "track": "Incinerate",
+     "artist": "Sonic Youth",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe Sonic Youth"
+      }
+     ]
+    },
+    {
+     "song_id": 327288,
+     "track": "Somebody Told Me",
+     "artist": "The Killers",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe The Killers"
+      }
+     ]
+    },
+    {
+     "song_id": 317508,
+     "track": "Just Like Heaven",
+     "artist": "The Cure",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yeah Yeah Yeahs cũng hay nghe The Cure"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "user_000325": {
+  "default_session_prefix": [
+   {
+    "song_id": 26483,
+    "track": "Cold",
+    "artist": "At The Gates"
+   },
+   {
+    "song_id": 26477,
+    "track": "Blinded By Fear",
+    "artist": "At The Gates"
+   },
+   {
+    "song_id": 26485,
+    "track": "Into The Dead Sky",
+    "artist": "At The Gates"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 173296,
+     "track": "Du Var Min Armé",
+     "artist": "Kent",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 187 lượt của Kent"
+      }
+     ]
+    },
+    {
+     "song_id": 240591,
+     "track": "Cemetery Gates",
+     "artist": "Pantera",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 175 lượt của Pantera"
+      }
+     ]
+    },
+    {
+     "song_id": 84451,
+     "track": "Suicide Machine",
+     "artist": "Death",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 135 lượt của Death"
+      }
+     ]
+    },
+    {
+     "song_id": 171366,
+     "track": "Rusted",
+     "artist": "Katatonia",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 130 lượt của Katatonia"
+      }
+     ]
+    },
+    {
+     "song_id": 106467,
+     "track": "Empty",
+     "artist": "Emperor",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 126 lượt của Emperor"
+      }
+     ]
+    },
+    {
+     "song_id": 226923,
+     "track": "Through Silver In Blood",
+     "artist": "Neurosis",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 95 lượt của Neurosis"
+      }
+     ]
+    },
+    {
+     "song_id": 58343,
+     "track": "Polarized",
+     "artist": "Carcass",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 78 lượt của Carcass"
+      }
+     ]
+    },
+    {
+     "song_id": 150554,
+     "track": "The Elder",
+     "artist": "Insomnium",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 74 lượt của Insomnium"
+      }
+     ]
+    },
+    {
+     "song_id": 91013,
+     "track": "Puritania",
+     "artist": "Dimmu Borgir",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 72 lượt của Dimmu Borgir"
+      }
+     ]
+    },
+    {
+     "song_id": 277945,
+     "track": "Ratamahatta",
+     "artist": "Sepultura",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 71 lượt của Sepultura"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 354318,
+     "track": "Sing",
+     "artist": "Travis",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Travis"
+      }
+     ]
+    },
+    {
+     "song_id": 169726,
+     "track": "Resistansen",
+     "artist": "Kaizers Orchestra",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Kaizers Orchestra"
+      }
+     ]
+    },
+    {
+     "song_id": 171105,
+     "track": "Melpomene",
+     "artist": "Kashmir",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Kashmir"
+      }
+     ]
+    },
+    {
+     "song_id": 146048,
+     "track": "Känn Ingen Sorg För Mig Göteborg",
+     "artist": "Håkan Hellström",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Håkan Hellström"
+      }
+     ]
+    },
+    {
+     "song_id": 314628,
+     "track": "Lovefool",
+     "artist": "The Cardigans",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe The Cardigans"
+      }
+     ]
+    },
+    {
+     "song_id": 218274,
+     "track": "You Have Killed Me",
+     "artist": "Morrissey",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Morrissey"
+      }
+     ]
+    },
+    {
+     "song_id": 84039,
+     "track": "Soul Meets Body",
+     "artist": "Death Cab For Cutie",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Death Cab For Cutie"
+      }
+     ]
+    },
+    {
+     "song_id": 316352,
+     "track": "Dreaming Of You",
+     "artist": "The Coral",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe The Coral"
+      }
+     ]
+    },
+    {
+     "song_id": 50634,
+     "track": "First Day Of My Life",
+     "artist": "Bright Eyes",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Bright Eyes"
+      }
+     ]
+    },
+    {
+     "song_id": 270579,
+     "track": "Eple",
+     "artist": "Röyksopp",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Röyksopp"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 26516,
+     "track": "The Swarm",
+     "artist": "At The Gates",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: At The Gates"
+      }
+     ]
+    },
+    {
+     "song_id": 173296,
+     "track": "Du Var Min Armé",
+     "artist": "Kent",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 187 lượt của Kent"
+      }
+     ]
+    },
+    {
+     "song_id": 240591,
+     "track": "Cemetery Gates",
+     "artist": "Pantera",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 175 lượt của Pantera"
+      }
+     ]
+    },
+    {
+     "song_id": 84451,
+     "track": "Suicide Machine",
+     "artist": "Death",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 135 lượt của Death"
+      }
+     ]
+    },
+    {
+     "song_id": 171366,
+     "track": "Rusted",
+     "artist": "Katatonia",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 130 lượt của Katatonia"
+      }
+     ]
+    },
+    {
+     "song_id": 106467,
+     "track": "Empty",
+     "artist": "Emperor",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 126 lượt của Emperor"
+      }
+     ]
+    },
+    {
+     "song_id": 226923,
+     "track": "Through Silver In Blood",
+     "artist": "Neurosis",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 95 lượt của Neurosis"
+      }
+     ]
+    },
+    {
+     "song_id": 58343,
+     "track": "Polarized",
+     "artist": "Carcass",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 78 lượt của Carcass"
+      }
+     ]
+    },
+    {
+     "song_id": 150554,
+     "track": "The Elder",
+     "artist": "Insomnium",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 74 lượt của Insomnium"
+      }
+     ]
+    },
+    {
+     "song_id": 91013,
+     "track": "Puritania",
+     "artist": "Dimmu Borgir",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 72 lượt của Dimmu Borgir"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 46669,
+     "track": "No Guts, No Glory",
+     "artist": "Bolt Thrower",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe At The Gates cũng hay nghe Bolt Thrower"
+      }
+     ]
+    },
+    {
+     "song_id": 85865,
+     "track": "Scars Of The Crucifix",
+     "artist": "Deicide",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe At The Gates cũng hay nghe Deicide"
+      }
+     ]
+    },
+    {
+     "song_id": 354318,
+     "track": "Sing",
+     "artist": "Travis",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Travis"
+      }
+     ]
+    },
+    {
+     "song_id": 169726,
+     "track": "Resistansen",
+     "artist": "Kaizers Orchestra",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Kaizers Orchestra"
+      }
+     ]
+    },
+    {
+     "song_id": 171105,
+     "track": "Melpomene",
+     "artist": "Kashmir",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Kashmir"
+      }
+     ]
+    },
+    {
+     "song_id": 146048,
+     "track": "Känn Ingen Sorg För Mig Göteborg",
+     "artist": "Håkan Hellström",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Håkan Hellström"
+      }
+     ]
+    },
+    {
+     "song_id": 314628,
+     "track": "Lovefool",
+     "artist": "The Cardigans",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe The Cardigans"
+      }
+     ]
+    },
+    {
+     "song_id": 218274,
+     "track": "You Have Killed Me",
+     "artist": "Morrissey",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Morrissey"
+      }
+     ]
+    },
+    {
+     "song_id": 84039,
+     "track": "Soul Meets Body",
+     "artist": "Death Cab For Cutie",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe Death Cab For Cutie"
+      }
+     ]
+    },
+    {
+     "song_id": 316352,
+     "track": "Dreaming Of You",
+     "artist": "The Coral",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Kent cũng hay nghe The Coral"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "user_000210": {
+  "default_session_prefix": [
+   {
+    "song_id": 98456,
+    "track": "St. Swithin'S Day",
+    "artist": "Dubstar"
+   },
+   {
+    "song_id": 98439,
+    "track": "Disgraceful",
+    "artist": "Dubstar"
+   },
+   {
+    "song_id": 245833,
+    "track": "West End Girls",
+    "artist": "Pet Shop Boys"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 372862,
+     "track": "Autumn Sweater",
+     "artist": "Yo La Tengo",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 38 lượt của Yo La Tengo"
+      }
+     ]
+    },
+    {
+     "song_id": 70027,
+     "track": "Your Heart On Your Sleeve",
+     "artist": "Colleen",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 37 lượt của Colleen"
+      }
+     ]
+    },
+    {
+     "song_id": 130823,
+     "track": "To",
+     "artist": "Goldmund",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 31 lượt của Goldmund"
+      }
+     ]
+    },
+    {
+     "song_id": 315904,
+     "track": "Since K Got Over Me",
+     "artist": "The Clientele",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 29 lượt của The Clientele"
+      }
+     ]
+    },
+    {
+     "song_id": 271669,
+     "track": "You'Re In A Bad Way",
+     "artist": "Saint Etienne",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 29 lượt của Saint Etienne"
+      }
+     ]
+    },
+    {
+     "song_id": 57095,
+     "track": "Paris",
+     "artist": "Camille",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 27 lượt của Camille"
+      }
+     ]
+    },
+    {
+     "song_id": 164120,
+     "track": "I Walk The Line",
+     "artist": "Johnny Cash",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 26 lượt của Johnny Cash"
+      }
+     ]
+    },
+    {
+     "song_id": 35014,
+     "track": "Piazza, New York Catcher",
+     "artist": "Belle And Sebastian",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 26 lượt của Belle And Sebastian"
+      }
+     ]
+    },
+    {
+     "song_id": 51478,
+     "track": "I Deserve It",
+     "artist": "Britta Phillips & Dean Wareham",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 26 lượt của Britta Phillips & Dean Wareham"
+      }
+     ]
+    },
+    {
+     "song_id": 39222,
+     "track": "As The Sun Kissed The Horizon",
+     "artist": "Biosphere",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 25 lượt của Biosphere"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 293124,
+     "track": "I Turn My Camera On",
+     "artist": "Spoon",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yo La Tengo cũng hay nghe Spoon"
+      }
+     ]
+    },
+    {
+     "song_id": 104181,
+     "track": "Between The Bars",
+     "artist": "Elliott Smith",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yo La Tengo cũng hay nghe Elliott Smith"
+      }
+     ]
+    },
+    {
+     "song_id": 356275,
+     "track": "Wolf Like Me",
+     "artist": "Tv On The Radio",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yo La Tengo cũng hay nghe Tv On The Radio"
+      }
+     ]
+    },
+    {
+     "song_id": 150830,
+     "track": "Evil",
+     "artist": "Interpol",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yo La Tengo cũng hay nghe Interpol"
+      }
+     ]
+    },
+    {
+     "song_id": 210075,
+     "track": "The Boat Room",
+     "artist": "Mice Parade",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Colleen cũng hay nghe Mice Parade"
+      }
+     ]
+    },
+    {
+     "song_id": 251091,
+     "track": "Warum",
+     "artist": "Pole",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Colleen cũng hay nghe Pole"
+      }
+     ]
+    },
+    {
+     "song_id": 29330,
+     "track": "Chad F. The Tick And Sax Mix",
+     "artist": "B. Fleischmann",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Colleen cũng hay nghe B. Fleischmann"
+      }
+     ]
+    },
+    {
+     "song_id": 368424,
+     "track": "Melancholia 1",
+     "artist": "William Basinski",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Colleen cũng hay nghe William Basinski"
+      }
+     ]
+    },
+    {
+     "song_id": 249881,
+     "track": "Eyen",
+     "artist": "Plaid",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Colleen cũng hay nghe Plaid"
+      }
+     ]
+    },
+    {
+     "song_id": 46595,
+     "track": "Magnasushi",
+     "artist": "Bola",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Colleen cũng hay nghe Bola"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 98457,
+     "track": "Stars",
+     "artist": "Dubstar",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Dubstar"
+      }
+     ]
+    },
+    {
+     "song_id": 245729,
+     "track": "Love Etc.",
+     "artist": "Pet Shop Boys",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Pet Shop Boys"
+      }
+     ]
+    },
+    {
+     "song_id": 372862,
+     "track": "Autumn Sweater",
+     "artist": "Yo La Tengo",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 38 lượt của Yo La Tengo"
+      }
+     ]
+    },
+    {
+     "song_id": 70027,
+     "track": "Your Heart On Your Sleeve",
+     "artist": "Colleen",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 37 lượt của Colleen"
+      }
+     ]
+    },
+    {
+     "song_id": 130823,
+     "track": "To",
+     "artist": "Goldmund",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 31 lượt của Goldmund"
+      }
+     ]
+    },
+    {
+     "song_id": 315904,
+     "track": "Since K Got Over Me",
+     "artist": "The Clientele",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 29 lượt của The Clientele"
+      }
+     ]
+    },
+    {
+     "song_id": 271669,
+     "track": "You'Re In A Bad Way",
+     "artist": "Saint Etienne",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 29 lượt của Saint Etienne"
+      }
+     ]
+    },
+    {
+     "song_id": 57095,
+     "track": "Paris",
+     "artist": "Camille",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 27 lượt của Camille"
+      }
+     ]
+    },
+    {
+     "song_id": 164120,
+     "track": "I Walk The Line",
+     "artist": "Johnny Cash",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 26 lượt của Johnny Cash"
+      }
+     ]
+    },
+    {
+     "song_id": 35014,
+     "track": "Piazza, New York Catcher",
+     "artist": "Belle And Sebastian",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 26 lượt của Belle And Sebastian"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 35118,
+     "track": "Feed The Tree",
+     "artist": "Belly",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Belly"
+      }
+     ]
+    },
+    {
+     "song_id": 133376,
+     "track": "Home",
+     "artist": "Great Northern",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Great Northern"
+      }
+     ]
+    },
+    {
+     "song_id": 34168,
+     "track": "Extramundane",
+     "artist": "Bedhead",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Bedhead"
+      }
+     ]
+    },
+    {
+     "song_id": 102515,
+     "track": "Connection",
+     "artist": "Elastica",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Elastica"
+      }
+     ]
+    },
+    {
+     "song_id": 150636,
+     "track": "This Is How It Feels",
+     "artist": "Inspiral Carpets",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Inspiral Carpets"
+      }
+     ]
+    },
+    {
+     "song_id": 60160,
+     "track": "Mulder And Scully",
+     "artist": "Catatonia",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Catatonia"
+      }
+     ]
+    },
+    {
+     "song_id": 67339,
+     "track": "Price Of Love",
+     "artist": "Client",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Client"
+      }
+     ]
+    },
+    {
+     "song_id": 286403,
+     "track": "Everything You'Ve Done Wrong",
+     "artist": "Sloan",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Sloan"
+      }
+     ]
+    },
+    {
+     "song_id": 355448,
+     "track": "Our Lives Change",
+     "artist": "Tryad",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe Tryad"
+      }
+     ]
+    },
+    {
+     "song_id": 324691,
+     "track": "Try Telling That To My Baby",
+     "artist": "The Heavy Blinkers",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Dubstar cũng hay nghe The Heavy Blinkers"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "user_000436": {
+  "default_session_prefix": [
+   {
+    "song_id": 73041,
+    "track": "Choral Ending",
+    "artist": "Craig Armstrong"
+   },
+   {
+    "song_id": 73046,
+    "track": "Finding Beauty",
+    "artist": "Craig Armstrong"
+   },
+   {
+    "song_id": 73055,
+    "track": "Hymn 2 (Feat. Photek)",
+    "artist": "Craig Armstrong"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 73083,
+     "track": "This Love (Feat. Elizabeth Fraser)",
+     "artist": "Craig Armstrong",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 460 lượt của Craig Armstrong"
+      }
+     ]
+    },
+    {
+     "song_id": 77506,
+     "track": "Cannonball (Radio Remix)",
+     "artist": "Damien Rice",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 312 lượt của Damien Rice"
+      }
+     ]
+    },
+    {
+     "song_id": 4536,
+     "track": "The Outsider",
+     "artist": "A Perfect Circle",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 261 lượt của A Perfect Circle"
+      }
+     ]
+    },
+    {
+     "song_id": 116563,
+     "track": "Extraordinary Machine",
+     "artist": "Fiona Apple",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 197 lượt của Fiona Apple"
+      }
+     ]
+    },
+    {
+     "song_id": 347126,
+     "track": "Any Other Name",
+     "artist": "Thomas Newman",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 164 lượt của Thomas Newman"
+      }
+     ]
+    },
+    {
+     "song_id": 173595,
+     "track": "Upland",
+     "artist": "Ketil Bjørnstad",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 155 lượt của Ketil Bjørnstad"
+      }
+     ]
+    },
+    {
+     "song_id": 109564,
+     "track": "The Healer",
+     "artist": "Erykah Badu",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 138 lượt của Erykah Badu"
+      }
+     ]
+    },
+    {
+     "song_id": 281980,
+     "track": "Hoppípolla",
+     "artist": "Sigur Rós",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 130 lượt của Sigur Rós"
+      }
+     ]
+    },
+    {
+     "song_id": 271117,
+     "track": "Every Word",
+     "artist": "Sade",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 127 lượt của Sade"
+      }
+     ]
+    },
+    {
+     "song_id": 294105,
+     "track": "So Far Away",
+     "artist": "Staind",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 126 lượt của Staind"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 175941,
+     "track": "Slip Into Something More Comfortable",
+     "artist": "Kinobe",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Kinobe"
+      }
+     ]
+    },
+    {
+     "song_id": 287235,
+     "track": "Underwater Love",
+     "artist": "Smoke City",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Smoke City"
+      }
+     ]
+    },
+    {
+     "song_id": 111283,
+     "track": "Missing",
+     "artist": "Everything But The Girl",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Everything But The Girl"
+      }
+     ]
+    },
+    {
+     "song_id": 8829,
+     "track": "Dub In Ya Mind (Beach Club Mix)",
+     "artist": "Afterlife",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Afterlife"
+      }
+     ]
+    },
+    {
+     "song_id": 134312,
+     "track": "At The River",
+     "artist": "Groove Armada",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Groove Armada"
+      }
+     ]
+    },
+    {
+     "song_id": 132015,
+     "track": "Diferente",
+     "artist": "Gotan Project",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Gotan Project"
+      }
+     ]
+    },
+    {
+     "song_id": 261474,
+     "track": "Image Of You",
+     "artist": "Red Snapper",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Red Snapper"
+      }
+     ]
+    },
+    {
+     "song_id": 237018,
+     "track": "Halcyon + On + On",
+     "artist": "Orbital",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Orbital"
+      }
+     ]
+    },
+    {
+     "song_id": 361243,
+     "track": "Blush Response",
+     "artist": "Vangelis",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Vangelis"
+      }
+     ]
+    },
+    {
+     "song_id": 371906,
+     "track": "La Noyée",
+     "artist": "Yann Tiersen",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Yann Tiersen"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 73083,
+     "track": "This Love (Feat. Elizabeth Fraser)",
+     "artist": "Craig Armstrong",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Craig Armstrong"
+      }
+     ]
+    },
+    {
+     "song_id": 73079,
+     "track": "Stay (Faraway, So Close!)",
+     "artist": "Craig Armstrong",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Craig Armstrong"
+      }
+     ]
+    },
+    {
+     "song_id": 77506,
+     "track": "Cannonball (Radio Remix)",
+     "artist": "Damien Rice",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 312 lượt của Damien Rice"
+      }
+     ]
+    },
+    {
+     "song_id": 4536,
+     "track": "The Outsider",
+     "artist": "A Perfect Circle",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 261 lượt của A Perfect Circle"
+      }
+     ]
+    },
+    {
+     "song_id": 116563,
+     "track": "Extraordinary Machine",
+     "artist": "Fiona Apple",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 197 lượt của Fiona Apple"
+      }
+     ]
+    },
+    {
+     "song_id": 347126,
+     "track": "Any Other Name",
+     "artist": "Thomas Newman",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 164 lượt của Thomas Newman"
+      }
+     ]
+    },
+    {
+     "song_id": 173595,
+     "track": "Upland",
+     "artist": "Ketil Bjørnstad",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 155 lượt của Ketil Bjørnstad"
+      }
+     ]
+    },
+    {
+     "song_id": 109564,
+     "track": "The Healer",
+     "artist": "Erykah Badu",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 138 lượt của Erykah Badu"
+      }
+     ]
+    },
+    {
+     "song_id": 281980,
+     "track": "Hoppípolla",
+     "artist": "Sigur Rós",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 130 lượt của Sigur Rós"
+      }
+     ]
+    },
+    {
+     "song_id": 271117,
+     "track": "Every Word",
+     "artist": "Sade",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 127 lượt của Sade"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 175941,
+     "track": "Slip Into Something More Comfortable",
+     "artist": "Kinobe",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Kinobe"
+      }
+     ]
+    },
+    {
+     "song_id": 287235,
+     "track": "Underwater Love",
+     "artist": "Smoke City",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Smoke City"
+      }
+     ]
+    },
+    {
+     "song_id": 111283,
+     "track": "Missing",
+     "artist": "Everything But The Girl",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Everything But The Girl"
+      }
+     ]
+    },
+    {
+     "song_id": 8829,
+     "track": "Dub In Ya Mind (Beach Club Mix)",
+     "artist": "Afterlife",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Afterlife"
+      }
+     ]
+    },
+    {
+     "song_id": 134312,
+     "track": "At The River",
+     "artist": "Groove Armada",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Groove Armada"
+      }
+     ]
+    },
+    {
+     "song_id": 132015,
+     "track": "Diferente",
+     "artist": "Gotan Project",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Gotan Project"
+      }
+     ]
+    },
+    {
+     "song_id": 261474,
+     "track": "Image Of You",
+     "artist": "Red Snapper",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Red Snapper"
+      }
+     ]
+    },
+    {
+     "song_id": 237018,
+     "track": "Halcyon + On + On",
+     "artist": "Orbital",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Orbital"
+      }
+     ]
+    },
+    {
+     "song_id": 361243,
+     "track": "Blush Response",
+     "artist": "Vangelis",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Vangelis"
+      }
+     ]
+    },
+    {
+     "song_id": 371906,
+     "track": "La Noyée",
+     "artist": "Yann Tiersen",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Craig Armstrong cũng hay nghe Yann Tiersen"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "user_000205": {
+  "default_session_prefix": [
+   {
+    "song_id": 76897,
+    "track": "Digital Love",
+    "artist": "Daft Punk"
+   },
+   {
+    "song_id": 73418,
+    "track": "Revolving Door",
+    "artist": "Crazy Town"
+   },
+   {
+    "song_id": 279291,
+    "track": "Hips Don'T Lie (Tour Fijación Oral)",
+    "artist": "Shakira"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 279308,
+     "track": "La Tortura (Feat. Alejandro Sanz)",
+     "artist": "Shakira",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 332 lượt của Shakira"
+      }
+     ]
+    },
+    {
+     "song_id": 287925,
+     "track": "Set The Fire To The Third Bar",
+     "artist": "Snow Patrol",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 239 lượt của Snow Patrol"
+      }
+     ]
+    },
+    {
+     "song_id": 65230,
+     "track": "Get Mine, Get Yours",
+     "artist": "Christina Aguilera",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 205 lượt của Christina Aguilera"
+      }
+     ]
+    },
+    {
+     "song_id": 312558,
+     "track": "Gone Going (Feat. Jack Johnson)",
+     "artist": "The Black Eyed Peas",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 155 lượt của The Black Eyed Peas"
+      }
+     ]
+    },
+    {
+     "song_id": 34731,
+     "track": "Me Pregunto",
+     "artist": "Belanova",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 149 lượt của Belanova"
+      }
+     ]
+    },
+    {
+     "song_id": 115440,
+     "track": "Fergalicious",
+     "artist": "Fergie",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 146 lượt của Fergie"
+      }
+     ]
+    },
+    {
+     "song_id": 327286,
+     "track": "Smile Like You Mean It",
+     "artist": "The Killers",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 146 lượt của The Killers"
+      }
+     ]
+    },
+    {
+     "song_id": 209826,
+     "track": "Kids (Soulwax Remix)",
+     "artist": "Mgmt",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 132 lượt của Mgmt"
+      }
+     ]
+    },
+    {
+     "song_id": 87355,
+     "track": "Strangelove",
+     "artist": "Depeche Mode",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 115 lượt của Depeche Mode"
+      }
+     ]
+    },
+    {
+     "song_id": 211720,
+     "track": "Relax, Take It Easy",
+     "artist": "Mika",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 105 lượt của Mika"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 13194,
+     "track": "No One",
+     "artist": "Alicia Keys",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Shakira cũng hay nghe Alicia Keys"
+      }
+     ]
+    },
+    {
+     "song_id": 22987,
+     "track": "Rebellion (Lies)",
+     "artist": "Arcade Fire",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Snow Patrol cũng hay nghe Arcade Fire"
+      }
+     ]
+    },
+    {
+     "song_id": 23531,
+     "track": "I Bet You Look Good On The Dancefloor",
+     "artist": "Arctic Monkeys",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Snow Patrol cũng hay nghe Arctic Monkeys"
+      }
+     ]
+    },
+    {
+     "song_id": 338442,
+     "track": "New Slang",
+     "artist": "The Shins",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Snow Patrol cũng hay nghe The Shins"
+      }
+     ]
+    },
+    {
+     "song_id": 317508,
+     "track": "Just Like Heaven",
+     "artist": "The Cure",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Snow Patrol cũng hay nghe The Cure"
+      }
+     ]
+    },
+    {
+     "song_id": 77551,
+     "track": "The Blower'S Daughter",
+     "artist": "Damien Rice",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Snow Patrol cũng hay nghe Damien Rice"
+      }
+     ]
+    },
+    {
+     "song_id": 50634,
+     "track": "First Day Of My Life",
+     "artist": "Bright Eyes",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Snow Patrol cũng hay nghe Bright Eyes"
+      }
+     ]
+    },
+    {
+     "song_id": 299600,
+     "track": "Push The Button",
+     "artist": "Sugababes",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Christina Aguilera cũng hay nghe Sugababes"
+      }
+     ]
+    },
+    {
+     "song_id": 238383,
+     "track": "Hey Ya!",
+     "artist": "Outkast",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Black Eyed Peas cũng hay nghe Outkast"
+      }
+     ]
+    },
+    {
+     "song_id": 225134,
+     "track": "Closer",
+     "artist": "Ne-Yo",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Fergie cũng hay nghe Ne-Yo"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 76860,
+     "track": "Aerodynamic",
+     "artist": "Daft Punk",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Daft Punk"
+      }
+     ]
+    },
+    {
+     "song_id": 73417,
+     "track": "Hurt You So Bad",
+     "artist": "Crazy Town",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Crazy Town"
+      }
+     ]
+    },
+    {
+     "song_id": 279308,
+     "track": "La Tortura (Feat. Alejandro Sanz)",
+     "artist": "Shakira",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Shakira"
+      }
+     ]
+    },
+    {
+     "song_id": 279272,
+     "track": "Día Especial (Feat. Gustavo Cerati)",
+     "artist": "Shakira",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Shakira"
+      }
+     ]
+    },
+    {
+     "song_id": 287925,
+     "track": "Set The Fire To The Third Bar",
+     "artist": "Snow Patrol",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 239 lượt của Snow Patrol"
+      }
+     ]
+    },
+    {
+     "song_id": 65230,
+     "track": "Get Mine, Get Yours",
+     "artist": "Christina Aguilera",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 205 lượt của Christina Aguilera"
+      }
+     ]
+    },
+    {
+     "song_id": 312558,
+     "track": "Gone Going (Feat. Jack Johnson)",
+     "artist": "The Black Eyed Peas",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 155 lượt của The Black Eyed Peas"
+      }
+     ]
+    },
+    {
+     "song_id": 34731,
+     "track": "Me Pregunto",
+     "artist": "Belanova",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 149 lượt của Belanova"
+      }
+     ]
+    },
+    {
+     "song_id": 115440,
+     "track": "Fergalicious",
+     "artist": "Fergie",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 146 lượt của Fergie"
+      }
+     ]
+    },
+    {
+     "song_id": 327286,
+     "track": "Smile Like You Mean It",
+     "artist": "The Killers",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 146 lượt của The Killers"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 130656,
+     "track": "Ooh La La",
+     "artist": "Goldfrapp",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Daft Punk cũng hay nghe Goldfrapp"
+      }
+     ]
+    },
+    {
+     "song_id": 335241,
+     "track": "Smack My Bitch Up",
+     "artist": "The Prodigy",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Daft Punk cũng hay nghe The Prodigy"
+      }
+     ]
+    },
+    {
+     "song_id": 251893,
+     "track": "Roads",
+     "artist": "Portishead",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Daft Punk cũng hay nghe Portishead"
+      }
+     ]
+    },
+    {
+     "song_id": 327804,
+     "track": "Heartbeats",
+     "artist": "The Knife",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Daft Punk cũng hay nghe The Knife"
+      }
+     ]
+    },
+    {
+     "song_id": 358810,
+     "track": "Born Slippy",
+     "artist": "Underworld",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Daft Punk cũng hay nghe Underworld"
+      }
+     ]
+    },
+    {
+     "song_id": 22987,
+     "track": "Rebellion (Lies)",
+     "artist": "Arcade Fire",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Daft Punk cũng hay nghe Arcade Fire"
+      }
+     ]
+    },
+    {
+     "song_id": 49972,
+     "track": "The Diary Of Jane",
+     "artist": "Breaking Benjamin",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Crazy Town cũng hay nghe Breaking Benjamin"
+      }
+     ]
+    },
+    {
+     "song_id": 294063,
+     "track": "It'S Been Awhile",
+     "artist": "Staind",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Crazy Town cũng hay nghe Staind"
+      }
+     ]
+    },
+    {
+     "song_id": 254885,
+     "track": "She Hates Me",
+     "artist": "Puddle Of Mudd",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Crazy Town cũng hay nghe Puddle Of Mudd"
+      }
+     ]
+    },
+    {
+     "song_id": 119129,
+     "track": "Where'D You Go",
+     "artist": "Fort Minor",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Crazy Town cũng hay nghe Fort Minor"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "user_000273": {
+  "default_session_prefix": [
+   {
+    "song_id": 261292,
+    "track": "Tear",
+    "artist": "Red Hot Chili Peppers"
+   },
+   {
+    "song_id": 127851,
+    "track": "Shakey Dog",
+    "artist": "Ghostface Killah"
+   },
+   {
+    "song_id": 254777,
+    "track": "Reggie Jax",
+    "artist": "Public Enemy"
+   }
+  ],
+  "A": {
+   "accurate": [
+    {
+     "song_id": 311769,
+     "track": "While My Guitar Gently Weeps",
+     "artist": "The Beatles",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 932 lượt của The Beatles"
+      }
+     ]
+    },
+    {
+     "song_id": 373007,
+     "track": "Pass The Hatchet, I Think I'M Goodkind",
+     "artist": "Yo La Tengo",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 826 lượt của Yo La Tengo"
+      }
+     ]
+    },
+    {
+     "song_id": 249268,
+     "track": "Cecilia Ann",
+     "artist": "Pixies",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 650 lượt của Pixies"
+      }
+     ]
+    },
+    {
+     "song_id": 104307,
+     "track": "Somebody That I Used To Know",
+     "artist": "Elliott Smith",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 621 lượt của Elliott Smith"
+      }
+     ]
+    },
+    {
+     "song_id": 4756,
+     "track": "Check The Rhime",
+     "artist": "A Tribe Called Quest",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 577 lượt của A Tribe Called Quest"
+      }
+     ]
+    },
+    {
+     "song_id": 368072,
+     "track": "Impossible Germany",
+     "artist": "Wilco",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 526 lượt của Wilco"
+      }
+     ]
+    },
+    {
+     "song_id": 244077,
+     "track": "Here",
+     "artist": "Pavement",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 383 lượt của Pavement"
+      }
+     ]
+    },
+    {
+     "song_id": 209253,
+     "track": "Grow Up And Blow Away",
+     "artist": "Metric",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 352 lượt của Metric"
+      }
+     ]
+    },
+    {
+     "song_id": 22980,
+     "track": "Ocean Of Noise",
+     "artist": "Arcade Fire",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 327 lượt của Arcade Fire"
+      }
+     ]
+    },
+    {
+     "song_id": 36933,
+     "track": "Landslide Baby",
+     "artist": "Beulah",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 319 lượt của Beulah"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 81442,
+     "track": "Ziggy Stardust",
+     "artist": "David Bowie",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Beatles cũng hay nghe David Bowie"
+      }
+     ]
+    },
+    {
+     "song_id": 327288,
+     "track": "Somebody Told Me",
+     "artist": "The Killers",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Beatles cũng hay nghe The Killers"
+      }
+     ]
+    },
+    {
+     "song_id": 315727,
+     "track": "London Calling",
+     "artist": "The Clash",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe The Beatles cũng hay nghe The Clash"
+      }
+     ]
+    },
+    {
+     "song_id": 17480,
+     "track": "Fake Palindromes",
+     "artist": "Andrew Bird",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Yo La Tengo cũng hay nghe Andrew Bird"
+      }
+     ]
+    },
+    {
+     "song_id": 10197,
+     "track": "All I Need",
+     "artist": "Air",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Pixies cũng hay nghe Air"
+      }
+     ]
+    },
+    {
+     "song_id": 151567,
+     "track": "Such Great Heights",
+     "artist": "Iron & Wine",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Elliott Smith cũng hay nghe Iron & Wine"
+      }
+     ]
+    },
+    {
+     "song_id": 255800,
+     "track": "Microphone Mathematics",
+     "artist": "Quasimoto",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe A Tribe Called Quest cũng hay nghe Quasimoto"
+      }
+     ]
+    },
+    {
+     "song_id": 152754,
+     "track": "Nothing Like This",
+     "artist": "J Dilla",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe A Tribe Called Quest cũng hay nghe J Dilla"
+      }
+     ]
+    },
+    {
+     "song_id": 97030,
+     "track": "Blue Flowers",
+     "artist": "Dr. Octagon",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe A Tribe Called Quest cũng hay nghe Dr. Octagon"
+      }
+     ]
+    },
+    {
+     "song_id": 114905,
+     "track": "Mushaboom",
+     "artist": "Feist",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Metric cũng hay nghe Feist"
+      }
+     ]
+    }
+   ]
+  },
+  "B": {
+   "accurate": [
+    {
+     "song_id": 261124,
+     "track": "Around The World",
+     "artist": "Red Hot Chili Peppers",
+     "rank": 1,
+     "score": 0.95,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Red Hot Chili Peppers"
+      }
+     ]
+    },
+    {
+     "song_id": 127836,
+     "track": "One",
+     "artist": "Ghostface Killah",
+     "rank": 2,
+     "score": 0.9,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Ghostface Killah"
+      }
+     ]
+    },
+    {
+     "song_id": 254725,
+     "track": "Bring The Noise",
+     "artist": "Public Enemy",
+     "rank": 3,
+     "score": 0.85,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: Public Enemy"
+      }
+     ]
+    },
+    {
+     "song_id": 311769,
+     "track": "While My Guitar Gently Weeps",
+     "artist": "The Beatles",
+     "rank": 4,
+     "score": 0.8,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 932 lượt của The Beatles"
+      }
+     ]
+    },
+    {
+     "song_id": 373007,
+     "track": "Pass The Hatchet, I Think I'M Goodkind",
+     "artist": "Yo La Tengo",
+     "rank": 5,
+     "score": 0.75,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 826 lượt của Yo La Tengo"
+      }
+     ]
+    },
+    {
+     "song_id": 249268,
+     "track": "Cecilia Ann",
+     "artist": "Pixies",
+     "rank": 6,
+     "score": 0.7,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 650 lượt của Pixies"
+      }
+     ]
+    },
+    {
+     "song_id": 104307,
+     "track": "Somebody That I Used To Know",
+     "artist": "Elliott Smith",
+     "rank": 7,
+     "score": 0.65,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 621 lượt của Elliott Smith"
+      }
+     ]
+    },
+    {
+     "song_id": 4756,
+     "track": "Check The Rhime",
+     "artist": "A Tribe Called Quest",
+     "rank": 8,
+     "score": 0.6,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 577 lượt của A Tribe Called Quest"
+      }
+     ]
+    },
+    {
+     "song_id": 368072,
+     "track": "Impossible Germany",
+     "artist": "Wilco",
+     "rank": 9,
+     "score": 0.55,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 526 lượt của Wilco"
+      }
+     ]
+    },
+    {
+     "song_id": 244077,
+     "track": "Here",
+     "artist": "Pavement",
+     "rank": 10,
+     "score": 0.5,
+     "known_artist": true,
+     "reasons": [
+      {
+       "type": "artist",
+       "text": "Bạn đã nghe 383 lượt của Pavement"
+      }
+     ]
+    }
+   ],
+   "explore": [
+    {
+     "song_id": 327288,
+     "track": "Somebody Told Me",
+     "artist": "The Killers",
+     "rank": 1,
+     "score": 0.85,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe The Killers"
+      }
+     ]
+    },
+    {
+     "song_id": 118691,
+     "track": "Everlong",
+     "artist": "Foo Fighters",
+     "rank": 2,
+     "score": 0.8,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Foo Fighters"
+      }
+     ]
+    },
+    {
+     "song_id": 256254,
+     "track": "Bohemian Rhapsody",
+     "artist": "Queen",
+     "rank": 3,
+     "score": 0.75,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Queen"
+      }
+     ]
+    },
+    {
+     "song_id": 133486,
+     "track": "Boulevard Of Broken Dreams",
+     "artist": "Green Day",
+     "rank": 4,
+     "score": 0.7,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Green Day"
+      }
+     ]
+    },
+    {
+     "song_id": 249673,
+     "track": "Every You Every Me",
+     "artist": "Placebo",
+     "rank": 5,
+     "score": 0.65,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Placebo"
+      }
+     ]
+    },
+    {
+     "song_id": 215337,
+     "track": "Porcelain",
+     "artist": "Moby",
+     "rank": 6,
+     "score": 0.6,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Moby"
+      }
+     ]
+    },
+    {
+     "song_id": 244396,
+     "track": "Black",
+     "artist": "Pearl Jam",
+     "rank": 7,
+     "score": 0.55,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Pearl Jam"
+      }
+     ]
+    },
+    {
+     "song_id": 149334,
+     "track": "Anna Molly",
+     "artist": "Incubus",
+     "rank": 8,
+     "score": 0.5,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Incubus"
+      }
+     ]
+    },
+    {
+     "song_id": 169601,
+     "track": "I Predict A Riot",
+     "artist": "Kaiser Chiefs",
+     "rank": 9,
+     "score": 0.45,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Kaiser Chiefs"
+      }
+     ]
+    },
+    {
+     "song_id": 203773,
+     "track": "Teardrop",
+     "artist": "Massive Attack",
+     "rank": 10,
+     "score": 0.4,
+     "known_artist": false,
+     "reasons": [
+      {
+       "type": "session",
+       "text": "Người nghe Red Hot Chili Peppers cũng hay nghe Massive Attack"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

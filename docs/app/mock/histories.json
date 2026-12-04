@@ -1,0 +1,2818 @@
+{
+ "user_000315": [
+  {
+   "song_id": 315809,
+   "track": "Train In Vain",
+   "artist": "The Clash",
+   "played_at": "2008-12-05T05:30:59",
+   "session_id": 173
+  },
+  {
+   "song_id": 40703,
+   "track": "Set Us Free",
+   "artist": "Black Mountain",
+   "played_at": "2008-12-05T05:24:14",
+   "session_id": 173
+  },
+  {
+   "song_id": 104322,
+   "track": "The Biggest Lie",
+   "artist": "Elliott Smith",
+   "played_at": "2008-12-05T05:21:34",
+   "session_id": 173
+  },
+  {
+   "song_id": 248946,
+   "track": "Leslie",
+   "artist": "Pink Mountaintops",
+   "played_at": "2008-12-05T05:17:13",
+   "session_id": 173
+  },
+  {
+   "song_id": 185725,
+   "track": "Tower Of Song",
+   "artist": "Leonard Cohen",
+   "played_at": "2008-12-05T05:11:35",
+   "session_id": 173
+  },
+  {
+   "song_id": 244077,
+   "track": "Here",
+   "artist": "Pavement",
+   "played_at": "2008-12-05T05:07:39",
+   "session_id": 173
+  },
+  {
+   "song_id": 343603,
+   "track": "Motorcycles",
+   "artist": "The Warlocks",
+   "played_at": "2008-12-05T04:58:47",
+   "session_id": 173
+  },
+  {
+   "song_id": 100652,
+   "track": "The Cutter",
+   "artist": "Echo & The Bunnymen",
+   "played_at": "2008-12-05T04:47:54",
+   "session_id": 173
+  },
+  {
+   "song_id": 351356,
+   "track": "Train Song",
+   "artist": "Tom Waits",
+   "played_at": "2008-12-05T04:44:34",
+   "session_id": 173
+  },
+  {
+   "song_id": 248952,
+   "track": "Slaves",
+   "artist": "Pink Mountaintops",
+   "played_at": "2008-12-05T04:35:34",
+   "session_id": 173
+  },
+  {
+   "song_id": 40710,
+   "track": "Wucan",
+   "artist": "Black Mountain",
+   "played_at": "2008-12-04T04:55:49",
+   "session_id": 172
+  },
+  {
+   "song_id": 344154,
+   "track": "This Protector",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-04T04:49:16",
+   "session_id": 172
+  },
+  {
+   "song_id": 344114,
+   "track": "Offend In Every Way",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-04T04:46:10",
+   "session_id": 172
+  },
+  {
+   "song_id": 344150,
+   "track": "The Same Boy You'Ve Always Known",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-04T04:43:00",
+   "session_id": 172
+  },
+  {
+   "song_id": 344059,
+   "track": "Hotel Yorba",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-04T04:40:50",
+   "session_id": 172
+  },
+  {
+   "song_id": 344044,
+   "track": "Dead Leaves And The Dirty Ground",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-04T04:37:46",
+   "session_id": 172
+  },
+  {
+   "song_id": 313724,
+   "track": "(David Bowie I Love You) Since I Was Six",
+   "artist": "The Brian Jonestown Massacre",
+   "played_at": "2008-12-04T04:34:22",
+   "session_id": 172
+  },
+  {
+   "song_id": 330812,
+   "track": "The Glow",
+   "artist": "The Microphones",
+   "played_at": "2008-12-04T04:23:16",
+   "session_id": 172
+  },
+  {
+   "song_id": 33585,
+   "track": "Bury The Hammer",
+   "artist": "Beat Happening",
+   "played_at": "2008-12-04T04:17:14",
+   "session_id": 172
+  },
+  {
+   "song_id": 248946,
+   "track": "Leslie",
+   "artist": "Pink Mountaintops",
+   "played_at": "2008-12-04T04:12:52",
+   "session_id": 172
+  },
+  {
+   "song_id": 344154,
+   "track": "This Protector",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-03T04:52:57",
+   "session_id": 171
+  },
+  {
+   "song_id": 344114,
+   "track": "Offend In Every Way",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-03T04:49:51",
+   "session_id": 171
+  },
+  {
+   "song_id": 344150,
+   "track": "The Same Boy You'Ve Always Known",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-03T04:46:41",
+   "session_id": 171
+  },
+  {
+   "song_id": 344059,
+   "track": "Hotel Yorba",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-03T04:44:31",
+   "session_id": 171
+  },
+  {
+   "song_id": 344044,
+   "track": "Dead Leaves And The Dirty Ground",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-03T04:41:27",
+   "session_id": 171
+  },
+  {
+   "song_id": 313724,
+   "track": "(David Bowie I Love You) Since I Was Six",
+   "artist": "The Brian Jonestown Massacre",
+   "played_at": "2008-12-03T04:38:03",
+   "session_id": 171
+  },
+  {
+   "song_id": 330812,
+   "track": "The Glow",
+   "artist": "The Microphones",
+   "played_at": "2008-12-03T04:26:57",
+   "session_id": 171
+  },
+  {
+   "song_id": 33585,
+   "track": "Bury The Hammer",
+   "artist": "Beat Happening",
+   "played_at": "2008-12-03T04:20:55",
+   "session_id": 171
+  },
+  {
+   "song_id": 248946,
+   "track": "Leslie",
+   "artist": "Pink Mountaintops",
+   "played_at": "2008-12-03T04:13:48",
+   "session_id": 171
+  },
+  {
+   "song_id": 344106,
+   "track": "Little Room",
+   "artist": "The White Stripes",
+   "played_at": "2008-12-03T04:09:15",
+   "session_id": 171
+  },
+  {
+   "song_id": 40703,
+   "track": "Set Us Free",
+   "artist": "Black Mountain",
+   "played_at": "2008-12-02T04:26:57",
+   "session_id": 170
+  },
+  {
+   "song_id": 185725,
+   "track": "Tower Of Song",
+   "artist": "Leonard Cohen",
+   "played_at": "2008-12-02T04:14:20",
+   "session_id": 170
+  },
+  {
+   "song_id": 328817,
+   "track": "Music When The Lights Go Out",
+   "artist": "The Libertines",
+   "played_at": "2008-12-02T04:11:18",
+   "session_id": 170
+  },
+  {
+   "song_id": 351119,
+   "track": "Come On Up To The House",
+   "artist": "Tom Waits",
+   "played_at": "2008-12-02T04:06:41",
+   "session_id": 170
+  },
+  {
+   "song_id": 100652,
+   "track": "The Cutter",
+   "artist": "Echo & The Bunnymen",
+   "played_at": "2008-12-02T04:02:47",
+   "session_id": 170
+  },
+  {
+   "song_id": 248946,
+   "track": "Leslie",
+   "artist": "Pink Mountaintops",
+   "played_at": "2008-12-02T03:58:25",
+   "session_id": 170
+  },
+  {
+   "song_id": 351356,
+   "track": "Train Song",
+   "artist": "Tom Waits",
+   "played_at": "2008-12-02T03:55:05",
+   "session_id": 170
+  },
+  {
+   "song_id": 40702,
+   "track": "Queens Will Play",
+   "artist": "Black Mountain",
+   "played_at": "2008-12-02T03:47:02",
+   "session_id": 170
+  },
+  {
+   "song_id": 248955,
+   "track": "Tourist In Your Town",
+   "artist": "Pink Mountaintops",
+   "played_at": "2008-12-02T03:42:35",
+   "session_id": 170
+  },
+  {
+   "song_id": 33585,
+   "track": "Bury The Hammer",
+   "artist": "Beat Happening",
+   "played_at": "2008-12-02T03:36:28",
+   "session_id": 170
+  },
+  {
+   "song_id": 70880,
+   "track": "Krazy Kings",
+   "artist": "Company Flow",
+   "played_at": "2008-12-01T19:28:28",
+   "session_id": 169
+  },
+  {
+   "song_id": 70879,
+   "track": "Info Kill Ii",
+   "artist": "Company Flow",
+   "played_at": "2008-12-01T19:24:39",
+   "session_id": 169
+  },
+  {
+   "song_id": 70876,
+   "track": "Funcrush Scratch",
+   "artist": "Company Flow",
+   "played_at": "2008-12-01T19:19:38",
+   "session_id": 169
+  },
+  {
+   "song_id": 70873,
+   "track": "Definitive",
+   "artist": "Company Flow",
+   "played_at": "2008-12-01T19:13:51",
+   "session_id": 169
+  },
+  {
+   "song_id": 70869,
+   "track": "Blind",
+   "artist": "Company Flow",
+   "played_at": "2008-12-01T19:04:15",
+   "session_id": 169
+  },
+  {
+   "song_id": 351058,
+   "track": "16 Shells From A Thirty-Ought-Six",
+   "artist": "Tom Waits",
+   "played_at": "2008-12-01T18:53:38",
+   "session_id": 169
+  },
+  {
+   "song_id": 164655,
+   "track": "You Can'T Put Your Arms Around A Memory",
+   "artist": "Johnny Thunders",
+   "played_at": "2008-12-01T18:50:01",
+   "session_id": 169
+  },
+  {
+   "song_id": 136127,
+   "track": "4Th Chamber",
+   "artist": "Gza/Genius",
+   "played_at": "2008-12-01T18:44:35",
+   "session_id": 169
+  },
+  {
+   "song_id": 130397,
+   "track": "Undestructable",
+   "artist": "Gogol Bordello",
+   "played_at": "2008-12-01T18:39:48",
+   "session_id": 169
+  },
+  {
+   "song_id": 358525,
+   "track": "Lord Took My Hand (50'S Version)",
+   "artist": "Uncle Scratch'S Gospel Revival",
+   "played_at": "2008-12-01T18:34:27",
+   "session_id": 169
+  }
+ ],
+ "user_000417": [
+  {
+   "song_id": 337249,
+   "track": "Slipping Away",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:53:18",
+   "session_id": 243
+  },
+  {
+   "song_id": 337018,
+   "track": "Dead Flowers",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:48:47",
+   "session_id": 243
+  },
+  {
+   "song_id": 337134,
+   "track": "Let It Bleed",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:44:24",
+   "session_id": 243
+  },
+  {
+   "song_id": 337323,
+   "track": "Wild Horses",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:39:51",
+   "session_id": 243
+  },
+  {
+   "song_id": 337098,
+   "track": "I'M Free",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:35:38",
+   "session_id": 243
+  },
+  {
+   "song_id": 337288,
+   "track": "The Spider And The Fly",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:32:16",
+   "session_id": 243
+  },
+  {
+   "song_id": 337241,
+   "track": "Shine A Light",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:28:04",
+   "session_id": 243
+  },
+  {
+   "song_id": 337189,
+   "track": "Not Fade Away",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:24:22",
+   "session_id": 243
+  },
+  {
+   "song_id": 337141,
+   "track": "Like A Rolling Stone",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:19:50",
+   "session_id": 243
+  },
+  {
+   "song_id": 337261,
+   "track": "Street Fighting Man",
+   "artist": "The Rolling Stones",
+   "played_at": "2007-04-08T18:15:19",
+   "session_id": 243
+  },
+  {
+   "song_id": 248623,
+   "track": "Empty Spaces",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T14:16:39",
+   "session_id": 228
+  },
+  {
+   "song_id": 248635,
+   "track": "Goodbye Blue Sky",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T14:14:18",
+   "session_id": 228
+  },
+  {
+   "song_id": 248692,
+   "track": "Mother",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T14:09:56",
+   "session_id": 228
+  },
+  {
+   "song_id": 248566,
+   "track": "Another Brick In The Wall, Part 2",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T14:05:15",
+   "session_id": 228
+  },
+  {
+   "song_id": 248809,
+   "track": "The Happiest Days Of Our Lives",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T14:02:24",
+   "session_id": 228
+  },
+  {
+   "song_id": 248565,
+   "track": "Another Brick In The Wall, Part 1",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T13:59:54",
+   "session_id": 228
+  },
+  {
+   "song_id": 248821,
+   "track": "The Thin Ice",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T13:57:04",
+   "session_id": 228
+  },
+  {
+   "song_id": 248653,
+   "track": "In The Flesh?",
+   "artist": "Pink Floyd",
+   "played_at": "2007-02-02T13:53:43",
+   "session_id": 228
+  },
+  {
+   "song_id": 160132,
+   "track": "Voodoo Child (Slight Return)",
+   "artist": "Jimi Hendrix",
+   "played_at": "2007-02-02T13:51:12",
+   "session_id": 228
+  },
+  {
+   "song_id": 368605,
+   "track": "Highwayman",
+   "artist": "Willie Nelson",
+   "played_at": "2007-02-02T13:46:10",
+   "session_id": 228
+  },
+  {
+   "song_id": 248586,
+   "track": "Brain Damage",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:43:46",
+   "session_id": 225
+  },
+  {
+   "song_id": 248573,
+   "track": "Any Colour You Like",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:40:13",
+   "session_id": 225
+  },
+  {
+   "song_id": 248829,
+   "track": "Us And Them",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:32:54",
+   "session_id": 225
+  },
+  {
+   "song_id": 248529,
+   "track": "05 - Money",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:26:27",
+   "session_id": 225
+  },
+  {
+   "song_id": 248805,
+   "track": "The Great Gig In The Sky",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:21:48",
+   "session_id": 225
+  },
+  {
+   "song_id": 248523,
+   "track": "03 - Time",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:14:47",
+   "session_id": 225
+  },
+  {
+   "song_id": 248697,
+   "track": "On The Run",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:11:05",
+   "session_id": 225
+  },
+  {
+   "song_id": 248779,
+   "track": "Speak To Me / Breathe",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T20:07:23",
+   "session_id": 225
+  },
+  {
+   "song_id": 248739,
+   "track": "Run Like Hell",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T19:58:49",
+   "session_id": 225
+  },
+  {
+   "song_id": 248850,
+   "track": "Wish You Were Here",
+   "artist": "Pink Floyd",
+   "played_at": "2006-12-05T19:48:51",
+   "session_id": 225
+  },
+  {
+   "song_id": 307421,
+   "track": "My Biznitch Is The Shiznit",
+   "artist": "Tenacious D",
+   "played_at": "2006-12-05T16:03:34",
+   "session_id": 224
+  },
+  {
+   "song_id": 307412,
+   "track": "Kyle Quit The Band",
+   "artist": "Tenacious D",
+   "played_at": "2006-12-05T16:00:44",
+   "session_id": 224
+  },
+  {
+   "song_id": 307400,
+   "track": "I'M The Only Gay Eskimo",
+   "artist": "Tenacious D",
+   "played_at": "2006-12-05T15:57:49",
+   "session_id": 224
+  },
+  {
+   "song_id": 307441,
+   "track": "The Metal",
+   "artist": "Tenacious D",
+   "played_at": "2006-12-05T15:55:00",
+   "session_id": 224
+  },
+  {
+   "song_id": 307374,
+   "track": "Beelzeboss (The Final Showdown)",
+   "artist": "Tenacious D",
+   "played_at": "2006-12-05T15:49:55",
+   "session_id": 224
+  },
+  {
+   "song_id": 85016,
+   "track": "Hey Joe",
+   "artist": "Deep Purple",
+   "played_at": "2006-12-05T15:33:35",
+   "session_id": 224
+  },
+  {
+   "song_id": 85019,
+   "track": "Highway Star",
+   "artist": "Deep Purple",
+   "played_at": "2006-12-05T15:20:06",
+   "session_id": 224
+  },
+  {
+   "song_id": 6257,
+   "track": "Big Balls",
+   "artist": "Ac/Dc",
+   "played_at": "2006-12-05T15:15:47",
+   "session_id": 224
+  },
+  {
+   "song_id": 6246,
+   "track": "Back In Black",
+   "artist": "Ac/Dc",
+   "played_at": "2006-12-05T15:12:19",
+   "session_id": 224
+  },
+  {
+   "song_id": 6477,
+   "track": "Whole Lotta Rosie",
+   "artist": "Ac/Dc",
+   "played_at": "2006-12-05T15:06:39",
+   "session_id": 224
+  },
+  {
+   "song_id": 81442,
+   "track": "Ziggy Stardust",
+   "artist": "David Bowie",
+   "played_at": "2006-12-04T20:22:15",
+   "session_id": 223
+  },
+  {
+   "song_id": 81338,
+   "track": "Starman",
+   "artist": "David Bowie",
+   "played_at": "2006-12-04T20:18:24",
+   "session_id": 223
+  },
+  {
+   "song_id": 81083,
+   "track": "Changes",
+   "artist": "David Bowie",
+   "played_at": "2006-12-04T20:14:42",
+   "session_id": 223
+  },
+  {
+   "song_id": 81333,
+   "track": "Space Oddity",
+   "artist": "David Bowie",
+   "played_at": "2006-12-04T20:09:43",
+   "session_id": 223
+  },
+  {
+   "song_id": 81707,
+   "track": "Smile",
+   "artist": "David Gilmour",
+   "played_at": "2006-12-04T20:05:45",
+   "session_id": 223
+  },
+  {
+   "song_id": 81699,
+   "track": "On An Island",
+   "artist": "David Gilmour",
+   "played_at": "2006-12-04T19:59:00",
+   "session_id": 223
+  },
+  {
+   "song_id": 64759,
+   "track": "The Road To Hell",
+   "artist": "Chris Rea",
+   "played_at": "2006-12-04T19:52:13",
+   "session_id": 223
+  },
+  {
+   "song_id": 52407,
+   "track": "Devils And Dust",
+   "artist": "Bruce Springsteen",
+   "played_at": "2006-12-04T19:47:52",
+   "session_id": 223
+  },
+  {
+   "song_id": 48482,
+   "track": "More Than A Feeling",
+   "artist": "Boston",
+   "played_at": "2006-12-04T19:43:12",
+   "session_id": 223
+  },
+  {
+   "song_id": 306519,
+   "track": "Cat Scratch Fever",
+   "artist": "Ted Nugent",
+   "played_at": "2006-12-04T19:35:48",
+   "session_id": 223
+  }
+ ],
+ "user_000050": [
+  {
+   "song_id": 372273,
+   "track": "Soft Shock (Acoustic)",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:55:12",
+   "session_id": 432
+  },
+  {
+   "song_id": 372241,
+   "track": "Little Shadow",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:51:15",
+   "session_id": 432
+  },
+  {
+   "song_id": 372234,
+   "track": "Hysteric",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:47:22",
+   "session_id": 432
+  },
+  {
+   "song_id": 372218,
+   "track": "Dragon Queen",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:43:20",
+   "session_id": 432
+  },
+  {
+   "song_id": 372264,
+   "track": "Runaway",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:38:07",
+   "session_id": 432
+  },
+  {
+   "song_id": 372267,
+   "track": "Shame And Fortune",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:34:35",
+   "session_id": 432
+  },
+  {
+   "song_id": 372220,
+   "track": "Dull Life",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:30:27",
+   "session_id": 432
+  },
+  {
+   "song_id": 372270,
+   "track": "Skeletons",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:25:25",
+   "session_id": 432
+  },
+  {
+   "song_id": 372272,
+   "track": "Soft Shock",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:21:32",
+   "session_id": 432
+  },
+  {
+   "song_id": 372229,
+   "track": "Heads Will Roll",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-08T05:17:47",
+   "session_id": 432
+  },
+  {
+   "song_id": 372220,
+   "track": "Dull Life",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:54:30",
+   "session_id": 431
+  },
+  {
+   "song_id": 372267,
+   "track": "Shame And Fortune",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:50:59",
+   "session_id": 431
+  },
+  {
+   "song_id": 372264,
+   "track": "Runaway",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:45:45",
+   "session_id": 431
+  },
+  {
+   "song_id": 372218,
+   "track": "Dragon Queen",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:41:43",
+   "session_id": 431
+  },
+  {
+   "song_id": 372234,
+   "track": "Hysteric",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:37:51",
+   "session_id": 431
+  },
+  {
+   "song_id": 372241,
+   "track": "Little Shadow",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:33:54",
+   "session_id": 431
+  },
+  {
+   "song_id": 372273,
+   "track": "Soft Shock (Acoustic)",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:30:29",
+   "session_id": 431
+  },
+  {
+   "song_id": 372271,
+   "track": "Skeletons (Acoustic)",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:26:58",
+   "session_id": 431
+  },
+  {
+   "song_id": 372235,
+   "track": "Hysteric (Acoustic)",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:23:07",
+   "session_id": 431
+  },
+  {
+   "song_id": 372242,
+   "track": "Little Shadow (Acoustic)",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-04-07T05:20:12",
+   "session_id": 431
+  },
+  {
+   "song_id": 325597,
+   "track": "She Is The New Thing",
+   "artist": "The Horrors",
+   "played_at": "2009-03-27T07:44:36",
+   "session_id": 423
+  },
+  {
+   "song_id": 24547,
+   "track": "Modern Art",
+   "artist": "Art Brut",
+   "played_at": "2009-03-27T07:41:14",
+   "session_id": 423
+  },
+  {
+   "song_id": 531,
+   "track": "Russia My Homeland",
+   "artist": "...And You Will Know Us By The Trail Of Dead",
+   "played_at": "2009-03-27T07:38:50",
+   "session_id": 423
+  },
+  {
+   "song_id": 192496,
+   "track": "Turn The Radio Off",
+   "artist": "Love Is All",
+   "played_at": "2009-03-27T07:37:24",
+   "session_id": 423
+  },
+  {
+   "song_id": 202375,
+   "track": "Piggery And Peccary",
+   "artist": "Marmaduke Duke",
+   "played_at": "2009-03-27T07:32:49",
+   "session_id": 423
+  },
+  {
+   "song_id": 236181,
+   "track": "Perfect Pair",
+   "artist": "Onelinedrawing",
+   "played_at": "2009-03-27T07:29:58",
+   "session_id": 423
+  },
+  {
+   "song_id": 130691,
+   "track": "Slippage",
+   "artist": "Goldfrapp",
+   "played_at": "2009-03-27T07:27:34",
+   "session_id": 423
+  },
+  {
+   "song_id": 187162,
+   "track": "All To Shit",
+   "artist": "Lightspeed Champion",
+   "played_at": "2009-03-27T07:23:37",
+   "session_id": 423
+  },
+  {
+   "song_id": 102535,
+   "track": "S.O.F.T",
+   "artist": "Elastica",
+   "played_at": "2009-03-27T07:19:45",
+   "session_id": 423
+  },
+  {
+   "song_id": 35248,
+   "track": "Best Imitation Of Myself",
+   "artist": "Ben Folds Five",
+   "played_at": "2009-03-27T07:15:35",
+   "session_id": 423
+  },
+  {
+   "song_id": 34923,
+   "track": "A Century Of Fakers",
+   "artist": "Belle And Sebastian",
+   "played_at": "2009-03-15T16:25:07",
+   "session_id": 422
+  },
+  {
+   "song_id": 104176,
+   "track": "Angeles",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-15T16:20:23",
+   "session_id": 422
+  },
+  {
+   "song_id": 306500,
+   "track": "The Gold Finch And The Red Oak Tree",
+   "artist": "Ted Leo And The Pharmacists",
+   "played_at": "2009-03-15T16:17:03",
+   "session_id": 422
+  },
+  {
+   "song_id": 280020,
+   "track": "Out Of Control",
+   "artist": "She Wants Revenge",
+   "played_at": "2009-03-15T16:15:09",
+   "session_id": 422
+  },
+  {
+   "song_id": 374645,
+   "track": "Today",
+   "artist": "Zero 7",
+   "played_at": "2009-03-15T16:11:32",
+   "session_id": 422
+  },
+  {
+   "song_id": 209832,
+   "track": "Of Moons, Birds & Monsters",
+   "artist": "Mgmt",
+   "played_at": "2009-03-15T16:06:18",
+   "session_id": 422
+  },
+  {
+   "song_id": 209822,
+   "track": "Kids",
+   "artist": "Mgmt",
+   "played_at": "2009-03-15T16:01:31",
+   "session_id": 422
+  },
+  {
+   "song_id": 209835,
+   "track": "The Handshake",
+   "artist": "Mgmt",
+   "played_at": "2009-03-15T15:56:29",
+   "session_id": 422
+  },
+  {
+   "song_id": 209816,
+   "track": "Future Reflections",
+   "artist": "Mgmt",
+   "played_at": "2009-03-15T15:52:49",
+   "session_id": 422
+  },
+  {
+   "song_id": 209810,
+   "track": "Electric Feel",
+   "artist": "Mgmt",
+   "played_at": "2009-03-15T15:48:49",
+   "session_id": 422
+  },
+  {
+   "song_id": 104165,
+   "track": "A Question Mark",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:25:35",
+   "session_id": 410
+  },
+  {
+   "song_id": 104189,
+   "track": "Bottle Up And Explode!",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:22:54",
+   "session_id": 410
+  },
+  {
+   "song_id": 104276,
+   "track": "Oh Well, Okay",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:19:56",
+   "session_id": 410
+  },
+  {
+   "song_id": 104155,
+   "track": "09 - Amity",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:17:22",
+   "session_id": 410
+  },
+  {
+   "song_id": 104336,
+   "track": "Waltz #1",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:15:04",
+   "session_id": 410
+  },
+  {
+   "song_id": 104186,
+   "track": "Bled White",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:11:42",
+   "session_id": 410
+  },
+  {
+   "song_id": 104240,
+   "track": "Independence Day",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:08:22",
+   "session_id": 410
+  },
+  {
+   "song_id": 104281,
+   "track": "Pitseleh",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:05:19",
+   "session_id": 410
+  },
+  {
+   "song_id": 104178,
+   "track": "Baby Britain",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T16:01:34",
+   "session_id": 410
+  },
+  {
+   "song_id": 104338,
+   "track": "Waltz #2 (Xo)",
+   "artist": "Elliott Smith",
+   "played_at": "2009-03-04T15:58:20",
+   "session_id": 410
+  }
+ ],
+ "user_000325": [
+  {
+   "song_id": 26520,
+   "track": "Unto Others",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:53:50",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26519,
+   "track": "Under A Serpent Sun",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:49:51",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26512,
+   "track": "The Flames Of The End",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:46:53",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26501,
+   "track": "Suicide Nation",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:43:17",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26498,
+   "track": "Slaughter Of The Soul",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:40:14",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26492,
+   "track": "Need",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:37:38",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26491,
+   "track": "Nausea",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:35:14",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26485,
+   "track": "Into The Dead Sky",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:33:01",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26477,
+   "track": "Blinded By Fear",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:29:56",
+   "session_id": 1309
+  },
+  {
+   "song_id": 26483,
+   "track": "Cold",
+   "artist": "At The Gates",
+   "played_at": "2009-03-02T18:27:33",
+   "session_id": 1309
+  },
+  {
+   "song_id": 285626,
+   "track": "Criminally Insane",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T11:00:58",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285680,
+   "track": "Jesus Saves",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:58:04",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285602,
+   "track": "Altar Of Sacrifice",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:55:13",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285699,
+   "track": "Necrophobic",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:49:16",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285688,
+   "track": "Mandatory Suicide",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:45:11",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285705,
+   "track": "Piece By Piece",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:43:09",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285722,
+   "track": "Seasons In The Abyss",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:39:22",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285634,
+   "track": "Dead Skin Mask",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:34:02",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285603,
+   "track": "Angel Of Death",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:29:09",
+   "session_id": 1308
+  },
+  {
+   "song_id": 285712,
+   "track": "Raining Blood",
+   "artist": "Slayer",
+   "played_at": "2009-02-17T10:24:52",
+   "session_id": 1308
+  },
+  {
+   "song_id": 84465,
+   "track": "Zombie Ritual",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:36:08",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84415,
+   "track": "Infernal Death",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:33:12",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84398,
+   "track": "Bite The Pain",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:28:43",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84436,
+   "track": "Perennial Quest",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:20:21",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84427,
+   "track": "Misanthrope",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:15:18",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84402,
+   "track": "Crystal Mountain",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:10:10",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84462,
+   "track": "Without Judgement",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:04:42",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84393,
+   "track": "1,000 Eyes",
+   "artist": "Death",
+   "played_at": "2009-01-23T14:00:14",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84442,
+   "track": "Sacred Serenity",
+   "artist": "Death",
+   "played_at": "2009-01-23T13:55:47",
+   "session_id": 1301
+  },
+  {
+   "song_id": 84406,
+   "track": "Empty Words",
+   "artist": "Death",
+   "played_at": "2009-01-23T13:49:24",
+   "session_id": 1301
+  },
+  {
+   "song_id": 294171,
+   "track": "Älä Puhu Poika",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T10:19:59",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294168,
+   "track": "Viisi Laukausta Päähän",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T10:16:08",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294150,
+   "track": "Merestä Maalle",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T10:12:06",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294170,
+   "track": "Väkivaltakunta",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T10:08:59",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294139,
+   "track": "Kadonneet Kolme Sanaa",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T10:05:17",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294155,
+   "track": "Paha Arkkitehti",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T10:01:16",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294161,
+   "track": "Suhdeluku",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T09:57:35",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294164,
+   "track": "Uudet Kymmenen Käskyä",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T09:52:54",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294165,
+   "track": "Vapaa Maa",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T09:48:11",
+   "session_id": 1300
+  },
+  {
+   "song_id": 294141,
+   "track": "Kaksi Reittiä Yksi Suunta",
+   "artist": "Stam1Na",
+   "played_at": "2009-01-18T09:42:49",
+   "session_id": 1300
+  },
+  {
+   "song_id": 372248,
+   "track": "Modern Romance",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T11:00:44",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372246,
+   "track": "Miles Away",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:58:27",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372245,
+   "track": "Maps",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:54:45",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372244,
+   "track": "Man",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:52:55",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372230,
+   "track": "Hello Tomorrow",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:51:26",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372211,
+   "track": "Date With The Night",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:48:47",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372209,
+   "track": "Cold Light",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:46:31",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372204,
+   "track": "Black Tongue",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:43:27",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372202,
+   "track": "Bang",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:40:18",
+   "session_id": 1283
+  },
+  {
+   "song_id": 372201,
+   "track": "Art Star",
+   "artist": "Yeah Yeah Yeahs",
+   "played_at": "2009-01-06T10:38:18",
+   "session_id": 1283
+  }
+ ],
+ "user_000210": [
+  {
+   "song_id": 245669,
+   "track": "Heart",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:59:43",
+   "session_id": 2447
+  },
+  {
+   "song_id": 245617,
+   "track": "Always On My Mind",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:55:49",
+   "session_id": 2447
+  },
+  {
+   "song_id": 245774,
+   "track": "Rent",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:52:16",
+   "session_id": 2447
+  },
+  {
+   "song_id": 245707,
+   "track": "It'S A Sin",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:42:07",
+   "session_id": 2447
+  },
+  {
+   "song_id": 245792,
+   "track": "Suburbia",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:38:04",
+   "session_id": 2447
+  },
+  {
+   "song_id": 245759,
+   "track": "Opportunities (Let'S Make Lots Of Money)",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:34:28",
+   "session_id": 2447
+  },
+  {
+   "song_id": 245727,
+   "track": "Love Comes Quickly",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:30:10",
+   "session_id": 2447
+  },
+  {
+   "song_id": 245833,
+   "track": "West End Girls",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-05-07T11:26:10",
+   "session_id": 2447
+  },
+  {
+   "song_id": 98439,
+   "track": "Disgraceful",
+   "artist": "Dubstar",
+   "played_at": "2009-05-07T11:21:41",
+   "session_id": 2447
+  },
+  {
+   "song_id": 98456,
+   "track": "St. Swithin'S Day",
+   "artist": "Dubstar",
+   "played_at": "2009-05-07T11:17:40",
+   "session_id": 2447
+  },
+  {
+   "song_id": 54085,
+   "track": "23Rd Psalm",
+   "artist": "Buju Banton",
+   "played_at": "2009-05-05T13:58:07",
+   "session_id": 2442
+  },
+  {
+   "song_id": 75519,
+   "track": "Rastafarian Folk Song",
+   "artist": "Cymande",
+   "played_at": "2009-05-05T13:52:27",
+   "session_id": 2442
+  },
+  {
+   "song_id": 45628,
+   "track": "Duppy Conqueror",
+   "artist": "Bob Marley & The Wailers",
+   "played_at": "2009-05-05T13:48:34",
+   "session_id": 2442
+  },
+  {
+   "song_id": 146622,
+   "track": "Lava Ground",
+   "artist": "I Wayne",
+   "played_at": "2009-05-05T13:44:25",
+   "session_id": 2442
+  },
+  {
+   "song_id": 343399,
+   "track": "Small Axe",
+   "artist": "The Wailers",
+   "played_at": "2009-05-05T13:40:28",
+   "session_id": 2442
+  },
+  {
+   "song_id": 172997,
+   "track": "Artibella",
+   "artist": "Ken Boothe",
+   "played_at": "2009-05-05T13:37:51",
+   "session_id": 2442
+  },
+  {
+   "song_id": 348647,
+   "track": "Plus Rien Ne M'Étonne",
+   "artist": "Tiken Jah Fakoly",
+   "played_at": "2009-05-05T13:28:57",
+   "session_id": 2442
+  },
+  {
+   "song_id": 104753,
+   "track": "Radio Ballet",
+   "artist": "Eluvium",
+   "played_at": "2009-05-05T13:25:23",
+   "session_id": 2442
+  },
+  {
+   "song_id": 105836,
+   "track": "Crowd Surf Off A Cliff",
+   "artist": "Emily Haines & The Soft Skeleton",
+   "played_at": "2009-05-05T13:19:26",
+   "session_id": 2442
+  },
+  {
+   "song_id": 265122,
+   "track": "Glass Houses",
+   "artist": "Rivulets",
+   "played_at": "2009-05-05T13:02:41",
+   "session_id": 2442
+  },
+  {
+   "song_id": 52899,
+   "track": "Gates Of Eden",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:47:04",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52895,
+   "track": "Baby Let Me Follow You Down",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:44:52",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52903,
+   "track": "If Not For You",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:42:11",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52915,
+   "track": "Positively 4Th Street",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:38:26",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52908,
+   "track": "Knocking On Heaven'S Door",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:32:12",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52892,
+   "track": "All I Really Wanna Do",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:29:43",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52924,
+   "track": "The Times They Are A-Changin'",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:25:45",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52912,
+   "track": "Make You Feel My Love",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:22:23",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52918,
+   "track": "Simple Twist Of Fate",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:12:02",
+   "session_id": 2435
+  },
+  {
+   "song_id": 52906,
+   "track": "Just Like Tom Thumb'S Blues",
+   "artist": "Bryan Ferry",
+   "played_at": "2009-05-02T15:08:11",
+   "session_id": 2435
+  },
+  {
+   "song_id": 33509,
+   "track": "Something'S Got To Give",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:21:04",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33474,
+   "track": "Pass The Mic",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:16:46",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33404,
+   "track": "Country Mike'S Theme",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:16:11",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33420,
+   "track": "Fight For Your Right",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:12:43",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33395,
+   "track": "Boomin' Granny",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:10:25",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33393,
+   "track": "Body Movin' (Fatboy Slim Remix)",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:04:54",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33518,
+   "track": "Sure Shot",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:01:34",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33387,
+   "track": "Believe Me",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T21:00:14",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33491,
+   "track": "Root Down",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T20:40:44",
+   "session_id": 2430
+  },
+  {
+   "song_id": 33503,
+   "track": "Skills To Pay The Bills",
+   "artist": "Beastie Boys",
+   "played_at": "2009-05-01T20:37:31",
+   "session_id": 2430
+  },
+  {
+   "song_id": 45882,
+   "track": "Jamming",
+   "artist": "Bob Marley",
+   "played_at": "2009-04-30T21:02:07",
+   "session_id": 2427
+  },
+  {
+   "song_id": 352282,
+   "track": "Take Me Home Country Roads",
+   "artist": "Toots & The Maytals",
+   "played_at": "2009-04-30T20:58:45",
+   "session_id": 2427
+  },
+  {
+   "song_id": 133991,
+   "track": "Night Nurse",
+   "artist": "Gregory Isaacs",
+   "played_at": "2009-04-30T20:56:03",
+   "session_id": 2427
+  },
+  {
+   "song_id": 205318,
+   "track": "I Chase The Devil",
+   "artist": "Max Romeo",
+   "played_at": "2009-04-30T20:52:34",
+   "session_id": 2427
+  },
+  {
+   "song_id": 168213,
+   "track": "Fade Away",
+   "artist": "Junior Byles",
+   "played_at": "2009-04-30T20:48:41",
+   "session_id": 2427
+  },
+  {
+   "song_id": 134496,
+   "track": "Weak Heart",
+   "artist": "Groundation",
+   "played_at": "2009-04-30T20:43:23",
+   "session_id": 2427
+  },
+  {
+   "song_id": 54342,
+   "track": "Dream Land",
+   "artist": "Bunny Wailer",
+   "played_at": "2009-04-30T20:40:36",
+   "session_id": 2427
+  },
+  {
+   "song_id": 160268,
+   "track": "You Can Get It If You Really Want",
+   "artist": "Jimmy Cliff",
+   "played_at": "2009-04-30T20:37:53",
+   "session_id": 2427
+  },
+  {
+   "song_id": 30293,
+   "track": "The Meek",
+   "artist": "Bad Brains",
+   "played_at": "2009-04-30T20:34:15",
+   "session_id": 2427
+  },
+  {
+   "song_id": 308898,
+   "track": "Know Jah Today",
+   "artist": "The Abyssinians",
+   "played_at": "2009-04-30T20:31:15",
+   "session_id": 2427
+  }
+ ],
+ "user_000436": [
+  {
+   "song_id": 73076,
+   "track": "Snow",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:48:54",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73074,
+   "track": "Sea Song",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:42:39",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73072,
+   "track": "Ruthless Gravity",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:36:45",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73069,
+   "track": "Niente",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:31:56",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73066,
+   "track": "Miracle (Feat. Mogwai)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:28:35",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73061,
+   "track": "Let It Be Love",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:24:45",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73058,
+   "track": "Inhaler",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:19:45",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73055,
+   "track": "Hymn 2 (Feat. Photek)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:14:56",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73046,
+   "track": "Finding Beauty",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:11:15",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73041,
+   "track": "Choral Ending",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T19:08:26",
+   "session_id": 1128
+  },
+  {
+   "song_id": 73047,
+   "track": "Fugue",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T18:14:06",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73044,
+   "track": "Diffuse",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T18:12:49",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73043,
+   "track": "Delay",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T18:10:40",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73040,
+   "track": "Childhood 2",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T17:59:35",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73036,
+   "track": "Be Still My Soul (Bonus Track)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T17:53:41",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73032,
+   "track": "Angelina",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T17:51:48",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73058,
+   "track": "Inhaler",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T17:38:58",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73055,
+   "track": "Hymn 2 (Feat. Photek)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T17:34:09",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73046,
+   "track": "Finding Beauty",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T17:30:28",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73041,
+   "track": "Choral Ending",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-29T17:27:39",
+   "session_id": 1127
+  },
+  {
+   "song_id": 73074,
+   "track": "Sea Song",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:57:16",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73072,
+   "track": "Ruthless Gravity",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:51:22",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73069,
+   "track": "Niente",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:46:33",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73066,
+   "track": "Miracle (Feat. Mogwai)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:43:11",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73061,
+   "track": "Let It Be Love",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:39:21",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73058,
+   "track": "Inhaler",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:34:22",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73055,
+   "track": "Hymn 2 (Feat. Photek)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:29:32",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73046,
+   "track": "Finding Beauty",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:25:52",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73041,
+   "track": "Choral Ending",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:23:03",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73031,
+   "track": "Amber",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T20:17:52",
+   "session_id": 1126
+  },
+  {
+   "song_id": 73074,
+   "track": "Sea Song",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T18:13:37",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73072,
+   "track": "Ruthless Gravity",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T18:07:44",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73069,
+   "track": "Niente",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T18:02:55",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73066,
+   "track": "Miracle (Feat. Mogwai)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T17:59:33",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73061,
+   "track": "Let It Be Love",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T17:55:43",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73058,
+   "track": "Inhaler",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T17:50:44",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73055,
+   "track": "Hymn 2 (Feat. Photek)",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T17:45:54",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73046,
+   "track": "Finding Beauty",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T17:42:14",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73041,
+   "track": "Choral Ending",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T17:39:24",
+   "session_id": 1125
+  },
+  {
+   "song_id": 73031,
+   "track": "Amber",
+   "artist": "Craig Armstrong",
+   "played_at": "2009-04-28T17:34:14",
+   "session_id": 1125
+  },
+  {
+   "song_id": 290496,
+   "track": "Right Beside You",
+   "artist": "Sophie B. Hawkins",
+   "played_at": "2009-04-25T09:29:14",
+   "session_id": 1123
+  },
+  {
+   "song_id": 287809,
+   "track": "Ups & Downs",
+   "artist": "Snoop Dogg",
+   "played_at": "2009-04-25T09:25:05",
+   "session_id": 1123
+  },
+  {
+   "song_id": 3130,
+   "track": "Nobody Does It Better",
+   "artist": "8Mm",
+   "played_at": "2009-04-25T09:20:09",
+   "session_id": 1123
+  },
+  {
+   "song_id": 259657,
+   "track": "100 Yard Dash",
+   "artist": "Raphael Saadiq",
+   "played_at": "2009-04-25T09:18:31",
+   "session_id": 1123
+  },
+  {
+   "song_id": 259670,
+   "track": "Oh Girl (Remix) (Feat. Jay-Z)",
+   "artist": "Raphael Saadiq",
+   "played_at": "2009-04-25T09:14:49",
+   "session_id": 1123
+  },
+  {
+   "song_id": 259656,
+   "track": "Never Give You Up (Feat. Stevi",
+   "artist": "Raphael Saadiq, Cj Hilton & Stevie Wonder",
+   "played_at": "2009-04-25T09:10:36",
+   "session_id": 1123
+  },
+  {
+   "song_id": 95095,
+   "track": "Love Me Just A Little Bit More",
+   "artist": "Dolly Dots",
+   "played_at": "2009-04-25T09:06:34",
+   "session_id": 1123
+  },
+  {
+   "song_id": 89974,
+   "track": "Let'S Do The Things We Normally Do",
+   "artist": "Dido",
+   "played_at": "2009-04-25T08:57:09",
+   "session_id": 1123
+  },
+  {
+   "song_id": 90014,
+   "track": "The Day Before The Day",
+   "artist": "Dido",
+   "played_at": "2009-04-25T08:52:56",
+   "session_id": 1123
+  },
+  {
+   "song_id": 90016,
+   "track": "Us 2 Little Gods",
+   "artist": "Dido",
+   "played_at": "2009-04-25T08:48:07",
+   "session_id": 1123
+  }
+ ],
+ "user_000205": [
+  {
+   "song_id": 65194,
+   "track": "Can'T Hold Us Down (Feat. Lil' Kim)",
+   "artist": "Christina Aguilera",
+   "played_at": "2009-06-16T03:57:46",
+   "session_id": 1419
+  },
+  {
+   "song_id": 48642,
+   "track": "I Want Candy",
+   "artist": "Bow Wow Wow",
+   "played_at": "2009-06-16T03:55:04",
+   "session_id": 1419
+  },
+  {
+   "song_id": 204160,
+   "track": "How Far We'Ve Come",
+   "artist": "Matchbox Twenty",
+   "played_at": "2009-06-16T03:51:33",
+   "session_id": 1419
+  },
+  {
+   "song_id": 188256,
+   "track": "One Step Closer",
+   "artist": "Linkin Park",
+   "played_at": "2009-06-16T03:48:58",
+   "session_id": 1419
+  },
+  {
+   "song_id": 173504,
+   "track": "Love Is Dead",
+   "artist": "Kerli",
+   "played_at": "2009-06-16T03:44:22",
+   "session_id": 1419
+  },
+  {
+   "song_id": 110506,
+   "track": "I'Ve Got A Life",
+   "artist": "Eurythmics",
+   "played_at": "2009-06-16T03:41:04",
+   "session_id": 1419
+  },
+  {
+   "song_id": 58224,
+   "track": "El Último Polvo",
+   "artist": "Caramelos De Cianuro",
+   "played_at": "2009-06-16T03:35:46",
+   "session_id": 1419
+  },
+  {
+   "song_id": 279291,
+   "track": "Hips Don'T Lie (Tour Fijación Oral)",
+   "artist": "Shakira",
+   "played_at": "2009-06-16T03:28:30",
+   "session_id": 1419
+  },
+  {
+   "song_id": 73418,
+   "track": "Revolving Door",
+   "artist": "Crazy Town",
+   "played_at": "2009-06-16T03:24:50",
+   "session_id": 1419
+  },
+  {
+   "song_id": 76897,
+   "track": "Digital Love",
+   "artist": "Daft Punk",
+   "played_at": "2009-06-16T03:20:28",
+   "session_id": 1419
+  },
+  {
+   "song_id": 173801,
+   "track": "Welcome To The World",
+   "artist": "Kevin Rudolf",
+   "played_at": "2009-06-15T04:05:27",
+   "session_id": 1418
+  },
+  {
+   "song_id": 87291,
+   "track": "Pleasure, Little Treasure",
+   "artist": "Depeche Mode",
+   "played_at": "2009-06-15T03:59:47",
+   "session_id": 1418
+  },
+  {
+   "song_id": 367108,
+   "track": "World Of Our Own",
+   "artist": "Westlife",
+   "played_at": "2009-06-15T03:56:15",
+   "session_id": 1418
+  },
+  {
+   "song_id": 332079,
+   "track": "Take The Long Road And Walk It",
+   "artist": "The Music",
+   "played_at": "2009-06-15T03:50:29",
+   "session_id": 1418
+  },
+  {
+   "song_id": 339691,
+   "track": "Song With A Mission",
+   "artist": "The Sounds",
+   "played_at": "2009-06-15T03:47:33",
+   "session_id": 1418
+  },
+  {
+   "song_id": 350605,
+   "track": "Better",
+   "artist": "Tom Baxter",
+   "played_at": "2009-06-15T03:39:27",
+   "session_id": 1418
+  },
+  {
+   "song_id": 351841,
+   "track": "Hey Mickey",
+   "artist": "Toni Basil",
+   "played_at": "2009-06-15T03:35:22",
+   "session_id": 1418
+  },
+  {
+   "song_id": 52788,
+   "track": "(Everything I Do) I Do It For You",
+   "artist": "Bryan Adams",
+   "played_at": "2009-06-15T03:31:20",
+   "session_id": 1418
+  },
+  {
+   "song_id": 113051,
+   "track": "Rock Me Amadeus",
+   "artist": "Falco",
+   "played_at": "2009-06-15T03:28:05",
+   "session_id": 1418
+  },
+  {
+   "song_id": 36334,
+   "track": "Yo Tomo",
+   "artist": "Bersuit Vergarabat",
+   "played_at": "2009-06-15T03:17:10",
+   "session_id": 1418
+  },
+  {
+   "song_id": 312586,
+   "track": "Missing You",
+   "artist": "The Black Eyed Peas",
+   "played_at": "2009-06-14T17:53:11",
+   "session_id": 1416
+  },
+  {
+   "song_id": 312585,
+   "track": "Meet Me Halfway",
+   "artist": "The Black Eyed Peas",
+   "played_at": "2009-06-14T17:43:46",
+   "session_id": 1416
+  },
+  {
+   "song_id": 312529,
+   "track": "Alive",
+   "artist": "The Black Eyed Peas",
+   "played_at": "2009-06-14T17:38:43",
+   "session_id": 1416
+  },
+  {
+   "song_id": 312565,
+   "track": "I Gotta Feeling",
+   "artist": "The Black Eyed Peas",
+   "played_at": "2009-06-14T17:33:53",
+   "session_id": 1416
+  },
+  {
+   "song_id": 87269,
+   "track": "Peace",
+   "artist": "Depeche Mode",
+   "played_at": "2009-06-14T17:25:24",
+   "session_id": 1416
+  },
+  {
+   "song_id": 118793,
+   "track": "Lemon Tree",
+   "artist": "Fool'S Garden",
+   "played_at": "2009-06-14T17:19:17",
+   "session_id": 1416
+  },
+  {
+   "song_id": 22726,
+   "track": "Back To The 80'S",
+   "artist": "Aqua",
+   "played_at": "2009-06-14T17:15:35",
+   "session_id": 1416
+  },
+  {
+   "song_id": 2196,
+   "track": "Starstrukk",
+   "artist": "3Oh!3",
+   "played_at": "2009-06-14T17:12:30",
+   "session_id": 1416
+  },
+  {
+   "song_id": 4939,
+   "track": "Foot Of The Mountain",
+   "artist": "A-Ha",
+   "played_at": "2009-06-14T16:57:35",
+   "session_id": 1416
+  },
+  {
+   "song_id": 327199,
+   "track": "A Dustland Fairytale",
+   "artist": "The Killers",
+   "played_at": "2009-06-14T16:49:47",
+   "session_id": 1416
+  },
+  {
+   "song_id": 242731,
+   "track": "No Fué Suficiente",
+   "artist": "Paty Cantú",
+   "played_at": "2009-06-14T02:17:48",
+   "session_id": 1415
+  },
+  {
+   "song_id": 249112,
+   "track": "I Know You Want Me (Calle Ocho)",
+   "artist": "Pitbull",
+   "played_at": "2009-06-14T02:13:43",
+   "session_id": 1415
+  },
+  {
+   "song_id": 204575,
+   "track": "Falling Apart",
+   "artist": "Matt Nathanson",
+   "played_at": "2009-06-14T02:10:18",
+   "session_id": 1415
+  },
+  {
+   "song_id": 290345,
+   "track": "Buscando El Amor",
+   "artist": "Sonohra",
+   "played_at": "2009-06-14T02:06:32",
+   "session_id": 1415
+  },
+  {
+   "song_id": 173801,
+   "track": "Welcome To The World",
+   "artist": "Kevin Rudolf",
+   "played_at": "2009-06-14T02:03:28",
+   "session_id": 1415
+  },
+  {
+   "song_id": 338067,
+   "track": "Before The Worst",
+   "artist": "The Script",
+   "played_at": "2009-06-14T02:00:05",
+   "session_id": 1415
+  },
+  {
+   "song_id": 153427,
+   "track": "Tonight'S Today",
+   "artist": "Jack Peñate",
+   "played_at": "2009-06-14T01:56:42",
+   "session_id": 1415
+  },
+  {
+   "song_id": 32582,
+   "track": "Daniel",
+   "artist": "Bat For Lashes",
+   "played_at": "2009-06-14T01:48:32",
+   "session_id": 1415
+  },
+  {
+   "song_id": 120993,
+   "track": "Better Off As Two",
+   "artist": "Frankmusik",
+   "played_at": "2009-06-14T01:45:35",
+   "session_id": 1415
+  },
+  {
+   "song_id": 246144,
+   "track": "It Don'T Move Me",
+   "artist": "Peter Bjorn And John",
+   "played_at": "2009-06-14T01:42:13",
+   "session_id": 1415
+  },
+  {
+   "song_id": 249112,
+   "track": "I Know You Want Me (Calle Ocho)",
+   "artist": "Pitbull",
+   "played_at": "2009-06-13T17:57:33",
+   "session_id": 1414
+  },
+  {
+   "song_id": 120993,
+   "track": "Better Off As Two",
+   "artist": "Frankmusik",
+   "played_at": "2009-06-13T17:54:35",
+   "session_id": 1414
+  },
+  {
+   "song_id": 344174,
+   "track": "Candle (Sick And Tired)",
+   "artist": "The White Tie Affair",
+   "played_at": "2009-06-13T17:50:22",
+   "session_id": 1414
+  },
+  {
+   "song_id": 242731,
+   "track": "No Fué Suficiente",
+   "artist": "Paty Cantú",
+   "played_at": "2009-06-13T17:47:06",
+   "session_id": 1414
+  },
+  {
+   "song_id": 204475,
+   "track": "Lessons Learned",
+   "artist": "Matt & Kim",
+   "played_at": "2009-06-13T17:43:22",
+   "session_id": 1414
+  },
+  {
+   "song_id": 101766,
+   "track": "Por Quererte",
+   "artist": "Efecto Mariposa",
+   "played_at": "2009-06-13T17:38:51",
+   "session_id": 1414
+  },
+  {
+   "song_id": 290345,
+   "track": "Buscando El Amor",
+   "artist": "Sonohra",
+   "played_at": "2009-06-13T17:35:06",
+   "session_id": 1414
+  },
+  {
+   "song_id": 133556,
+   "track": "Know Your Enemy",
+   "artist": "Green Day",
+   "played_at": "2009-06-13T17:31:32",
+   "session_id": 1414
+  },
+  {
+   "song_id": 245639,
+   "track": "Did You See Me Coming?",
+   "artist": "Pet Shop Boys",
+   "played_at": "2009-06-13T17:27:51",
+   "session_id": 1414
+  },
+  {
+   "song_id": 153427,
+   "track": "Tonight'S Today",
+   "artist": "Jack Peñate",
+   "played_at": "2009-06-13T17:24:28",
+   "session_id": 1414
+  }
+ ],
+ "user_000273": [
+  {
+   "song_id": 116561,
+   "track": "Criminal",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-30T22:23:24",
+   "session_id": 3434
+  },
+  {
+   "song_id": 116603,
+   "track": "The Child Is Gone",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-30T22:19:09",
+   "session_id": 3434
+  },
+  {
+   "song_id": 116559,
+   "track": "Carrion",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-30T22:13:25",
+   "session_id": 3434
+  },
+  {
+   "song_id": 116602,
+   "track": "Sullen Girl",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-30T22:09:18",
+   "session_id": 3434
+  },
+  {
+   "song_id": 116601,
+   "track": "Slow Like Honey",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-30T22:03:21",
+   "session_id": 3434
+  },
+  {
+   "song_id": 116599,
+   "track": "Sleep To Dream",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-30T21:59:11",
+   "session_id": 3434
+  },
+  {
+   "song_id": 116597,
+   "track": "Shadowboxer",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-30T21:53:46",
+   "session_id": 3434
+  },
+  {
+   "song_id": 254777,
+   "track": "Reggie Jax",
+   "artist": "Public Enemy",
+   "played_at": "2009-04-30T21:53:00",
+   "session_id": 3434
+  },
+  {
+   "song_id": 127851,
+   "track": "Shakey Dog",
+   "artist": "Ghostface Killah",
+   "played_at": "2009-04-30T21:49:16",
+   "session_id": 3434
+  },
+  {
+   "song_id": 261292,
+   "track": "Tear",
+   "artist": "Red Hot Chili Peppers",
+   "played_at": "2009-04-30T21:43:58",
+   "session_id": 3434
+  },
+  {
+   "song_id": 36925,
+   "track": "Hello Resolven",
+   "artist": "Beulah",
+   "played_at": "2009-04-29T23:54:47",
+   "session_id": 3429
+  },
+  {
+   "song_id": 19395,
+   "track": "The Softest Voice",
+   "artist": "Animal Collective",
+   "played_at": "2009-04-29T23:42:16",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218657,
+   "track": "Arms Tonite",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T23:29:27",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218669,
+   "track": "Wrecking Ball",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T23:26:12",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218663,
+   "track": "Hayloft",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T23:23:11",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218662,
+   "track": "Ghosting",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T23:18:25",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218658,
+   "track": "Body",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T23:09:20",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218668,
+   "track": "Wisdom",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T23:05:52",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218667,
+   "track": "Try To Change",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T23:01:50",
+   "session_id": 3429
+  },
+  {
+   "song_id": 218659,
+   "track": "Body Of Years",
+   "artist": "Mother Mother",
+   "played_at": "2009-04-29T22:57:12",
+   "session_id": 3429
+  },
+  {
+   "song_id": 372943,
+   "track": "How To Make A Baby Elephant Float",
+   "artist": "Yo La Tengo",
+   "played_at": "2009-04-28T03:34:27",
+   "session_id": 3427
+  },
+  {
+   "song_id": 327555,
+   "track": "Little Miss Queen Of Darkness",
+   "artist": "The Kinks",
+   "played_at": "2009-04-28T03:30:55",
+   "session_id": 3427
+  },
+  {
+   "song_id": 290024,
+   "track": "Incinerate",
+   "artist": "Sonic Youth",
+   "played_at": "2009-04-28T03:25:59",
+   "session_id": 3427
+  },
+  {
+   "song_id": 45351,
+   "track": "Queen Jane Approximately",
+   "artist": "Bob Dylan",
+   "played_at": "2009-04-28T03:19:57",
+   "session_id": 3427
+  },
+  {
+   "song_id": 221603,
+   "track": "When You Sleep",
+   "artist": "My Bloody Valentine",
+   "played_at": "2009-04-28T03:15:45",
+   "session_id": 3427
+  },
+  {
+   "song_id": 322076,
+   "track": "Slow Nerve Action",
+   "artist": "The Flaming Lips",
+   "played_at": "2009-04-28T03:09:50",
+   "session_id": 3427
+  },
+  {
+   "song_id": 166777,
+   "track": "She'S Lost Control",
+   "artist": "Joy Division",
+   "played_at": "2009-04-28T03:05:40",
+   "session_id": 3427
+  },
+  {
+   "song_id": 373032,
+   "track": "Sometimes I Don'T Get You",
+   "artist": "Yo La Tengo",
+   "played_at": "2009-04-28T03:03:24",
+   "session_id": 3427
+  },
+  {
+   "song_id": 327625,
+   "track": "Sunny Afternoon",
+   "artist": "The Kinks",
+   "played_at": "2009-04-28T02:59:49",
+   "session_id": 3427
+  },
+  {
+   "song_id": 311568,
+   "track": "Love Me Do",
+   "artist": "The Beatles",
+   "played_at": "2009-04-28T02:56:00",
+   "session_id": 3427
+  },
+  {
+   "song_id": 116602,
+   "track": "Sullen Girl",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-27T00:14:31",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116601,
+   "track": "Slow Like Honey",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-27T00:08:34",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116599,
+   "track": "Sleep To Dream",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-27T00:04:24",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116597,
+   "track": "Shadowboxer",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-26T23:58:59",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116584,
+   "track": "Pale September",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-26T23:53:08",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116576,
+   "track": "Never Is A Promise",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-26T23:47:14",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116604,
+   "track": "The First Taste",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-26T23:40:38",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116561,
+   "track": "Criminal",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-26T23:33:50",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116603,
+   "track": "The Child Is Gone",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-26T23:29:36",
+   "session_id": 3422
+  },
+  {
+   "song_id": 116559,
+   "track": "Carrion",
+   "artist": "Fiona Apple",
+   "played_at": "2009-04-26T23:23:52",
+   "session_id": 3422
+  },
+  {
+   "song_id": 168584,
+   "track": "The Influence",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:56:14",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168556,
+   "track": "How We Get Along",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:55:00",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168531,
+   "track": "Acetate Prophets",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:48:29",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168558,
+   "track": "I Am Somebody",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:44:23",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168554,
+   "track": "Hey",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:39:58",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168571,
+   "track": "One Of Them (Feat. Juju)",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:36:39",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168545,
+   "track": "Ddt",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:35:57",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168581,
+   "track": "Sum Of Us",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:32:30",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168555,
+   "track": "High Fidelity",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:22:53",
+   "session_id": 3421
+  },
+  {
+   "song_id": 168586,
+   "track": "Thin Line (Feat. Nelly Furtado)",
+   "artist": "Jurassic 5",
+   "played_at": "2009-04-26T20:17:57",
+   "session_id": 3421
+  }
+ ]
+}
