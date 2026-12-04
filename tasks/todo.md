@@ -1,0 +1,67 @@
+# Các bước thực hiện
+
+Chi tiết và lý do: [plan.md](plan.md). Lịch sử toàn bộ quá trình: [HISTORY.md](HISTORY.md). Hướng: Implicit ALS + khai thác 5 nguồn dữ liệu (D1–D5) và CF theo
+phiên (ItemKNN-phiên, Markov). Ba kịch bản chấm riêng: A đầu phiên, B giữa phiên (chỉ bài mới), C tái
+hiện protocol bài báo gốc arXiv:2606.00125 (đoán bài kế tiếp).
+
+**Trạng thái 19/11/2026:** Bước 1–8, Mốc kiểm tra 2 xong; test đã chấm (một lần). Báo cáo duy nhất
+`md/REPORT.md` (+ HTML, `scripts/build_report.py`); file md cũ trong `md/archive/`. Slide: chưa làm
+(theo yêu cầu). Tiếp: demo. Chưa commit.
+
+## Đã xong
+- [x] Xác nhận dataset, schema, khóa bài, timestamp (`scripts/audit_dataset.py`).
+- [x] EDA tổng quát (`md/INTERACTION_STATISTICS.md`).
+- [x] Thống kê cho CF + mục tiêu "bài mới" (`scripts/cf_statistics.py`, `md/CF_DATA_STATISTICS.md`).
+- [x] Slide `md/Music_Recsys.pptx`, kịch bản `md/KICH_BAN_THUYET_TRINH.md`.
+- [x] Đề xuất BTL được duyệt; góp ý: chưa tận dụng hết dữ liệu (thời điểm, phiên, hồ sơ user).
+- [x] Môi trường `.venv` trên ổ D, cài `implicit` 0.7.3.
+- [x] Chốt kế hoạch 10/11/2026: ALS chính, D1–D5, catalog toàn kho.
+
+## Giai đoạn 1 — CF khai thác tối đa dữ liệu
+- [x] 1. `md/BENCHMARK_PROTOCOL.md` → nhóm duyệt (10/11).
+- [x] 2. `bench/data.py`, `bench/queries.py`, `requirements-benchmark.txt`, `tests/test_data.py` (7 test).
+- [x] Mốc kiểm tra 1: không rò rỉ tương lai; tổng lượt = 4.213.960; khớp `summary.json` (10/11).
+  Truy vấn: val 596, test 580 (chỉ train) / 646 (train+val).
+- [x] 1b. Nhóm duyệt phần bổ sung protocol cho kịch bản B — giữa phiên (duyệt 19/11).
+- [x] 2b. `build_queries(prefix=3)` + 3 test mới (10/10 qua). Truy vấn B: val 595, test 580 / 646;
+  truy vấn A giữ nguyên 596 / 580 / 646.
+- [x] 1c. Duyệt kịch bản C — tái hiện protocol bài báo gốc (19/11; protocol mục 11).
+- [x] 2c. `bench/paper_split.py` + 4 test (25/25 qua, 19/11). T_C = 26/01/2009; user học/val/test
+  791/78/665 (bài báo 638/60/638); phiên val 3.662, test 42.130; đáp án trong Top-50K: val 53,6%,
+  test 50,0%; đáp án là bài nghe lại ≈ 63–65%.
+- [x] 3. `scripts/signal_statistics.py` → `md/DATA_SIGNALS.md` + HTML + 2 biểu đồ (19/11; chỉ train + val).
+  D2 nghệ sĩ: 59% (A) / 75% (B) đáp án thuộc nghệ sĩ đã nghe; D3: 47% đáp án B cùng nghệ sĩ với 3 bài
+  đầu (A, phiên trước: 8%); D3c: Markov top-1 đúng 22,5%; D5 yếu (cosine 0,590 so với 0,545); D6 phủ 13% bài.
+- [x] 4. `bench/evaluate.py` + `tests/test_evaluate.py` (5 test, 19/11).
+- [x] 5. MostPop, ALS gốc, BPR + `run_experiments.py`; tinh chỉnh trên validation (A và B) — 19/11,
+  21/21 test qua, kết quả `md/results/step5_val.json`. ALS tốt nhất: factors 64, reg 0,01, α 10
+  (NDCG@10 val A 0,0065 / B 0,0039).
+- [x] 6a. Code Bước 6 (19/11): `bench/hybrid.py` (bộ chấm chung A/B/C: ALS + D2/D3a/D4/D5, ưa thích
+  nghệ sĩ, ItemKNN-phiên D3b, Markov D3c, nghe lại, phổ biến/β), `models.py` (D2 ALS ghép nghệ sĩ,
+  D4 trọng số độ mới, fold-in), `evaluate.py` (chấm C: hạng đáp án, hòa tính bất lợi), 9 test mới
+  `tests/test_hybrid.py` (34/34 qua).
+- [x] 6b. Ablation trên validation (`run_experiments step6 A B C` → `md/results/step6_val_{A,B,C}.json`).
+  NDCG@10: A 0,0065 → 0,0239; B 0,0039 → 0,2053; C tổ hợp 0,177 (Top-50K) nhưng Markov riêng 0,195
+  → cần tinh chỉnh đồng thời ở Bước 7. D2 (ghép ALS), CF nghệ sĩ, β không giúp ở validation.
+- [x] 7. Tinh chỉnh đồng thời → chốt `step7_params.json` → chấm test một lần (19/11). Test NDCG@10 của
+  nhóm: **A 0,0200** (ALS gốc 0,0036), **B 0,2174** (0,0018), **C 0,184–0,301** (bài báo 0,158).
+  Kết quả: `md/results/step7_test_{A,B,C}.json`; chi tiết trong [HISTORY.md](HISTORY.md).
+- [x] Mốc kiểm tra 2 (19/11): cùng truy vấn/catalog cho mọi mô hình trong từng kịch bản (A/B 646 và
+  580, C 42.130 và 379.170); test chỉ đọc trong `step7_test`; tham số chốt trước khi chấm; seed 42;
+  35/35 test qua.
+- [x] 8a. `md/BASELINE_REPORT.md` + `.html` + 3 biểu đồ `md/results/figures/`, sinh tự động từ JSON
+  bằng `scripts/baseline_report.py` (19/11).
+- [x] 8c. Báo cáo quy trình chọn tham số `md/PARAMETER_SELECTION.md` (+ HTML) — bảng/biểu đồ 3 vòng
+  grid search, độ nhạy factors; lưới Bước 7 chạy lại trên val cho đúng bộ đã chốt (19/11).
+- [x] 8d. Gộp protocol, tín hiệu dữ liệu, chọn tham số, kết quả vào một báo cáo `md/REPORT.md` (+ HTML),
+  `scripts/build_report.py`; chuyển 10 file md cũ vào `md/archive/` (19/11). Tên file ở các mục trên là
+  tên cũ, nay nằm trong `md/archive/`.
+- [ ] 8b. Cập nhật slide `md/Music_Recsys.pptx` (sửa tại chỗ) — chờ duyệt nội dung.
+- [ ] 9. Sản phẩm nộp: demo gợi ý (A/B kèm lý do), báo cáo PDF, thuyết trình ~15 phút.
+
+## Giai đoạn 2
+- [ ] Mô hình chuỗi (GRU4Rec/SASRec) cho kịch bản giữa phiên.
+- [ ] Nhánh multimodal (lyrics / audio / metadata).
+- [ ] Hybrid CF + nội dung.
+- [ ] LightGCN (nếu chưa làm).
+- [ ] Form khảo sát cho cold-start user.
