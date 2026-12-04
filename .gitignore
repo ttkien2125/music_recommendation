@@ -219,3 +219,14 @@ __marimo__/
 
 *.db
 dataset
+
+# Benchmark cache
+cache/
+
+# Không đưa lên repo: tài liệu của người khác, file lớn, file sinh lại được
+slide/
+md/*.pdf
+md/*.pptx
+md/statistics/songs.csv
+md/archive/*.html
+docs/app/feedback_mock.jsonl

@@ -1,0 +1,46 @@
+# Gợi ý bài hát mới từ lịch sử nghe nhạc — IT4613 Hệ gợi ý, nhóm 3
+
+Gợi ý bài hát **người dùng chưa từng nghe**, dựa trên log nghe nhạc LastFM-1K (bộ MMMR-Data-LLM:
+814 user, 4,21 triệu lượt nghe, 2005–2009). Mô hình lai gồm Implicit ALS, ưa thích nghệ sĩ theo ngữ cảnh,
+độ mới, giờ nghe, ItemKNN theo phiên và Markov chuyển tiếp. Đánh giá theo 3 kịch bản: A đầu phiên, B giữa phiên,
+C tái hiện protocol của bài báo gốc arXiv:2606.00125.
+
+Báo cáo đầy đủ: [md/REPORT.md](md/REPORT.md) (bản HTML: `md/REPORT.html`).
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+|---|---|
+| `scripts/bench/` | Dữ liệu, chia theo thời gian, truy vấn, mô hình, bộ chấm lai, đánh giá |
+| `scripts/run_experiments.py` | Chạy các bước thí nghiệm (Bước 5–7) |
+| `scripts/tests/` | Test tự động: chống rò rỉ tương lai, đúng định nghĩa đáp án, khớp ALS gốc |
+| `scripts/*_statistics.py`, `*_report.py`, `build_report.py` | Thống kê dữ liệu và sinh báo cáo từ `md/results/*.json` |
+| `scripts/app/` | Server giả cho app demo, script sinh dữ liệu giả |
+| `docs/app/` | Bàn giao app demo: [HANDOVER.md](docs/app/HANDOVER.md), [API.md](docs/app/API.md), dữ liệu giả |
+| `md/results/` | Kết quả thí nghiệm (JSON) và biểu đồ |
+| `tasks/` | Kế hoạch, việc cần làm, lịch sử quyết định |
+| `music_scraper.py` | Công cụ thu thập metadata YouTube Music (thử nghiệm ban đầu) |
+
+## Chạy lại
+
+Bộ dữ liệu không có trong repo. Đặt nó tại
+`dataset/MMMR-Data-LLM/MMMR-Data-LLM/Completion Ratio/user_sessions_with_completion.csv`.
+
+```
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-benchmark.txt
+.venv\Scripts\python -m scripts.bench.data              # tạo cache/dataset.pkl
+.venv\Scripts\python -m pytest scripts/tests -q
+.venv\Scripts\python -m scripts.run_experiments step5
+.venv\Scripts\python -m scripts.run_experiments step6 A B C
+.venv\Scripts\python -m scripts.run_experiments step7_tune A B C
+.venv\Scripts\python -m scripts.build_report
+```
+
+`step7_test` chấm tập test và chỉ được chạy một lần; kết quả đã có trong `md/results/step7_test_*.json`.
+
+Server giả cho app (chỉ cần Python):
+
+```
+python scripts/app/mock_server.py      # http://localhost:8000/api/health
+```
