@@ -39,8 +39,11 @@ python -m venv .venv
 
 `step7_test` chấm tập test và chỉ được chạy một lần; kết quả đã có trong `md/results/step7_test_*.json`.
 
-Server giả cho app (chỉ cần Python):
+API cho app demo (hợp đồng: [docs/app/API.md](docs/app/API.md)):
 
 ```
-python scripts/app/mock_server.py      # http://localhost:8000/api/health
+.venv\Scripts\python -m scripts.app.recommender         # học mô hình cho app một lần (~30 giây)
+.venv\Scripts\python -m scripts.app.check_equivalence   # kiểm tra: điểm trùng bộ chấm benchmark (validation)
+.venv\Scripts\python -m scripts.app.api_server          # API thật: http://localhost:8000/api/health
+python scripts/app/mock_server.py                       # server giả, chỉ cần Python
 ```

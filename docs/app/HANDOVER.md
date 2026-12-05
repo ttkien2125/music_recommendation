@@ -20,7 +20,8 @@ Dữ liệu là log nghe nhạc LastFM của 814 người, giai đoạn 2005–2
 - **Không deploy.** Hôm demo, cả app và API chạy trên laptop trình bày.
 - **Từ bây giờ đến thứ 2, 07/12:** bạn dùng **server giả**. Tên bài, nghệ sĩ, lịch sử nghe là dữ liệu thật;
   riêng danh sách gợi ý là giả, chỉ để dựng giao diện.
-- **Từ thứ 2, 07/12:** có API thật, cùng địa chỉ và định dạng. Bạn chỉ cần tắt server giả, bật API thật.
+- **API thật đã xong** (cùng địa chỉ và định dạng), nhưng cần bộ dữ liệu và mô hình vài trăm MB nên chỉ chạy trên
+  máy demo. Bạn cứ làm với server giả đến hết; nhóm sẽ chạy app của bạn với API thật trên máy demo và báo lại nếu lệch.
 
 ### Chạy server giả
 
@@ -119,7 +120,7 @@ Chi tiết kỹ thuật ở cuối [API.md](API.md).
 | Ngày | Việc |
 |---|---|
 | Thứ 7–CN, 5–6/12 | Dựng Màn 1 và Màn 2 với server giả |
-| Thứ 2, 7/12 | Nhận API thật và hướng dẫn chạy; đổi sang API thật; làm Mức 2 và Mức 3 |
+| Thứ 2, 7/12 | Gửi code app lần đầu (đẩy vào thư mục `frontend/` trên GitHub) để ghép thử với API thật; làm Mức 2 và Mức 3 |
 | **Tối thứ 3, 8/12** | **Chốt code**: sau mốc này chỉ sửa lỗi |
 | Thứ 4, 9/12 | Tổng duyệt trên laptop trình bày; chụp ảnh màn hình cho báo cáo |
 

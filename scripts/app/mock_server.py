@@ -9,8 +9,10 @@ Run (from the repo root):
 """
 
 import argparse
+import contextlib
 import json
 import random
+import socket
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +40,17 @@ ARTIST_ID_BY_NAME.update({v: k for k, v in EXTRA_NAMES.items()})
 SONGS = load("songs.json")["songs"]
 SONG_BY_ID = {s["song_id"]: s for s in SONGS}
 FEEDBACK_LOG = MOCK.parent / "feedback_mock.jsonl"
+
+
+class DualStackServer(ThreadingHTTPServer):
+    """Listens on IPv6 and IPv4. On Windows, 'localhost' tries IPv6 first: an IPv4-only server
+    makes every request from a browser wait ~2 s before falling back."""
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        with contextlib.suppress(Exception):
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        return super().server_bind()
 
 
 class ApiError(Exception):
@@ -274,7 +287,7 @@ def main():
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
     print(f"Mock API: http://localhost:{args.port}/api/health  (Ctrl+C để dừng)")
-    ThreadingHTTPServer(("0.0.0.0", args.port), Handler).serve_forever()
+    DualStackServer(("::", args.port), Handler).serve_forever()
 
 
 if __name__ == "__main__":

@@ -240,6 +240,23 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - Bàn giao bổ sung: nút 👍/👎 (`/api/feedback`, `action` = like/dislike, kèm mã người thử) và `mode = "interleave"`:
   server tự trộn danh sách Chính xác và Khám phá theo team-draft (Radlinski et al. 2008), gắn nhãn `list` cho từng bài;
   app không tự trộn và không hiện nhãn cho người thử. Đóng gói lại `dist/app_demo_handover.zip`.
+
+**05/12/2026 — API thật cho app demo**
+- `scripts/app/recommender.py`: bộ gợi ý trực tuyến, tính đúng công thức `Hybrid` cho một yêu cầu (lịch sử + phiên
+  0–9 bài, hoặc lựa chọn của user mới). Phiên 0 bài dùng tham số A, từ 1 bài dùng tham số B. Mô hình cho app học trên
+  **toàn bộ log** với đúng siêu tham số đã chốt (mô hình triển khai; số benchmark vẫn chỉ lấy từ `run_experiments`).
+  Học mất ~30 giây, file `cache/app_model.pkl` 444 MB.
+- Kiểm tra `scripts/app/check_equivalence.py` (validation, cùng ALS chế độ tune): top-10 trùng 40/40 truy vấn ở cả A
+  và B, |Δ điểm| ≤ 3,8e-6. Ghi nhận: chính `Hybrid` chấm theo lô so với chấm từng truy vấn lệch tới 1,1e-3 (nhân ma
+  trận float32 khác kích thước); không ảnh hưởng thứ tự top-10 ở 40 truy vấn này.
+- User mới: lựa chọn trong form → lịch sử giả (bài chọn + 5 bài nổi bật mỗi nghệ sĩ chọn) → fold-in ALS, không học lại.
+- Chế độ Khám phá: tối đa 2 bài nghệ sĩ quen, mỗi nghệ sĩ mới 1 bài. Lần đầu chỉ ra 2 bài vì 500 bài điểm cao nhất
+  đều là nghệ sĩ quen (thành phần ưa thích nghệ sĩ rất nặng: minh họa trực tiếp cho bias nghệ sĩ quen) → sửa: xếp hạng
+  riêng nhóm nghệ sĩ mới. Giá trị 2 là tạm, chốt sau khi có đường đánh đổi (việc 2).
+- Lỗi 2 giây mỗi yêu cầu khi gọi qua `localhost` trên Windows (thử IPv6 trước, server chỉ nghe IPv4) → cả hai server
+  nghe IPv4 và IPv6. Sau sửa: gợi ý 0,03–0,08 giây, tìm bài ~0,12 giây.
+- Quan sát cho báo cáo: sau 1 bài trong phiên, gợi ý gần như toàn bài cùng nghệ sĩ, nhiều bài đúng thứ tự album (nghe
+  *Karma Police* → *Fitter Happier*, “nghe ngay sau 173 lần”): bias nghe theo album ở slide L8 tr.7.
 - Gợi ý đầu phiên đã dùng toàn bộ lịch sử (trọng số giảm theo tuổi, τ = 90 ngày) + phiên gần nhất (10 bài). Đã thử
   10 / 30 / 50 bài gần nhất trên validation A: NDCG@10 0,0086 / 0,0084 / 0,0086, không khác biệt → giữ 10.
 

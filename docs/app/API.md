@@ -1,7 +1,14 @@
 # Hợp đồng API — app demo gợi ý bài hát
 
-Server giả (`scripts/app/mock_server.py`) và API thật (có từ thứ 2, 07/12/2026) dùng **cùng** hợp đồng này.
-Khi chuyển sang API thật, app chỉ cần đổi địa chỉ, không phải sửa code.
+Server giả (`scripts/app/mock_server.py`) và API thật (`scripts/app/api_server.py`) dùng **cùng** hợp đồng này.
+Khi chuyển sang API thật, app không phải sửa code: tắt server giả, bật API thật ở cùng cổng.
+
+API thật chạy trên máy có repo, bộ dữ liệu và `.venv` (máy demo):
+
+```
+.venv\Scripts\python -m scripts.app.recommender     # học mô hình một lần (~30 giây) → cache/app_model.pkl
+.venv\Scripts\python -m scripts.app.api_server      # http://localhost:8000/api/health → "backend": "model"
+```
 
 ## Quy ước chung
 
@@ -90,6 +97,10 @@ Endpoint chính. Gửi **đúng một** trong hai: `user_id` (user mẫu) hoặc
 **`session` là cách gợi ý thay đổi theo phiên:** mỗi lần người dùng "nghe" thêm một bài, app thêm `song_id`
 vào cuối `session` rồi gọi lại endpoint này. `session` rỗng nghĩa là đầu phiên.
 
+Ở API thật: phiên rỗng thì gợi ý theo toàn bộ lịch sử (lượt cũ có trọng số giảm dần) và phiên gần nhất (10 bài);
+phiên có từ 1 bài thì các bài trong phiên được ưu tiên (cùng nghệ sĩ, hay nghe cùng phiên, hay nghe ngay sau).
+Chế độ `explore`: tối đa 2 bài của nghệ sĩ quen, mỗi nghệ sĩ mới tối đa 1 bài.
+
 ```json
 { "user_id": "user_000325", "session": [257753], "mode": "accurate", "k": 10 }
 ```
@@ -144,7 +155,8 @@ Ghi một lần bấm 👍 / 👎 của người dùng trên một bài gợi ý
 | `list` | khi trộn | Giá trị `items[].list` của bài (chỉ có ở `mode = "interleave"`) |
 | `tester` | không | Mã người thử, ví dụ nhập một lần ở đầu buổi thử. Dùng để đếm theo từng người |
 
-Phản hồi: `{ "ok": true }`. Server ghi mỗi lần bấm thành một dòng JSON vào file log để nhóm phân tích sau.
+Phản hồi: `{ "ok": true }`. Server ghi mỗi lần bấm thành một dòng JSON vào file log để nhóm phân tích sau
+(API thật: `md/results/online_feedback.jsonl`).
 
 ## Thử nghiệm online: trộn danh sách (interleaving)
 
