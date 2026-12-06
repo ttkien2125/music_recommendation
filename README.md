@@ -15,7 +15,8 @@ Báo cáo đầy đủ: [md/REPORT.md](md/REPORT.md) (bản HTML: `md/REPORT.htm
 | `scripts/run_experiments.py` | Chạy các bước thí nghiệm (Bước 5–7) |
 | `scripts/tests/` | Test tự động: chống rò rỉ tương lai, đúng định nghĩa đáp án, khớp ALS gốc |
 | `scripts/*_statistics.py`, `*_report.py`, `build_report.py` | Thống kê dữ liệu và sinh báo cáo từ `md/results/*.json` |
-| `scripts/app/` | Server giả cho app demo, script sinh dữ liệu giả |
+| `scripts/app/` | API thật và server giả cho app demo, script sinh dữ liệu giả, phân tích thử nghiệm online |
+| `frontend/` | Giao diện app demo (React + Vite): [frontend/README.md](frontend/README.md) |
 | `docs/app/` | Bàn giao app demo: [HANDOVER.md](docs/app/HANDOVER.md), [API.md](docs/app/API.md), dữ liệu giả |
 | `md/results/` | Kết quả thí nghiệm (JSON) và biểu đồ |
 | `tasks/` | Kế hoạch, việc cần làm, lịch sử quyết định |
@@ -56,4 +57,13 @@ API cho app demo (hợp đồng: [docs/app/API.md](docs/app/API.md)):
 .venv\Scripts\python -m scripts.app.check_equivalence   # kiểm tra: điểm trùng bộ chấm benchmark (validation)
 .venv\Scripts\python -m scripts.app.api_server          # API thật: http://localhost:8000/api/health
 python scripts/app/mock_server.py                       # server giả, chỉ cần Python
+```
+
+Giao diện app demo (cần Node.js 20+; bật một trong hai API ở trên trước). Chi tiết, chế độ thử nghiệm `?test=1`,
+bản build và cách cho người thử truy cập từ máy khác: [frontend/README.md](frontend/README.md).
+
+```
+cd frontend
+npm install
+npm run dev                                             # http://localhost:5173
 ```

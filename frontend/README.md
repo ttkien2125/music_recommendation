@@ -4,22 +4,81 @@ React + TypeScript + Vite. Gọi API theo hợp đồng [docs/app/API.md](../doc
 
 ## Chạy
 
-Cần Node.js 20+ và Python 3.9+. Mở hai terminal tại thư mục gốc của repo:
+Cần Node.js 20+ và Python 3.9+. Luôn bật API trước, rồi mới bật app. Mở hai terminal tại thư mục gốc của repo.
+
+**Terminal 1: API** (chọn một)
 
 ```
-python scripts/app/mock_server.py          # server giả, cổng 8000 (máy demo: API thật, xem API.md)
+python scripts/app/mock_server.py                  # server giả: chỉ cần Python, dữ liệu gợi ý là luật đơn giản
+.venv\Scripts\python -m scripts.app.api_server     # API thật: chỉ chạy được trên máy demo (cần bộ dữ liệu,
+                                                   # .venv, cache/app_model.pkl; xem docs/app/API.md)
 ```
+
+Cả hai nghe ở cổng 8000. Kiểm tra: `http://localhost:8000/api/health`.
+
+**Terminal 2: app**
 
 ```
 cd frontend
-npm install
-npm run dev                                # http://localhost:5173
+npm install                                        # lần đầu, hoặc khi package.json đổi
+npm run dev                                        # http://localhost:5173
 ```
 
-Vite chuyển `/api/*` sang `http://127.0.0.1:8000`. API ở cổng khác:
-`API_TARGET=http://127.0.0.1:8001 npm run dev` (PowerShell: `$env:API_TARGET="http://127.0.0.1:8001"; npm run dev`).
+Nhãn góc phải cho biết đang dùng **Dữ liệu giả** (server giả), **Mô hình thật**, hay **API chưa chạy**.
 
-Nhãn góc phải cho biết đang dùng **Dữ liệu giả** (server giả) hay **Mô hình thật**.
+App gọi `/api/...` trên chính cổng của nó; Vite chuyển tiếp sang `http://127.0.0.1:8000`, nên không cần cấu hình
+CORS hay địa chỉ API trong code. API ở cổng khác:
+
+```
+API_TARGET=http://127.0.0.1:8001 npm run dev                     # bash / WSL
+$env:API_TARGET="http://127.0.0.1:8001"; npm run dev            # PowerShell
+```
+
+### Các đường dẫn
+
+| Địa chỉ | Dùng khi |
+|---|---|
+| `http://localhost:5173/` | Demo: Màn 1 (User mẫu), Màn 2 (User mới), công tắc Chính xác / Khám phá |
+| `http://localhost:5173/?test=1` | Thử nghiệm online: hỏi mã người thử, trộn hai danh sách, ẩn nhãn và công tắc |
+
+Phản hồi 👍 / 👎 được server ghi lại: server giả vào `docs/app/feedback_mock.jsonl`, API thật vào
+`md/results/online_feedback.jsonl` (phân tích: `python -m scripts.app.interleave_report`).
+
+### Bản build (hôm demo)
+
+`npm run dev` đủ cho demo. Nếu muốn chạy bản đã tối ưu (tải nhanh hơn, không phụ thuộc chế độ dev):
+
+```
+npm run build                                      # kiểm tra kiểu + build vào frontend/dist/
+npm run preview                                    # http://localhost:4173, vẫn chuyển /api sang cổng 8000
+```
+
+`dist/` chỉ là file tĩnh nhưng luôn gọi `/api` cùng địa chỉ, nên hãy phục vụ nó bằng `npm run preview` (đã có
+chuyển tiếp). Nếu dùng server tĩnh khác, phải cấu hình chuyển `/api` sang API, hoặc build với
+`VITE_API_BASE=http://localhost:8000/api npm run build` (API cho phép CORS mọi nguồn).
+
+### Cho người thử dùng máy của họ
+
+Mặc định app chỉ mở được trên chính laptop. Để 10–20 bạn thử trên điện thoại / laptop riêng (cùng Wi-Fi):
+
+```
+npm run dev -- --host                              # hoặc: npm run preview -- --host
+```
+
+Vite in ra địa chỉ `Network: http://192.168.x.x:5173/`; gửi cho người thử dạng `http://192.168.x.x:5173/?test=1`.
+Chỉ cổng của app cần cho phép qua tường lửa: máy người thử chỉ gọi app, app tự chuyển `/api` sang API ngay trên
+laptop, nên không cần mở cổng 8000. Windows có thể
+hỏi quyền tường lửa cho Node.js lần đầu: chọn cho phép mạng riêng (Private). Mạng trường thường chặn các máy nhìn
+thấy nhau; khi đó dùng điểm phát Wi-Fi từ điện thoại.
+
+### Lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Nhãn **API chưa chạy**, mọi khối báo lỗi kết nối | Bật terminal 1 trước; kiểm tra `http://localhost:8000/api/health` |
+| `Port 5173 is in use` | Vite tự chọn cổng kế tiếp; xem địa chỉ nó in ra, hoặc `npm run dev -- --port 5174` |
+| Cổng 8000 bị chiếm | Chạy API với `--port 8001` và app với `API_TARGET` như trên |
+| 👍 / 👎 hiện ô vuông | Máy thiếu font emoji; dùng Chrome / Edge trên Windows |
 
 ## Thư viện dùng lại (cho chương 8 báo cáo)
 
