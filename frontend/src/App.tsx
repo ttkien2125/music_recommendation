@@ -3,10 +3,16 @@ import { api } from './api'
 import { useAsync } from './hooks'
 import SampleUserScreen from './screens/SampleUserScreen'
 import NewUserScreen from './screens/NewUserScreen'
+import { TestModeProvider, useTestMode } from './testMode'
 
 type Tab = 'sample' | 'new'
 
 export default function App() {
+  return <TestModeProvider><Shell /></TestModeProvider>
+}
+
+function Shell() {
+  const test = useTestMode()
   const [tab, setTab] = useState<Tab>('sample')
   const health = useAsync(() => api.health(), [])
 
@@ -22,6 +28,12 @@ export default function App() {
           <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>User mới</button>
         </nav>
         <div className="backend">
+          {test.enabled && (
+            <span className="badge test">
+              Thử nghiệm · {test.tester}{' '}
+              <button className="link" onClick={test.changeTester}>đổi</button>
+            </span>
+          )}
           {health.error && <span className="badge bad" title={health.error}>API chưa chạy</span>}
           {health.data?.backend === 'mock' && <span className="badge warn">Dữ liệu giả</span>}
           {health.data?.backend === 'model' && <span className="badge ok">Mô hình thật</span>}

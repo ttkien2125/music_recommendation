@@ -163,3 +163,17 @@ input[type='search'] {
 .badge.new { background: var(--ok-soft); color: var(--ok); flex-shrink: 0; font-size: 0.75rem; }
 .reason-icon { margin-right: 0.3rem; }
 .reason-icon.extra { margin: 0 0 0 0.4rem; opacity: 0.7; }
+
+/* Mức 3: phản hồi 👍 / 👎 và chế độ thử nghiệm */
+.feedback { display: inline-flex; align-items: center; gap: 0.2rem; }
+.fb { background: transparent; border: 1px solid var(--border); padding: 0.15rem 0.45rem; font-size: 1rem; color: inherit; }
+.fb:hover:not(:disabled) { border-color: var(--accent); }
+.fb:disabled { opacity: 0.3; }
+.fb.chosen:disabled { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+.fb-error { font-size: 0.75rem; }
+.backend { display: flex; gap: 0.4rem; align-items: center; }
+.badge.test { background: var(--accent-soft); color: var(--accent); }
+button.link { background: none; border: none; padding: 0; color: inherit; text-decoration: underline; font-size: inherit; }
+.tester-prompt { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.tester-prompt form { max-width: 440px; display: flex; flex-direction: column; gap: 0.4rem; }
+.tester-prompt input { font: inherit; padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; }

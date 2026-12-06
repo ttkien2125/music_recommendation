@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { api, type Mode, type ReasonType, type Song, type Target } from '../api'
 import { useAsync } from '../hooks'
 import SongSearch, { SongLabel } from './SongSearch'
+import FeedbackButtons from './FeedbackButtons'
+import { useTestMode } from '../testMode'
 
 export const MAX_SESSION = 9
 
@@ -25,7 +27,10 @@ const MODES: { value: Mode; label: string; hint: string }[] = [
  */
 export default function SessionRecommender({ target }: { target: Target }) {
   const [session, setSession] = useState<Song[]>([])
-  const [mode, setMode] = useState<Mode>('accurate')
+  const [chosenMode, setMode] = useState<Mode>('accurate')
+  const test = useTestMode()
+  // Thử nghiệm: server tự trộn Chính xác và Khám phá; người thử không được biết bài từ danh sách nào.
+  const mode: Mode = test.enabled ? 'interleave' : chosenMode
   const ids = session.map((s) => s.song_id)
   const full = session.length >= MAX_SESSION
 
@@ -67,7 +72,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
       <section className={`panel ${recs.loading ? 'loading' : ''}`}>
         <div className="panel-head">
           <h2>{session.length === 0 ? 'Gợi ý cho bạn' : `Gợi ý sau ${session.length} bài trong phiên`}</h2>
-          <div className="mode-switch" role="radiogroup" aria-label="Chế độ gợi ý">
+          {!test.enabled && <div className="mode-switch" role="radiogroup" aria-label="Chế độ gợi ý">
             {MODES.map((m) => (
               <button
                 key={m.value}
@@ -80,13 +85,20 @@ export default function SessionRecommender({ target }: { target: Target }) {
                 {m.label}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
-        <p className="muted rec-meta">
-          {MODES.find((m) => m.value === mode)!.hint}.{' '}
-          {items.length > 0 && <><strong>{newArtists}/{items.length}</strong> bài từ nghệ sĩ mới.</>}
-          {recs.loading && ' Đang cập nhật…'}
-        </p>
+        {test.enabled
+          ? (
+            <p className="muted rec-meta">
+              Bấm 👍 nếu bạn muốn nghe bài này, 👎 nếu không.{recs.loading && ' Đang cập nhật…'}
+            </p>
+          ) : (
+            <p className="muted rec-meta">
+              {MODES.find((m) => m.value === mode)?.hint}.{' '}
+              {items.length > 0 && <><strong>{newArtists}/{items.length}</strong> bài từ nghệ sĩ mới.</>}
+              {recs.loading && ' Đang cập nhật…'}
+            </p>
+          )}
         {recs.error && <p className="error">{recs.error}</p>}
         <ol className="rec-list">
           {items.map((it) => (
@@ -95,7 +107,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
               <div className="rec-body">
                 <div className="rec-title">
                   <SongLabel song={it} />
-                  {!it.known_artist && <span className="badge new">Nghệ sĩ mới</span>}
+                  {!test.enabled && !it.known_artist && <span className="badge new">Nghệ sĩ mới</span>}
                 </div>
                 {it.reasons.length > 0 && (
                   <span className="reason" title={it.reasons.map((r) => r.text).join('\n')}>
@@ -107,6 +119,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
                   </span>
                 )}
               </div>
+              <FeedbackButtons key={`${recs.data!.request_id}-${it.song_id}`} requestId={recs.data!.request_id} item={it} />
               <button onClick={() => listen(it)} disabled={full}>▶ Nghe</button>
             </li>
           ))}

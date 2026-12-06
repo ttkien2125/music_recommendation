@@ -107,4 +107,20 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...target, session, mode, k }),
     }),
+
+  feedback: (fb: Feedback) =>
+    request<{ ok: true }>('/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fb),
+    }),
+}
+
+export interface Feedback {
+  request_id: string
+  song_id: number
+  action: 'like' | 'dislike'
+  /** Chỉ có ở mode = "interleave": danh sách đã đóng góp bài này. */
+  list?: 'accurate' | 'explore'
+  tester?: string
 }
