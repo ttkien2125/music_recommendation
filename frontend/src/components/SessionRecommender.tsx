@@ -1,9 +1,23 @@
 import { useState } from 'react'
-import { api, type Song, type Target } from '../api'
+import { api, type Mode, type ReasonType, type Song, type Target } from '../api'
 import { useAsync } from '../hooks'
 import SongSearch, { SongLabel } from './SongSearch'
 
 export const MAX_SESSION = 9
+
+const REASON_ICON: Record<ReasonType, string> = {
+  artist: '🎤',
+  session: '🎧',
+  next: '⏭️',
+  similar_users: '👥',
+  time: '🕒',
+  popular: '🔥',
+}
+
+const MODES: { value: Mode; label: string; hint: string }[] = [
+  { value: 'accurate', label: 'Chính xác', hint: 'Bài bạn nhiều khả năng nghe nhất' },
+  { value: 'explore', label: 'Khám phá', hint: 'Tối đa 2 bài của nghệ sĩ quen, mỗi nghệ sĩ mới 1 bài' },
+]
 
 /**
  * Gợi ý thay đổi theo phiên: mỗi lần "Nghe" một bài, bài đó vào cuối phiên và gợi ý được gọi lại
@@ -11,10 +25,13 @@ export const MAX_SESSION = 9
  */
 export default function SessionRecommender({ target }: { target: Target }) {
   const [session, setSession] = useState<Song[]>([])
+  const [mode, setMode] = useState<Mode>('accurate')
   const ids = session.map((s) => s.song_id)
   const full = session.length >= MAX_SESSION
 
-  const recs = useAsync(() => api.recommend(target, ids), [JSON.stringify(target), ids.join(',')])
+  const recs = useAsync(() => api.recommend(target, ids, mode), [JSON.stringify(target), ids.join(','), mode])
+  const items = recs.data?.items ?? []
+  const newArtists = items.filter((it) => !it.known_artist).length
 
   const listen = (song: Song) => {
     if (full || ids.includes(song.song_id)) return
@@ -50,16 +67,45 @@ export default function SessionRecommender({ target }: { target: Target }) {
       <section className={`panel ${recs.loading ? 'loading' : ''}`}>
         <div className="panel-head">
           <h2>{session.length === 0 ? 'Gợi ý cho bạn' : `Gợi ý sau ${session.length} bài trong phiên`}</h2>
-          {recs.loading && <span className="muted">Đang cập nhật…</span>}
+          <div className="mode-switch" role="radiogroup" aria-label="Chế độ gợi ý">
+            {MODES.map((m) => (
+              <button
+                key={m.value}
+                role="radio"
+                aria-checked={mode === m.value}
+                className={mode === m.value ? 'active' : ''}
+                title={m.hint}
+                onClick={() => setMode(m.value)}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
         </div>
+        <p className="muted rec-meta">
+          {MODES.find((m) => m.value === mode)!.hint}.{' '}
+          {items.length > 0 && <><strong>{newArtists}/{items.length}</strong> bài từ nghệ sĩ mới.</>}
+          {recs.loading && ' Đang cập nhật…'}
+        </p>
         {recs.error && <p className="error">{recs.error}</p>}
         <ol className="rec-list">
-          {recs.data?.items.map((it) => (
+          {items.map((it) => (
             <li key={it.song_id} className="rec">
               <span className="rank">{it.rank}</span>
               <div className="rec-body">
-                <SongLabel song={it} />
-                {it.reasons[0] && <span className="reason">{it.reasons[0].text}</span>}
+                <div className="rec-title">
+                  <SongLabel song={it} />
+                  {!it.known_artist && <span className="badge new">Nghệ sĩ mới</span>}
+                </div>
+                {it.reasons.length > 0 && (
+                  <span className="reason" title={it.reasons.map((r) => r.text).join('\n')}>
+                    <span className="reason-icon">{REASON_ICON[it.reasons[0].type] ?? '•'}</span>
+                    {it.reasons[0].text}
+                    {it.reasons.slice(1).map((r, i) => (
+                      <span key={i} className="reason-icon extra">{REASON_ICON[r.type] ?? '•'}</span>
+                    ))}
+                  </span>
+                )}
               </div>
               <button onClick={() => listen(it)} disabled={full}>▶ Nghe</button>
             </li>

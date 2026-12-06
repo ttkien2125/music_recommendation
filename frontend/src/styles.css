@@ -153,3 +153,13 @@ input[type='search'] {
   .two-col { grid-template-columns: 1fr; }
   .topbar { flex-wrap: wrap; }
 }
+
+/* Mức 2: công tắc Chính xác / Khám phá, nhãn nghệ sĩ mới, icon lý do */
+.mode-switch { display: inline-flex; border: 1px solid var(--accent); border-radius: 6px; overflow: hidden; }
+.mode-switch button { border: none; border-radius: 0; background: transparent; color: var(--accent); }
+.mode-switch button.active { background: var(--accent); color: #fff; }
+.rec-meta { font-size: 0.85rem; margin-top: 0; }
+.rec-title { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.badge.new { background: var(--ok-soft); color: var(--ok); flex-shrink: 0; font-size: 0.75rem; }
+.reason-icon { margin-right: 0.3rem; }
+.reason-icon.extra { margin: 0 0 0 0.4rem; opacity: 0.7; }
