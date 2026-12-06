@@ -185,7 +185,7 @@ def parts():
       "test từ 30/11/2008 (học lại trên train + validation trước khi chấm test). C dùng mốc phân vị 90% "
       "(26/01/2009) và validation 81 user ngẫu nhiên như bài báo. Metric: Recall@K, NDCG@K "
       "(A/B: K = 10, IDCG trên toàn bộ đáp án; C: K ∈ {5, 10, 20}). **Test chỉ chấm một lần cho mỗi "
-      "kịch bản**, sau khi tham số đã được ghi vào `md/results/step7_params.json`. Luật đầy đủ: chương 3.\n")
+      "kịch bản**, sau khi tham số đã được ghi vào `md/results/step7_params.json`. Luật đầy đủ: chương 5.\n")
 
     start("model")
     w("Một bộ chấm điểm chung cho cả ba kịch bản (`scripts/bench/hybrid.py`); dữ liệu được đưa vào theo ba cách:\n")
@@ -239,7 +239,7 @@ def parts():
     start("ablation")
     w("Thêm lần lượt từng thành phần; mỗi bước giữ giá trị tốt nhất theo NDCG@10 validation (giá trị 0 đứng "
       "đầu lưới, nên thành phần không giúp sẽ tự tắt). Bước 7 tinh chỉnh đồng thời các trọng số chính "
-      "(chương 6). Vì sao từng nguồn giúp nhiều hay ít (thống kê trực tiếp trên dữ liệu): chương 4.\n")
+      "(Phụ lục A). Vì sao từng nguồn giúp nhiều hay ít (thống kê trực tiếp trên dữ liệu): chương 3.\n")
     w("| Thêm vào | A NDCG@10 | A tăng | B NDCG@10 | B tăng |")
     w("| --- | --- | --- | --- | --- |")
     ra, rb = s6["A"]["ablation"], s6["B"]["ablation"]
@@ -312,7 +312,7 @@ def parts():
       f"{pct(nA['hit@10'])}).")
     w("- Giờ địa phương là ước lượng; T1/T2 rơi vào Chủ nhật làm lệch tỷ lệ cuối tuần giữa val và test.")
     w("- Bài mà cả nghệ sĩ cũng chưa ai nghe vẫn gần như không gợi ý được.")
-    w("- Tái hiện protocol bài báo chưa giống hệt (mục 7.5).")
+    w("- Tái hiện protocol bài báo chưa giống hệt (mục 6.9).")
     w("- Ablation tuần tự phụ thuộc thứ tự thêm thành phần; đã bù bằng tinh chỉnh đồng thời ở Bước 7.\n")
 
     start("phase2")

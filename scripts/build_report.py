@@ -1,8 +1,9 @@
 """Single project report → md/REPORT.md + md/REPORT.html (self-contained, figures embedded).
 
-Chapters come from: scripts/report_text/*.md (hand-written: data overview, evaluation protocol),
-scripts/signal_statistics.section() (md/results/signals.json), scripts/parameter_report.section() and
-scripts/baseline_report.parts() (md/results/*.json). Nothing reads test data; test results are the
+Chapter outline follows the project requirements of lecture L0 (problem, method, functions and usage, reused
+work, difficulties, discussion and future work). Chapters come from: scripts/report_text/*.md (hand-written
+text), scripts/signal_statistics.section() (md/results/signals.json), scripts/parameter_report.section(),
+scripts/baseline_report.parts() and scripts/l8_report.parts() (md/results/*.json). Nothing reads test data; test results are the
 files written once by run_experiments step7_test.
 
 Run: .venv\\Scripts\\python -m scripts.build_report
@@ -12,7 +13,7 @@ import base64
 import re
 from pathlib import Path
 
-from scripts import baseline_report, parameter_report, signal_statistics
+from scripts import baseline_report, l8_report, parameter_report, signal_statistics
 
 ROOT = Path(__file__).resolve().parents[1]
 MD = ROOT / "md"
@@ -34,9 +35,9 @@ def shift(lines, n=1):
     return "\n".join(out)
 
 
-def number(text, ch):
-    """Prefix level-3 headings with ch.k (chapters generated without numbers)."""
-    k = 0
+def number(text, ch, first=1):
+    """Prefix level-3 headings with ch.k, k counting from `first` (chapters generated without numbers)."""
+    k = first - 1
 
     def rep(m):
         nonlocal k
@@ -45,59 +46,98 @@ def number(text, ch):
     return re.sub(r"^### (.+)$", rep, text, flags=re.M)
 
 
+def text(name):
+    return (TEXT / name).read_text(encoding="utf-8").rstrip() + "\n"
+
+
+CHAPTERS = ["1. Giới thiệu bài toán", "2. Dữ liệu và bias", "3. Tín hiệu khai thác cho lọc cộng tác (D1–D6)",
+            "4. Phương pháp", "5. Thiết kế đánh giá offline và online", "6. Kết quả và thảo luận",
+            "7. Hệ thống thử nghiệm", "8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại",
+            "9. Khó khăn và cách giải quyết", "10. Kết luận và hướng phát triển"]
+
+
 def build():
     b = baseline_report.parts()
+    e = l8_report.parts()
     L = []
     w = L.append
+    ch = iter(CHAPTERS)
     w(f"# {TITLE}\n")
-    w("Nhóm 3 · IT4613 Hệ gợi ý · Đỗ Đức Thành, Lưu Trọng Nghĩa, Trần Trung Kiên · 19/11/2026\n")
+    w("Nhóm 3 · IT4613 Hệ gợi ý · Đỗ Đức Thành, Lưu Trọng Nghĩa, Trần Trung Kiên · báo cáo ngày 10/12/2026\n")
     w("Dữ liệu MMMR-Data-LLM (LastFM-1K). Số liệu sinh tự động từ `md/results/*.json` bằng "
       "`scripts/build_report.py`. Lịch sử quá trình làm: [tasks/HISTORY.md](../tasks/HISTORY.md).\n")
-    w("**Mục lục:** 1. Tóm tắt · 2. Dữ liệu · 3. Protocol đánh giá · 4. Tín hiệu trong dữ liệu (D1–D6) · "
-      "5. Mô hình · 6. Quy trình chọn tham số · 7. Kết quả · 8. Kiểm soát chất lượng, giới hạn, hướng tiếp · "
-      "Phụ lục\n")
+    w("**Mục lục:** " + " · ".join(CHAPTERS) + " · Phụ lục A. Quy trình chọn tham số · "
+      "Phụ lục B. Tham số đã chốt và cách chạy lại\n")
 
-    w("## 1. Tóm tắt\n")
+    w(f"## {next(ch)}\n")
+    w(number(shift(text("intro.md")), 1) + "\n")
+    w("### 1.2 Kết quả chính\n")
     w(b["summary"])
-    w("### Ba kịch bản đánh giá\n")
+    w(e["summary"])
+    w("### 1.3 Ba kịch bản đánh giá\n")
     w(b["scenarios"])
 
-    w("## 2. Dữ liệu\n")
-    w(shift((TEXT / "data.md").read_text(encoding="utf-8")))
+    w(f"## {next(ch)}\n")
+    w(shift(text("data.md")) + "\n")
+    w("\n### 2.4 Bias trong dữ liệu (theo bài giảng L8)\n")
+    w(e["data_bias"])
 
-    w("\n## 3. Protocol đánh giá\n")
-    w(shift((TEXT / "protocol.md").read_text(encoding="utf-8")))
+    w(f"## {next(ch)}\n")
+    w(number(shift(signal_statistics.section()), 3) + "\n")
 
-    w("\n## 4. Tín hiệu trong dữ liệu (D1–D6)\n")
-    w(number(shift(signal_statistics.section()), 4))
-
-    w("## 5. Mô hình\n")
+    w(f"## {next(ch)}\n")
+    w(number(shift(text("method.md")), 4) + "\n")
+    w("### 4.2 Các thành phần và công thức chấm điểm\n")
     w(b["model"])
+    w(number(shift(text("method_hybrid.md")), 4, first=3) + "\n")
 
-    w("## 6. Quy trình chọn tham số\n")
-    w(number(shift(parameter_report.section()), 6))
-
-    w("## 7. Kết quả\n")
-    w("### 7.1 Kết quả test kịch bản A và B\n")
-    w(b["test_ab"])
-    w("### 7.2 Kịch bản C — so với bài báo gốc\n")
-    w(b["test_c"])
-    w("### 7.3 Đóng góp của từng nguồn dữ liệu (ablation trên validation)\n")
-    w(b["ablation"])
-    w("### 7.4 Long tail\n")
-    w(b["longtail"])
-    w("### 7.5 Vì sao CF theo phiên vượt mô hình đa phương thức của bài báo\n")
-    w(b["why"])
-
-    w("## 8. Kiểm soát chất lượng, giới hạn và hướng tiếp\n")
-    w("### 8.1 Kiểm soát chất lượng\n")
+    w(f"\n## {next(ch)}\n")
+    w(shift(text("protocol.md")) + "\n")
+    w("\n### 5.12 Đối chiếu thiết kế đánh giá với bài giảng L8\n")
+    w(e["eval_l8"])
+    w("### 5.13 Đánh giá online\n")
+    w(e["online"])
+    w("### 5.14 Kiểm soát chất lượng\n")
     w(b["qc"])
-    w("### 8.2 Giới hạn\n")
-    w(b["limits"])
-    w("### 8.3 Đề xuất giai đoạn 2\n")
-    w(b["phase2"])
 
-    w("## Phụ lục — Tham số đã chốt và cách chạy lại\n")
+    w(f"## {next(ch)}\n")
+    w("### 6.1 Kết quả test kịch bản A và B\n")
+    w(b["test_ab"])
+    w(e["accuracy"])
+    w("### 6.2 Kịch bản C — so với bài báo gốc\n")
+    w(b["test_c"])
+    w("#### Đáp án là bài nghe lại hay bài mới\n")
+    w(e["c_kind"])
+    w("### 6.3 Đóng góp của từng nguồn dữ liệu (ablation trên validation)\n")
+    w(b["ablation"])
+    w("### 6.4 Gợi ý cập nhật theo từng bài trong phiên\n")
+    w(e["session"])
+    w("### 6.5 Ngoài độ chính xác: độ mới, đa dạng, nghệ sĩ quen\n")
+    w(e["beyond"])
+    w("### 6.6 Long tail và hiệu chỉnh popularity bias (IPS)\n")
+    w(b["longtail"])
+    w(e["ips"])
+    w("### 6.7 Theo mức độ hoạt động của user\n")
+    w(e["activity"])
+    w("### 6.8 Chế độ khám phá: đường đánh đổi\n")
+    w(e["explore"])
+    w("### 6.9 Vì sao CF theo phiên vượt mô hình đa phương thức của bài báo\n")
+    w(b["why"])
+    w("### 6.10 Học được bias có phải điểm cộng?\n")
+    w(e["bias_discussion"])
+
+    w(f"## {next(ch)}\n")
+    w(number(shift(text("system.md")), 7) + "\n")
+    w(f"\n## {next(ch)}\n")
+    w(number(shift(text("reuse.md")), 8) + "\n")
+    w(f"\n## {next(ch)}\n")
+    w(text("difficulties.md"))
+    w(f"\n## {next(ch)}\n")
+    w(number(shift(text("conclusion.md")), 10) + "\n")
+
+    w("\n## Phụ lục A — Quy trình chọn tham số\n")
+    w(number(shift(parameter_report.section()), "A") + "\n")
+    w("## Phụ lục B — Tham số đã chốt và cách chạy lại\n")
     w(b["appendix"])
     OUT.write_text("\n".join(L), encoding="utf-8")
     export_html()

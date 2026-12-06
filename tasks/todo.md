@@ -56,6 +56,15 @@ hiện protocol bài báo gốc arXiv:2606.00125 (đoán bài kế tiếp).
 - [x] 8d. Gộp protocol, tín hiệu dữ liệu, chọn tham số, kết quả vào một báo cáo `md/REPORT.md` (+ HTML),
   `scripts/build_report.py`; chuyển 10 file md cũ vào `md/archive/` (19/11). Tên file ở các mục trên là
   tên cũ, nay nằm trong `md/archive/`.
+- [x] 10. Góp ý cô 03/12 (05/12): API thật cho app (`scripts/app/`), gợi ý cập nhật theo từng bài
+  (`scripts/session_curve.py`), đánh giá và bias theo L8 (`scripts/l8_eval.py`), núm khám phá
+  (`scripts/explore_curve.py`, chốt m = 2), phân tích interleaving (`scripts/app/interleave_report.py`).
+  Đã ghép vào REPORT (06/12). Chi tiết: HISTORY 05/12.
+- [x] 11a. Trọng số riêng theo độ dài phiên: **không làm** (nhóm chốt 06/12), giữ một bộ B cho mọi độ dài ≥ 1.
+- [ ] 11b. Chạy pilot interleaving hay chỉ thiết kế (chốt tối 08/12).
+- [ ] 12. Tích hợp app của thành viên (`frontend/`) với API thật trên máy demo (07–08/12).
+- [x] 13a. Tái cấu trúc REPORT theo dàn ý L0 (10 chương + 2 phụ lục), ghép phần L8 (06/12).
+- [ ] 13b. Ảnh chụp app + thư viện giao diện vào chương 7–8; PDF; README cuối; zip mã nguồn.
 - [ ] 8b. Cập nhật slide `md/Music_Recsys.pptx` (sửa tại chỗ) — chờ duyệt nội dung.
 - [ ] 9. Sản phẩm nộp: demo gợi ý (A/B kèm lý do), báo cáo PDF, thuyết trình ~15 phút.
 

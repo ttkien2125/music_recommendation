@@ -39,6 +39,16 @@ python -m venv .venv
 
 `step7_test` chấm tập test và chỉ được chạy một lần; kết quả đã có trong `md/results/step7_test_*.json`.
 
+Đánh giá bổ sung theo bài giảng L8 (báo cáo chương 2.4, 5.12–5.13, 6.4–6.10):
+
+```
+.venv\Scripts\python -m scripts.l8_eval ab c data        # metric L8 + bias (test: chạy lại mô hình đã chốt, chỉ đo)
+.venv\Scripts\python -m scripts.session_curve            # gợi ý theo số bài đã nghe trong phiên (validation)
+.venv\Scripts\python -m scripts.session_curve sens       # có cần tham số riêng theo độ dài phiên không
+.venv\Scripts\python -m scripts.explore_curve            # đánh đổi của chế độ khám phá (validation)
+.venv\Scripts\python -m scripts.app.interleave_report    # phân tích thử nghiệm online (sau khi có phản hồi)
+```
+
 API cho app demo (hợp đồng: [docs/app/API.md](docs/app/API.md)):
 
 ```

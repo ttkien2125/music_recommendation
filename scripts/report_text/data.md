@@ -47,7 +47,7 @@ Mô phỏng trên phiên test (sau 30/11/2008), đáp án là bài user **chưa 
 
 - 23,8% phiên không có bài mới nào; phiên có bài mới có trung vị 3 bài mới.
 - Bài đáp án hiếm khi phổ biến: chỉ 4,45% nằm trong top-1.000 bài của train → MostPop yếu.
-- **64,4% bài đáp án thuộc nghệ sĩ user đã nghe** → tín hiệu nghệ sĩ mạnh (chương 4).
+- **64,4% bài đáp án thuộc nghệ sĩ user đã nghe** → tín hiệu nghệ sĩ mạnh (chương 3).
 - Jaccard tập nghệ sĩ train và test của mỗi user: trung vị 0,157 → sở thích thay đổi theo thời gian, ủng
   hộ trọng số độ mới (D4).
 - Lọc bài ít người nghe làm ma trận bớt thưa nhưng mất nhanh đáp án (lọc ≥ 5 user: chỉ còn 48% đáp án

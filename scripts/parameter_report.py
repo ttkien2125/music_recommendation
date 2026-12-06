@@ -150,7 +150,7 @@ def section_step6(w, s6):
                 w(f"| {i + 1} | {fmt_params(g['params'])}{mark} | {f(g['ndcg@10'])} |")
             w("")
         w("</details>\n")
-    w("Biểu đồ NDCG@10 sau từng giai đoạn: mục 7.3.\n")
+    w("Biểu đồ NDCG@10 sau từng giai đoạn: mục 6.3.\n")
 
 
 def section_step7(w, prm, grids):
@@ -291,7 +291,7 @@ def section():
     w("| Quy tắc | |\n| --- | --- |")
     w("| Dữ liệu dùng để chọn | **Chỉ validation** (A/B: học trên train, chấm phiên 08/06–30/11/2008; C: 78 user validation) |")
     w("| Tiêu chí | NDCG@10 (C: NDCG@10 trên Top-50K, đoán lượt cuối) |")
-    w("| Mỗi kịch bản | Một bộ tham số riêng (mục 3.8) |")
+    w("| Mỗi kịch bản | Một bộ tham số riêng (mục 5.8) |")
     w("| Khi hòa điểm | Giữ giá trị đứng trước trong lưới; 0 (tắt) luôn đứng đầu |")
     w(f"| Số lần chấm validation | vòng 1: {n5}; vòng 2: {n6}; vòng 3: {n7} → tổng {n5 + n6 + n7} |")
     w("| Test | Không tham gia chọn tham số; chấm sau khi đã chốt |\n")

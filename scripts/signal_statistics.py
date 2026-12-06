@@ -362,7 +362,7 @@ def section(S=None):
     w = L.append
     w("Mỗi nguồn dữ liệu có một số đo trả lời “có tín hiệu không?”, chỉ dùng dữ liệu học (train, trước "
       "08/06/2008) và truy vấn **validation** (A: 596, B: 595); không đọc đáp án test. Mức cải thiện tương "
-      "ứng khi đưa vào mô hình: mục 7.3.\n")
+      "ứng khi đưa vào mô hình: mục 6.3.\n")
 
     w("## Tóm tắt\n")
     w("| Nguồn | Số đo chính (validation) | Tín hiệu | Kết quả trong mô hình |")

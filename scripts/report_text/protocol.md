@@ -1,16 +1,16 @@
 Protocol chốt ngày 10/11/2026 (trước khi chạy mô hình); **bổ sung kịch bản B (giữa phiên) ngày 17/11/2026;
-kịch bản C (tái hiện protocol bài báo gốc) ngày 19/11/2026** — luật của C ở mục 3.11.
+kịch bản C (tái hiện protocol bài báo gốc) ngày 19/11/2026** — luật của C ở mục 5.11.
 Kế hoạch đầy đủ: [tasks/plan.md](../tasks/plan.md).
 Mọi mô hình (MostPop, BPR, ItemKNN-phiên, Markov-phiên, ALS gốc, ALS + D1–D5) dùng **cùng** protocol
 này trong từng kịch bản.
 Các con số ghi "(xác nhận ở Bước 2)" được tính lại bằng code trước khi chạy mô hình.
 
-## 3.1 Bài toán
+## 5.1 Bài toán
 
 Ba kịch bản, đánh giá và báo cáo **tách riêng**. Phần bổ sung ngày 17/11 và 19/11 không thay đổi luật
 của kịch bản A.
-- **A — đầu phiên**, **B — giữa phiên**: chỉ gợi ý bài mới với user (mục 3.1–3.10).
-- **C — tái hiện protocol bài báo gốc** (arXiv:2606.00125, mục 3.11): đoán bài kế tiếp, cho phép bài
+- **A — đầu phiên**, **B — giữa phiên**: chỉ gợi ý bài mới với user (mục 5.1–5.10).
+- **C — tái hiện protocol bài báo gốc** (arXiv:2606.00125, mục 5.11): đoán bài kế tiếp, cho phép bài
   nghe lại; dùng để so sánh ngang hàng với bảng kết quả của bài báo.
 
 ### Kịch bản A — đầu phiên
@@ -31,7 +31,7 @@ của kịch bản A.
 | **Output** | Danh sách 10 bài xếp hạng, không chứa bài user đã nghe, **kể cả 3 lượt đầu phiên** |
 | **Đáp án (nhãn)** | Các bài khác nhau ở **lượt 4–10** của phiên mà user chưa từng nghe trước lượt thứ 4 (bài nghe lần đầu ở lượt 1–3 rồi nghe lại **không** phải đáp án) |
 
-## 3.2 Dữ liệu và định danh
+## 5.2 Dữ liệu và định danh
 
 - Nguồn: `Completion Ratio/user_sessions_with_completion.csv` (MMMR-Data-LLM, LastFM-1K): 4.213.960 lượt,
   814 user, 421.396 phiên (mỗi phiên đúng 10 lượt, các phiên cách nhau > 20 phút).
@@ -42,7 +42,7 @@ của kịch bản A.
   `user_listening_duration_seconds`, `completion_ratio` (thiếu 32,36%, không đo thời gian nghe thật).
 - Metadata / embedding: không dùng ở giai đoạn 1.
 
-## 3.3 Chia dữ liệu theo thời gian
+## 5.3 Chia dữ liệu theo thời gian
 
 1. Xếp 421.396 phiên theo thời điểm bắt đầu.
 2. **T1 = 08/06/2008** (phân vị 70%), **T2 = 30/11/2008** (phân vị 85%) — mốc chung cho mọi user.
@@ -57,7 +57,7 @@ của kịch bản A.
 
 Mốc được chốt trước khi chạy bất kỳ mô hình nào và không chỉnh theo kết quả.
 
-## 3.4 Hai chế độ học
+## 5.4 Hai chế độ học
 
 | Chế độ | Dữ liệu học mô hình | Dùng để |
 | --- | --- | --- |
@@ -70,9 +70,9 @@ khi tinh chỉnh, T2 khi chấm test).
 
 Để đo riêng đóng góp của D1, test cũng được chấm thêm với mô hình chỉ học trên train (cùng tham số).
 
-## 3.5 Truy vấn
+## 5.5 Truy vấn
 
-### 3.5.1 Kịch bản A
+### 5.5.1 Kịch bản A
 
 - **Một truy vấn cho mỗi user:** phiên **đầu tiên** của user trong đoạn validation (hoặc test) có ít nhất
   một bài mới.
@@ -87,7 +87,7 @@ khi tinh chỉnh, T2 khi chấm test).
   án.
 - **Ngữ cảnh của truy vấn:** khung giờ địa phương và ngày thường/cuối tuần tại t (D5).
 
-### 3.5.2 Kịch bản B
+### 5.5.2 Kịch bản B
 
 Giống 3.5.1 (một truy vấn mỗi user, cùng điều kiện user, cùng cách loại bài đã nghe), chỉ khác:
 
@@ -102,7 +102,7 @@ Giống 3.5.1 (một truy vấn mỗi user, cùng điều kiện user, cùng cá
   phiên bằng fold-in) và D3b (đồng xuất hiện). Ma trận đồng xuất hiện vẫn chỉ tính từ dữ liệu học.
 - **Ngữ cảnh (D5):** tính tại t của B.
 
-## 3.6 Catalog ứng viên
+## 5.6 Catalog ứng viên
 
 - **Catalog = toàn bộ 382.727 bài** trong kho, chung cho mọi mô hình và cả hai chế độ.
 - Lý do: dịch vụ nhạc thật biết toàn bộ kho của mình, kể cả bài chưa ai nghe. Biết bài *tồn tại* không
@@ -112,7 +112,7 @@ Giống 3.5.1 (một truy vấn mỗi user, cùng điều kiện user, cùng cá
 - **Loại khỏi danh sách** mọi bài trong lịch sử của truy vấn. Tắt bộ lọc mặc định của `implicit` và tự
   loại để mọi mô hình nhất quán.
 
-## 3.7 Metric
+## 5.7 Metric
 
 Tính trên từng truy vấn rồi lấy trung bình; K = 10. Gọi T là tập đáp án, R là danh sách 10 bài gợi ý.
 
@@ -128,7 +128,7 @@ Tính trên từng truy vấn rồi lấy trung bình; K = 10. Gọi T là tập
 
 Báo cáo thêm: số truy vấn, số user bị loại, thời gian huấn luyện và chấm điểm.
 
-## 3.8 Chọn tham số
+## 5.8 Chọn tham số
 
 - Metric chọn: **NDCG@10 trên validation**.
 - Tìm theo lưới đã định trong `tasks/plan.md` mục 3.3; ablation thêm từng thành phần (Bước 6), sau đó
@@ -144,7 +144,7 @@ Báo cáo thêm: số truy vấn, số user bị loại, thời gian huấn luy�
   thành phần trước); khi hai giá trị bằng điểm, giữ giá trị đứng trước trong lưới (giá trị 0 đứng
   đầu, nên thành phần không giúp sẽ bị tắt).
 
-## 3.9 Quy tắc chống rò rỉ (kiểm tra bằng test tự động)
+## 5.9 Quy tắc chống rò rỉ (kiểm tra bằng test tự động)
 
 1. Đáp án không chứa bài user đã nghe trước t.
 2. Mọi lượt trong lịch sử truy vấn có thời điểm < t.
@@ -156,7 +156,7 @@ Báo cáo thêm: số truy vấn, số user bị loại, thời gian huấn luy�
    lượt 4–10 của phiên truy vấn.
 8. Kết quả A và B không gộp chung một bảng, không so sánh trực tiếp điểm số giữa hai kịch bản.
 
-## 3.10 Giới hạn đã biết
+## 5.10 Giới hạn đã biết
 
 - Giờ địa phương là **ước lượng** (giờ ít nghe nhất ≈ 5h sáng); sai với user đổi múi giờ.
 - Bài mà cả nghệ sĩ cũng chưa ai nghe trong dữ liệu học vẫn không gợi ý được (để giai đoạn 2).
@@ -169,14 +169,14 @@ Báo cáo thêm: số truy vấn, số user bị loại, thời gian huấn luy�
 - T1 và T2 đều rơi vào Chủ nhật → truy vấn validation lệch về cuối tuần (39,8%), test thì ít (18,3%);
   ảnh hưởng tới việc chọn tham số D5.
 
-## 3.11 Kịch bản C — tái hiện protocol bài báo gốc (bổ sung 19/11)
+## 5.11 Kịch bản C — tái hiện protocol bài báo gốc (bổ sung 19/11)
 
 Nguồn: Kandagatla et al., *Multimodal Music Recommendation System using LLMs*, arXiv:2606.00125 —
 mục 3.1 (dữ liệu), 4 (bài toán), 5.1 (chia dữ liệu, metric), Bảng 5 (kết quả). Mục đích: đặt kết quả
 của nhóm cạnh bảng của bài báo trên **cùng dữ liệu, cùng cách chia, cùng metric**. C có cách chia dữ
 liệu riêng, độc lập với T1/T2 của A và B.
 
-### 3.11.1 Luật lấy từ bài báo
+### 5.11.1 Luật lấy từ bài báo
 
 | Hạng mục | Luật |
 | --- | --- |
@@ -188,7 +188,7 @@ liệu riêng, độc lập với T1/T2 của A và B.
 | Học mô hình | Chọn tham số: học trên mọi lượt trước T_C trừ các phiên validation. Chấm test: học lại trên mọi lượt trước T_C |
 | Metric | Recall@K và NDCG@K, K ∈ {5, 10, 20}; với 1 đáp án, Recall@K = 1 nếu đáp án nằm trong top-K; NDCG@K = 1/log₂(hạng+1) nếu trúng |
 
-### 3.11.2 Điểm bài báo không ghi rõ — nhóm chạy cả hai phương án
+### 5.11.2 Điểm bài báo không ghi rõ — nhóm chạy cả hai phương án
 
 | Điểm chưa rõ | Phương án chính | Phương án phụ |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ liệu riêng, độc lập với T1/T2 của A và B.
 - Phiên vắt qua mốc bị loại (giống A/B). Lượt thuộc phiên vắt qua mốc không dùng để học.
 - Không lọc thêm user/bài; dữ liệu MMMR đã được tác giả lọc (user ≥ 1.000 lượt, bài ≥ 7 lượt).
 
-### 3.11.3 Quy tắc riêng của C
+### 5.11.3 Quy tắc riêng của C
 1. Mô hình chỉ thấy các lượt trước lượt cần đoán (lịch sử + phần đầu phiên); không thấy lượt cần đoán
    và các lượt sau.
 2. Ma trận học (ALS), đồng xuất hiện (ItemKNN-phiên), chuyển tiếp (Markov), độ phổ biến, Top-50K chỉ tính

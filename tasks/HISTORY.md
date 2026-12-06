@@ -260,6 +260,58 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - Gợi ý đầu phiên đã dùng toàn bộ lịch sử (trọng số giảm theo tuổi, τ = 90 ngày) + phiên gần nhất (10 bài). Đã thử
   10 / 30 / 50 bài gần nhất trên validation A: NDCG@10 0,0086 / 0,0084 / 0,0086, không khác biệt → giữ 10.
 
+**05/12/2026 — Đánh giá và bias theo L8; gợi ý theo từng bài trong phiên; núm khám phá**
+- Chương nháp `md/L8_DANH_GIA.md` (ghép vào REPORT khi tái cấu trúc theo L0). Mọi số sinh bằng script.
+- Gợi ý theo số bài đã nghe (`scripts/session_curve.py`, validation, 516 truy vấn chung, quy tắc app
+  A khi 0 bài, B từ 1 bài): NDCG@10 0,022 / 0,178 / 0,202 / 0,214 / 0,221 / 0,234 với 0…5 bài. Bài đầu
+  của phiên tăng khoảng 8 lần; dùng tham số A cho giữa phiên chỉ được 0,024–0,030.
+- Trọng số riêng theo độ dài (`session_curve.py sens`): đổi từng tham số của B ở k = 1, 2, 5, chọn trên
+  chính validation. Lời tối đa +0,0017 / +0,0031 / +0,0010, KTC chứa 0 ở k = 1, 5, mỗi k thích một tham
+  số khác nhau. **Khuyến nghị giữ một bộ B** — chờ nhóm quyết.
+- L8 trên test (`scripts/l8_eval.py ab c`): chạy lại mô hình đã chốt, **chỉ đo thêm**. NDCG@10 khớp
+  `step7_test_*.json` ở mọi mô hình của A, B, C (|Δ| < 1e-6).
+  - Mô hình nhóm đứng đầu ở cả 6 metric độ chính xác (P, R, MAP, NDCG, MRR, Hit) ở A và B.
+  - IPS (pᵢ ∝ (người nghe + 1)^γ, γ 0…1): thứ hạng không đổi; nhóm giảm 16% (A) / 9% (B) khi γ = 1, ALS gốc
+    giảm 28% / 44%.
+  - **Bong bóng nghệ sĩ quen:** 100% gợi ý của nhóm là nghệ sĩ đã nghe (đa dạng nghệ sĩ 0,15–0,18),
+    trong khi 36% (A) / 25% (B) đáp án là nghệ sĩ mới.
+  - Theo mức độ nghe: A nghe nhiều / ít = 0,032 / 0,007; B đều nhau 0,226 / 0,220 / 0,207.
+  - C: 63% đáp án là bài nghe lại ở phiên trước, 37% bài mới, không có bài lặp trong phiên. Chỉ tính bài
+    mới, nhóm vẫn đạt 0,167 (Top-50K) / 0,280 (toàn bộ), trên mức 0,158 của bài báo.
+  - Serendipity theo Ge et al. trùng Precision vì MostPop gần như không trúng; thay bằng "trúng bài nghệ
+    sĩ mới".
+- Bias trong log (`l8_eval.py data`):
+  - 10% số bài chiếm 54% lượt nghe; Gini 0,64; 90% số bài dưới 10 người nghe.
+  - 10% user chiếm 32% lượt nghe; 60% lượt nghe là nghe lại.
+  - 52% bài nghe liền nhau cùng nghệ sĩ; chuyển tiếp nhiều nhất *Nude* → *Weird Fishes* (426 lần, thứ tự
+    album).
+- Núm khám phá (`scripts/explore_curve.py`, validation): m = 0…7 bài nghệ sĩ quen. **Chốt m = 2**: giữ
+  tỉ lệ trúng nghệ sĩ mới ở mức tối đa (B 1,0%) mà còn 56% NDCG của chế độ chính xác (0,123 so với
+  0,218). Offline gần như không đo được giá trị khám phá → lý do cần đánh giá online.
+- Online: `scripts/app/interleave_report.py` (credit team-draft = like − dislike, kiểm định dấu, Δ
+  Chapelle 2012, bootstrap theo người thử; đã thử trên dữ liệu giả). Cỡ mẫu: khoảng 150 lượt có phản hồi
+  thì phát hiện 65/35 với xác suất 0,96, nhưng 60/40 chỉ 0,66.
+- Kiểm tra: 35/35 test tự động qua.
+
+**06/12/2026 — Tái cấu trúc REPORT theo yêu cầu báo cáo của slide L0**
+- L0 yêu cầu tài liệu báo cáo gồm: bài toán thực tế, chi tiết phương pháp, chức năng chính và cách dùng, phần dùng
+  lại của người khác, khó khăn và cách vượt qua, thảo luận và hướng phát triển. REPORT cũ (8 chương, 19/11) thiếu
+  chức năng hệ thống, phần dùng lại, khó khăn, và chưa có phần L8.
+- Dàn ý mới (10 chương + 2 phụ lục): 1 Giới thiệu bài toán · 2 Dữ liệu và bias · 3 Tín hiệu D1–D6 · 4 Phương pháp
+  (đối chiếu L2–L10, kiểu lai L7: song song có trọng số, chuyển dịch A/B theo số bài trong phiên, kết hợp ở giao
+  diện) · 5 Thiết kế đánh giá (protocol cũ 3.1–3.11 → 5.1–5.11, + đối chiếu L8, đánh giá online, kiểm soát chất
+  lượng) · 6 Kết quả và thảo luận (+ metric L8, C bài lặp/mới, theo từng bài trong phiên, ngoài độ chính xác, IPS,
+  theo nhóm user, khám phá, học bias có phải điểm cộng) · 7 Hệ thống thử nghiệm · 8 Dùng lại · 9 Khó khăn ·
+  10 Kết luận · Phụ lục A Quy trình chọn tham số (chương 6 cũ) · Phụ lục B Tham số và cách chạy lại.
+- Số liệu phần L8 sinh tự động từ JSON (`scripts/l8_report.py`), không chép tay; văn bản viết tay mới trong
+  `scripts/report_text/` (intro, method, method_hybrid, system, reuse, difficulties, conclusion). Sửa mọi tham
+  chiếu chéo theo số chương mới. **Luật đánh giá và mọi số đã chốt không đổi.**
+- Phần còn để trống: ảnh chụp app và thư viện giao diện (chương 7–8), kết quả thử nghiệm online (tự điền khi có
+  `md/results/online_interleave.json`).
+- Chương nháp `md/L8_DANH_GIA.md` đã ghép vào REPORT → chuyển vào `md/archive/`.
+- **Quyết định (06/12):** không dùng trọng số riêng theo độ dài phiên; giữ một bộ tham số B cho mọi phiên từ 1 bài
+  (lời tối đa +0,003 NDCG, trong nhiễu). Khai báo công cụ hỗ trợ trong chương 8: Thành tự xử lý.
+
 ---
 
 ## Việc tiếp theo
