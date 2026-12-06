@@ -230,3 +230,8 @@ md/*.pptx
 md/statistics/songs.csv
 md/archive/*.html
 docs/app/feedback_mock.jsonl
+
+# App demo
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
