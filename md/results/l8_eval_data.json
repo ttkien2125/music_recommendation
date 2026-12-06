@@ -1,0 +1,40 @@
+{
+  "popularity": {
+    "items": 382727,
+    "gini_item_plays": 0.6406550715062774,
+    "play_share_top1pct_items": 0.18151382547532488,
+    "play_share_top10pct_items": 0.54366771397925,
+    "items_with_1_listener": 0.39682332315201174,
+    "items_with_lt10_listeners": 0.9042293854366167
+  },
+  "user_activity": {
+    "gini_user_plays": 0.4757619479496289,
+    "play_share_top10pct_users": 0.3219679351488861,
+    "play_share_bottom50pct_users": 0.1705094495438969,
+    "median_plays": 3505.0,
+    "max_plays": 41110
+  },
+  "repeat": {
+    "share_plays_of_already_heard_song": 0.5955742342120001
+  },
+  "order": {
+    "consecutive_same_artist": 0.5165682108462771,
+    "consecutive_same_song": 1.0283280651295535e-05,
+    "songs_with_ge20_transitions": 39536,
+    "mean_top_successor_share": 0.35687091876817667,
+    "most_frequent_transition": {
+      "from": "radiohead||nude",
+      "to": "radiohead||weird fishes/arpeggi",
+      "count": 426
+    }
+  },
+  "time": {
+    "play_share_by_year": {
+      "2005": 0.05848180808550627,
+      "2006": 0.22950478884469716,
+      "2007": 0.2811502719532222,
+      "2008": 0.3070499008058928,
+      "2009": 0.12381323031068164
+    }
+  }
+}

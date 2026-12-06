@@ -34,8 +34,8 @@ MODEL_FILE = CACHE_DIR / "app_model.pkl"
 PARAMS_FILE = ROOT / "md" / "results" / "step7_params.json"
 BASE_ALS = dict(factors=64, reg=0.01, alpha=10)
 SEED_TRACKS_PER_ARTIST = 5     # cold start: a chosen artist counts as having heard its top tracks
-EXPLORE_MAX_KNOWN = 2          # explore mode: at most this many songs of known artists in the top-k (provisional),
-                               # and at most one song per new artist
+EXPLORE_MAX_KNOWN = 2          # explore mode: at most this many songs of known artists in the top-k (chosen on validation,
+                               # scripts/explore_curve.py) and at most one song per new artist
 MAX_SESSION = 9
 
 
