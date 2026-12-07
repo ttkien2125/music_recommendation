@@ -7,8 +7,8 @@ a winner, H0 "both lists equally good" means wins ~ Binomial(n, 0.5) (two-sided 
 Testers are the independent units: the result is also given per tester and with a bootstrap over testers.
 
 Pilot design (final, 08/12): "mix". Every tester sees one list of 10 per round = 5 songs of the main model ("main")
-+ 2 of artists the tester does not know ("discover", old catalogue) + 3 new-catalogue songs (team-draft of the
-shelf's "model" and "popular" lists), shuffled, without reasons or covers. The unit is the tester; each kind of place
++ 2 of artists the tester does not know ("discover", old catalogue) + 3 new-catalogue songs (2 of the shelf's
+"model" list, by taste, + 1 of its "popular" list), shuffled, without reasons or covers. The unit is the tester; each kind of place
 is compared inside the tester's own lists (paired: mean of per-tester differences, sign-flip permutation test,
 bootstrap over testers): main vs discover, main vs new, new "model" vs new "popular". Metrics per kind: like and
 dislike rate, rate of songs listened >= 20 s, rate of songs picked with + (the next list's last session song), by

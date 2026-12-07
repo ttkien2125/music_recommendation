@@ -291,8 +291,10 @@ class NewCatalog:
 
     # ---------------------------------------------------------------- shelf
 
-    def shelf(self, P, gprof, p, exclude, k, rng, old_artist_name):
-        """Team-draft of the model list and the popular list. exclude: local song indices not to show."""
+    def shelf(self, P, gprof, p, exclude, k, rng, old_artist_name, quota=None):
+        """Team-draft of the model list and the popular list. exclude: local song indices not to show.
+        quota (pilot): fixed counts per list instead of the draft, e.g. {"model": 2, "popular": 1}; places a list
+        cannot fill (every candidate shown or by an artist already taken) go to the model list."""
         s, parts = self.scores(P, gprof, p)
         mask = np.zeros(self.n, bool)
         mask[self.cand] = True
@@ -310,8 +312,17 @@ class NewCatalog:
         popular = [int(j) for j in self.popular[:20 * k] if mask[j]][:3 * k]
         out, taken, ia, ib = [], set(), 0, 0
         lists = {"model": model, "popular": popular}
+        if quota:                                          # model first, then popular, then model fills the rest
+            plan = ["model"] * quota.get("model", 0) + ["popular"] * quota.get("popular", 0)
+            plan = (plan + ["model"] * k)[:k]
+            rounds = [(n,) for n in plan] + [("model",)] * k
         while len(out) < k and (ia < len(model) or ib < len(popular)):
-            names = ("model", "popular") if rng.random() < 0.5 else ("popular", "model")
+            if quota:
+                if not rounds:
+                    break
+                names = rounds.pop(0)
+            else:
+                names = ("model", "popular") if rng.random() < 0.5 else ("popular", "model")
             for name in names:
                 if len(out) >= k:
                     break

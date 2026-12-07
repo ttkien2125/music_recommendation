@@ -314,8 +314,8 @@ Một bộ chấm điểm chung cho cả ba kịch bản (`scripts/bench/hybrid.
    trong phiên đóng vai trò chính). Tiêu chí chuyển là số bài đã nghe trong phiên; mục 6.4 kiểm tra quy tắc
    này cho 0–5 bài.
 3. **Lai kết hợp ở giao diện.** Chế độ *khám phá* giữ tối đa m = 2 bài của nghệ sĩ quen, các chỗ còn lại là
-   bài tốt nhất của từng nghệ sĩ mới (mục 6.8). Trong thử nghiệm online, danh sách chính xác và danh sách
-   khám phá được trộn bằng team-draft interleaving (mục 5.13).
+   bài tốt nhất của từng nghệ sĩ mới (mục 6.8). Trong thử nghiệm online, mỗi danh sách trộn 5 bài
+   mô hình chính, 2 bài nghệ sĩ mới và 3 bài kho mới, xáo thứ tự (mục 5.13).
 
 ### 4.4 Gợi ý trực tuyến trong hệ thống thử nghiệm
 
@@ -599,7 +599,7 @@ liệu riêng, độc lập với T1/T2 của A và B.
 | Bias và metric hiệu chỉnh | 5 loại bias đo trên dữ liệu (mục 2.4) và trên gợi ý; Recall hiệu chỉnh IPS |
 | Không chỉ nhìn trung bình | Theo nhóm user (mức độ nghe), nhóm bài (long tail), loại đáp án (C) |
 | Khoảng tin cậy | Bootstrap theo user (mỗi user một truy vấn) |
-| Đánh giá online: A/B testing, bandit, interleaving | So trong từng người thử trên danh sách trộn 5 + 2 + 3, interleaving (team-draft) cho bài kho mới, công cụ phân tích (mục 5.13) |
+| Đánh giá online: A/B testing, bandit, interleaving | So trong từng người thử trên danh sách trộn 5 + 2 + 3 (bài kho mới: theo gu với phổ biến), interleaving cho kệ khi dùng bình thường, công cụ phân tích (mục 5.13) |
 
 Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình đã chốt tham số, chỉ đo thêm, không chọn lại tham số**. Script kiểm tra trước rằng NDCG@10 của lần chạy lại trùng kết quả chấm test 19/11 ở mọi mô hình (|Δ| < 10⁻⁶). Các câu hỏi thiết kế (độ dài phiên, núm khám phá) chỉ dùng validation.
 
@@ -611,7 +611,7 @@ Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình
 
 **Thiết kế** (chốt 08/12).
 
-- **Mỗi danh sách 10 bài = 5 + 2 + 3:** 5 bài đầu của mô hình chính v2 đã chốt (kho cũ); 2 bài của nghệ sĩ người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài **kho mới** (bài phát hành từ 2010, mục 5.12), trộn team-draft giữa danh sách theo gu (nghệ sĩ tương tự và thể loại, cùng công thức với nghệ sĩ mới của v2) và danh sách phổ biến (bài nổi nhất của nghệ sĩ nhiều fan Deezer). Kho mới bù chỗ kho chính là nhạc 2005–2009 còn người thử nghe nhạc 2026; danh sách phổ biến là mốc so cho danh sách theo gu.
+- **Mỗi danh sách 10 bài = 5 + 2 + 3:** 5 bài đầu của mô hình chính v2 đã chốt (kho cũ); 2 bài của nghệ sĩ người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài **kho mới** (bài phát hành từ 2010, mục 5.12), gồm **2 bài theo gu** (nghệ sĩ tương tự và thể loại, cùng công thức với nghệ sĩ mới của v2) và **1 bài phổ biến** (bài nổi nhất của nghệ sĩ nhiều fan Deezer, giống nhau cho mọi người); phần phổ biến không còn bài thì lấy thêm bài theo gu. Phần lớn bài kho mới vì vậy hợp gu người thử, vẫn còn mốc so sánh. Kho mới bù chỗ kho chính là nhạc 2005–2009 còn người thử nghe nhạc 2026; danh sách phổ biến là mốc so cho danh sách theo gu.
 - **Mọi người thử cùng thiết kế**, không chia nhóm. Dùng bình thường app vẫn có ba chế độ (10 + 0, 7 + 3, 2 + 8) và kệ 5 bài mới; so ba chế độ đã làm offline (mục 6.11).
 - **Xáo thứ tự:** 10 bài được xáo ngẫu nhiên, nên ba nguồn trung bình ở cùng vị trí, không bị lẫn position bias (L8 tr.7) khi so với nhau.
 - **Không lộ nguồn bài:** mỗi bài chỉ hiện tên bài, nghệ sĩ, nút nghe thử. Không lý do gợi ý ("X giống Y" làm lộ bài của nghệ sĩ mới), không ảnh bìa (chỉ bài kho mới có), không nhãn kho. Server vẫn ghi đủ nguồn bài, nghệ sĩ đã biết hay chưa vào log hiển thị.
@@ -643,7 +643,7 @@ Kết quả ở cuối mục này; tự điền từ `md/results/online_interlea
 
 **3 bài kho mới trong danh sách (H1).** Câu hỏi: gợi ý bài mới **theo gu** (công thức mục 4.6) có tốt hơn **bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) không?
 
-- 3 chỗ kho mới của mỗi danh sách trộn **team-draft** (Radlinski et al. 2008; interleaving, L8 tr.15) hai danh sách, theo gu và phổ biến; người thử không biết bài nào từ đâu. Dùng bình thường, kệ 5 bài trộn cùng cách.
+- 3 chỗ kho mới của mỗi danh sách cố định **2 bài theo gu + 1 bài phổ biến** (phần phổ biến không còn bài thì lấy bài theo gu), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu. Phép so tính trên tỷ lệ của từng bài trong cùng người thử nên không cần số bài hai bên bằng nhau. Dùng bình thường, kệ 5 bài trộn team-draft hai danh sách (Radlinski et al. 2008; interleaving, L8 tr.15).
 - Danh sách phổ biến lấy lần lượt bài nổi bật nhất của nghệ sĩ nhiều fan Deezer nhất ở từng vùng (Âu Mỹ, V-pop, K-pop, nghệ sĩ kho cũ, quốc tế). Thứ hạng bài của Deezer lệch về người nghe Pháp; xếp toàn cục thì đối chứng gần như toàn rap Pháp và quá dễ thắng.
 - Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài), để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.
 - Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn bài, điểm, nghệ sĩ quen hay mới, phiên bản mô hình.

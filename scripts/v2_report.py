@@ -321,8 +321,10 @@ def parts():
     w = L.append
     w("**3 bài kho mới trong danh sách (H1).** Câu hỏi: gợi ý bài mới **theo gu** (công thức mục 4.6) có tốt hơn "
       "**bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) không?\n")
-    w("- 3 chỗ kho mới của mỗi danh sách trộn **team-draft** (Radlinski et al. 2008; interleaving, L8 tr.15) hai danh "
-      "sách, theo gu và phổ biến; người thử không biết bài nào từ đâu. Dùng bình thường, kệ 5 bài trộn cùng cách.")
+    w("- 3 chỗ kho mới của mỗi danh sách cố định **2 bài theo gu + 1 bài phổ biến** (phần phổ biến không còn bài thì "
+      "lấy bài theo gu), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu. Phép so tính trên tỷ lệ của "
+      "từng bài trong cùng người thử nên không cần số bài hai bên bằng nhau. Dùng bình thường, kệ 5 bài trộn "
+      "team-draft hai danh sách (Radlinski et al. 2008; interleaving, L8 tr.15).")
     w("- Danh sách phổ biến lấy lần lượt bài nổi bật nhất của nghệ sĩ nhiều fan Deezer nhất ở từng vùng (Âu Mỹ, "
       "V-pop, K-pop, nghệ sĩ kho cũ, quốc tế). Thứ hạng bài của Deezer lệch về người nghe Pháp; xếp toàn cục thì "
       "đối chứng gần như toàn rap Pháp và quá dễ thắng.")

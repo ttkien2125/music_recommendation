@@ -142,7 +142,7 @@ def test_pilot_lists_are_shuffled_and_blinded():
         out = m.recommend({"seeds": {"artist_ids": [29553]}, "mode": "pilot", "tester": t})
         assert [it["rank"] for it in out["items"]] == list(range(1, len(out["items"]) + 1))
         assert Counter(it["slot"] for it in out["items"]) == {"main": 5, "discover": 2, "new": 3}
-        assert {it["list"] for it in out["items"] if it["slot"] == "new"} <= {"model", "popular"}
+        assert Counter(it["list"] for it in out["items"] if it["slot"] == "new") == {"model": 2, "popular": 1}
         last_three_new.append(all(it["slot"] == "new" for it in out["items"][-3:]))
         shown = m.blind(out)
         assert shown["mode"] == "pilot"

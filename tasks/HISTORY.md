@@ -736,6 +736,15 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - Đã thử với API thật (log nhóm `cache/logs/thu`): danh sách 5/2/3 trộn, chỉ còn `rank`, `song_id`, `track`,
   `artist`; log có `slot`; phân tích ra phần `mix`. 52 test qua. API.md, HANDOVER, lời dặn trong app sửa theo.
 
+
+**08/12/2026 — 3 bài kho mới của pilot cố định 2 theo gu + 1 phổ biến**
+- Vì sao: thử API với ba kiểu gu (V-pop, K-pop, Âu Mỹ) thấy danh sách theo gu đúng gu, còn danh sách phổ biến giống
+  nhau cho mọi người (fan K-pop vẫn gặp Sơn Tùng). Trộn team-draft trên 3 chỗ cho 1–2 bài lệch gu mỗi vòng.
+- Làm: `NewCatalog.shelf(..., quota={"model": 2, "popular": 1})` lấy theo gu trước, phổ biến sau (bỏ bài trùng nghệ
+  sĩ), phần phổ biến không còn bài thì lấy thêm theo gu; `MIX_NEW` trong `api_server.py`. Kệ khi dùng bình thường
+  vẫn team-draft. Phép so theo gu / phổ biến vẫn tính trên tỷ lệ từng bài trong cùng người thử.
+- API.md, HANDOVER, báo cáo 5.13 sửa theo.
+
 ---
 
 ## Việc tiếp theo

@@ -229,7 +229,7 @@ Dùng bình thường app vẫn có đủ ba chế độ và kệ 5 bài mới.
 |---|---|---|
 | `main` | 5 | Mô hình chính (kho cũ), như 5 bài đầu của `balanced` |
 | `discover` | 2 | Nghệ sĩ người thử chưa biết (kho cũ), chọn theo nghệ sĩ tương tự và thể loại |
-| `new` | 3 | Kho mới, team-draft của danh sách theo gu (`model`) và danh sách phổ biến (`popular`), như kệ |
+| `new` | 3 | Kho mới: **2 bài theo gu** (`model`, như kệ) + **1 bài phổ biến** (`popular`, giống nhau cho mọi người). Phần phổ biến không còn bài thì lấy thêm bài theo gu |
 
 **Vì sao không A/B nữa:** 30 người chia hai nhóm thì mỗi nhóm khoảng 15, chỉ thấy được chênh lệch rất lớn. So
 **trong từng người** (cùng người chấm cả ba loại bài trong cùng danh sách) loại được khác biệt giữa người với

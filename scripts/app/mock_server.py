@@ -203,7 +203,7 @@ def recommend(body):
             taken = {x["song_id"] for x in items}
             rest = [x for x in b["items"] if x["song_id"] not in taken]
             items += [{**x, "slot": "discover", "list": "discover", "discover": True} for x in rest[:2]]
-            items += [{**x, "slot": "new", "list": ("model", "popular")[i % 2], "catalog": "new"}
+            items += [{**x, "slot": "new", "list": ("model", "model", "popular")[i], "catalog": "new"}
                       for i, x in enumerate(rest[2:5])]
             out = {**a, "mode": "mix", "items": items}
         else:

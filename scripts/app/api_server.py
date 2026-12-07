@@ -43,8 +43,10 @@ MODEL_VERSION = "v2"
 MODES = ("accurate", "balanced", "explore")   # 10 + 0, 7 + 3, 2 + 8 (places for artists the user does not know)
 # Pilot design "mix" (08/12, replaces the A/B of balanced vs explore): one list of 10 for every tester =
 # 5 songs of the main model + 2 of artists the tester does not know (old catalogue) + 3 new-catalogue songs
-# (team-draft of the shelf's "model" and "popular" lists), shuffled; each item is logged with its `slot`.
+# (2 of the shelf's "model" list, by taste, + 1 of its "popular" list; model fills a place popular cannot), shuffled;
+# each item is logged with its `slot`.
 MIX = {"main": 5, "discover": 2, "new": 3}
+MIX_NEW = {"model": 2, "popular": 1}
 MIN_TRANSLATE_LISTENERS = 30   # a form artist only in the new catalogue maps to old artists with this many listeners
 
 REC = None
@@ -188,7 +190,7 @@ def recommend(body):
         sp_ = {"art_w": sp_.get("art_w", 1.0) or 1.0, "beta": sp_.get("beta", 1.0), "gen_w": sp_.get("gen_w", 0.5),
                "art_eps": sp_.get("art_eps", 1e-3)}
         shelf = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new), MIX["new"] if mix else SHELF_K,
-                         random.Random(request_id + "s"), REC.artist_name)
+                         random.Random(request_id + "s"), REC.artist_name, quota=MIX_NEW if mix else None)
         for it in shelf:                         # artist among the tester's picks or session (as items[].known_artist)
             it["known_artist"] = bool(P[NC.item_artist[it["song_id"] - NC.base_item]] > 0)
     if mix:                                      # the 3 new-catalogue songs join the list; `list` stays model / popular

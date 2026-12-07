@@ -7,8 +7,8 @@
    trong phiên đóng vai trò chính). Tiêu chí chuyển là số bài đã nghe trong phiên; mục 6.4 kiểm tra quy tắc
    này cho 0–5 bài.
 3. **Lai kết hợp ở giao diện.** Chế độ *khám phá* giữ tối đa m = 2 bài của nghệ sĩ quen, các chỗ còn lại là
-   bài tốt nhất của từng nghệ sĩ mới (mục 6.8). Trong thử nghiệm online, danh sách chính xác và danh sách
-   khám phá được trộn bằng team-draft interleaving (mục 5.13).
+   bài tốt nhất của từng nghệ sĩ mới (mục 6.8). Trong thử nghiệm online, mỗi danh sách trộn 5 bài
+   mô hình chính, 2 bài nghệ sĩ mới và 3 bài kho mới, xáo thứ tự (mục 5.13).
 
 ## Gợi ý trực tuyến trong hệ thống thử nghiệm
 
