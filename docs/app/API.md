@@ -299,8 +299,8 @@ Phản hồi thêm:
 **Kệ luôn là thử nghiệm trộn** (không phụ thuộc `mode`): server trộn team-draft danh sách theo gu với danh sách
 phổ biến. Đây là câu hỏi chính của buổi thử (H1): gợi ý theo gu có tốt hơn gợi ý chung không.
 
-**Bài trên kệ cũng "nghe" được:** bấm ▶ hoặc 👍 một bài kệ thì thêm `song_id` của nó vào `session` như bài kho cũ.
-Kệ và 10 gợi ý chính đều cập nhật theo bài vừa nghe.
+**Bài trên kệ cũng đưa vào phiên được:** bấm **+** một bài kệ thì thêm `song_id` của nó vào `session` như bài kho cũ
+(▶ và 👍/👎 không đổi danh sách). Kệ và 10 gợi ý chính đều cập nhật theo phiên.
 
 ### `GET /api/preview/{song_id}` — nghe thử 30 giây
 Gọi **khi người dùng bấm ▶** (link Deezer hết hạn sau khoảng 15 phút, nên không lấy sẵn cho cả danh sách).

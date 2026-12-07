@@ -678,6 +678,30 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   - Quốc tế: quyết định 17:40 là "tối đa 10% kho", nhưng thu theo trần 20k bài với kho dự kiến 150k; kho dừng ở
     127.694 nên Quốc tế 16.815 bài = **13%**. Báo cáo chỉ ghi số bài, không ghi 10%.
 
+### 08/12/2026 — Frontend theo HANDOVER Mức 2–4 (nhánh `frontend-demo`)
+- Nhóm giao sửa code frontend theo bản bàn giao; **bỏ màn User mẫu** (nhóm quyết định: không cần cho demo hay buổi
+  thử). HANDOVER Mức 1 và kịch bản demo ghi lại; API vẫn hỗ trợ `user_id`.
+- Rà code đã push (92a0016) thấy: chế độ thử gọi `interleave` (thiết kế cũ), mã người thử tự sinh ở trình duyệt
+  (server sẽ trả `TESTER_NOT_FOUND` với `pilot`), đọc `it.reasons.map` nên **trắng trang** khi server ẩn lý do,
+  trình phát chỉ giả lập (không nghe thử, không `/api/listen`), thiếu Cân bằng, kệ, 10/10, đếm vòng, + kèm 👍,
+  `allowedHosts` cho cloudflared.
+- Sửa (`frontend/src`): `api.ts` theo hợp đồng mới (mọi trường ẩn ở pilot đều tuỳ chọn; register, preview, listen,
+  sendBeacon); `testMode.tsx` gọi `/api/register` lấy `tester_NN` (localStorage), tự đăng ký lại khi
+  `TESTER_NOT_FOUND`, màn chào có kịch bản, màn cảm ơn; `SessionRecommender` dùng `pilot` + `tester` ở buổi thử,
+  ba chế độ (mặc định Cân bằng), lý do hiện dưới tên bài (không ở buổi thử), 👍/👎 đổi ý được, 👎 gửi trong
+  `disliked` ở lần gọi sau, + gửi 👍 trước nếu chưa, + chỉ mở khi chấm đủ 10/10 (buổi thử), "Vòng x/10 · Đã chấm
+  y/10", nút Kết thúc sau vòng 5, cảm ơn sau vòng 10, kệ 5 bài (ảnh bìa, ▶, 👍/👎 gửi `list`, +), dòng
+  `translated_seeds`; ẩn ô tìm và "phiên mới" ở buổi thử; `PlayerBar` phát đoạn 30 giây Deezer, hết đoạn thì dừng
+  (không tự phát bài sau, để số giây nghe là chủ động), xin lại link một lần khi lỗi, không có đoạn nghe thì link
+  YouTube, ghi "Nghe thử: Deezer", gửi `play` / `end` + số giây thực nghe (kể cả khi đóng trang); form bắt buộc
+  3 nghệ sĩ + 3 bài ở buổi thử, nhãn "mới" cho kho mới, số fan; `vite.config.ts` thêm `allowedHosts`
+  `.trycloudflare.com` và proxy cho `npm run preview`.
+- Kiểm tra: `npm run build` (tsc + vite) qua; chạy API thật (log nháp) + `vite preview`, đi đúng luồng qua proxy:
+  register → pilot (10 bài chỉ còn 5 trường, kệ giữ `list`) → chấm → preview (0,5 s) → listen → vòng 2 (bài đã
+  chọn và bài 👎 không quay lại) → mã lạ trả `TESTER_NOT_FOUND` → `interleave_report` ra bảng A/B. Chưa xem giao
+  diện bằng trình duyệt (không có công cụ); cần thử tay trên điện thoại trước buổi thử.
+- API.md sửa câu cũ "bấm ▶ hoặc 👍 bài kệ thì vào phiên" (nay chỉ +); HANDOVER Mức 1 sửa "👍 thêm vào phiên".
+
 ---
 
 ## Việc tiếp theo

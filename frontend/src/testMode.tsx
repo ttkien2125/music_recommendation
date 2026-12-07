@@ -1,84 +1,130 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { api } from './api'
 
 /**
- * Chế độ thử nghiệm online (HANDOVER Mức 3), bật bằng `?test=1`: gán mã người thử tự động, gợi ý dùng
- * mode = "interleave", và ẩn mọi thứ cho biết bài đến từ danh sách nào (công tắc chế độ, nhãn
- * "Nghệ sĩ mới", trường `list`).
+ * Chế độ thử nghiệm online (HANDOVER Mức 3–4), bật bằng `?test=1`. Mọi người thử mở cùng một link.
  *
- * Mã người thử:
- * - `?test=1&tester=nguoi-thu-05` dùng đúng mã đó (khi nhóm phát đường dẫn có đánh số);
- * - nếu không, mỗi trình duyệt được một mã ngẫu nhiên, lưu ở localStorage: tải lại trang hay mở tab mới
- *   vẫn là cùng một người thử;
- * - máy dùng chung: nút 🔄 (Người thử mới) cấp mã mới và bắt đầu lại từ đầu.
+ * Mã người thử: lần đầu app gọi `POST /api/register` với `{}`, nhận mã ẩn danh (`tester_07`) và lưu ở localStorage;
+ * tải lại trang hay mở tab mới vẫn là cùng người thử. Server gán nhóm A/B (Cân bằng / Khám phá) lúc đăng ký và không
+ * trả nhóm về app; mọi `/api/recommend` dùng `mode = "pilot"` kèm `tester`.
+ * Máy dùng chung: nút 🔄 (Người thử mới) xin mã mới và bắt đầu lại từ đầu.
  */
 interface TestMode {
   enabled: boolean
   tester: string | null
+  /** Người thử đã bấm "Kết thúc" hoặc xong 10 vòng. */
+  finished: boolean
+  finish: () => void
   newTester: () => void
+  /** Server không biết mã này (`TESTER_NOT_FOUND`, ví dụ đổi thư mục log): xin mã mới, trả về mã đó. */
+  reRegister: () => Promise<string>
 }
 
-const TestModeContext = createContext<TestMode>({ enabled: false, tester: null, newTester: () => {} })
+const TestModeContext = createContext<TestMode>({
+  enabled: false, tester: null, finished: false, finish: () => {}, newTester: () => {},
+  reRegister: () => Promise.reject(new Error('Không ở chế độ thử nghiệm')),
+})
 export const useTestMode = () => useContext(TestModeContext)
 
-const CODE_KEY = 'recsys-demo-tester'
-const STARTED_KEY = 'recsys-demo-tester-started'
-const params = new URLSearchParams(window.location.search)
-const enabled = params.get('test') === '1'
-const fromUrl = params.get('tester')?.trim() || null
+export const ROUNDS = 10        // mục tiêu số vòng
+export const MIN_ROUNDS = 5     // sau vòng này được bấm "Kết thúc"
 
-// Không có 0/o, 1/l/i để đọc mã cho nhau không nhầm. 31^5 ≈ 28 triệu mã: 20 người thử gần như không thể trùng.
-const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
-
-/** crypto.getRandomValues chạy cả trên http://192.168.x.x (randomUUID chỉ chạy trên HTTPS / localhost). */
-function makeCode(): string {
-  const bytes = new Uint8Array(5)
-  crypto.getRandomValues(bytes)
-  return 'nguoi-thu-' + Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('')
-}
-
-function initialCode(): string | null {
-  if (!enabled) return null
-  const code = fromUrl ?? localStorage.getItem(CODE_KEY) ?? makeCode()
-  localStorage.setItem(CODE_KEY, code)
-  return code
-}
+const CODE_KEY = 'recsys-tester'
+const STARTED_KEY = 'recsys-tester-started'
+const DONE_KEY = 'recsys-tester-done'
+const enabled = new URLSearchParams(window.location.search).get('test') === '1'
 
 export function TestModeProvider({ children }: { children: ReactNode }) {
-  const [tester, setTester] = useState<string | null>(initialCode)
-  // Đã bấm "Bắt đầu" với mã này chưa (tải lại trang thì không hiện lại màn chào).
+  const [tester, setTester] = useState<string | null>(() => (enabled ? localStorage.getItem(CODE_KEY) : null))
+  const [error, setError] = useState<string | null>(null)
+  // Đã bấm "Bắt đầu" / đã xong với mã này chưa (tải lại trang thì không hiện lại màn chào).
   const [started, setStarted] = useState(() => tester !== null && localStorage.getItem(STARTED_KEY) === tester)
+  const [finished, setFinished] = useState(() => tester !== null && localStorage.getItem(DONE_KEY) === tester)
+  const pending = useRef<Promise<string> | null>(null)
+
+  const register = useCallback(() => {
+    // Gọi một lần dù StrictMode chạy effect hai lần hoặc nhiều yêu cầu cùng gặp TESTER_NOT_FOUND.
+    pending.current ??= api.register().then(
+      ({ tester: code }) => {
+        localStorage.setItem(CODE_KEY, code)
+        setTester(code)
+        setError(null)
+        return code
+      },
+    ).catch((e: Error) => {
+      setError(e.message)
+      throw e
+    }).finally(() => { pending.current = null })
+    return pending.current
+  }, [])
+
+  useEffect(() => {
+    if (enabled && !tester) register().catch(() => {})
+  }, [tester, register])
 
   const start = () => {
     if (tester) localStorage.setItem(STARTED_KEY, tester)
     setStarted(true)
   }
+  const finish = () => {
+    if (tester) localStorage.setItem(DONE_KEY, tester)
+    setFinished(true)
+  }
   const newTester = () => {
-    const code = makeCode()
-    localStorage.setItem(CODE_KEY, code)
-    localStorage.removeItem(STARTED_KEY)
-    setTester(code)
+    for (const k of [CODE_KEY, STARTED_KEY, DONE_KEY]) localStorage.removeItem(k)
+    setTester(null)
     setStarted(false)
-    // Bỏ ?tester=... khỏi địa chỉ để tải lại trang không quay về mã cũ.
-    if (fromUrl) window.history.replaceState(null, '', `${window.location.pathname}?test=1`)
+    setFinished(false)
   }
 
-  if (enabled && tester && !started) return <TesterWelcome code={tester} onStart={start} />
-  return <TestModeContext.Provider value={{ enabled, tester, newTester }}>{children}</TestModeContext.Provider>
+  if (enabled && finished) return <ThankYou code={tester} onNewTester={newTester} />
+  if (enabled && (!tester || !started)) {
+    return <TesterWelcome code={tester} error={error} onRetry={() => register().catch(() => {})} onStart={start} />
+  }
+  return (
+    <TestModeContext.Provider value={{ enabled, tester, finished, finish, newTester, reRegister: register }}>
+      {children}
+    </TestModeContext.Provider>
+  )
 }
 
-function TesterWelcome({ code, onStart }: { code: string; onStart: () => void }) {
+function TesterWelcome({ code, error, onRetry, onStart }: {
+  code: string | null; error: string | null; onRetry: () => void; onStart: () => void
+}) {
   return (
     <div className="tester-prompt">
       <div className="panel">
         <h2>Thử nghiệm gợi ý bài hát</h2>
-        <p>Cảm ơn bạn đã tham gia!</p>
+        <p>Cảm ơn bạn đã tham gia! App không thu thông tin cá nhân.</p>
         <p className="muted">Mã người thử của bạn</p>
-        <p className="tester-code">{code}</p>
-        <p className="muted">
-          Chọn vài nghệ sĩ hoặc bài hát bạn thích, nghe vài bài, và bấm 👍 nếu bạn muốn nghe bài được gợi ý,
-          👎 nếu không. Cố gắng đánh giá ít nhất 10 bài.
-        </p>
-        <button className="pill primary" autoFocus onClick={onStart}>Bắt đầu</button>
+        {code
+          ? <p className="tester-code">{code}</p>
+          : error
+            ? <p className="error">{error} <button className="pill small" onClick={onRetry}>Thử lại</button></p>
+            : <p className="muted">Đang cấp mã…</p>}
+        <ol className="steps">
+          <li>Chọn <strong>3 nghệ sĩ</strong> và <strong>3 bài hát</strong> bạn thích.</li>
+          <li>Mỗi vòng có 10 gợi ý: bấm 👍 hoặc 👎 cho <strong>đủ 10 bài</strong>. Bài chưa biết thì bấm ▶ nghe thử.</li>
+          <li>Bấm <strong>+</strong> ở một bài bạn muốn nghe tiếp: bài vào phiên và bạn nhận 10 gợi ý mới.</li>
+          <li>Cố gắng làm <strong>{ROUNDS} vòng</strong>, ít nhất {MIN_ROUNDS}. Kệ "Bài mới phát hành" chấm nếu muốn.</li>
+        </ol>
+        <p className="muted small-text">Dùng một trình duyệt, không mở tab ẩn danh (trình duyệt khác là người thử mới).</p>
+        <button className="pill primary" autoFocus disabled={!code} onClick={onStart}>Bắt đầu</button>
+      </div>
+    </div>
+  )
+}
+
+function ThankYou({ code, onNewTester }: { code: string | null; onNewTester: () => void }) {
+  return (
+    <div className="tester-prompt">
+      <div className="panel">
+        <h2>Cảm ơn bạn!</h2>
+        <p>Bạn đã hoàn thành buổi thử. Đánh giá của bạn đã được ghi lại.</p>
+        {code && <p className="muted">Mã người thử: <code>{code}</code></p>}
+        <button className="pill outline" onClick={onNewTester} title="Chỉ dùng khi nhiều người thử chung một máy">
+          Người thử tiếp theo (máy dùng chung)
+        </button>
       </div>
     </div>
   )

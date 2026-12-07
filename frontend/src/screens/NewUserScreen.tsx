@@ -5,11 +5,15 @@ import SessionRecommender from '../components/SessionRecommender'
 import SongSearch, { SongLabel } from '../components/SongSearch'
 import Cover from '../components/Cover'
 import { CheckIcon, SearchIcon } from '../components/Icons'
+import { useTestMode } from '../testMode'
 
 const MIN_RECOMMENDED = 3
 type Step = 'artists' | 'songs'
 
 export default function NewUserScreen() {
+  // Buổi thử: bắt buộc đủ 3 nghệ sĩ và 3 bài (HANDOVER Mức 4); dùng bình thường chỉ khuyến khích.
+  const test = useTestMode()
+  const minPick = test.enabled ? MIN_RECOMMENDED : 1
   const [artists, setArtists] = useState<Map<number, Artist>>(new Map())
   const [songs, setSongs] = useState<Map<number, Song>>(new Map())
   const [seeds, setSeeds] = useState<Seeds | null>(null)
@@ -56,7 +60,9 @@ export default function NewUserScreen() {
               {[...artists.values()].map((a) => <span key={a.artist_id} className="chip">{a.artist}</span>)}
               {[...songs.values()].map((s) => <span key={s.song_id} className="chip song">{s.track} — {s.artist}</span>)}
             </div>
-            <button className="pill outline" onClick={() => { setSeeds(null); goTo('artists') }}>← Sửa lựa chọn</button>
+            {!test.enabled && (
+              <button className="pill outline" onClick={() => { setSeeds(null); goTo('artists') }}>← Sửa lựa chọn</button>
+            )}
           </div>
         </section>
         <SessionRecommender key={runId} target={{ seeds }} />
@@ -84,7 +90,7 @@ export default function NewUserScreen() {
             ))}
           </div>
           <span className={artists.size < MIN_RECOMMENDED ? 'hint' : 'muted'}>{artists.size}/{MIN_RECOMMENDED}+</span>
-          <button className="pill primary" disabled={artists.size === 0} onClick={() => goTo('songs')}>
+          <button className="pill primary" disabled={artists.size < minPick} onClick={() => goTo('songs')}>
             Tiếp tục ({artists.size})
           </button>
         </div>
@@ -113,7 +119,7 @@ export default function NewUserScreen() {
                   className={`track-pick ${songs.has(t.song_id) ? 'active' : ''}`}
                   onClick={() => toggleSong(t)}
                 >
-                  <Cover seed={t.artist} size={36} />
+                  <Cover seed={t.artist} src={t.cover} size={36} />
                   <SongLabel song={t} />
                   <span className="tick">{songs.has(t.song_id) && <CheckIcon />}</span>
                 </button>
@@ -143,7 +149,9 @@ export default function NewUserScreen() {
           ))}
         </div>
         <span className={songs.size < MIN_RECOMMENDED ? 'hint' : 'muted'}>{songs.size}/{MIN_RECOMMENDED}+</span>
-        <button className="pill primary" disabled={songs.size === 0} onClick={submit}>Nhận gợi ý ({songs.size})</button>
+        <button className="pill primary" disabled={songs.size < minPick} onClick={submit}>
+          {test.enabled ? 'Bắt đầu' : 'Nhận gợi ý'} ({songs.size})
+        </button>
       </div>
     </div>
   )
@@ -182,8 +190,13 @@ function ArtistPicker({ selected, onToggle }: PickerProps) {
                 <Cover seed={a.artist} size={104} round />
                 {on && <span className="check"><CheckIcon size={16} /></span>}
               </span>
-              <span className="artist-name">{a.artist}</span>
-              <span className="muted small-text">{a.listeners} người nghe</span>
+              <span className="artist-name">
+                {a.artist}
+                {a.catalog === 'new' && <span className="badge cat-new">mới</span>}
+              </span>
+              <span className="muted small-text">
+                {a.fans !== undefined ? `${a.fans.toLocaleString('vi-VN')} fan` : `${a.listeners ?? 0} người nghe`}
+              </span>
             </button>
           )
         })}

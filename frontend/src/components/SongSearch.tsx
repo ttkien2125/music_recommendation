@@ -36,7 +36,7 @@ export default function SongSearch({ placeholder, actionLabel, actionTitle, onPi
             const picked = isPicked?.(s.song_id) ?? false
             return (
               <li key={s.song_id} className="song-row">
-                <Cover seed={s.artist} size={36} />
+                <Cover seed={s.artist} src={s.cover} size={36} />
                 <SongLabel song={s} />
                 <button className="pill small" disabled={picked} onClick={() => onPick(s)} title={actionTitle}>
                   {picked ? pickedLabel : actionLabel}
@@ -51,10 +51,14 @@ export default function SongSearch({ placeholder, actionLabel, actionTitle, onPi
   )
 }
 
-export function SongLabel({ song, title }: { song: Song; title?: string }) {
+/** Tên bài + nghệ sĩ. Bài kho mới (API thật) có nhãn nhỏ "mới", trừ khi `showCatalog = false` (ví dụ trên kệ). */
+export function SongLabel({ song, title, showCatalog = true }: { song: Song; title?: string; showCatalog?: boolean }) {
   return (
     <span className="song-label" title={title ?? `${song.track} — ${song.artist}`}>
-      <span className="track">{song.track}</span>
+      <span className="track">
+        {song.track}
+        {showCatalog && song.catalog === 'new' && <span className="badge cat-new">mới</span>}
+      </span>
       <span className="artist">{song.artist}</span>
     </span>
   )

@@ -39,8 +39,10 @@ $env:API_TARGET="http://127.0.0.1:8001"; npm run dev            # PowerShell
 
 | Địa chỉ | Dùng khi |
 |---|---|
-| `http://localhost:5173/` | Demo: chọn nghệ sĩ (bước 1) rồi bài hát (bước 2), nhận 10 gợi ý; ▶ nghe thử, + chọn bài và nhận 10 gợi ý mới; công tắc Chính xác / Khám phá |
-| `http://localhost:5173/?test=1` | Thử nghiệm online: tự gán mã người thử (hoặc `&tester=nguoi-thu-05`), trộn hai danh sách, ẩn nhãn và công tắc |
+| `http://localhost:5173/` | Demo: chọn nghệ sĩ (bước 1) rồi bài hát (bước 2), nhận 10 gợi ý kèm lý do; ▶ nghe thử 30 giây (Deezer), 👍/👎 chỉ chấm, + đưa bài vào phiên và nhận 10 gợi ý mới; công tắc Chính xác / Cân bằng (mặc định) / Khám phá; kệ "Bài mới phát hành" (API thật) |
+| `http://localhost:5173/?test=1` | Buổi thử A/B (HANDOVER Mức 3–4): app gọi `/api/register` lấy mã ẩn danh `tester_NN` (lưu localStorage), gợi ý `mode = "pilot"`; bắt buộc 3 nghệ sĩ + 3 bài; ẩn lý do, nhãn, công tắc; + chỉ bấm được khi đã chấm đủ 10/10; "Vòng x/10", sau vòng 5 có nút Kết thúc; ghi `/api/listen` (play / end + số giây) |
+
+Server giả không có kho mới, kệ, nghe thử và `/api/listen`: ▶ khi đó hiện link YouTube. Buổi thử thật dùng API thật.
 
 Phản hồi 👍 / 👎 được server ghi lại: server giả vào `docs/app/feedback_mock.jsonl`, API thật vào
 `md/results/online_feedback.jsonl` (phân tích: `python -m scripts.app.interleave_report`).
@@ -71,6 +73,9 @@ Chỉ cổng của app cần cho phép qua tường lửa: máy người thử c
 laptop, nên không cần mở cổng 8000. Windows có thể
 hỏi quyền tường lửa cho Node.js lần đầu: chọn cho phép mạng riêng (Private). Mạng trường thường chặn các máy nhìn
 thấy nhau; khi đó dùng điểm phát Wi-Fi từ điện thoại.
+
+Người thử ở xa: `npm run build && npm run preview`, rồi `cloudflared tunnel --url http://localhost:4173`, gửi
+`https://<địa chỉ in ra>/?test=1` (`vite.config.ts` đã cho phép `*.trycloudflare.com`; xem HANDOVER Mức 4).
 
 ### Lỗi thường gặp
 

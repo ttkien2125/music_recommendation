@@ -246,7 +246,7 @@ button:disabled { cursor: default; }
 }
 .fb:hover:not(:disabled) { border-color: var(--muted); background: var(--panel-2); }
 .fb:disabled { opacity: 0.25; }
-.fb.chosen:disabled { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+.fb.chosen { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
 .fb-error { font-size: 0.75rem; }
 
 /* ---------- đầu trang gợi ý ---------- */
@@ -368,3 +368,33 @@ button:disabled { cursor: default; }
   .player-progress, .player-right { display: none; }
   .sidebar { height: auto; }
 }
+
+/* ---------- lý do, nhãn kho mới, tiến độ buổi thử ---------- */
+.reason { font-size: 0.8rem; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge.cat-new {
+  margin-left: 0.4rem; padding: 0.05rem 0.4rem; font-size: 0.65rem; vertical-align: middle;
+  background: rgba(251, 191, 36, 0.16); color: var(--warn);
+}
+.artist-name .badge.cat-new { margin-left: 0.3rem; }
+.progress-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; margin: 0.25rem 0 0; font-size: 0.88rem; }
+.ok-text { color: var(--accent); font-weight: 700; }
+.translated { margin: 0 0 0.5rem; }
+.steps { margin: 0.2rem 0; padding-left: 1.2rem; list-style: decimal; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.92rem; }
+img.cover { display: block; background: var(--panel-2); }
+
+/* ---------- kệ "Bài mới phát hành" ---------- */
+.rec-main { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+.shelf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.8rem; list-style: none; margin: 0; padding: 0; }
+.shelf-card {
+  display: flex; flex-direction: column; gap: 0.45rem; padding: 0.7rem; border-radius: var(--radius);
+  background: var(--panel-2); min-width: 0;
+}
+.shelf-card.playing .track { color: var(--accent); }
+.shelf-card .shelf-cover { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+.shelf-actions { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+.shelf-actions .fb { width: 30px; height: 30px; font-size: 0.9rem; }
+
+/* ---------- nghe thử ---------- */
+.player-note { font-size: 0.8rem; color: var(--muted); }
+.player-note a { color: var(--accent); }
+.attribution { font-size: 0.72rem; color: var(--faint); white-space: nowrap; }

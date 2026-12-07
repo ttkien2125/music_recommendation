@@ -40,12 +40,16 @@ function Shell() {
         {test.enabled && (
           <div className="sidebar-foot">
             <div className="tester-chip">
-              <span className="eyebrow">Thử nghiệm</span>
+              <span className="eyebrow">Mã của bạn</span>
               <span className="tester-row">
                 <code title={test.tester ?? ''}>{test.tester}</code>
                 <button
                   className="emoji-link"
-                  onClick={test.newTester}
+                  onClick={() => {
+                    if (confirm('Cấp mã mới cho người thử tiếp theo? Chỉ dùng khi nhiều người thử chung một máy.')) {
+                      test.newTester()
+                    }
+                  }}
                   aria-label="Người thử mới"
                   title="Người thử mới: cấp mã mới cho người tiếp theo (máy dùng chung)"
                 >🔄</button>

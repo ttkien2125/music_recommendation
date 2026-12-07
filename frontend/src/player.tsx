@@ -2,12 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Song } from './api'
 
 /**
- * Thanh phát nhạc ở cuối màn hình. Mỗi màn có phiên riêng (hiện app có một màn); bảng gợi ý của màn đó
- * báo cho thanh phát biết bài đang nghe và cách "nghe bài tiếp theo". Thanh phát hiển thị nguồn của màn
- * đang mở. Không có âm thanh thật (dữ liệu không có file nhạc): tiến trình và âm lượng là mô phỏng.
+ * Thanh phát nhạc ở cuối màn hình. Mỗi màn có phiên riêng; bảng gợi ý của màn đó báo cho thanh phát biết bài
+ * đang nghe (kèm `request_id` của danh sách chứa bài, để ghi /api/listen) và cách "nghe bài tiếp theo". Thanh phát
+ * hiển thị nguồn của màn đang mở. Âm thanh là đoạn nghe thử 30 giây của Deezer (`GET /api/preview/{song_id}`).
  */
 export interface PlayerSource {
   song: Song | null
+  /** request_id của danh sách gợi ý chứa bài đang phát (không có nếu bài lấy từ ô tìm). */
+  requestId?: string
+  /** Mỗi lần bấm ▶ tăng lên, để bấm lại cùng một bài thì phát lại từ đầu. */
+  token: number
   /** Bài "Tiếp" sẽ phát: bài kế tiếp trong danh sách gợi ý đang hiện (không đổi danh sách). */
   next: Song | null
   playNext: () => void
@@ -42,11 +46,11 @@ export function usePublishPlayer(src: PlayerSource) {
   const { setSource } = useContext(Ctx)
   const latest = useRef(src)
   latest.current = src
-  const { song, next } = src
+  const { song, next, requestId, token } = src
 
   useEffect(() => {
-    setSource(key, { song, next, playNext: () => latest.current.playNext() })
-  }, [key, setSource, song?.song_id, next?.song_id]) // eslint-disable-line react-hooks/exhaustive-deps
+    setSource(key, { song, next, requestId, token, playNext: () => latest.current.playNext() })
+  }, [key, setSource, song?.song_id, next?.song_id, requestId, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => setSource(key, undefined), [key, setSource])
 }

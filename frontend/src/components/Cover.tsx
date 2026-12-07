@@ -24,9 +24,24 @@ interface Props {
   size?: number
   round?: boolean
   className?: string
+  /** Ảnh bìa thật (bài kho mới có `cover`); không có thì dùng ô màu. */
+  src?: string | null
 }
 
-export default function Cover({ seed, label, size = 40, round = false, className = '' }: Props) {
+export default function Cover({ seed, label, size = 40, round = false, className = '', src }: Props) {
+  if (src) {
+    return (
+      <img
+        className={`cover ${round ? 'round' : ''} ${className}`}
+        src={src}
+        width={size}
+        height={size}
+        alt=""
+        loading="lazy"
+        style={{ width: size, height: size, objectFit: 'cover' }}
+      />
+    )
+  }
   return (
     <span
       className={`cover ${round ? 'round' : ''} ${className}`}

@@ -55,7 +55,10 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
 
 ### Mức 1 — bắt buộc cho demo
 
-**Màn 1. User mẫu**
+> **08/12: nhóm bỏ Màn 1 (User mẫu)** — app chỉ còn màn "Gợi ý theo gu của bạn" (Màn 2). Phần dưới giữ để tham khảo
+> cách dùng `user_id`; API vẫn hỗ trợ.
+
+**Màn 1. User mẫu** *(đã bỏ)*
 - Chọn một user từ `GET /api/users`. Hiện số lượt nghe và 5 nghệ sĩ hay nghe.
 - Hiện lịch sử nghe gần đây (`GET /api/users/{id}/history`), có thể nhóm theo `session_id`.
 - Khối **"Gợi ý cho bạn"**: gọi `POST /api/recommend` với `user_id` và `session: []`.
@@ -66,7 +69,8 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
   `session` = danh sách `song_id` đã nghe trong phiên, theo thứ tự.
 - Danh sách gợi ý cập nhật ngay sau mỗi bài: sau 1 bài, 2 bài, 3 bài... Không phải đợi đủ 3 bài.
 - Có ô tìm bài (`GET /api/songs?q=`) để "nghe" một bài bất kỳ, và nút **"Bắt đầu phiên mới"** để xoá phiên.
-- Phiên không giới hạn số bài (từ 08/12; mô hình dùng 9 bài gần nhất). Bấm 👍 thì thêm bài vào phiên, bấm 👎 thì gửi trong `disliked`.
+- Phiên không giới hạn số bài (từ 08/12; mô hình dùng 9 bài gần nhất). 👍/👎 chỉ chấm; nút **+** mới đưa bài vào phiên;
+  bài bị 👎 gửi trong `disliked` ở lần gọi sau (chốt 08/12, xem Mức 4).
 
 **Màn 2. User mới**
 - Form chọn nghệ sĩ: ô tìm (`GET /api/artists?q=`), mặc định hiện lưới các nghệ sĩ phổ biến; có thể chọn thêm bài.
@@ -178,11 +182,11 @@ lẫn vào log thật. Sau buổi thử: sao lưu `md\results\online_*.jsonl`, c
 
 ## 4. Kịch bản demo (khoảng 3 phút), app cần làm được đúng các bước này
 
-1. Mở Màn 1, chọn một user. Nói nhanh lịch sử nghe: họ hay nghe nghệ sĩ nào.
-2. Xem gợi ý đầu phiên kèm lý do.
-3. Bấm "Nghe" 1 bài, rồi bài thứ 2, thứ 3. Danh sách đổi sau mỗi bài, lý do chuyển sang dạng "vừa nghe ... trong phiên".
-4. Bật "Khám phá": danh sách chuyển sang nghệ sĩ mới.
-5. Sang Màn 2: chọn 3 nghệ sĩ, nhận gợi ý, "nghe" 1 bài, gợi ý đổi.
+1. Chọn 3 nghệ sĩ và 3 bài, nhận gợi ý đầu phiên kèm lý do (chế độ mặc định Cân bằng 7 + 3).
+2. Bấm **+** 1 bài, rồi bài thứ 2, thứ 3. Danh sách đổi sau mỗi bài, lý do chuyển sang dạng "vừa nghe ... trong phiên".
+3. Đổi Chính xác / Cân bằng / Khám phá: số bài của nghệ sĩ mới đổi theo (0 / 3 / 8).
+4. Bấm ▶ nghe thử một bài; kệ "Bài mới phát hành" bên dưới.
+5. (Đã bỏ Màn 1 User mẫu, 08/12.)
 6. (Nếu có Mức 3) Bật chế độ thử nghiệm, bấm 👍 / 👎 vài bài để minh họa cách nhóm thu đánh giá online.
 
 ## 5. Lưu ý về dữ liệu
