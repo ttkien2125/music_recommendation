@@ -708,6 +708,8 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   trycloudflare (địa chỉ đổi mỗi lần chạy lại `cloudflared`).
 - Nhóm chốt: **chỉ đăng ký người thử khi bấm "Bắt đầu"** (trước đó mở link là đăng ký ngay): người mở link rồi bỏ đi
   không được ghi vào `online_testers.jsonl` và không chiếm suất trong cặp chia nhóm A/B. API.md, HANDOVER sửa theo.
+- Nút 👍/👎 làm lại: icon ngón cái SVG (không phụ thuộc font emoji), một cụm hai nút, đã chọn thì tô (thích xanh,
+  không thích đỏ) kèm hiệu ứng nhỏ; thẻ kệ dùng bản nhỏ hơn.
 
 ---
 

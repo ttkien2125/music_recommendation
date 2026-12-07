@@ -84,7 +84,6 @@ Người thử ở xa: `npm run build && npm run preview`, rồi `cloudflared tu
 | Chấm **đỏ** ở logo, mọi khối báo lỗi kết nối | Bật terminal 1 trước; kiểm tra `http://localhost:8000/api/health` |
 | `Port 5173 is in use` | Vite tự chọn cổng kế tiếp; xem địa chỉ nó in ra, hoặc `npm run dev -- --port 5174` |
 | Cổng 8000 bị chiếm | Chạy API với `--port 8001` và app với `API_TARGET` như trên |
-| 👍 / 👎 hiện ô vuông | Máy thiếu font emoji; dùng Chrome / Edge trên Windows |
 
 ## Thư viện dùng lại (cho chương 8 báo cáo)
 
