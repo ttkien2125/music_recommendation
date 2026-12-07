@@ -4,6 +4,7 @@ import { useAsync } from './hooks'
 import SampleUserScreen from './screens/SampleUserScreen'
 import NewUserScreen from './screens/NewUserScreen'
 import { TestModeProvider, useTestMode } from './testMode'
+import { UserIcon, UserPlusIcon, WaveIcon } from './components/Icons'
 
 type Tab = 'sample' | 'new'
 
@@ -18,31 +19,41 @@ function Shell() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div>
-          <h1>Gợi ý bài hát mới</h1>
-          <p className="muted">IT4613 Hệ gợi ý · Nhóm 3 · LastFM-1K (2005–2009)</p>
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-mark"><WaveIcon /></span>
+          <div>
+            <strong>Gợi ý bài hát mới</strong>
+            <span>IT4613 · Nhóm 3</span>
+          </div>
         </div>
         <nav className="tabs">
-          <button className={tab === 'sample' ? 'active' : ''} onClick={() => setTab('sample')}>User mẫu</button>
-          <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>User mới</button>
+          <button className={tab === 'sample' ? 'active' : ''} onClick={() => setTab('sample')}>
+            <UserIcon /> User mẫu
+          </button>
+          <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>
+            <UserPlusIcon /> User mới
+          </button>
         </nav>
-        <div className="backend">
-          {test.enabled && (
-            <span className="badge test">
-              Thử nghiệm · {test.tester}{' '}
-              <button className="link" onClick={test.changeTester}>đổi</button>
-            </span>
-          )}
-          {health.error && <span className="badge bad" title={health.error}>API chưa chạy</span>}
-          {health.data?.backend === 'mock' && <span className="badge warn">Dữ liệu giả</span>}
-          {health.data?.backend === 'model' && <span className="badge ok">Mô hình thật</span>}
+        <div className="sidebar-foot">
+          <div className="backend">
+            {test.enabled && (
+              <span className="badge test">
+                Thử nghiệm · {test.tester}{' '}
+                <button className="link" onClick={test.changeTester}>đổi</button>
+              </span>
+            )}
+            {health.error && <span className="badge bad" title={health.error}>API chưa chạy</span>}
+            {health.data?.backend === 'mock' && <span className="badge warn">Dữ liệu giả</span>}
+            {health.data?.backend === 'model' && <span className="badge ok">Mô hình thật</span>}
+          </div>
+          <p>Dữ liệu: log nghe nhạc LastFM-1K, 814 người, 2005–2009</p>
         </div>
-      </header>
+      </aside>
 
       {/* Giữ cả hai màn trong DOM để chuyển tab không mất phiên đang nghe. */}
-      <main hidden={tab !== 'sample'}><SampleUserScreen /></main>
-      <main hidden={tab !== 'new'}><NewUserScreen /></main>
+      <main className="content" hidden={tab !== 'sample'}><SampleUserScreen /></main>
+      <main className="content" hidden={tab !== 'new'}><NewUserScreen /></main>
     </div>
   )
 }

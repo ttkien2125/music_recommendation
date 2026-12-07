@@ -1,23 +1,25 @@
 import { useState } from 'react'
-import { api, type Seeds, type Song } from '../api'
+import { api, type Artist, type Seeds, type Song } from '../api'
 import { useAsync, useDebounced } from '../hooks'
 import SessionRecommender from '../components/SessionRecommender'
 import SongSearch, { SongLabel } from '../components/SongSearch'
+import Cover from '../components/Cover'
+import { CheckIcon, SearchIcon } from '../components/Icons'
 
 const MIN_RECOMMENDED = 3
 
 export default function NewUserScreen() {
-  const [artists, setArtists] = useState<Map<number, string>>(new Map())
+  const [artists, setArtists] = useState<Map<number, Artist>>(new Map())
   const [songs, setSongs] = useState<Map<number, Song>>(new Map())
   const [seeds, setSeeds] = useState<Seeds | null>(null)
   const [runId, setRunId] = useState(0)
 
   const total = artists.size + songs.size
 
-  const toggleArtist = (id: number, name: string) => {
+  const toggleArtist = (a: Artist) => {
     const next = new Map(artists)
-    if (next.has(id)) next.delete(id)
-    else next.set(id, name)
+    if (next.has(a.artist_id)) next.delete(a.artist_id)
+    else next.set(a.artist_id, a)
     setArtists(next)
   }
   const toggleSong = (s: Song) => {
@@ -35,15 +37,18 @@ export default function NewUserScreen() {
   if (seeds) {
     return (
       <div className="screen">
-        <section className="panel">
-          <div className="panel-head">
-            <h2>Gợi ý cho user mới</h2>
-            <button className="ghost" onClick={() => setSeeds(null)}>← Sửa lựa chọn</button>
+        <section className="hero" style={{ background: 'linear-gradient(180deg, hsl(162 40% 26%), transparent)' }}>
+          <div className="hero-collage">
+            {[...artists.values()].slice(0, 4).map((a) => <Cover key={a.artist_id} seed={a.artist} size={74} />)}
           </div>
-          <p className="muted">Bạn đã chọn:</p>
-          <div className="chips">
-            {[...artists.values()].map((a) => <span key={a} className="chip">{a}</span>)}
-            {[...songs.values()].map((s) => <span key={s.song_id} className="chip song">{s.track} — {s.artist}</span>)}
+          <div className="hero-text">
+            <span className="eyebrow">User mới</span>
+            <h1>Gợi ý từ lựa chọn của bạn</h1>
+            <div className="chips">
+              {[...artists.values()].map((a) => <span key={a.artist_id} className="chip">{a.artist}</span>)}
+              {[...songs.values()].map((s) => <span key={s.song_id} className="chip song">{s.track} — {s.artist}</span>)}
+            </div>
+            <button className="pill outline" onClick={() => setSeeds(null)}>← Sửa lựa chọn</button>
           </div>
         </section>
         <SessionRecommender key={runId} target={{ seeds }} />
@@ -51,90 +56,108 @@ export default function NewUserScreen() {
     )
   }
 
+  const pickedTracks = [...artists.values()].flatMap((a) => a.top_tracks.slice(0, 4))
+
   return (
-    <div className="screen">
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Bạn thích nghe gì?</h2>
-          <button disabled={total === 0} onClick={submit}>Nhận gợi ý ({total})</button>
-        </div>
-        <p className={total < MIN_RECOMMENDED ? 'hint' : 'muted'}>
-          Chọn ít nhất {MIN_RECOMMENDED} nghệ sĩ hoặc bài hát để gợi ý chính xác hơn. Bấm vào tên bài dưới mỗi
-          nghệ sĩ để chọn bài.
+    <div className="screen with-cta">
+      <section>
+        <h1 className="page-title">Bạn thích nghe ai?</h1>
+        <p className="muted section-sub">
+          Chọn ít nhất {MIN_RECOMMENDED} nghệ sĩ hoặc bài hát để gợi ý chính xác hơn.
         </p>
-        {total > 0 && (
-          <div className="chips">
-            {[...artists.entries()].map(([id, name]) => (
-              <button key={id} className="chip removable" onClick={() => toggleArtist(id, name)}>
-                {name} ✕
-              </button>
-            ))}
-            {[...songs.values()].map((s) => (
-              <button key={s.song_id} className="chip song removable" onClick={() => toggleSong(s)}>
-                {s.track} — {s.artist} ✕
-              </button>
-            ))}
-          </div>
-        )}
       </section>
 
+      <ArtistPicker selected={artists} onToggle={toggleArtist} />
+
       <div className="two-col">
-        <ArtistPicker selected={artists} onToggle={toggleArtist} selectedSongs={songs} onToggleSong={toggleSong} />
         <section className="panel">
-          <h2>Chọn bài hát</h2>
+          <h2>Bài nổi bật của nghệ sĩ bạn chọn</h2>
+          {pickedTracks.length === 0
+            ? <p className="muted">Chọn một nghệ sĩ ở trên để xem bài nổi bật của họ.</p>
+            : (
+              <ul className="track-picks">
+                {pickedTracks.map((t) => (
+                  <li key={t.song_id}>
+                    <button
+                      className={`track-pick ${songs.has(t.song_id) ? 'active' : ''}`}
+                      onClick={() => toggleSong(t)}
+                    >
+                      <Cover seed={t.artist} size={36} />
+                      <SongLabel song={t} />
+                      <span className="tick">{songs.has(t.song_id) && <CheckIcon />}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </section>
+        <section className="panel">
+          <h2>Tìm bài hát</h2>
           <SongSearch
-            placeholder="Tìm bài theo tên bài hoặc nghệ sĩ…"
+            placeholder="Tên bài hoặc nghệ sĩ"
             actionLabel="+ Chọn"
             onPick={toggleSong}
             isPicked={(id) => songs.has(id)}
           />
         </section>
       </div>
+
+      <div className="cta-bar">
+        <div className="chips">
+          {total === 0 && <span className="muted">Chưa chọn gì</span>}
+          {[...artists.values()].map((a) => (
+            <button key={a.artist_id} className="chip removable" onClick={() => toggleArtist(a)}>{a.artist} ✕</button>
+          ))}
+          {[...songs.values()].map((s) => (
+            <button key={s.song_id} className="chip song removable" onClick={() => toggleSong(s)}>
+              {s.track} ✕
+            </button>
+          ))}
+        </div>
+        <span className={total < MIN_RECOMMENDED ? 'hint' : 'muted'}>{total}/{MIN_RECOMMENDED}+</span>
+        <button className="pill primary" disabled={total === 0} onClick={submit}>Nhận gợi ý ({total})</button>
+      </div>
     </div>
   )
 }
 
 interface PickerProps {
-  selected: Map<number, string>
-  onToggle: (id: number, name: string) => void
-  selectedSongs: Map<number, Song>
-  onToggleSong: (s: Song) => void
+  selected: Map<number, Artist>
+  onToggle: (a: Artist) => void
 }
 
-function ArtistPicker({ selected, onToggle, selectedSongs, onToggleSong }: PickerProps) {
+function ArtistPicker({ selected, onToggle }: PickerProps) {
   const [q, setQ] = useState('')
   const dq = useDebounced(q.trim())
-  const res = useAsync(() => api.artists(dq, dq ? 20 : 40), [dq])
+  const res = useAsync(() => api.artists(dq, dq ? 24 : 36), [dq])
 
   return (
-    <section className="panel">
-      <h2>Chọn nghệ sĩ</h2>
-      <input type="search" value={q} placeholder="Tìm nghệ sĩ…" onChange={(e) => setQ(e.target.value)} />
-      {!dq && <p className="muted">Các nghệ sĩ có nhiều người nghe nhất:</p>}
+    <section>
+      <label className="search-box wide">
+        <SearchIcon />
+        <input type="search" value={q} placeholder="Tìm nghệ sĩ" onChange={(e) => setQ(e.target.value)} />
+      </label>
+      {!dq && <p className="muted section-sub">Các nghệ sĩ có nhiều người nghe nhất</p>}
       {res.error && <p className="error">{res.error}</p>}
       {res.data?.length === 0 && <p className="muted">Không tìm thấy nghệ sĩ nào</p>}
       <div className={`artist-grid ${res.loading ? 'loading' : ''}`}>
         {res.data?.map((a) => {
           const on = selected.has(a.artist_id)
           return (
-            <div key={a.artist_id} className={`artist-card ${on ? 'active' : ''}`}>
-              <button className="artist-name" onClick={() => onToggle(a.artist_id, a.artist)} title={a.artist}>
-                {on ? '✓ ' : ''}{a.artist}
-              </button>
+            <button
+              key={a.artist_id}
+              className={`artist-card ${on ? 'active' : ''}`}
+              onClick={() => onToggle(a)}
+              aria-pressed={on}
+              title={a.artist}
+            >
+              <span className="avatar-wrap">
+                <Cover seed={a.artist} size={104} round />
+                {on && <span className="check"><CheckIcon size={16} /></span>}
+              </span>
+              <span className="artist-name">{a.artist}</span>
               <span className="muted small-text">{a.listeners} người nghe</span>
-              <ul>
-                {a.top_tracks.slice(0, 3).map((t) => (
-                  <li key={t.song_id}>
-                    <button
-                      className={`track-pick ${selectedSongs.has(t.song_id) ? 'active' : ''}`}
-                      onClick={() => onToggleSong(t)}
-                    >
-                      <SongLabel song={{ ...t, artist: '' }} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </button>
           )
         })}
       </div>

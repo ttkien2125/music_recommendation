@@ -1,0 +1,38 @@
+// Icon SVG nhỏ, vẽ tay (không dùng thư viện, không phụ thuộc font emoji).
+
+type P = { size?: number }
+
+export const PlayIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z" /></svg>
+)
+
+export const UserIcon = ({ size = 20 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+  </svg>
+)
+
+export const UserPlusIcon = ({ size = 20 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="10" cy="8" r="4" /><path d="M2 21c0-4.4 3.6-7 8-7 1.6 0 3 .3 4.2.9M19 14v6M16 17h6" />
+  </svg>
+)
+
+export const SearchIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" />
+  </svg>
+)
+
+export const CheckIcon = ({ size = 14 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.5">
+    <path d="m5 12 5 5 9-10" />
+  </svg>
+)
+
+export const WaveIcon = ({ size = 22 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+    <rect x="3" y="9" width="3" height="6" rx="1.5" /><rect x="8" y="5" width="3" height="14" rx="1.5" />
+    <rect x="13" y="2" width="3" height="20" rx="1.5" /><rect x="18" y="7" width="3" height="10" rx="1.5" />
+  </svg>
+)

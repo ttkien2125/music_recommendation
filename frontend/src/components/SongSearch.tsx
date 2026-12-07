@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { api, type Song } from '../api'
 import { useAsync, useDebounced } from '../hooks'
+import Cover from './Cover'
+import { SearchIcon } from './Icons'
 
 interface Props {
   placeholder: string
@@ -18,7 +20,10 @@ export default function SongSearch({ placeholder, actionLabel, onPick, disabled,
 
   return (
     <div className="search">
-      <input type="search" value={q} placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
+      <label className="search-box">
+        <SearchIcon />
+        <input type="search" value={q} placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
+      </label>
       {dq && (
         <ul className="search-results">
           {res.error && <li className="error">{res.error}</li>}
@@ -27,8 +32,9 @@ export default function SongSearch({ placeholder, actionLabel, onPick, disabled,
             const picked = isPicked?.(s.song_id) ?? false
             return (
               <li key={s.song_id} className="song-row">
+                <Cover seed={s.artist} size={36} />
                 <SongLabel song={s} />
-                <button className="small" disabled={disabled || picked} onClick={() => onPick(s)}>
+                <button className="pill small" disabled={disabled || picked} onClick={() => onPick(s)}>
                   {picked ? 'Đã chọn' : actionLabel}
                 </button>
               </li>
