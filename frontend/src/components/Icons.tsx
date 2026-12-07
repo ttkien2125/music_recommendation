@@ -63,3 +63,15 @@ export const VolumeIcon = ({ size = 18, level = 2 }: P & { level?: 0 | 1 | 2 }) 
     {level >= 2 && <path d="M19 7a7 7 0 0 1 0 10" />}
   </svg>
 )
+
+export const PlusIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <path d="M8 3v10M3 8h10" />
+  </svg>
+)
+
+export const CloseIcon = ({ size = 12 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+    <path d="m4 4 8 8m0-8-8 8" />
+  </svg>
+)

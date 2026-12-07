@@ -17,8 +17,7 @@ export default function SampleUserScreen() {
   return (
     <div className="screen">
       <section>
-        <h2 className="section-title">Chọn một user mẫu</h2>
-        <p className="muted section-sub">8 người nghe thật, từ nghe ít đến nghe nhiều</p>
+        <h2 className="section-title section-gap">Chọn một user mẫu</h2>
         {users.error && <p className="error">{users.error}</p>}
         <div className="user-grid">
           {users.data?.map((u) => (

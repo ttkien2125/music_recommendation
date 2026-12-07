@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { api, type Song } from '../api'
 import { useAsync, useDebounced } from '../hooks'
 import Cover from './Cover'
@@ -6,14 +6,18 @@ import { SearchIcon } from './Icons'
 
 interface Props {
   placeholder: string
-  actionLabel: string
+  /** Nút chính của mỗi kết quả (ví dụ "+ Chọn" trong form, hoặc nút phát). */
+  actionLabel: ReactNode
+  actionTitle?: string
   onPick: (song: Song) => void
-  disabled?: boolean
-  /** Bài đã chọn hoặc đã nghe: nút bị mờ. */
+  /** Bài đã chọn / đã nghe: nút chính bị mờ. */
   isPicked?: (songId: number) => boolean
+  pickedLabel?: ReactNode
+  /** Nút phụ bên phải nút chính, ví dụ "+" thêm vào hàng chờ. */
+  extra?: (song: Song) => ReactNode
 }
 
-export default function SongSearch({ placeholder, actionLabel, onPick, disabled, isPicked }: Props) {
+export default function SongSearch({ placeholder, actionLabel, actionTitle, onPick, isPicked, pickedLabel = 'Đã chọn', extra }: Props) {
   const [q, setQ] = useState('')
   const dq = useDebounced(q.trim())
   const res = useAsync(dq ? () => api.songs(dq, 8) : null, [dq])
@@ -34,9 +38,10 @@ export default function SongSearch({ placeholder, actionLabel, onPick, disabled,
               <li key={s.song_id} className="song-row">
                 <Cover seed={s.artist} size={36} />
                 <SongLabel song={s} />
-                <button className="pill small" disabled={disabled || picked} onClick={() => onPick(s)}>
-                  {picked ? 'Đã chọn' : actionLabel}
+                <button className="pill small" disabled={picked} onClick={() => onPick(s)} title={actionTitle}>
+                  {picked ? pickedLabel : actionLabel}
                 </button>
+                {extra?.(s)}
               </li>
             )
           })}
@@ -46,9 +51,9 @@ export default function SongSearch({ placeholder, actionLabel, onPick, disabled,
   )
 }
 
-export function SongLabel({ song }: { song: Song }) {
+export function SongLabel({ song, title }: { song: Song; title?: string }) {
   return (
-    <span className="song-label" title={`${song.track} — ${song.artist}`}>
+    <span className="song-label" title={title ?? `${song.track} — ${song.artist}`}>
       <span className="track">{song.track}</span>
       <span className="artist">{song.artist}</span>
     </span>

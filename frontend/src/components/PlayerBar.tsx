@@ -30,10 +30,12 @@ export default function PlayerBar({ screen }: { screen: string }) {
     return () => clearInterval(t)
   }, [playing, song, duration])
 
-  // Hết bài thì dừng; không tự sang bài khác để phiên chỉ đổi khi người dùng chọn.
+  // Hết bài: nếu hàng chờ còn bài thì phát tiếp; không tự phát gợi ý, để phiên chỉ đổi theo bài người dùng chọn.
   useEffect(() => {
-    if (song && elapsed >= duration) setPlaying(false)
-  }, [elapsed, duration, song])
+    if (!song || elapsed < duration) return
+    if (src?.nextFrom === 'queue') src.playNext()
+    else setPlaying(false)
+  }, [elapsed, duration, song, src])
 
   useEffect(() => { localStorage.setItem(VOLUME_KEY, String(volume)) }, [volume])
 
@@ -85,7 +87,9 @@ export default function PlayerBar({ screen }: { screen: string }) {
             disabled={!src?.next}
             onClick={() => src?.playNext()}
             aria-label="Bài tiếp theo"
-            title={src?.next ? `Tiếp: ${src.next.track} — ${src.next.artist} (gợi ý số 1)` : 'Chưa có bài tiếp theo'}
+            title={src?.next
+              ? `Tiếp: ${src.next.track} — ${src.next.artist} (${src.nextFrom === 'queue' ? 'hàng chờ' : 'gợi ý số 1'})`
+              : 'Chưa có bài tiếp theo'}
           ><NextIcon /></button>
         </div>
         <div className="player-progress">
@@ -100,9 +104,6 @@ export default function PlayerBar({ screen }: { screen: string }) {
       </div>
 
       <div className="player-right">
-        {src && src.position > 0 && (
-          <span className="muted session-count" title="Số bài đã nghe trong phiên">Phiên {src.position}/{src.max}</span>
-        )}
         <button
           className="ctrl"
           onClick={() => setMuted(!muted)}

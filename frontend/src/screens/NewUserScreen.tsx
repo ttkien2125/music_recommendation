@@ -137,7 +137,6 @@ function ArtistPicker({ selected, onToggle }: PickerProps) {
         <SearchIcon />
         <input type="search" value={q} placeholder="Tìm nghệ sĩ" onChange={(e) => setQ(e.target.value)} />
       </label>
-      {!dq && <p className="muted section-sub">Các nghệ sĩ có nhiều người nghe nhất</p>}
       {res.error && <p className="error">{res.error}</p>}
       {res.data?.length === 0 && <p className="muted">Không tìm thấy nghệ sĩ nào</p>}
       <div className={`artist-grid ${res.loading ? 'loading' : ''}`}>

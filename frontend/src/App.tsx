@@ -18,16 +18,24 @@ function Shell() {
   const test = useTestMode()
   const [tab, setTab] = useState<Tab>('new')
   const health = useAsync(() => api.health(), [])
+  // Chấm trạng thái trên logo: vàng = server giả, xanh = mô hình thật, đỏ = không kết nối được API.
+  const status = health.error
+    ? { cls: 'bad', label: `Không kết nối được API: ${health.error}` }
+    : health.data?.backend === 'model'
+      ? { cls: 'ok', label: 'Đang dùng mô hình thật' }
+      : health.data?.backend === 'mock'
+        ? { cls: 'warn', label: 'Đang dùng dữ liệu giả (server giả)' }
+        : { cls: 'pending', label: 'Đang kiểm tra API…' }
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark"><WaveIcon /></span>
-          <div>
-            <strong>Sóng Nhạc</strong>
-            <span>Gợi ý bài hát mới · Nhóm 3</span>
-          </div>
+          <span className="brand-mark">
+            <WaveIcon />
+            <span className={`status-dot ${status.cls}`} role="status" aria-label={status.label} title={status.label} />
+          </span>
+          <strong>Sóng Nhạc</strong>
         </div>
         <nav className="tabs">
           <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>
@@ -47,11 +55,7 @@ function Shell() {
                 </button>
               </span>
             )}
-            {health.error && <span className="badge bad" title={health.error}>API chưa chạy</span>}
-            {health.data?.backend === 'mock' && <span className="badge warn">Dữ liệu giả</span>}
-            {health.data?.backend === 'model' && <span className="badge ok">Mô hình thật</span>}
           </div>
-          <p>Dữ liệu: log nghe nhạc LastFM-1K, 814 người, 2005–2009</p>
         </div>
       </aside>
 

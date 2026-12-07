@@ -8,11 +8,9 @@ import type { Song } from './api'
  */
 export interface PlayerSource {
   song: Song | null
-  /** Số bài đã nghe trong phiên / tối đa. */
-  position: number
-  max: number
-  /** Gợi ý số 1 hiện tại: nút "Tiếp" sẽ nghe bài này. */
+  /** Bài "Tiếp" sẽ phát: đầu hàng chờ, hoặc gợi ý số 1 nếu hàng chờ trống. */
   next: Song | null
+  nextFrom: 'queue' | 'recommendation' | null
   playNext: () => void
 }
 
@@ -45,11 +43,11 @@ export function usePublishPlayer(src: PlayerSource) {
   const { setSource } = useContext(Ctx)
   const latest = useRef(src)
   latest.current = src
-  const { song, position, max, next } = src
+  const { song, next, nextFrom } = src
 
   useEffect(() => {
-    setSource(key, { song, position, max, next, playNext: () => latest.current.playNext() })
-  }, [key, setSource, song?.song_id, position, max, next?.song_id]) // eslint-disable-line react-hooks/exhaustive-deps
+    setSource(key, { song, next, nextFrom, playNext: () => latest.current.playNext() })
+  }, [key, setSource, song?.song_id, next?.song_id, nextFrom]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => setSource(key, undefined), [key, setSource])
 }

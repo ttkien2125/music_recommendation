@@ -1,81 +1,88 @@
 import { useState } from 'react'
-import { api, type Mode, type ReasonType, type Song, type Target } from '../api'
+import { api, type Mode, type Song, type Target } from '../api'
 import { useAsync } from '../hooks'
 import SongSearch, { SongLabel } from './SongSearch'
 import FeedbackButtons from './FeedbackButtons'
 import Cover from './Cover'
-import { PlayIcon, WaveIcon } from './Icons'
+import { CloseIcon, PlayIcon, PlusIcon, WaveIcon } from './Icons'
 import { useTestMode } from '../testMode'
 import { usePublishPlayer } from '../player'
 
-export const MAX_SESSION = 9
-
-const REASON_ICON: Record<ReasonType, string> = {
-  artist: '🎤',
-  session: '🎧',
-  next: '⏭️',
-  similar_users: '👥',
-  time: '🕒',
-  popular: '🔥',
-}
+/** API nhận tối đa 9 bài trong phiên (mô hình được chọn tham số cho phiên 0–9 bài): gửi 9 bài gần nhất. */
+const API_SESSION = 9
+const K = 10
 
 const MODES: { value: Mode; label: string; hint: string }[] = [
   { value: 'accurate', label: 'Chính xác', hint: 'Bài bạn nhiều khả năng nghe nhất' },
   { value: 'explore', label: 'Khám phá', hint: 'Tối đa 2 bài của nghệ sĩ quen, mỗi nghệ sĩ mới 1 bài' },
 ]
 
+const slim = (s: Song): Song => ({ song_id: s.song_id, track: s.track, artist: s.artist })
+
 /**
- * Gợi ý thay đổi theo phiên: mỗi lần "Nghe" một bài, bài đó vào cuối phiên và gợi ý được gọi lại
- * với toàn bộ phiên (sau 1, 2, 3... bài, không đợi đủ 3 bài). Đổi `target` (dùng `key`) là phiên mới.
+ * Gợi ý thay đổi theo phiên: bấm ▶ thì bài đó được phát và vào phiên, gợi ý được gọi lại ngay (sau 1, 2, 3...
+ * bài). Bấm + thì bài vào hàng chờ, chưa tính vào phiên cho đến khi được phát. Phiên không giới hạn số bài;
+ * API chỉ nhận 9 bài gần nhất, nên bài nghe trước đó được lọc khỏi gợi ý ở đây.
+ * Đổi `target` (dùng `key`) là phiên mới.
  */
 export default function SessionRecommender({ target }: { target: Target }) {
   const [session, setSession] = useState<Song[]>([])
+  const [queue, setQueue] = useState<Song[]>([])
   const [chosenMode, setMode] = useState<Mode>('accurate')
   const test = useTestMode()
   // Thử nghiệm: server tự trộn Chính xác và Khám phá; người thử không được biết bài từ danh sách nào.
   const mode: Mode = test.enabled ? 'interleave' : chosenMode
+
   const ids = session.map((s) => s.song_id)
-  const full = session.length >= MAX_SESSION
-  const nowPlaying = session[session.length - 1]
+  const apiIds = ids.slice(-API_SESSION)
+  const played = new Set(ids)
+  const nowPlaying = session.length ? session[session.length - 1] : null
 
-  const recs = useAsync(() => api.recommend(target, ids, mode), [JSON.stringify(target), ids.join(','), mode])
-  const items = recs.data?.items ?? []
-  const newArtists = items.filter((it) => !it.known_artist).length
-  // Danh sách đang tải lại thì chưa cho "Tiếp", tránh nghe nhầm gợi ý của bài trước.
-  const nextSong = !full && !recs.loading ? items[0] ?? null : null
+  // Bài ra khỏi cửa sổ 9 bài có thể được gợi ý lại: xin thêm bằng số bài đó rồi lọc.
+  const k = Math.min(50, K + (ids.length - apiIds.length))
+  const recs = useAsync(() => api.recommend(target, apiIds, mode, k), [JSON.stringify(target), ids.join(','), mode])
+  const items = (recs.data?.items ?? []).filter((it) => !played.has(it.song_id)).slice(0, K)
 
-  const listen = (song: Song) => {
-    if (full || ids.includes(song.song_id)) return
-    setSession([...session, { song_id: song.song_id, track: song.track, artist: song.artist }])
+  const play = (song: Song) => {
+    if (nowPlaying?.song_id === song.song_id) return
+    setQueue((q) => q.filter((x) => x.song_id !== song.song_id))
+    setSession((s) => [...s, slim(song)])
   }
+  const inQueue = (id: number) => queue.some((q) => q.song_id === id)
+  const enqueue = (song: Song) => {
+    if (inQueue(song.song_id) || nowPlaying?.song_id === song.song_id) return
+    setQueue((q) => [...q, slim(song)])
+  }
+  const unqueue = (id: number) => setQueue((q) => q.filter((x) => x.song_id !== id))
 
+  // "Tiếp": đầu hàng chờ, nếu trống thì gợi ý số 1 (chờ danh sách tải xong để không phát gợi ý cũ).
+  const topRec = recs.loading ? null : items[0] ?? null
+  const next = queue[0] ?? topRec
   usePublishPlayer({
-    song: nowPlaying ?? null,
-    position: session.length,
-    max: MAX_SESSION,
-    next: nextSong,
-    playNext: () => { if (nextSong) listen(nextSong) },
+    song: nowPlaying,
+    next,
+    nextFrom: queue[0] ? 'queue' : topRec ? 'recommendation' : null,
+    playNext: () => { if (next) play(next) },
   })
+
+  const addButton = (song: Song) => {
+    const queued = inQueue(song.song_id)
+    return (
+      <button
+        className="add"
+        onClick={() => enqueue(song)}
+        disabled={queued || nowPlaying?.song_id === song.song_id}
+        aria-label={`Thêm ${song.track} vào hàng chờ`}
+        title={queued ? 'Đã có trong hàng chờ' : 'Thêm vào hàng chờ'}
+      ><PlusIcon /></button>
+    )
+  }
 
   return (
     <div className="recommender">
       <section className={`panel recs ${recs.loading ? 'loading' : ''}`}>
         <div className="panel-head">
-          <div>
-            <h2>{session.length === 0 ? 'Gợi ý cho bạn' : `Gợi ý sau ${session.length} bài trong phiên`}</h2>
-            {test.enabled
-              ? (
-                <p className="muted rec-meta">
-                  Bấm 👍 nếu bạn muốn nghe bài này, 👎 nếu không.{recs.loading && ' Đang cập nhật…'}
-                </p>
-              ) : (
-                <p className="muted rec-meta">
-                  {MODES.find((m) => m.value === mode)?.hint}.{' '}
-                  {items.length > 0 && <><strong>{newArtists}/{items.length}</strong> bài từ nghệ sĩ mới.</>}
-                  {recs.loading && ' Đang cập nhật…'}
-                </p>
-              )}
-          </div>
+          <h2>{session.length === 0 ? 'Gợi ý cho bạn' : `Gợi ý sau ${session.length} bài trong phiên`}</h2>
           {!test.enabled && (
             <div className="mode-switch" role="radiogroup" aria-label="Chế độ gợi ý">
               {MODES.map((m) => (
@@ -95,36 +102,32 @@ export default function SessionRecommender({ target }: { target: Target }) {
         </div>
         {recs.error && <p className="error">{recs.error}</p>}
         <ol className="rec-list">
-          {items.map((it) => (
-            <li key={it.song_id} className="rec" onDoubleClick={() => listen(it)}>
-              <span className="rank">{it.rank}</span>
+          {items.map((it, i) => (
+            <li key={it.song_id} className="rec" onDoubleClick={() => play(it)}>
+              <span className="rank">{i + 1}</span>
               <Cover seed={it.artist} size={44} />
               <div className="rec-body">
                 <div className="rec-title">
-                  <SongLabel song={it} />
+                  {/* Lý do gợi ý: xem khi rê chuột vào tên bài. */}
+                  <SongLabel
+                    song={it}
+                    title={[`${it.track} — ${it.artist}`, ...it.reasons.map((r) => `• ${r.text}`)].join('\n')}
+                  />
                   {!test.enabled && !it.known_artist && <span className="badge new">Nghệ sĩ mới</span>}
                 </div>
-                {it.reasons.length > 0 && (
-                  <span className="reason" title={it.reasons.map((r) => r.text).join('\n')}>
-                    <span className="reason-icon">{REASON_ICON[it.reasons[0].type] ?? '•'}</span>
-                    {it.reasons[0].text}
-                    {it.reasons.slice(1).map((r, i) => (
-                      <span key={i} className="reason-icon extra">{REASON_ICON[r.type] ?? '•'}</span>
-                    ))}
-                  </span>
-                )}
               </div>
               <FeedbackButtons key={`${recs.data!.request_id}-${it.song_id}`} requestId={recs.data!.request_id} item={it} />
-              <button className="play" onClick={() => listen(it)} disabled={full} aria-label={`Nghe ${it.track}`} title="Nghe">
+              <button className="play" onClick={() => play(it)} aria-label={`Nghe ${it.track}`} title="Nghe ngay">
                 <PlayIcon />
               </button>
+              {addButton(it)}
             </li>
           ))}
         </ol>
       </section>
 
       <aside className="panel queue">
-        <h2>Phiên đang nghe <span className="muted">({session.length}/{MAX_SESSION})</span></h2>
+        <h2>Phiên đang nghe</h2>
         {nowPlaying
           ? (
             <div className="now-playing">
@@ -134,15 +137,34 @@ export default function SessionRecommender({ target }: { target: Target }) {
                 <SongLabel song={nowPlaying} />
               </div>
             </div>
-          ) : (
-            <p className="muted">Chưa nghe bài nào: danh sách bên cạnh là gợi ý đầu phiên. Bấm ▶ để nghe một bài.</p>
-          )}
+          ) : <p className="muted">Chưa phát bài nào.</p>}
+
+        {queue.length > 0 && (
+          <>
+            <p className="eyebrow">Tiếp theo</p>
+            <ol className="session-list up-next">
+              {queue.map((s) => (
+                <li key={s.song_id}>
+                  <Cover seed={s.artist} size={32} />
+                  <SongLabel song={s} />
+                  <button className="mini" onClick={() => play(s)} aria-label={`Nghe ${s.track}`} title="Nghe ngay">
+                    <PlayIcon size={12} />
+                  </button>
+                  <button className="mini" onClick={() => unqueue(s.song_id)} aria-label={`Bỏ ${s.track} khỏi hàng chờ`} title="Bỏ khỏi hàng chờ">
+                    <CloseIcon />
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+
         {session.length > 1 && (
           <>
-            <p className="eyebrow">Đã nghe trước đó</p>
-            <ol className="session-list">
-              {session.slice(0, -1).reverse().map((s) => (
-                <li key={s.song_id}>
+            <p className="eyebrow">Đã nghe</p>
+            <ol className="session-list played">
+              {session.slice(0, -1).map((s, i) => ({ s, i })).reverse().map(({ s, i }) => (
+                <li key={`${s.song_id}-${i}`}>
                   <Cover seed={s.artist} size={32} />
                   <SongLabel song={s} />
                 </li>
@@ -150,16 +172,22 @@ export default function SessionRecommender({ target }: { target: Target }) {
             </ol>
           </>
         )}
-        {full && <p className="muted">Phiên đã đủ {MAX_SESSION} bài. Bắt đầu phiên mới để nghe tiếp.</p>}
-        <button className="pill outline" disabled={session.length === 0} onClick={() => setSession([])}>
+
+        <button
+          className="pill outline"
+          disabled={session.length === 0 && queue.length === 0}
+          onClick={() => { setSession([]); setQueue([]) }}
+        >
           Bắt đầu phiên mới
         </button>
         <SongSearch
           placeholder="Tìm bài bất kỳ để nghe"
-          actionLabel="▶ Nghe"
-          onPick={listen}
-          disabled={full}
-          isPicked={(id) => ids.includes(id)}
+          actionLabel={<PlayIcon size={12} />}
+          actionTitle="Nghe ngay"
+          onPick={play}
+          isPicked={(id) => nowPlaying?.song_id === id}
+          pickedLabel="Đang nghe"
+          extra={addButton}
         />
       </aside>
     </div>
