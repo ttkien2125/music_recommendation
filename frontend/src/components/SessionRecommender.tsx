@@ -37,19 +37,21 @@ export default function SessionRecommender({ target }: { target: Target }) {
   const [adding, setAdding] = useState(false)
   // 👎 không đổi danh sách ngay: chỉ gửi trong `disliked` ở lần gọi sau (ref để không gọi lại API).
   const disliked = useRef(new Set<number>())
-  const mode: Mode = test.enabled ? 'pilot' : chosenMode
+  const mode: Mode = test.enabled ? test.override ?? 'pilot' : chosenMode
+  // Bộ chọn ẩn đang bật: nhóm tự xem một chế độ, không ghi gì vào dữ liệu buổi thử.
+  const logging = !(test.enabled && test.override)
 
   const ids = chosen.map((s) => s.song_id)
   const chosenSet = new Set(ids)
   const done = test.enabled && chosen.length >= ROUNDS
 
   const recs = useAsync<RecResponse>(done ? null : async () => {
-    const body = { session: ids, disliked: [...disliked.current], mode, tester: test.tester }
+    const body = { session: ids, disliked: [...disliked.current], mode, tester: logging ? test.tester : null }
     try {
       return await api.recommend(target, body)
     } catch (e) {
       // Server không biết mã người thử (ví dụ đổi thư mục log): xin mã mới rồi thử lại một lần.
-      if (test.enabled && e instanceof ApiError && e.code === 'TESTER_NOT_FOUND') {
+      if (test.enabled && logging && e instanceof ApiError && e.code === 'TESTER_NOT_FOUND') {
         return api.recommend(target, { ...body, tester: await test.reRegister() })
       }
       throw e
@@ -69,10 +71,12 @@ export default function SessionRecommender({ target }: { target: Target }) {
     const prev = ratings[k]?.action
     setRatings((r) => ({ ...r, [k]: { action, sending: true } }))
     try {
-      await api.feedback({
-        request_id: requestId, song_id: it.song_id, action,
-        list: it.list, tester: test.tester ?? undefined,
-      })
+      if (logging) {
+        await api.feedback({
+          request_id: requestId, song_id: it.song_id, action,
+          list: it.list, tester: test.tester ?? undefined,
+        })
+      }
       if (action === 'dislike') disliked.current.add(it.song_id)
       else disliked.current.delete(it.song_id)
       setRatings((r) => ({ ...r, [k]: { action } }))
@@ -138,6 +142,9 @@ export default function SessionRecommender({ target }: { target: Target }) {
                   <span className={allRated ? 'ok-text' : ''}>Đã chấm {rated}/{items.length || 10}</span>
                   {allRated && <span className="muted">Bấm + ở một bài bạn muốn nghe tiếp</span>}
                 </p>
+              )}
+              {test.enabled && !allRated && (
+                <p className="listen-hint"><PlayIcon size={11} /> Chưa biết bài? Bấm ▶ nghe thử trước khi chấm.</p>
               )}
             </div>
             {!test.enabled && (

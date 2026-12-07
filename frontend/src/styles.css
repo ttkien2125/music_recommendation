@@ -398,3 +398,13 @@ img.cover { display: block; background: var(--panel-2); }
 .player-note { font-size: 0.8rem; color: var(--muted); }
 .player-note a { color: var(--accent); }
 .attribution { font-size: 0.72rem; color: var(--faint); white-space: nowrap; }
+
+/* ---------- nhắc nghe thử; bộ chọn chế độ ẩn (chỉ nhóm) ---------- */
+.listen-hint { display: flex; align-items: center; gap: 0.35rem; margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--warn); }
+.brand { cursor: default; user-select: none; }
+.secret-mode { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.secret-mode select {
+  background: transparent; color: var(--faint); border: 1px solid #222226; border-radius: 6px;
+  font-size: 0.7rem; padding: 0.15rem 0.3rem;
+}
+.secret-mode select:focus { outline: none; color: var(--muted); }

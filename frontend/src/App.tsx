@@ -1,4 +1,5 @@
-import { api } from './api'
+import { useRef, useState } from 'react'
+import { api, type Mode } from './api'
 import { useAsync } from './hooks'
 import NewUserScreen from './screens/NewUserScreen'
 import { TestModeProvider, useTestMode } from './testMode'
@@ -10,8 +11,27 @@ export default function App() {
   return <TestModeProvider><PlayerProvider><Shell /></PlayerProvider></TestModeProvider>
 }
 
+const OVERRIDES: { value: Exclude<Mode, 'pilot'> | ''; label: string }[] = [
+  { value: '', label: 'Tự động (A/B)' },
+  { value: 'accurate', label: 'Chính xác 10 + 0' },
+  { value: 'balanced', label: 'Cân bằng 7 + 3' },
+  { value: 'explore', label: 'Khám phá 2 + 8' },
+]
+
 function Shell() {
   const test = useTestMode()
+  // Bộ chọn chế độ ẩn (chỉ nhóm biết): bấm 5 lần liên tiếp vào chữ "Sóng Nhạc" để hiện / ẩn.
+  const [unlocked, setUnlocked] = useState(false)
+  const clicks = useRef<number[]>([])
+  const onBrandClick = () => {
+    if (!test.enabled) return
+    const now = Date.now()
+    clicks.current = [...clicks.current.filter((t) => now - t < 2000), now]
+    if (clicks.current.length >= 5) {
+      clicks.current = []
+      setUnlocked((u) => !u)
+    }
+  }
   const health = useAsync(() => api.health(), [])
   // Chấm trạng thái trên logo: vàng = server giả, xanh = mô hình thật, đỏ = không kết nối được API.
   const status = health.error
@@ -25,7 +45,7 @@ function Shell() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <div className="brand">
+        <div className="brand" onClick={onBrandClick}>
           <span className="brand-mark">
             <WaveIcon />
             <span className={`status-dot ${status.cls}`} role="status" aria-label={status.label} title={status.label} />
@@ -55,6 +75,17 @@ function Shell() {
                 >🔄</button>
               </span>
             </div>
+            {(unlocked || test.override) && (
+              <label className="secret-mode" title="Chỉ nhóm dùng. Khác 'Tự động' thì không ghi gì cho buổi thử.">
+                <select
+                  value={test.override ?? ''}
+                  onChange={(e) => test.setOverride((e.target.value || null) as typeof test.override)}
+                  aria-label="Chế độ (chỉ nhóm)"
+                >
+                  {OVERRIDES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </label>
+            )}
           </div>
         )}
       </aside>

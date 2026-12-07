@@ -716,6 +716,11 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   so được với số người nghe LastFM). Hỏi "chọn bài thì thêm nghệ sĩ vào ưa thích": API đã làm sẵn (nghệ sĩ của
   `seeds.song_ids` vào hồ sơ nghệ sĩ, `known_artist`, lý do, kệ), nên không đổi.
 - Thẻ nghệ sĩ trong form chỉ còn tên (bỏ cả số người nghe).
+- Nhóm tự thử thấy kệ hợp gu hơn 10 bài chính và nhiều tên lạ (mã thử ở nhóm Khám phá 2 + 8; 10 bài chính chỉ lấy
+  từ kho LastFM 2005–2009). Thêm dòng nhắc "Chưa biết bài? Bấm ▶ nghe thử trước khi chấm" ở buổi thử, và **bộ chọn
+  chế độ ẩn** cho nhóm (bấm 5 lần vào chữ "Sóng Nhạc"): chọn Chính xác / Cân bằng / Khám phá thay cho A/B; khi đang
+  chọn tay app không gửi `tester`, đánh giá, sự kiện nghe nên không lẫn vào dữ liệu buổi thử. Chọn lại "Tự động"
+  trước khi đưa máy cho người thử (lựa chọn lưu trong trình duyệt).
 
 ---
 

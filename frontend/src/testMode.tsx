@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import { api } from './api'
+import { api, type Mode } from './api'
 
 /**
  * Chế độ thử nghiệm online (HANDOVER Mức 3–4), bật bằng `?test=1`. Mọi người thử mở cùng một link.
@@ -18,11 +18,18 @@ interface TestMode {
   newTester: () => void
   /** Server không biết mã này (`TESTER_NOT_FOUND`, ví dụ đổi thư mục log): xin mã mới, trả về mã đó. */
   reRegister: () => Promise<string>
+  /**
+   * Chế độ chọn tay (bộ chọn ẩn, chỉ nhóm biết: bấm 5 lần vào chữ "Sóng Nhạc"). Khác null thì app dùng chế độ này
+   * thay cho `pilot` và **không ghi gì cho buổi thử**: không gửi `tester`, đánh giá, sự kiện nghe.
+   */
+  override: Exclude<Mode, 'pilot'> | null
+  setOverride: (m: Exclude<Mode, 'pilot'> | null) => void
 }
 
 const TestModeContext = createContext<TestMode>({
   enabled: false, tester: null, finished: false, finish: () => {}, newTester: () => {},
   reRegister: () => Promise.reject(new Error('Không ở chế độ thử nghiệm')),
+  override: null, setOverride: () => {},
 })
 export const useTestMode = () => useContext(TestModeContext)
 
@@ -32,6 +39,7 @@ export const MIN_ROUNDS = 5     // sau vòng này được bấm "Kết thúc"
 const CODE_KEY = 'recsys-tester'
 const STARTED_KEY = 'recsys-tester-started'
 const DONE_KEY = 'recsys-tester-done'
+const OVERRIDE_KEY = 'recsys-mode-override'
 const enabled = new URLSearchParams(window.location.search).get('test') === '1'
 
 export function TestModeProvider({ children }: { children: ReactNode }) {
@@ -41,6 +49,13 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
   const [started, setStarted] = useState(() => tester !== null && localStorage.getItem(STARTED_KEY) === tester)
   const [finished, setFinished] = useState(() => tester !== null && localStorage.getItem(DONE_KEY) === tester)
   const pending = useRef<Promise<string> | null>(null)
+  const [override, setOverrideState] = useState<TestMode['override']>(
+    () => (localStorage.getItem(OVERRIDE_KEY) as TestMode['override']) || null)
+  const setOverride = (m: TestMode['override']) => {
+    if (m) localStorage.setItem(OVERRIDE_KEY, m)
+    else localStorage.removeItem(OVERRIDE_KEY)
+    setOverrideState(m)
+  }
 
   const register = useCallback(() => {
     // Gọi một lần dù StrictMode chạy effect hai lần hoặc nhiều yêu cầu cùng gặp TESTER_NOT_FOUND.
@@ -89,7 +104,7 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
     return <TesterWelcome code={tester} error={error} busy={busy} onStart={start} />
   }
   return (
-    <TestModeContext.Provider value={{ enabled, tester, finished, finish, newTester, reRegister: register }}>
+    <TestModeContext.Provider value={{ enabled, tester, finished, finish, newTester, reRegister: register, override, setOverride }}>
       {children}
     </TestModeContext.Provider>
   )

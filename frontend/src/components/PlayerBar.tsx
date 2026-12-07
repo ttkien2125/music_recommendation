@@ -34,8 +34,8 @@ export default function PlayerBar({ screen }: { screen: string }) {
   const [muted, setMuted] = useState(false)
 
   const send = (ev: Omit<ListenEvent, 'tester'>, beacon = false) => {
-    const { enabled, tester } = testRef.current
-    if (!enabled || !tester) return
+    const { enabled, tester, override } = testRef.current
+    if (!enabled || !tester || override) return      // bộ chọn ẩn đang bật: không ghi
     const body = { ...ev, tester }
     if (beacon) api.listenBeacon(body)
     else api.listen(body).catch(() => {})
