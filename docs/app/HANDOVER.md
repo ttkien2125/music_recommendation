@@ -167,7 +167,7 @@ npm install
 npm run build
 npm run preview
 
-:: 3 — mở ra Internet; gửi người thử https://<địa chỉ in ra>/?test=1
+:: 3 — mở ra Internet; gửi thẳng người thử https://<địa chỉ in ra>/?test=1 (dịch vụ rút gọn link chặn trycloudflare)
 cloudflared tunnel --url http://localhost:4173
 ```
 

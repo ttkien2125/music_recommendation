@@ -704,8 +704,9 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - Render (`songnhac.onrender.com`) gọi **server giả** (`songnhac-api.onrender.com`, `backend: mock`): không nghe thử,
   không kho mới, nhãn "Nghệ sĩ mới" theo luật giả. API thật cần khoảng 1,9 GB RAM và `cache/` khoảng 1 GB không có
   trên git, nên không chạy được trên Render miễn phí. Nhóm chọn **chạy trên laptop + cloudflared** (HANDOVER Mức 4);
-  Render chỉ để xem giao diện. Nhóm tự thử với `--logs cache/logs/thu`. Link: dùng **link rút gọn** trỏ tới địa chỉ
-  trycloudflare (địa chỉ đổi mỗi lần chạy lại `cloudflared`).
+  Render chỉ để xem giao diện. Nhóm tự thử với `--logs cache/logs/thu`. Link: định dùng link rút gọn, nhưng TinyURL chặn tên
+  miền trycloudflare ("URL domain banned") → **gửi thẳng link trycloudflare** (bấm trong tin nhắn, hoặc mã QR khi thử
+  tại chỗ). Địa chỉ đổi mỗi lần chạy lại `cloudflared`; chạy lại API hay `vite preview` thì không đổi.
 - Nhóm chốt: **chỉ đăng ký người thử khi bấm "Bắt đầu"** (trước đó mở link là đăng ký ngay): người mở link rồi bỏ đi
   không được ghi vào `online_testers.jsonl` và không chiếm suất trong cặp chia nhóm A/B. API.md, HANDOVER sửa theo.
 - Nút 👍/👎 làm lại: icon ngón cái SVG (không phụ thuộc font emoji), một cụm hai nút, đã chọn thì tô (thích xanh,
