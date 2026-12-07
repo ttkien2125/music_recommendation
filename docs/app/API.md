@@ -21,13 +21,13 @@ API thật chạy trên máy có repo, bộ dữ liệu và `.venv` (máy demo):
 | `song_id`, `artist_id` | Số nguyên, cố định giữa server giả và API thật |
 | Thời gian (`played_at`) | Giờ UTC, dạng ISO `2009-03-02T18:53:50`, không có hậu tố múi giờ |
 
-**Lỗi:** mã HTTP 400 (đầu vào sai) hoặc 404 (không tìm thấy), body luôn có dạng:
+**Lỗi:** mã HTTP 400 (đầu vào sai), 404 (không tìm thấy), 409 (tên trùng) hoặc 500 (lỗi server), body luôn có dạng:
 
 ```json
 { "error": { "code": "USER_NOT_FOUND", "message": "Không có user 'abc'" } }
 ```
 
-Các `code`: `INVALID_INPUT`, `INVALID_JSON`, `USER_NOT_FOUND`, `NOT_FOUND`. Hiển thị `message` cho người dùng là được.
+Các `code`: `INVALID_INPUT`, `INVALID_JSON` (cả khi body không phải object JSON), `USER_NOT_FOUND`, `NOT_FOUND`, `TESTER_NOT_FOUND`, `NAME_TAKEN`, `INTERNAL` (lỗi không lường trước; server vẫn trả lời, không cắt kết nối). Hiển thị `message` cho người dùng là được.
 
 ---
 
@@ -242,6 +242,7 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    `region`, `cold`, `artist_id` (ảnh bìa chỉ bài kho mới có, nên cũng ẩn). Server vẫn ghi đủ vào log hiển thị
    (`online_impressions.jsonl`, mỗi bài có `slot`, `list`, `catalog`, `known_artist`).
 3. App gửi `/api/feedback` **không kèm `list`**; phân tích lấy nguồn bài từ log hiển thị theo `request_id`.
+   Ở buổi thử `k` bị bỏ qua (luôn 10 bài). Danh sách `session` trả về cũng bị bỏ các trường lộ nguồn bài như trên.
    **Không lặp bài:** server loại mọi bài đã hiện cho người thử ở các vòng trước (đọc từ log hiển thị theo
    `tester`, giữ được khi khởi động lại API), nên app không cần gửi gì thêm. Server giả không làm việc này.
 4. Mọi người thử đều nhận 5 + 2 + 3, kể cả mã đăng ký từ thời A/B (server bỏ qua nhóm cũ đã lưu). Ở buổi thử app

@@ -334,6 +334,7 @@ def parts():
       + ", để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.")
     w("- Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn "
       "bài, điểm, nghệ sĩ quen hay mới, phiên bản mô hình.\n")
+    from scripts.app.interleave_report import MIN_CI_TESTERS
     oi = _j("online_interleave.json") or {}
     mix = oi.get("mix")
     kind_names = {"main": "Mô hình chính (5 chỗ)", "discover": "Nghệ sĩ mới, kho cũ (2 chỗ)",
@@ -345,9 +346,10 @@ def parts():
     if mix and mix["testers"]:
         rc = mix["rounds_completed"]
         w(f"**Kết quả buổi thử.** {mix['testers']} người thử, {num(mix['lists'])} danh sách đã hiển thị; trung bình "
-          f"{f(rc['mean'], 1)} vòng mỗi người, {rc['at_least_5']} người đủ 5 vòng, {rc['at_least_10']} người đủ 10 "
+          f"{f(rc['mean'], 1)} vòng mỗi người (vòng = danh sách đã chấm đủ 10/10; chỉ tính bài đã được chấm, bài của "
+          f"danh sách bỏ dở không vào mẫu số), {rc['at_least_5']} người đủ 5 vòng, {rc['at_least_10']} người đủ 10 "
           "vòng.\n")
-        w("| Nguồn bài | Bài đã hiển thị | Tỷ lệ ♥ | Tỷ lệ ⊘ | Nghe ≥ 20 giây | Được chọn bằng + |")
+        w("| Nguồn bài | Bài đã chấm | Tỷ lệ ♥ | Tỷ lệ ⊘ | Nghe ≥ 20 giây | Được chọn bằng + |")
         w("| --- | --- | --- | --- | --- | --- |")
         for k, lab in kind_names.items():
             c = mix["totals"].get(k)
@@ -355,8 +357,9 @@ def parts():
                 w(f"| {lab} | {num(c['shown'])} | {pct(c['like_rate'], 0)} | {pct(c['dislike_rate'], 0)} | "
                   f"{pct(c['listened_rate'], 0)} | {pct(c['chosen_rate'], 0)} |")
         w("")
-        w("**So trong từng người thử** (hiệu tỷ lệ của mỗi người, trung bình qua người thử; KTC 95% bootstrap theo "
-          "người thử; p của kiểm định hoán vị dấu; số người có vế đầu cao hơn / thấp hơn).\n")
+        w(f"**So trong từng người thử** (hiệu tỷ lệ của mỗi người, trung bình qua người thử; KTC 95% bootstrap theo "
+          f"người thử, chỉ hiện khi có từ {MIN_CI_TESTERS} người; p của kiểm định hoán vị dấu, chính xác trên mọi cách "
+          "đổi dấu khi có đến 16 người; số người có vế đầu cao hơn / thấp hơn).\n")
         w("| Cặp | Metric | Số người | Hiệu (điểm %) | KTC 95% | p | Cao hơn / thấp hơn |")
         w("| --- | --- | --- | --- | --- | --- | --- |")
         for metric, lab in metric_labels.items():
@@ -364,7 +367,7 @@ def parts():
                 c = mix["comparisons"][metric][key]
                 if not c["testers"]:
                     continue
-                band = c.get("diff_ci95_bootstrap_testers")
+                band = c.get("diff_ci95_bootstrap_testers") if c["testers"] >= MIN_CI_TESTERS else None
                 w((f"| {pn} | {lab} | {c['testers']} | {f(c['diff_b_minus_a'] * 100, 1)} | "
                    + (f"{f(band[0] * 100, 1)} … {f(band[1] * 100, 1)}" if band else "—") + " | "
                    + (f(c["permutation_p"], 3) if "permutation_p" in c else "—")
@@ -372,13 +375,12 @@ def parts():
         w("")
     else:
         w("**Kết quả buổi thử.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
-    names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "model": "kho mới theo gu",
-             "popular": "kho mới phổ biến"}
-    rounds = oi.get("by_round", {}).get("main", {})
-    if mix and rounds:
+    names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "new": "kho mới"}
+    rounds = (mix or {}).get("by_round", {})
+    if rounds:
         w("**Tỷ lệ ♥ theo số bài đã có trong phiên** (bản online của mục 6.4; 0 = danh sách đầu, chỉ dựa trên "
           "nghệ sĩ và bài đã chọn; offline chỉ đo được đến 5 bài).\n")
-        w("| Số bài trong phiên | " + " | ".join(names.values()) + " | Bài đã hiển thị |")
+        w("| Số bài trong phiên | " + " | ".join(names.values()) + " | Bài đã chấm |")
         w("| --- |" + " --- |" * (len(names) + 1))
         for k, m in rounds.items():
             shown = sum(m[x]["shown"] for x in names if x in m)
@@ -393,8 +395,8 @@ def parts():
             if not gm or not gm["testers"]:
                 continue
             w(f"**{group_names.get(g, g)}** ({gm['testers']} người thử): tỷ lệ ♥ " + "; ".join(
-                f"{names[k.replace('new_', '')]} {pct(gm['totals'][k]['like_rate'], 0)}"
-                for k in ("main", "discover", "new_model", "new_popular") if gm["totals"][k]["shown"]) + ".\n")
+                f"{names[k]} {pct(gm['totals'][k]['like_rate'], 0)}"
+                for k in ("main", "discover", "new") if gm["totals"][k]["shown"]) + ".\n")
     out["online_shelf"] = "\n".join(L) + "\n"
 
     # ------------------------------------------------------------------ catalogue (chapter 7)

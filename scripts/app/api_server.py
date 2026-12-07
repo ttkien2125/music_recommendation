@@ -17,6 +17,7 @@ import argparse
 import json
 import random
 import time
+import traceback
 import urllib.parse
 import urllib.request
 import uuid
@@ -27,7 +28,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 from scripts.app.mock_server import ApiError, DualStackServer, blind, int_arg
-from scripts.app.testers import Testers
+from scripts.app.testers import Testers, key as tester_key
 from scripts.app.recommender import load
 from scripts.bench.data import ROOT
 
@@ -92,15 +93,18 @@ def check_song_ids(ids, name):
 def shown_before(tester):
     """Song ids of every pilot list already shown to this tester (read from the impression log, so a restart of the
     API keeps it). Without this the songs rated but not picked with + come back next round and are rated twice."""
-    if not tester or not IMPRESSION_LOG.exists():
+    if not isinstance(tester, str) or not IMPRESSION_LOG.exists():
         return []
-    ids = set()
+    want, ids = tester_key(tester), set()
     with IMPRESSION_LOG.open(encoding="utf-8") as fh:
         for line in fh:
-            if f'"tester": {json.dumps(tester, ensure_ascii=False)}' not in line:
+            if '"pilot": true' not in line:
                 continue
-            row = json.loads(line)
-            if row.get("tester") == tester and row.get("pilot"):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:         # a line cut by a crash mid-write
+                continue
+            if isinstance(row.get("tester"), str) and tester_key(row["tester"]) == want:
                 ids.update(it["song_id"] for part in ("main", "shelf") for it in row.get(part, []))
     return sorted(ids)
 
@@ -161,7 +165,7 @@ def recommend(body):
         s_old, s_new = split_ids(s_ids)
         a_old = [a for a in a_ids if a < REC.n_artists]
         a_old += [int(c) for c in new_song_old_artists(s_new) if c not in a_old]      # new song, old artist
-        new_seed_arts = [NC.api_to_art[a] for a in a_ids if a >= REC.n_artists]
+        new_seed_arts = [NC.api_to_art[a] for a in a_ids if a >= REC.n_artists and a in NC.api_to_art]
         new_seed_arts += [int(NC.item_artist[j]) for j in s_new if NC.art_code[NC.item_artist[j]] < 0]
         real_seed_art = np.asarray(a_old + [int(REC.item_artist[x]) for x in s_old], np.int64)   # shelf profile
         for k_art in new_seed_arts:              # Q9: artists only in the new catalogue -> similar old artists
@@ -379,20 +383,12 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(404, "NOT_FOUND", f"Không có song_id {sid}")
                 return self._send(200, preview(sid))
             if method == "POST" and p in (["register"], ["login"]):
-                n = int(self.headers.get("Content-Length", 0))
-                try:
-                    body = json.loads(self.rfile.read(n) or b"{}")
-                except json.JSONDecodeError:
-                    raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+                body = self._body()
                 with LOCK:
                     out = TESTERS.register(body) if p == ["register"] else TESTERS.login(body)
                 return self._send(201 if out["created"] else 200, out)
             if method == "POST" and p == ["listen"]:
-                n = int(self.headers.get("Content-Length", 0))
-                try:
-                    body = json.loads(self.rfile.read(n) or b"{}")
-                except json.JSONDecodeError:
-                    raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+                body = self._body()
                 if not isinstance(body.get("song_id"), int) or not 0 <= body["song_id"] < n_songs():
                     raise ApiError(400, "INVALID_INPUT", "'song_id' không hợp lệ")
                 if body.get("event") not in ("play", "progress", "end"):
@@ -402,11 +398,7 @@ class Handler(BaseHTTPRequestHandler):
                     fh.write(json.dumps(body, ensure_ascii=False) + "\n")
                 return self._send(200, {"ok": True})
             if method == "POST" and p in (["recommend"], ["feedback"]):
-                n = int(self.headers.get("Content-Length", 0))
-                try:
-                    body = json.loads(self.rfile.read(n) or b"{}")
-                except json.JSONDecodeError:
-                    raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+                body = self._body()
                 if p == ["recommend"]:
                     with LOCK:
                         return self._send(200, blind(recommend(body)))       # after logging
@@ -422,6 +414,19 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(404, "NOT_FOUND", f"Không có {method} {url.path}")
         except ApiError as e:
             self._send(e.status, {"error": {"code": e.code, "message": e.message}})
+        except Exception:                        # a bug or odd input must still answer, not drop the connection
+            traceback.print_exc()
+            self._send(500, {"error": {"code": "INTERNAL", "message": "Lỗi server, thử lại"}})
+
+    def _body(self):
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(n) or b"{}")
+        except (ValueError, json.JSONDecodeError):
+            raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+        if not isinstance(body, dict):
+            raise ApiError(400, "INVALID_JSON", "Body phải là một object JSON")
+        return body
 
     def do_GET(self):
         self._handle("GET")

@@ -45,7 +45,10 @@ class Testers:
         if path is not None and path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
                 if line.strip():
-                    row = json.loads(line)
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError:     # a line cut by a crash mid-write
+                        continue
                     k = key(row["tester"])
                     self.names[k] = row["tester"]
                     # rows written before arms existed get a fixed arm from the name

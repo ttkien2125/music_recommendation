@@ -148,7 +148,8 @@ def blind(out):
             it.pop("list", None)
     elif out.get("mode") != "interleave":
         return out
-    for it in out.get("items", []) + out.get("shelf", []):
+    # also the echo of the session: a new-catalogue song picked with + would come back with catalog / cover
+    for it in out.get("items", []) + out.get("shelf", []) + [s for s in out.get("session", []) if isinstance(s, dict)]:
         for f in BLIND_FIELDS:
             it.pop(f, None)
     return out

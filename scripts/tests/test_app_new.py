@@ -161,7 +161,7 @@ def test_mix_analysis_pairs_places_inside_testers():
             rid = f"r{t}{rnd}"
             main = ([{"song_id": 100 * t + 10 * rnd + j, "slot": "main", "list": "main"} for j in range(5)]
                     + [{"song_id": 100 * t + 10 * rnd + 5 + j, "slot": "discover", "list": "discover"} for j in range(2)]
-                    + [{"song_id": 100 * t + 10 * rnd + 7 + j, "slot": "new", "list": ("model", "popular", "model")[j]}
+                    + [{"song_id": 100 * t + 10 * rnd + 7 + j, "slot": "new", "list": "model"}
                        for j in range(3)])
             imps.append({"request_id": rid, "tester": f"t{t}", "mode": "mix", "pilot": True,
                          "session": list(session), "main": main})
@@ -170,16 +170,30 @@ def test_mix_analysis_pairs_places_inside_testers():
                 fb.append({"request_id": rid, "song_id": it["song_id"], "action": "like" if like else "dislike"})
             listens.append({"request_id": rid, "song_id": main[7]["song_id"], "event": "end", "seconds": 25})
             session.append(main[7]["song_id"])    # + on the first new song
+    # t0 reloads mid-round: a third list rated only 2 songs (abandoned, must not dilute the rates)
+    imps.append({"request_id": "r0x", "tester": "t0", "mode": "mix", "pilot": True, "session": [7, 17],
+                 "main": [{"song_id": 900 + j, "slot": "main", "list": "main"} for j in range(10)]})
+    fb += [{"request_id": "r0x", "song_id": 900, "action": "dislike"}, {"request_id": "r0x", "song_id": 901,
+                                                                       "action": "dislike"},
+           {"request_id": "r0x", "song_id": 900, "action": "like"}]       # changed its mind: last action wins
+    # t9 opened the app and left without rating: not a tester of the analysis
+    imps.append({"request_id": "r9", "tester": "t9", "mode": "mix", "pilot": True, "session": [],
+                 "main": [{"song_id": 990 + j, "slot": "main", "list": "main"} for j in range(10)]})
+    # an old 2 + 1 draft list with a popular new song is skipped
+    imps.append({"request_id": "rold", "tester": "t1", "mode": "mix", "pilot": True, "session": [],
+                 "main": [{"song_id": 980, "slot": "new", "list": "popular"}]})
+    fb.append({"request_id": "rold", "song_id": 980, "action": "like"})
     r = mix_analysis(imps, fb, listens)
-    assert r["testers"] == 4 and r["lists"] == 8
+    assert r["testers"] == 4 and r["lists"] == 9
+    assert r["per_tester"]["t0"]["main"]["shown"] == 10 + 2 and r["per_tester"]["t0"]["main"]["like"] == 6 + 1
     assert r["totals"]["new"]["shown"] == 24 and r["totals"]["new"]["like_rate"] == 1.0
     assert r["totals"]["discover"]["like_rate"] == 0.0
-    assert r["totals"]["new_model"]["chosen"] == 4                 # the first list of each tester led to round 2
+    assert r["totals"]["new_model"]["chosen"] == 5       # list 1 of each tester led to list 2; t0 also picked on list 2
     assert r["totals"]["new_model"]["listened"] == 8
     cmp_ = r["comparisons"]["like_rate"]
     assert cmp_["main_vs_new"]["testers"] == 4 and cmp_["main_vs_new"]["diff_b_minus_a"] > 0
     assert cmp_["main_vs_discover"]["diff_b_minus_a"] < 0 and cmp_["main_vs_discover"]["a_higher"] == 4
-    assert r["rounds_completed"]["per_tester"]["t0"] == 1
+    assert r["rounds_completed"]["per_tester"] == {f"t{t}": 2 for t in range(4)}   # lists rated 10/10, incl. the last
 
 
 def test_pilot_never_repeats_songs_shown_to_the_tester(tmp_path, monkeypatch):
@@ -193,3 +207,9 @@ def test_pilot_never_repeats_songs_shown_to_the_tester(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "IMPRESSION_LOG", log)
     assert api.shown_before("tester_01") == [1, 2, 5]
     assert api.shown_before("tester_03") == [] and api.shown_before(None) == []
+
+
+def test_paired_sign_flip_is_exact_for_few_testers():
+    from scripts.app.interleave_report import paired
+    r = paired({"a": 0.0, "b": 0.0, "c": 0.0}, {"a": 0.2, "b": 0.3, "c": 0.1})
+    assert r["permutation_p"] == 0.25          # 2 of the 8 sign patterns are as extreme as all-positive

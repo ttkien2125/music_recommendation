@@ -5,7 +5,7 @@ import SongSearch, { SongLabel } from './SongSearch'
 import FeedbackButtons, { type Rating } from './FeedbackButtons'
 import Cover from './Cover'
 import { PlayIcon, PlusIcon, WaveIcon } from './Icons'
-import { MIN_ROUNDS, ROUNDS, useTestMode } from '../testMode'
+import { MIN_ROUNDS, ROUNDS, loadPilot, savePilot, useTestMode } from '../testMode'
 import { usePublishPlayer } from '../player'
 
 const MODES: { value: Mode; label: string; hint: string }[] = [
@@ -30,13 +30,16 @@ const rkey = (requestId: string, songId: number) => `${requestId}:${songId}`
  */
 export default function SessionRecommender({ target }: { target: Target }) {
   const test = useTestMode()
-  const [chosen, setChosen] = useState<Song[]>([])
+  // Buổi thử: các bài đã chọn bằng + và các bài ⊘ được lưu, tải lại trang vẫn ở đúng vòng.
+  const [chosen, setChosen] = useState<Song[]>(() => loadPilot(test.tester)?.chosen ?? [])
   const [playing, setPlaying] = useState<{ song: Song; requestId?: string; token: number } | null>(null)
   const [chosenMode, setMode] = useState<Mode>('balanced')
   const [ratings, setRatings] = useState<Record<string, RatingState>>({})
   const [adding, setAdding] = useState(false)
   // 👎 không đổi danh sách ngay: chỉ gửi trong `disliked` ở lần gọi sau (ref để không gọi lại API).
-  const disliked = useRef(new Set<number>())
+  const disliked = useRef(new Set<number>(loadPilot(test.tester)?.disliked ?? []))
+  const persist = () => savePilot(test.tester, { chosen, disliked: [...disliked.current] })
+  const [retry, setRetry] = useState(0)
   const mode: Mode = test.enabled ? test.override ?? 'pilot' : chosenMode
   // Bộ chọn ẩn đang bật: nhóm tự xem một chế độ, không ghi gì vào dữ liệu buổi thử.
   const logging = !(test.enabled && test.override)
@@ -56,15 +59,21 @@ export default function SessionRecommender({ target }: { target: Target }) {
       }
       throw e
     }
-  }, [JSON.stringify(target), ids.join(','), mode, done])
+  }, [JSON.stringify(target), ids.join(','), mode, done, retry])
+  useEffect(persist, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const data = recs.data
   const items = data?.items ?? []
   const shelf = data?.shelf ?? []
   const requestId = data?.request_id ?? ''
-  const rated = items.filter((it) => ratings[rkey(requestId, it.song_id)]?.action).length
+  // Chỉ tính bài server đã nhận đánh giá (không tính bài đang gửi), để + không mở trước khi lưu xong.
+  const rated = items.filter((it) => {
+    const r = ratings[rkey(requestId, it.song_id)]
+    return r?.action && !r.sending
+  }).length
   const allRated = items.length > 0 && rated === items.length
-  const canAdvance = !recs.loading && !adding && (!test.enabled || allRated)
+  // Tải danh sách mới lỗi: danh sách cũ còn trên màn nhưng không cho + lần nữa (tránh chọn hai bài một vòng).
+  const canAdvance = !recs.loading && !recs.error && !adding && (!test.enabled || allRated)
 
   const rate = async (it: RecItem, action: Rating) => {
     const k = rkey(requestId, it.song_id)
@@ -79,6 +88,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
       }
       if (action === 'dislike') disliked.current.add(it.song_id)
       else disliked.current.delete(it.song_id)
+      persist()
       setRatings((r) => ({ ...r, [k]: { action } }))
       return true
     } catch (e) {
@@ -176,7 +186,12 @@ export default function SessionRecommender({ target }: { target: Target }) {
               ))}
             </p>
           )}
-          {recs.error && <p className="error">{recs.error}</p>}
+          {recs.error && (
+            <p className="error">
+              {recs.error}{' '}
+              <button className="pill outline" onClick={() => setRetry((n) => n + 1)}>Thử lại</button>
+            </p>
+          )}
           <ol className="rec-list">
             {items.map((it, i) => {
               const r = ratings[rkey(requestId, it.song_id)]

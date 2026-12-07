@@ -761,6 +761,26 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   (`api_server.py`, server giả cũng vậy). Ẩn dòng "Kho 2005–2009 chưa có X, gợi ý dựa trên …" ở chế độ thử nghiệm
   (lộ cách gợi ý; kiểu aespa → 浜崎あゆみ trông vô lý).
 
+
+**08/12/2026 ~04:00 — Rà soát logic toàn sản phẩm trước buổi thử**
+- Ba lượt rà soát độc lập (backend, frontend, log → phân tích) và một người thử giả lập 6 vòng qua proxy của app:
+  không lặp bài, không lộ trường, đủ 10 bài; số liệu phân tích khớp từng thao tác (kể cả đổi ý khi chấm).
+- Sửa phân tích (`interleave_report.mix_analysis`): chỉ tính bài **đã được chấm** (bài của danh sách bỏ dở do tải
+  lại trang / kết thúc giữa vòng làm loãng tỷ lệ, người chưa chấm bài nào từng vào phép so với hiệu 0); **vòng =
+  danh sách chấm đủ 10/10** (cách cũ lấy độ dài phiên nên vòng 10 không bao giờ được tính); bài được chọn bằng +
+  ghép theo phiên chứ không theo thứ tự log; bỏ danh sách bản nháp 2 + 1; kiểm định hoán vị dấu **chính xác** khi
+  đến 16 người, khoảng tin cậy bootstrap chỉ hiện từ 8 người; bảng theo vòng cũng chỉ tính bài đã chấm.
+- Sửa app: tải lại trang giữ lựa chọn, các bài đã + và bài ⊘ (trước đây về vòng 1); tải danh sách lỗi thì khóa + và
+  có nút "Thử lại" (trước đây bấm + lần nữa trên danh sách cũ, thành hai lựa chọn một vòng); + chỉ mở khi server
+  đã nhận cả 10 đánh giá; gửi `end` khi thanh phát bị gỡ (bấm "Kết thúc"); ẩn ảnh bìa ở thanh phát trong buổi thử;
+  "Người thử tiếp theo" tắt bộ chọn ẩn; xin mã mới giữa buổi giữ trạng thái đã bắt đầu.
+- Sửa API: body không phải object JSON, Content-Length sai, mã nghệ sĩ kho mới trùng kho cũ → lỗi 400 thay vì cắt
+  kết nối; lỗi bất ngờ trả 500; dòng log bị cắt do tắt server không làm hỏng `shown_before` và danh sách người thử;
+  mã người thử so theo dạng chuẩn hóa; ẩn trường lộ nguồn trong `session` trả về.
+- Ghi nhận, không sửa: mô hình chính hay cho cả 5 bài cùng một nghệ sĩ (bias album của dữ liệu, mục 2.4); nghe thử:
+  bài kho mới gần như luôn có đoạn 30 giây còn bài kho cũ đôi khi chỉ có link YouTube; server giả trên Render không
+  loại bài ⊘ và bài đã hiện (chỉ để demo giao diện). 54 test qua.
+
 ---
 
 ## Việc tiếp theo

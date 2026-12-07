@@ -179,9 +179,11 @@ def _kinds(it):
     return (it.get("slot") or it.get("list"),)
 
 
-def paired(a, b, n_perm=10000, n_boot=2000, seed=42):
+def paired(a, b, n_perm=10000, n_boot=2000, seed=42, exact_up_to=16):
     """Per-tester paired comparison of two rates (dicts tester -> rate): mean of b − a over testers who have both,
-    sign-flip permutation test (H0: the difference is symmetric around 0) and bootstrap 95% CI over testers."""
+    sign-flip permutation test (H0: the difference is symmetric around 0; exact over all 2^n sign patterns up to
+    `exact_up_to` testers, sampled above) and bootstrap 95% CI over testers (unreliable with few testers: the report
+    shows it from MIN_CI_TESTERS on)."""
     ts = sorted(t for t in a if t in b and a[t] is not None and b[t] is not None)
     d = np.array([b[t] - a[t] for t in ts], float)
     out = {"testers": len(ts), "mean_a": float(np.mean([a[t] for t in ts])) if ts else None,
@@ -191,15 +193,29 @@ def paired(a, b, n_perm=10000, n_boot=2000, seed=42):
     if len(d) >= 2:
         rng = np.random.default_rng(seed)
         obs = abs(d.mean())
-        signs = rng.choice([-1.0, 1.0], size=(n_perm, len(d)))
-        out["permutation_p"] = float(((np.abs((signs * d).mean(axis=1)) >= obs - 1e-12).sum() + 1) / (n_perm + 1))
+        if len(d) <= exact_up_to:
+            signs = 1.0 - 2.0 * ((np.arange(2 ** len(d))[:, None] >> np.arange(len(d))) & 1)
+            out["permutation_p"] = float((np.abs((signs * d).mean(axis=1)) >= obs - 1e-12).mean())
+        else:
+            signs = rng.choice([-1.0, 1.0], size=(n_perm, len(d)))
+            out["permutation_p"] = float(((np.abs((signs * d).mean(axis=1)) >= obs - 1e-12).sum() + 1) / (n_perm + 1))
         boots = rng.choice(d, size=(n_boot, len(d))).mean(axis=1)
         out["diff_ci95_bootstrap_testers"] = [float(np.quantile(boots, 0.025)), float(np.quantile(boots, 0.975))]
     return out
 
 
+MIN_CI_TESTERS = 8
+
+
 def mix_analysis(impressions, feedback, listens):
-    """Design "mix" (5 + 2 + 3): per kind of place and per tester, then paired comparisons inside testers."""
+    """Design "mix" (5 + 2 + 3): per kind of place and per tester, then paired comparisons inside testers.
+
+    Only songs with a rating count (`shown` = rated songs): the app makes testers rate 10/10 before "+", so an
+    unrated song means an abandoned list (reload, "Kết thúc" mid-round), not a song left alone. Testers with no
+    rating are left out. A round = a list rated 10/10 (so the 10th round counts although no list follows it).
+    The song picked with "+" on a list is the last session song of the tester's list whose session is this list's
+    session plus one song of this list (the last list of a tester has no known pick). Lists of the first 5 + 2 + 3
+    draft with a popular new song (team tests before 08/12 ~04:00) are skipped."""
     last = {(r["request_id"], r["song_id"]): r["action"] for r in feedback}
     heard = defaultdict(float)
     for e in listens:
@@ -208,29 +224,37 @@ def mix_analysis(impressions, feedback, listens):
             heard[k] = max(heard[k], e.get("seconds") or 0)
     by_tester = defaultdict(list)
     for imp in impressions:
-        if imp.get("mode") == "mix":
+        if imp.get("mode") == "mix" and not any(it.get("list") == "popular" for it in imp.get("main", [])):
             by_tester[imp.get("tester") or "?"].append(imp)
     zero = lambda: {"shown": 0, "like": 0, "dislike": 0, "listened": 0, "chosen": 0}
-    per = {t: {k: zero() for k in KINDS} for t in by_tester}
-    total = {k: zero() for k in KINDS}
-    rounds = {}
+    per, total, rounds, lists = {}, {k: zero() for k in KINDS}, {}, 0
+    by_round = defaultdict(lambda: {k: zero() for k in ("main", "discover", "new")})   # songs in the session
     for t, imps in by_tester.items():
-        for i, imp in enumerate(imps):
-            nxt = imps[i + 1] if i + 1 < len(imps) else None
-            chosen = None
-            if nxt is not None and len(nxt.get("session") or []) > len(imp.get("session") or []):
-                chosen = nxt["session"][-1]          # the song picked with + on this list
-            for it in imp.get("main", []):
+        mine = {k: zero() for k in KINDS}
+        done = 0
+        for imp in imps:
+            sess = list(imp.get("session") or [])
+            ids = {it["song_id"] for it in imp.get("main", [])}
+            nxt = [x for x in imps if len(x.get("session") or []) == len(sess) + 1
+                   and list(x["session"][:-1]) == sess and x["session"][-1] in ids]
+            chosen = nxt[0]["session"][-1] if nxt else None
+            acts = [last.get((imp["request_id"], it["song_id"])) for it in imp.get("main", [])]
+            done += bool(acts) and all(acts)
+            for it, act in zip(imp.get("main", []), acts):
+                if act is None:
+                    continue
                 key_ = (imp["request_id"], it["song_id"])
-                act = last.get(key_)
                 for kind in _kinds(it):
-                    for c in (per[t][kind], total[kind]):
+                    cs = (mine[kind], total[kind]) + ((by_round[min(len(sess), 9)][kind],)
+                                                      if kind in ("main", "discover", "new") else ())
+                    for c in cs:
                         c["shown"] += 1
                         c["like"] += act == "like"
                         c["dislike"] += act == "dislike"
                         c["listened"] += heard.get(key_, 0) >= POSITIVE_SECONDS
                         c["chosen"] += it["song_id"] == chosen
-        rounds[t] = max(len(imp.get("session") or []) for imp in imps)   # lists completed with +
+        if any(c["shown"] for c in mine.values()):
+            per[t], rounds[t], lists = mine, done, lists + len(imps)
     def rates(c):
         n = c["shown"]
         return {**c, **({f"{m}_rate": c[m] / n for m in ("like", "dislike", "listened", "chosen")} if n else {})}
@@ -243,8 +267,8 @@ def mix_analysis(impressions, feedback, listens):
                                   {t: v[b].get(metric) for t, v in per.items() if v[b]["shown"]})
             for a, b in PAIRS}
     r = list(rounds.values())
-    return {"testers": len(per), "lists": sum(len(v) for v in by_tester.values()), "totals": total,
-            "comparisons": comparisons,
+    return {"testers": len(per), "lists": lists, "totals": total, "comparisons": comparisons,
+            "by_round": {str(n): {k: rates(c) for k, c in by_round[n].items()} for n in sorted(by_round)},
             "rounds_completed": {"mean": float(np.mean(r)) if r else None, "at_least_5": sum(x >= 5 for x in r),
                                  "at_least_10": sum(x >= 10 for x in r), "per_tester": rounds},
             "per_tester": per}

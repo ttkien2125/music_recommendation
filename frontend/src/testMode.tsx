@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import { api, type Mode } from './api'
+import { api, type Artist, type Mode, type Seeds, type Song } from './api'
 
 /**
  * Chế độ thử nghiệm online (HANDOVER Mức 3–4), bật bằng `?test=1`. Mọi người thử mở cùng một link.
@@ -40,6 +40,30 @@ const CODE_KEY = 'recsys-tester'
 const STARTED_KEY = 'recsys-tester-started'
 const DONE_KEY = 'recsys-tester-done'
 const OVERRIDE_KEY = 'recsys-mode-override'
+const PILOT_KEY = 'recsys-pilot-state'
+
+/** Trạng thái buổi thử lưu trong trình duyệt, để tải lại trang không mất lựa chọn và các vòng đã làm. */
+export interface PilotState {
+  tester: string
+  artists?: Artist[]
+  songs?: Song[]
+  seeds?: Seeds
+  chosen?: Song[]
+  disliked?: number[]
+}
+export function loadPilot(tester: string | null): PilotState | null {
+  if (!enabled || !tester) return null
+  try {
+    const s = JSON.parse(localStorage.getItem(PILOT_KEY) ?? 'null') as PilotState | null
+    return s?.tester === tester ? s : null
+  } catch {
+    return null
+  }
+}
+export function savePilot(tester: string | null, patch: Omit<PilotState, 'tester'>) {
+  if (!enabled || !tester) return
+  localStorage.setItem(PILOT_KEY, JSON.stringify({ ...(loadPilot(tester) ?? {}), ...patch, tester }))
+}
 const enabled = new URLSearchParams(window.location.search).get('test') === '1'
 
 export function TestModeProvider({ children }: { children: ReactNode }) {
@@ -62,6 +86,10 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
     pending.current ??= api.register().then(
       ({ tester: code }) => {
         localStorage.setItem(CODE_KEY, code)
+        // Xin mã mới giữa buổi (TESTER_NOT_FOUND): giữ trạng thái "đã bắt đầu" và lựa chọn cho mã mới.
+        if (localStorage.getItem(STARTED_KEY)) localStorage.setItem(STARTED_KEY, code)
+        const old = (() => { try { return JSON.parse(localStorage.getItem(PILOT_KEY) ?? 'null') } catch { return null } })()
+        if (old) localStorage.setItem(PILOT_KEY, JSON.stringify({ ...old, tester: code }))
         setTester(code)
         setError(null)
         return code
@@ -93,7 +121,8 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
     setFinished(true)
   }
   const newTester = () => {
-    for (const k of [CODE_KEY, STARTED_KEY, DONE_KEY]) localStorage.removeItem(k)
+    for (const k of [CODE_KEY, STARTED_KEY, DONE_KEY, PILOT_KEY]) localStorage.removeItem(k)
+    setOverride(null)            // máy dùng chung: người thử sau luôn được ghi
     setTester(null)
     setStarted(false)
     setFinished(false)

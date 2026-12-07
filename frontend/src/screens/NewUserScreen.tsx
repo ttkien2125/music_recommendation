@@ -5,7 +5,7 @@ import SessionRecommender from '../components/SessionRecommender'
 import SongSearch, { SongLabel } from '../components/SongSearch'
 import Cover from '../components/Cover'
 import { CheckIcon, SearchIcon } from '../components/Icons'
-import { useTestMode } from '../testMode'
+import { loadPilot, savePilot, useTestMode } from '../testMode'
 
 const MIN_RECOMMENDED = 3
 type Step = 'artists' | 'songs'
@@ -14,9 +14,12 @@ export default function NewUserScreen() {
   // Buổi thử: bắt buộc đủ 3 nghệ sĩ và 3 bài (HANDOVER Mức 4); dùng bình thường chỉ khuyến khích.
   const test = useTestMode()
   const minPick = test.enabled ? MIN_RECOMMENDED : 1
-  const [artists, setArtists] = useState<Map<number, Artist>>(new Map())
-  const [songs, setSongs] = useState<Map<number, Song>>(new Map())
-  const [seeds, setSeeds] = useState<Seeds | null>(null)
+  // Buổi thử: tải lại trang thì lấy lại lựa chọn đã lưu (không phải chọn lại, không về vòng 1).
+  const saved = loadPilot(test.tester)
+  const [artists, setArtists] = useState<Map<number, Artist>>(
+    () => new Map((saved?.artists ?? []).map((a) => [a.artist_id, a])))
+  const [songs, setSongs] = useState<Map<number, Song>>(() => new Map((saved?.songs ?? []).map((s) => [s.song_id, s])))
+  const [seeds, setSeeds] = useState<Seeds | null>(saved?.seeds ?? null)
   const [runId, setRunId] = useState(0)
   const [step, setStep] = useState<Step>('artists')
 
@@ -39,7 +42,9 @@ export default function NewUserScreen() {
   }
 
   const submit = () => {
-    setSeeds({ artist_ids: [...artists.keys()], song_ids: [...songs.keys()] })
+    const s = { artist_ids: [...artists.keys()], song_ids: [...songs.keys()] }
+    savePilot(test.tester, { artists: [...artists.values()], songs: [...songs.values()], seeds: s, chosen: [], disliked: [] })
+    setSeeds(s)
     setRunId(runId + 1)
   }
 

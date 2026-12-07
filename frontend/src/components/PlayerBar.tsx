@@ -73,7 +73,8 @@ export default function PlayerBar({ screen }: { screen: string }) {
   useEffect(() => {
     const onHide = () => closeListen(true)
     window.addEventListener('pagehide', onHide)
-    return () => window.removeEventListener('pagehide', onHide)
+    // Gỡ thanh phát (bấm "Kết thúc", xong vòng 10): cũng gửi `end` cho lượt nghe đang mở.
+    return () => { window.removeEventListener('pagehide', onHide); closeListen() }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { localStorage.setItem(VOLUME_KEY, String(volume)) }, [volume])
@@ -135,7 +136,8 @@ export default function PlayerBar({ screen }: { screen: string }) {
   const ready = preview?.status === 'ready' && preview.key === key
   const effVolume = muted ? 0 : volume
   const pct = ready && time.dur ? (time.cur / time.dur) * 100 : 0
-  const cover = song?.cover ?? preview?.data?.cover
+  // Buổi thử ẩn ảnh bìa (chỉ bài kho mới có, lộ nguồn bài), kể cả ảnh Deezer trả kèm nghe thử.
+  const cover = test.enabled ? undefined : song?.cover ?? preview?.data?.cover
 
   return (
     <footer className="player" aria-label="Thanh phát nhạc">
