@@ -1,0 +1,75 @@
+{
+  "note": "validation only: explore 2 + 8, new artists ranked by the similar-artist score vs by the main score (old explore)",
+  "A": {
+    "similar": {
+      "ndcg@10": 0.012008414408171414,
+      "hit_new_artist_queries": 1,
+      "queries_with_new_artist_targets": 311,
+      "mean_log_pop": 3.519079063492303,
+      "distinct_artists@10": 9.197986577181208,
+      "new_artist_share@10": 0.7996644295302012
+    },
+    "main_score": {
+      "ndcg@10": 0.012571765641467525,
+      "hit_new_artist_queries": 5,
+      "queries_with_new_artist_targets": 311,
+      "mean_log_pop": 4.593779128920979,
+      "distinct_artists@10": 9.201342281879194,
+      "new_artist_share@10": 0.7999999999999999
+    }
+  },
+  "B": {
+    "similar": {
+      "ndcg@10": 0.1253629735764625,
+      "hit_new_artist_queries": 1,
+      "queries_with_new_artist_targets": 234,
+      "mean_log_pop": 2.843364572163461,
+      "distinct_artists@10": 8.973109243697479,
+      "new_artist_share@10": 0.7842016806722688
+    },
+    "main_score": {
+      "ndcg@10": 0.12273897172146547,
+      "hit_new_artist_queries": 8,
+      "queries_with_new_artist_targets": 234,
+      "mean_log_pop": 4.213964978971171,
+      "distinct_artists@10": 9.126050420168067,
+      "new_artist_share@10": 0.8
+    }
+  },
+  "Acold": {
+    "similar": {
+      "ndcg@10": 0.007349912915457215,
+      "hit_new_artist_queries": 7,
+      "queries_with_new_artist_targets": 575,
+      "mean_log_pop": 4.504965654237078,
+      "distinct_artists@10": 8.884228187919463,
+      "new_artist_share@10": 0.8593959731543624
+    },
+    "main_score": {
+      "ndcg@10": 0.007349912915457215,
+      "hit_new_artist_queries": 7,
+      "queries_with_new_artist_targets": 575,
+      "mean_log_pop": 4.504965654237078,
+      "distinct_artists@10": 8.884228187919463,
+      "new_artist_share@10": 0.8593959731543624
+    }
+  },
+  "Bcold": {
+    "similar": {
+      "ndcg@10": 0.1291875001964827,
+      "hit_new_artist_queries": 5,
+      "queries_with_new_artist_targets": 381,
+      "mean_log_pop": 3.136756316755711,
+      "distinct_artists@10": 8.929411764705883,
+      "new_artist_share@10": 0.7828571428571428
+    },
+    "main_score": {
+      "ndcg@10": 0.12934653210148672,
+      "hit_new_artist_queries": 5,
+      "queries_with_new_artist_targets": 381,
+      "mean_log_pop": 3.127208250088258,
+      "distinct_artists@10": 8.93781512605042,
+      "new_artist_share@10": 0.7836974789915966
+    }
+  }
+}

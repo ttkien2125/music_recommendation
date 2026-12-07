@@ -504,13 +504,187 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   US-UK 67.618, Quốc tế 16.807, K-pop 10.757, V-pop 2.185. Đã dừng thu. Còn lại: gộp `new_catalog.jsonl` +
   `new_catalog_vpop.jsonl` khi nạp vào recommender (thứ Ba).
 
+### 07/12/2026 tối — v2 cho kịch bản C, kho mới + kệ trong app, báo cáo v2
+- Nhóm chọn (20:30): **cách (2)** cho C — thêm núm v2 vào C v1, chọn trên validation C, chấm test một lần; và đồng ý
+  đo thêm "trúng bài của nghệ sĩ mới" cho Acold (đo lại tham số đã chốt, không chọn lại). Báo cáo nộp sáng thứ Tư,
+  pilot app khoảng 30 người ngày thứ Ba → làm xong phần còn lại trong tối nay.
+- `scripts/v2_c.py` (tune / lock / test): lưới 1a art_w × art_prefix × β × gen_w (72), 1b art_eps × gen_var × mức
+  β/gen_w, 2 nhân ×{0,5; 1; 2} knn_w, mk_w, rep_w, art_w; báo cáo thêm chỉ số trên truy vấn có đáp án là bài mới
+  với user (64,3% đáp án validation C là bài nghe lại). Không dùng giới hạn bài/nghệ sĩ (C xếp hạng một đáp án).
+  Sửa nhỏ `run_experiments._C.ranks`: `gen_w` thuộc nhóm thành phần dày (trước đó gen_w ≠ 0 mà art_w = 0 sẽ đi nhầm
+  đường thưa và bị bỏ qua; không ảnh hưởng số cũ vì v1 có gen_w = 0).
+- **Kho mới vào app** (`scripts/app/new_catalog.py`, `api_server.py`): 127.694 bài (bỏ trùng theo mã Deezer và tên),
+  chung dãy mã với kho cũ (`song_id` ≥ 382.727). Kệ 5 bài = team-draft "theo gu" (thành phần nghệ sĩ + thể loại v2,
+  tham số Acold, áp lên nghệ sĩ Deezer) với "phổ biến". Đối chứng phổ biến lấy theo **số fan nghệ sĩ, lần lượt từng
+  vùng**: xếp theo rank bài của Deezer thì toàn rap Pháp (Deezer lệch người nghe Pháp). Tìm hai kho không phân biệt
+  dấu ("son tung" ra Sơn Tùng). Nghệ sĩ chỉ có ở kho mới trong form được dịch sang ≤3 nghệ sĩ kho cũ (tương tự Deezer,
+  ≥30 người nghe; không có thì cùng thể loại) cho 10 gợi ý chính; kệ dùng lựa chọn thật. Lỗi tìm thấy khi thử:
+  BLACKPINK dịch nhầm sang "Lisa & Kmp" (khớp tên sai) → thêm ngưỡng người nghe; kệ ban đầu dùng nghệ sĩ dịch thay vì
+  lựa chọn thật → sửa. `/api/preview/{id}`: link Deezer mới mỗi lần ▶ (kho cũ tra theo tên), giữ 10 phút, không có thì
+  link YouTube. Log mọi danh sách hiển thị vào `online_impressions.jsonl`. `interleave_report.py` phân tích cả kệ
+  (model/popular) và biến thể tính nghe ≥15 giây. 43/43 test.
+- Tài liệu: `docs/app/API.md` (mục "Kho mới, kệ và nghe thử"), `docs/app/HANDOVER.md` (Mức 4 cho buổi thử).
+- Báo cáo: `scripts/v2_report.py` sinh mục 1.2 (v2), 4.5 (v2), 4.6 (kệ), 5.13 (thử nghiệm kệ), 5.15 (quy trình v2,
+  người mới), 6.2 (C với v2, khi đã chấm), 6.11 (kết quả v2, độ vững, đường cong người mới), 7.5 (kho mới); sửa tay
+  4.4, chương 7–10; số test 43. Thống kê kho: `md/results/new_catalog_stats.json`.
+- **C v2, validation (21:52, 171 cấu hình):** NDCG@10 Top-50K 0,2059 → 0,2090 (KTC chênh lệch [0,0015; 0,0048]), toàn
+  kho 0,3443 → 0,3502, đáp án bài mới với user 0,1922 → 0,1965. Tham số: art_w 1, art_prefix 5, gen_w 4 (coarse, mép
+  lưới nhưng 2→4 gần như không đổi), β = 0, knn_w 3 → 1,5, rep_w 0,1 → 0,2, mk_w 10. Nhóm duyệt (bộ tốt nhất
+  validation), **khóa 21:58:08** vào `v2_params.json` mục "C".
+- **C v2, test chấm một lần (22:07:37, 42.130 truy vấn bài cuối phiên):** v1 chạy lại khớp số 19/11. Top-50K NDCG@10
+  0,1837 → 0,1863 (KTC [0,0021; 0,0031]), Recall@10 0,2126 → 0,2169; toàn kho 0,2980 → 0,3057 (KTC [0,0069;
+  0,0085]), Recall@10 0,3466 → 0,3613; đáp án bài mới với user (15.768 truy vấn) Top-50K 0,1666 → 0,1684, toàn kho
+  0,2804 → 0,2871. Có ý nghĩa, mức tăng nhỏ. `md/results/v2_test_C.json`.
+- **Đo thêm 11g (21:55, test, tham số đã khóa, NDCG khớp lần chấm):** trúng bài của nghệ sĩ người dùng chưa biết —
+  v1 0 ở cả 4 tình huống; v2 chỉ Acold trúng 8/624 truy vấn (0 ở A, B, Bcold). `md/results/v2_test_newartist.json`.
+
+### 07/12/2026 khuya — ba chế độ của app (quyết định của nhóm)
+- **Vì sao:** user dùng lâu cũng nên được gợi ý nghệ sĩ tương tự, nhưng trên validation β không được chọn cho A, B,
+  C (mô hình chính v2 khóa β = 0 với user có lịch sử). Thay vì đổi mô hình chính, dành **chỗ cuối danh sách** cho
+  nghệ sĩ người dùng chưa biết.
+- **Ba chế độ:** `accurate` = 10 + 0 (mô hình chính v2, không đổi); `balanced` = 7 + 3; `explore` = 2 + 8. Bài khám
+  phá: nghệ sĩ không có trong lịch sử, lựa chọn hay phiên; mỗi nghệ sĩ 1 bài; xếp theo điểm của mô hình nhưng với
+  bộ núm của Acold (β 4, art_eps 1e-3, gen_w 0,5 thể loại chi tiết). Đặt cuối danh sách, không gắn nhãn riêng.
+- **Đo trên validation** (`md/results/discover_slots.json`): 7 + 3 giảm NDCG@10 khoảng 6–7% (A 0,0241 → 0,0226;
+  B 0,2197 → 0,2036), tỉ lệ nghệ sĩ mới 0 → 30%, số nghệ sĩ khác nhau ~1,5–2 → ~4,5. 2 + 8: A 0,0120, B 0,1254.
+  Chọn theo nghệ sĩ tương tự hay theo điểm chính: NDCG như nhau, điểm chính chọn bài phổ biến hơn 3–4 lần
+  (`md/results/discover_explore_compare.json`) → giữ nghệ sĩ tương tự.
+- **Thử nghiệm online:** `mode = interleave` trộn cả ba chế độ (team-draft multileaving, Schuth và cộng sự 2014);
+  `interleave_report.py` so từng cặp (👍 − 👎, kiểm định dấu, bootstrap theo người thử).
+- **Sửa lỗi:** app chỉ lấy ứng viên khám phá trong top 50·d bài nên 2 + 8 chỉ ra 5 nghệ sĩ mới; nay chọn bài tốt
+  nhất của từng nghệ sĩ trên mọi bài có điểm → đúng 2 + 8 và 7 + 3 (thử với API, 0,5 giây/lượt).
+- Kiểm tra: `check_equivalence` 40/40 ở cả 6 bộ (Δ tối đa 7,6e-6), 43 test qua. Server giả có thêm `balanced`.
+- Tài liệu: `docs/app/API.md` (trường `mode`, `discover`, `items[].discover`, `list`, mục trộn), `HANDOVER.md` (công
+  tắc ba nấc, mặc định nên để `balanced`), báo cáo 6.8 (trỏ tới 6.11), bảng chức năng chương 7; build lại báo cáo.
+
+### 07/12/2026 khuya — người thử tự tạo tên
+- **Vì sao:** nhóm không muốn phát mã người thử trước (giới hạn số người); tên chỉ dùng để phân biệt người thử.
+- **Làm:** `POST /api/register`, `POST /api/login` nhận `{"name"}`, không mật khẩu, không lưu gì khác. Trùng tên khi
+  giống nhau bỏ dấu, hoa thường, dấu cách (409 `NAME_TAKEN`); `login` trả lại tên lúc đăng ký. Logic chung ở
+  `scripts/app/testers.py`; API thật ghi `md/results/online_testers.jsonl` (theo `--logs`), server giả giữ trong bộ
+  nhớ; `/api/health` có `testers`. Thử qua HTTP (201 / 409 / 200 / 404 / 400), 44 test qua.
+- **Chốt sau đó (nhóm):** mọi người mở **cùng một link**, không gõ tên. `register` với `{}` cấp mã ẩn danh tăng dần
+  `tester_01`, `tester_02`, … (nhớ qua khởi động lại; tên tự đặt dạng `tester_số` bị từ chối để không trùng). App
+  lưu mã vào `localStorage`; mỗi trình duyệt là một người thử. Tên tự đặt và `login` vẫn giữ làm tùy chọn. Thử 10
+  người mở cùng lúc: 10 mã khác nhau. 45 test qua.
+- Tài liệu: `docs/app/API.md` (mục mới), `HANDOVER.md` (không hỏi mã, tự cấp mã, lưu `localStorage`), bảng chức
+  năng chương 7.
+
+### 08/12/2026 — thiết kế pilot đối chiếu slide L8
+- **Đối chiếu L8** (`slide/L8_Evaluation Online&Offline.pdf`, `L8_Đánh giá hệ thống gợi ý`): pilot là interleaving
+  (tr.15); không dùng A/B hay bandit vì quá ít người (tr.14); thứ tự chế độ ngẫu nhiên mỗi vòng giảm position
+  bias (tr.7). Nhóm chốt bổ sung theo tr.16: **nhiều metric** (tỷ lệ 👍, tỷ lệ 👎, tỷ lệ nghe ≥ 20 giây, số bài
+  nghệ sĩ mới được 👍, theo từng chế độ) và **chia nhóm** người thử (kho cũ / kho mới, theo việc API có phải dịch
+  nghệ sĩ đã chọn hay không). Báo cáo 5.13 có mô tả nghiên cứu (đối tượng, phương pháp, bối cảnh — tr.6 file
+  chính) và giới hạn (tr.13, 16, 29); số người chốt sau. **Không đo sự hài lòng.**
+- **Kịch bản (chốt):** chọn 3 nghệ sĩ + 3 bài; mỗi vòng chấm **đủ 10/10** bài danh sách chính bằng 👍/👎 (▶ nghe
+  thử bài chưa biết), bấm **+** đưa một bài vào phiên (tính là 👍) → danh sách mới. 👍/👎 không đổi danh sách.
+  **Không có nút bỏ qua** (nhóm: chấm theo tên bài khi không nghe thử được cũng là thái độ thật với app gợi ý).
+  Mục tiêu 10 vòng (khớp phiên 10 lượt của dữ liệu và cửa sổ 9 bài của mô hình), ít nhất 5. Kệ giữ làm phụ: chấm
+  tùy chọn, frontend làm sau cùng, không kịp thì gửi `"shelf": false`. Thành viên nhóm không làm người thử.
+- **Đường cong online theo vòng:** `interleave_report.py` thêm `by_round` (metric theo số bài đã có trong phiên,
+  0–9); báo cáo 5.13 có bảng tương ứng mục 6.4 (offline chỉ đo được đến 5 bài). 47 test qua.
+- Tài liệu: HANDOVER Mức 4 viết lại (thứ tự ưu tiên, bảng nút, kịch bản, lời dặn, lệnh chạy buổi thử với
+  cloudflared); API.md: 👍/👎 chỉ chấm, nút + mới đổi phiên.
+- **Bỏ lý do trong buổi thử (nhóm chốt, tránh bias):** lý do "X giống Y" lộ bài của chế độ khám phá. Ở
+  `mode = interleave` server bỏ `reasons`, `known_artist`, `discover`, `score` khỏi phản hồi (sau khi ghi log),
+  cả API thật lẫn server giả (`mock_server.blind`). Chế độ demo vẫn có lý do. 48 test qua.
+- **Code:** ngưỡng nghe tích cực 15 → 20 giây; `interleave_report.py` thêm `metrics` và `groups`, đọc/ghi cạnh
+  file log được chỉ định; impression ghi thêm `discover` (danh sách chính) và `known_artist` (kệ; trước đây kệ
+  chỉ có cờ `cold` luôn bằng true). 46 test qua; chạy thử đầu cuối trên log giả ở thư mục nháp.
+
+### 08/12/2026 — pilot chuyển sang A/B; đối chiếu hướng đi với slide L0 và L8
+- **Quyết định (nhóm):** bỏ mô hình chính khỏi pilot; so **Cân bằng (7 + 3)** với **Khám phá (2 + 8)** bằng **A/B**:
+  mỗi người thử được gán một chế độ và thấy chế độ đó suốt buổi. Khi dùng bình thường app vẫn có đủ ba chế độ.
+  Lý do (nhóm nêu): trộn 7 + 3 với 2 + 8 thì danh sách nào cũng thành khoảng 6 + 4, nên không so được hai *tỷ lệ*;
+  tỷ lệ là tính chất của cả danh sách.
+- **Code:** `scripts/app/testers.py` gán chế độ lúc `register` theo khối 2 (mỗi cặp người đăng ký liên tiếp có một
+  người mỗi bên, thứ tự ngẫu nhiên), lưu cùng tên trong `online_testers.jsonl`, không trả về app. `/api/recommend`
+  có `mode = "pilot"` (cần `tester`; phản hồi ghi `"mode": "pilot"`, mỗi bài có `list` = chế độ); `mock_server.blind`
+  bỏ thêm chế độ khỏi phản hồi. `interleave_report.py` thêm `ab`: tỷ lệ 👍 của từng người thử trên danh sách chính,
+  so hai nhóm bằng kiểm định hoán vị và bootstrap theo người thử; trong mỗi nhóm so chỗ dành cho nghệ sĩ mới với
+  chỗ của mô hình chính; `metrics`, `by_round`, `groups` tính theo hai chế độ. Kệ vẫn trộn team-draft theo gu /
+  phổ biến. Thử qua HTTP (4 người: 2 / 2, khối đúng; log ghi chế độ, phản hồi không lộ). 50 test qua.
+  `docs/app/API.md` viết lại mục thử nghiệm online. **Chưa sửa** (chờ giao): HANDOVER Mức 3 còn ghi
+  `mode = "interleave"`; báo cáo 5.13 còn tả cách trộn ba chế độ.
+- **Đối chiếu slide L0** (yêu cầu đồ án):
+
+  | L0 yêu cầu | Hiện trạng |
+  |---|---|
+  | Bài toán thực tế, đầu vào/đầu ra, kịch bản ứng dụng (tr.8) | Có: chương 1, 5.1 (A/B/C), app |
+  | Hệ thống thử nghiệm, chức năng, dễ dùng (tr.7, 10) | Có API thật + app; frontend đang làm |
+  | Báo cáo PDF đủ 6 mục: bài toán, phương pháp, chức năng và cách dùng, dùng lại của người khác, khó khăn, thảo luận và hướng phát triển (tr.9) | Đủ các chương 1, 4, 7, 8, 9, 10; **chưa xuất PDF** |
+  | Mã nguồn nén + README cài đặt/chạy (tr.9) | **README cũ**: chưa có API thật, kho mới Deezer, app, buổi thử; **chưa nén** (việc 13b) |
+  | Nêu rõ phần dùng lại trong báo cáo **và bài trình bày** (tr.10) | Báo cáo chương 8 có; slide chưa cập nhật (8b) |
+  | Trình bày ~15 phút, khớp báo cáo (tr.10) | Chưa làm slide (chờ duyệt nội dung) |
+  | Mục tiêu: gợi ý phiên, ngữ cảnh, học sâu (tr.6) | Phiên (L6) và ngữ cảnh (D5) có; **học sâu chưa dùng**, đã giải thích ở 4.1 và đưa vào 10.3 |
+
+- **Đối chiếu slide L8** (đánh giá):
+
+  | L8 | Hiện trạng |
+  |---|---|
+  | Offline: chia theo thời gian, tránh rò rỉ (tr.6, 10) | Có (5.3, 5.9, test tự động) |
+  | Bias trong log: exposure, popularity, position, feedback loop (tr.7); IPS (tr.8) | Có: 2, 6.6 (IPS), 6.10 |
+  | Ngoài độ chính xác: novelty, diversity (tr.11); serendipity (tr.12) | Novelty, diversity có (6.5); serendipity chưa đo offline; online "bài nghệ sĩ mới được 👍" là thước đo gần với serendipity (mới + được thích) |
+  | Độ đo xếp hạng: NDCG, recall (file chính tr.12, 21) | Có NDCG@10, Recall@10, HitRate |
+  | Online: A/B so **thuật toán mới** với **nhóm đối chứng dùng thuật toán cũ** (tr.14) | A/B có, nhưng **không có nhóm dùng mô hình chính**. Cân bằng là chế độ mặc định của app nên đóng vai đối chứng, Khám phá là thuật toán mới; so với mô hình chính chỉ có gián tiếp qua so sánh trong cùng danh sách (chỗ của mô hình chính với chỗ nghệ sĩ mới) |
+  | Interleaving (tr.15) | Còn ở kệ (theo gu / phổ biến) |
+  | Nhiều metric, xem theo nhóm, tín hiệu ngắn hạn (tr.16) | Có nhiều metric và hai nhóm kho cũ / kho mới; ngắn hạn ghi là giới hạn |
+  | Online: mọi bài được gợi ý đều được chấm; precision ổn, recall không đo được (file chính tr.29) | Chấm đủ 10/10 |
+  | Mô tả nghiên cứu: đối tượng, phương pháp, bối cảnh (file chính tr.6) | Đã ghi ở 5.13 (cần sửa phương pháp: gán ngẫu nhiên giữa hai nhóm người) |
+
+- **Rủi ro của A/B phải ghi trong báo cáo:**
+  - khoảng 15 người mỗi nhóm chỉ phát hiện được khác biệt rất lớn: hiệu ứng chuẩn hóa d ≈ 1,06 với power 80%
+    (t hai mẫu, α = 0,05; 20 người mỗi nhóm: d ≈ 0,91; 30 người: d ≈ 0,74), nên kết quả là chỉ dấu;
+  - chia nhóm kho cũ / kho mới trong mỗi bên còn ít người hơn;
+  - so sánh trong cùng danh sách (chỗ nghệ sĩ mới với chỗ mô hình chính) bị lẫn **vị trí**, vì bài nghệ sĩ mới luôn ở
+    cuối; việc bắt chấm đủ 10/10 giảm nhưng không xóa ảnh hưởng này.
+- **Nhóm trả lời ba rủi ro (cùng ngày):** (1) so với mô hình chính **đã có offline** (6.11), buổi thử chỉ so hai
+  cách dành chỗ cho nghệ sĩ mới; (2) mẫu nhỏ là **giới hạn không khắc phục được**, chỉ ghi trong báo cáo;
+  (3) **xáo thứ tự**: ở `mode = "pilot"` server xáo ngẫu nhiên 10 bài (theo `request_id`) rồi đánh lại `rank`, nên
+  bài nghệ sĩ mới không còn luôn ở cuối; dùng bình thường vẫn đặt cuối. Server giả làm giống. 51 test qua.
+- **Báo cáo 5.13 viết lại theo A/B** (`l8_report.py`, `v2_report.py`): vì sao A/B (tỷ lệ là tính chất cả danh
+  sách), thiết kế (hai nhóm, so với mô hình chính đã làm offline, gán theo khối 2, xáo thứ tự, không hiện lý do,
+  kịch bản 10/10, metric chính là tỷ lệ 👍 của từng người thử, nhiều metric, theo vòng, theo nhóm kho, so trong
+  cùng danh sách), mô tả nghiên cứu, bảng cỡ mẫu A/B (d nhỏ nhất với power 80%: 10 / 15 / 20 / 30 người mỗi nhóm
+  → 1,33 / 1,06 / 0,91 / 0,74), giới hạn; kệ vẫn interleaving, cỡ mẫu kệ tính bằng kiểm định dấu. Bảng kết quả A/B
+  thay bảng so theo cặp ba chế độ; kiểm tra hiển thị bằng log thử ở thư mục nháp.
+- **HANDOVER theo A/B:** Mức 3 dùng `mode = "pilot"` + `tester`, server gán nhóm và xáo thứ tự, app không hiện
+  lý do / nhãn / công tắc; Mức 4 và lời dặn (khác trình duyệt là mã mới, có thể sang nhóm khác). API.md thêm
+  dòng xáo thứ tự.
+
+### 08/12/2026 — Rà soát toàn dự án theo L0 và L8, sửa các chỗ lệch
+- Lịch: **nộp báo cáo sáng thứ Tư 09/12, trình bày chiều thứ Năm 10/12/2026** (đính chính các mục cũ chỉ ghi "thứ 5").
+  Nhóm chốt chỉ bám chặt slide L0 (dàn ý) và L8 (đánh giá); không viết lại bảng 4.1 theo từng bài giảng.
+- **Đính chính mục A/B ở trên ("phản hồi không lộ"):** ở `mode = "pilot"` mỗi bài của danh sách chính vẫn trả
+  `list` = tên nhóm, nên app/trình duyệt vẫn thấy nhóm. Sửa: `blind()` bỏ `items[].list` ở pilot (kệ vẫn giữ
+  `shelf[].list`); phân tích đọc nhóm từ log hiển thị nên không đổi. Test pilot thêm kiểm tra này; API.md (bảng
+  trường, bước 4 mục A/B), HANDOVER (Mức 3, bảng nút) sửa theo. 51 test qua.
+- Báo cáo bỏ chỗ còn nói "chế độ khám phá + interleaving": 1.2 (ba chế độ 0 / 3 / 8 chỗ, pilot A/B 5.13), bảng L8
+  (A/B cho danh sách chính, interleaving cho kệ), giới hạn ở kết luận (chỗ nghệ sĩ mới chọn theo nghệ sĩ tương tự và
+  thể loại, offline gần như không trúng, 6.11), phần mở đầu (ba chế độ).
+- Kịch bản C có hai biến thể, nay ghi rõ: 1.2 dùng **mọi vị trí** (biến thể chính); so v1 → v2 dùng **bài cuối
+  phiên**. Kết luận 1 sửa cho đúng: vượt bài báo về NDCG@10 (Top-50K và toàn kho); Recall@10 Top-50K 0,219 thấp hơn
+  0,327, chỉ vượt khi xếp toàn kho (0,349). `plan.md` ghi chú số thử nhanh cũ (0,347 / 0,311) đã bị thay.
+- `todo.md`: dòng trạng thái lên 08/12; 11b là A/B; interleave ba chế độ ghi là thiết kế cũ; form cold-start đã có
+  trong app; sản phẩm nộp ghi rõ "ba chế độ, có lý do; buổi thử A/B ẩn lý do".
+- **Đối chiếu số lệch giữa các mục HISTORY** (báo cáo tự nó nhất quán, không phải sửa):
+  - Kho mới 127.687 (18:16, đếm lúc thu, bỏ trùng giữa 2 file) và 127.694 (app, `new_catalog_stats.json`, bỏ trùng
+    theo mã Deezer và tên, gán lại vùng khi nạp): báo cáo dùng **127.694**.
+  - Acold v1 0,0053 (số sơ bộ đầu tiên, không còn trong file kết quả hiện tại, không truy lại được nguồn) và 0,0068
+    (`v2_val_Acold.json`, form chuẩn 3 nghệ sĩ + 3 bài, dùng cho mọi so sánh v1/v2): báo cáo dùng **0,0068**.
+  - Tín hiệu phiên 43,8% / 9,8% (đo nhanh 10/11 trên bài mới lượt 4–10) và 47% / 8% (`signal_statistics.py`, đáp án
+    validation B): hai cách đo khác nhau; báo cáo ghi rõ 43,8% là đo nhanh.
+  - Quốc tế: quyết định 17:40 là "tối đa 10% kho", nhưng thu theo trần 20k bài với kho dự kiến 150k; kho dừng ở
+    127.694 nên Quốc tế 16.815 bài = **13%**. Báo cáo chỉ ghi số bài, không ghi 10%.
+
 ---
 
 ## Việc tiếp theo
-- Demo; slide khi user yêu cầu.
-- Sản phẩm nộp: demo gợi ý (A/B kèm lý do), báo cáo PDF, thuyết trình ~15 phút.
-- Giai đoạn 2: SASRec/GRU4Rec làm thêm một thành phần điểm (B, C); nội dung đa phương thức; LightGCN;
-  form cold-start.
+- Rà code frontend đã push (nhánh `frontend-demo`) với HANDOVER Mức 3/4; demo; buổi thử A/B nếu kịp.
+- Sản phẩm nộp (sáng 09/12): báo cáo PDF, README, zip mã nguồn; demo ba chế độ (buổi thử A/B ẩn lý do);
+  thuyết trình ~15 phút chiều 10/12; slide khi nội dung được duyệt.
+- Giai đoạn 2: SASRec/GRU4Rec làm thêm một thành phần điểm (B, C); nội dung đa phương thức; LightGCN.
 
 ## Quy ước ghi lịch sử
 Mỗi khi xong một bước, có quyết định mới hoặc phải đính chính số liệu: thêm một mục có ngày, ghi

@@ -20,14 +20,15 @@ nhất. Nhóm xây dựng hệ gợi ý **bài hát người dùng chưa từng 
 2. **Trong phiên:** mỗi khi người dùng nghe thêm một bài, danh sách gợi ý cập nhật ngay theo các bài vừa
    nghe (kịch bản B, mở rộng cho 1, 2, 3… bài).
 3. **Người dùng mới:** chọn vài nghệ sĩ hoặc bài mình thích để nhận gợi ý ban đầu (cold-start).
-4. Mỗi bài gợi ý kèm **lý do** (ví dụ "thường được nghe ngay sau bài bạn vừa nghe"). Người dùng chọn chế
-   độ *chính xác* (bám gu hiện tại) hoặc *khám phá* (ưu tiên nghệ sĩ mới).
+4. Mỗi bài gợi ý kèm **lý do** (ví dụ "thường được nghe ngay sau bài bạn vừa nghe"). Người dùng chọn một
+   trong ba chế độ: *chính xác* (10 bài của mô hình chính), *cân bằng* (7 + 3: 3 chỗ cuối cho nghệ sĩ chưa
+   biết, mặc định) hoặc *khám phá* (2 + 8).
 
 **Đầu vào / đầu ra.**
 
 | | Nội dung |
 | --- | --- |
-| Đầu vào | Lịch sử nghe của user (bài, nghệ sĩ, thời điểm); các bài đã nghe trong phiên hiện tại (0–9 bài); hoặc nghệ sĩ/bài user mới chọn; chế độ chính xác/khám phá |
+| Đầu vào | Lịch sử nghe của user (bài, nghệ sĩ, thời điểm); các bài đã nghe trong phiên hiện tại (0–9 bài); hoặc nghệ sĩ/bài user mới chọn; chế độ chính xác / cân bằng / khám phá |
 | Đầu ra | 10 bài user chưa nghe, xếp hạng, mỗi bài kèm lý do và cờ "nghệ sĩ mới" |
 
 **Yêu cầu và khó khăn.**
@@ -44,12 +45,16 @@ nhất. Nhóm xây dựng hệ gợi ý **bài hát người dùng chưa từng 
 
 - Góp ý của cô: nhóm **chưa tận dụng hết dữ liệu cho lọc cộng tác (CF)**, nhất là dữ liệu phiên. Nhóm giữ Implicit ALS làm nền và bổ sung các nguồn dữ liệu chưa dùng: D1 (dữ liệu mới), D2 (nghệ sĩ), D3 (phiên: vector phiên, ItemKNN-phiên, Markov chuyển tiếp), D4 (độ mới), D5 (giờ nghe).
 - **Điểm test chính thức (chấm một lần), NDCG@10:** kịch bản A 0,0200 so với ALS gốc 0,0036 (×5,5); kịch bản B 0,2174 so với 0,0018 (×124); ở B, 34,5% user có ít nhất một bài mới trúng trong Top-10.
-- **So với bài báo gốc** (arXiv:2606.00125, LLM đa phương thức), theo protocol tái hiện (kịch bản C, đoán mọi vị trí trong phiên test): NDCG@10 của nhóm 0,189 (Top-50K) / 0,301 (toàn kho) so với 0,158; Recall@10 0,219 / 0,349 so với 0,327.
+- **So với bài báo gốc** (arXiv:2606.00125, LLM đa phương thức), theo protocol tái hiện (kịch bản C, biến thể chính: đoán mọi vị trí trong phiên test; mục 6.2 có thêm biến thể chỉ đoán bài cuối phiên): NDCG@10 của nhóm 0,189 (Top-50K) / 0,301 (toàn kho) so với 0,158; Recall@10 0,219 / 0,349 so với 0,327.
 - Nguồn đóng góp lớn nhất: **ưa thích nghệ sĩ theo ngữ cảnh** và **dữ liệu phiên** (ItemKNN-phiên, Markov). Độ mới giúp vừa phải; giờ nghe giúp rất ít; ghép nghệ sĩ trực tiếp vào ALS và trừ điểm phổ biến (β) không giúp.
 
 - **Gợi ý cập nhật sau từng bài trong phiên** (góp ý của cô): chỉ một bài đầu phiên đã nâng NDCG@10 validation từ 0,022 lên 0,178; sau 5 bài là 0,234. Không cần huấn luyện lại.
 - **Đánh giá theo bài giảng L8:** mô hình nhóm đứng đầu ở cả 6 metric độ chính xác (Precision, Recall, MAP, NDCG, MRR, Hit) và vẫn đứng đầu sau khi hiệu chỉnh popularity bias bằng IPS.
-- **Bias:** dữ liệu lệch mạnh về bài phổ biến (10% số bài chiếm 54% lượt nghe) và về thứ tự album (52% bài nghe liền nhau cùng nghệ sĩ). Mô hình gợi ý 100% bài của nghệ sĩ user đã biết, trong khi 25%–36% đáp án là nghệ sĩ mới. App có chế độ khám phá và thử nghiệm interleaving để đo phần này.
+- **Bias:** dữ liệu lệch mạnh về bài phổ biến (10% số bài chiếm 54% lượt nghe) và về thứ tự album (52% bài nghe liền nhau cùng nghệ sĩ). Mô hình gợi ý 100% bài của nghệ sĩ user đã biết, trong khi 25%–36% đáp án là nghệ sĩ mới. App có ba chế độ dành 0, 3 hoặc 8 chỗ cho nghệ sĩ mới; buổi thử online so 3 với 8 chỗ bằng A/B (mục 5.13).
+
+- **v2 (07/12): thêm nghệ sĩ tương tự và thể loại từ Deezer, và tham số riêng cho người dùng mới.** Chọn tham số chỉ trên validation, chấm test một lần. Có lịch sử: A không đổi (0,0200 → 0,0198); B 0,2174 → 0,2238 (+2,9%, có ý nghĩa), nhưng phần tăng đến từ chọn lại trọng số Markov chứ không từ Deezer (β = 0, thể loại = 0 ở A và B). Người mới giữa phiên (Bcold): 0,2169 → 0,2223 (có ý nghĩa). Người mới đầu phiên (Acold): độ chính xác tăng không có ý nghĩa thống kê, nhưng số nghệ sĩ khác nhau trong top-10 tăng từ 1,95 lên 3,66 và 56% bài là nghệ sĩ người dùng chưa chọn.
+- **Kịch bản C với v2** (đo lại vì sản phẩm dùng v2): NDCG@10 Top-50K 0,184 → 0,186, toàn kho 0,298 → 0,306 (bài báo 0,158; biến thể đoán bài cuối phiên, dùng để so v1 với v2). Mục 6.2.
+- **Kho bài mới cho thử nghiệm online:** 127.694 bài phát hành từ 2010 của 10.716 nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; kệ 5 bài "Bài mới phát hành" dưới 10 gợi ý chính, so sánh gợi ý theo gu với bài mới phổ biến bằng interleaving (mục 5.13).
 
 ### 1.3 Ba kịch bản đánh giá
 
@@ -322,13 +327,51 @@ Hệ thống thử nghiệm (chương 7) dùng **đúng công thức chấm đi�
   Thời gian trả lời 0,03–0,08 giây.
 - **Mô hình triển khai** học một lần trên toàn bộ log với đúng siêu tham số đã chốt (khoảng 30 giây). Số
   liệu đánh giá vẫn chỉ lấy từ benchmark.
-- **Kiểm tra tương đương** (`scripts/app/check_equivalence.py`): trên 40 truy vấn validation mỗi kịch bản,
-  top-10 của app trùng hoàn toàn với bộ chấm benchmark; chênh lệch điểm ≤ 3,8·10⁻⁶.
-- **User mới:** nghệ sĩ/bài được chọn chuyển thành lịch sử giả (bài đã chọn + 5 bài nổi bật của mỗi nghệ sĩ
-  đã chọn), rồi fold-in vào ALS và dùng như một user bình thường.
+- **Kiểm tra tương đương** (`scripts/app/check_equivalence.py`): trên 40 truy vấn validation cho mỗi trường
+  hợp (A, B, Acold, Bcold, cả v1 và v2), top-10 của app trùng hoàn toàn với bộ chấm benchmark; chênh lệch điểm
+  ≤ 7,6·10⁻⁶.
+- **Tham số theo tình huống (v2, mục 4.5):** phiên rỗng dùng bộ A, từ 1 bài dùng bộ B; người dùng mới (form)
+  dùng Acold / Bcold. Phiên không giới hạn số bài: 9 bài gần nhất là phiên, bài cũ hơn gộp vào lịch sử.
+- **User mới:** nghệ sĩ/bài được chọn chuyển thành lịch sử giả (bài đã chọn, lặp `w_song` lần, + 5 bài nổi bật
+  của mỗi nghệ sĩ đã chọn), rồi fold-in vào ALS và dùng như một user bình thường.
 - **Lý do gợi ý** lấy từ thành phần đóng góp nhiều điểm nhất cho bài đó: Markov ("thường được nghe ngay sau
-  *X*, n lần"), ItemKNN ("hay được nghe cùng phiên với *X*"), nghệ sĩ ("bạn đã nghe n lượt của *X*"), ALS
-  ("người có gu giống bạn hay nghe bài này").
+  *X*, n lần"), ItemKNN ("hay được nghe cùng phiên với *X*"), nghệ sĩ ("bạn đã nghe n lượt của *X*"), nghệ sĩ tương tự
+  ("*Y* giống *X*, nghệ sĩ bạn đang nghe"), thể loại, ALS ("người có gu giống bạn hay nghe bài này").
+
+### 4.5 v2: nghệ sĩ tương tự và thể loại (bổ sung 07/12)
+
+**Lỗ hổng cần lấp.** Thành phần nghệ sĩ của v1 là `art_w · log(aff(a) + 10⁻⁵)`: nghệ sĩ user chưa nghe bị phạt rất nặng, nên top-10 gần như chỉ gồm nghệ sĩ quen (mục 6.5). Với **người dùng mới** chỉ chọn vài nghệ sĩ trong form, điều đó nghĩa là chỉ gợi ý đúng 2–3 nghệ sĩ đó. v2 thêm hai nguồn tri thức nội dung (bài giảng L4) vào **cùng tổng có trọng số**, không thêm mô hình mới:
+
+- **Nghệ sĩ tương tự (β).** `aff′ = aff + β · aff·S`, với `S[a, b] = 1 − (hạng − 1)/20` theo danh sách "related" (20 nghệ sĩ) của Deezer, đối xứng bằng max. Nghệ sĩ chưa nghe nhưng giống nghệ sĩ user nghe nhiều được nâng lên. Đi kèm `art_eps` thay cho hằng 10⁻⁵ (mức phạt nghệ sĩ hoàn toàn lạ).
+- **Hồ sơ thể loại (gen_w).** `gen_w · cos(aff·G, G[a])`: G là 20 thể loại gốc của Deezer (theo album) (biến thể *coarse*), hoặc ghép thêm genre/tag của metadata bộ dữ liệu (*fine*).
+- **Giới hạn bài mỗi nghệ sĩ** trong top-10 (`max_per_artist`), và với người mới, **trọng số của bài được chọn** so với bài nổi bật của nghệ sĩ được chọn (`w_song`).
+- Khi β = gen_w = 0, `art_eps` = 10⁻⁵ và không giới hạn, điểm bằng đúng v1 (test tự động `scripts/tests/test_v2.py`).
+
+Nguồn: Deezer API công khai (không cần khóa), tra theo tên nghệ sĩ; 95,9% trong 16.145 tên nghệ sĩ kho cũ đã tra (các nghệ sĩ nhiều người nghe) khớp được một nghệ sĩ Deezer. Chỉ tên nghệ sĩ được gửi lên Deezer.
+
+**Bộ tham số cho từng tình huống** (`md/results/v2_params.json`, app chọn theo số bài trong phiên và việc người dùng có lịch sử hay không):
+
+| Tình huống | β | gen_w | art_eps | Thay đổi khác so với v1 |
+| --- | --- | --- | --- | --- |
+| A — đầu phiên, có lịch sử | 0 | 0 | 10⁻⁵ | als_w 0,4 → 0,8, knn_w 3 → 6, art_recent 2 → 4 |
+| B — giữa phiên, có lịch sử | 0 | 0 | 10⁻⁵ | mk_w 1 → 0,5 |
+| Acold — người mới, đầu phiên | 4 | 0,5 (fine) | 10⁻³ | als_w 0,4 → 0,8, knn_w 3 → 6, art_recent 2 → 1,0, w_song 1 |
+| Bcold — người mới, giữa phiên | 0,25 | 0,5 (coarse) | 10⁻⁵ | knn_w 1 → 2, art_prefix 5 → 10, w_song 3 |
+| C — bài kế tiếp (protocol bài báo) | 0 | 4 (coarse) | 10⁻⁵ | art_w 1,0, art_prefix 5, knn_w 1,5, mk_w 10, rep_w 0,2 |
+
+Với user có lịch sử (A, B), validation chọn **β = 0 và gen_w = 0**: lịch sử dài đã đủ cho biết nghệ sĩ user thích, tín hiệu Deezer không thêm được gì đo được. Nghệ sĩ tương tự và thể loại chỉ được chọn khi thiếu lịch sử (Acold, Bcold).
+
+### 4.6 Kệ "Bài mới phát hành" trong hệ thống thử nghiệm
+
+Người thử năm 2026 ít nghe nhạc 2005–2009 của bộ dữ liệu, nên app có thêm **kho bài mới** (mục 7) và một kệ 5 bài dưới 10 gợi ý chính. Bài mới **không có lượt nghe nào** trong dữ liệu (cold-start phía bài), nên kệ chấm điểm bằng chính thành phần nghệ sĩ và thể loại của v2, áp lên nghệ sĩ Deezer:
+
+`điểm(bài) = art_w · log(P[X] + β · Σ_Y S[X, Y]·P[Y] + art_eps) + gen_w · cos(hồ sơ thể loại, G[X]) + 0,1 · log(1 + rank Deezer)`
+
+- X là nghệ sĩ của bài; P là hồ sơ nghệ sĩ của người dùng: lịch sử hoặc lựa chọn trong form (nghệ sĩ kho cũ được ánh xạ sang Deezer) cộng 2 × các nghệ sĩ trong phiên đang nghe, kể cả bài của kho mới.
+- β, gen_w, art_eps, art_w lấy đúng bộ Acold đã chốt (với kho mới, ai cũng là "người mới").
+- Số hạng cuối chỉ để xếp các bài của cùng một nghệ sĩ (bài nổi bật trước). Mỗi nghệ sĩ tối đa 1 bài trên kệ.
+- Nghệ sĩ chỉ có trong kho mới mà người thử chọn trong form được **dịch** sang tối đa 3 nghệ sĩ kho cũ gần nhất (danh sách tương tự, không có thì nghệ sĩ nhiều người nghe nhất cùng thể loại) để 10 gợi ý chính vẫn chạy; app hiện cho người thử thấy bản dịch.
+
 
 
 ## 5. Thiết kế đánh giá offline và online
@@ -556,7 +599,7 @@ liệu riêng, độc lập với T1/T2 của A và B.
 | Bias và metric hiệu chỉnh | 5 loại bias đo trên dữ liệu (mục 2.4) và trên gợi ý; Recall hiệu chỉnh IPS |
 | Không chỉ nhìn trung bình | Theo nhóm user (mức độ nghe), nhóm bài (long tail), loại đáp án (C) |
 | Khoảng tin cậy | Bootstrap theo user (mỗi user một truy vấn) |
-| Đánh giá online: A/B testing, bandit, interleaving | Thiết kế thử nghiệm interleaving và công cụ phân tích (mục 5.13) |
+| Đánh giá online: A/B testing, bandit, interleaving | A/B cho danh sách chính, interleaving cho kệ bài mới, công cụ phân tích (mục 5.13) |
 
 Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình đã chốt tham số, chỉ đo thêm, không chọn lại tham số**. Script kiểm tra trước rằng NDCG@10 của lần chạy lại trùng kết quả chấm test 19/11 ở mọi mô hình (|Δ| < 10⁻⁶). Các câu hỏi thiết kế (độ dài phiên, núm khám phá) chỉ dùng validation.
 
@@ -564,35 +607,81 @@ Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình
 
 **Vì sao cần.** Đáp án offline chỉ gồm những gì user tự tìm ra dưới hệ thống cũ (exposure bias, feedback loop), nên offline không đo được giá trị của gợi ý mới lạ: chế độ khám phá mất NDCG offline (mục 6.8) nhưng chưa biết người nghe có thích hơn không.
 
-**Vì sao chọn interleaving.** L8 nêu ba cách: A/B testing, multi-armed bandit, interleaving. A/B so sánh giữa hai nhóm người nên cần nhiều người; bandit cần lưu lượng liên tục. Interleaving so sánh trong cùng một người, cùng một lượt, nên cần ít người hơn nhiều; phù hợp thử nghiệm 10–20 người.
+**Vì sao chọn A/B.** L8 nêu ba cách: A/B testing, multi-armed bandit, interleaving. Câu hỏi của pilot là **dành bao nhiêu chỗ trong 10 bài cho nghệ sĩ người dùng chưa biết**: 3 (chế độ *cân bằng*, 7 + 3) hay 8 (chế độ *khám phá*, 2 + 8). Tỷ lệ này là tính chất của **cả danh sách**. Trộn hai danh sách (interleaving) thì người thử nào cũng thấy khoảng 6 bài quen + 4 bài nghệ sĩ mới, nên không so được hai tỷ lệ; vì vậy mỗi người thử phải thấy trọn một chế độ (A/B). Bandit cần lưu lượng liên tục, không hợp với một buổi thử.
 
-**Thiết kế.**
+**Thiết kế** (chốt 08/12).
 
-- So sánh danh sách *chính xác* (mô hình đã chốt) với danh sách *khám phá* (m = 2, mục 6.8).
-- Team-draft interleaving (Radlinski et al. 2008), trộn ở server: mỗi vòng tung đồng xu chọn bên được chọn trước, mỗi bên lấy bài tốt nhất chưa có; mỗi bài nhớ nguồn của nó, giao diện không hiển thị.
-- 10–20 người thử, mỗi người một mã; ưu tiên chế độ user mới (tự chọn nghệ sĩ mình thích) để đánh giá theo gu của chính mình.
-- Tín hiệu: 👍/👎 trên từng bài. Mỗi lượt, mỗi danh sách được điểm = số like − số dislike trên các bài của nó; bên nhiều điểm hơn thắng lượt đó.
-- Phân tích (`scripts/app/interleave_report.py`): kiểm định dấu hai phía trên các lượt có bên thắng; Δ = (thắng khám phá − thắng chính xác) / số lượt (Chapelle et al. 2012) với khoảng tin cậy bootstrap **theo người thử**; số người nghiêng về mỗi bên; tỷ lệ like của mỗi danh sách.
+- **Hai nhóm:** *cân bằng* (7 + 3) và *khám phá* (2 + 8): 7 hoặc 2 bài đầu là mô hình chính v2 đã chốt, các chỗ cuối dành cho nghệ sĩ người thử chưa biết, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại (mục 6.11). *Mô hình chính* (10 + 0) không tham gia buổi thử; app dùng bình thường vẫn có đủ ba chế độ.
+- **So với mô hình chính:** đã làm offline (mục 6.11: NDCG@10 và tỷ lệ nghệ sĩ mới của 10 + 0, 7 + 3, 2 + 8 trên validation). Offline không đo được người nghe có thích bài của nghệ sĩ mới hay không (exposure bias), nên buổi thử chỉ so hai cách dành chỗ cho nghệ sĩ mới với nhau.
+- **Gán nhóm:** server gán lúc cấp mã người thử, theo khối 2: cứ hai người đăng ký liên tiếp thì một người mỗi nhóm, thứ tự ngẫu nhiên, nên hai nhóm luôn gần bằng nhau. Nhóm chỉ lưu ở server; người thử không biết mình ở nhóm nào và thấy nhóm đó suốt buổi.
+- **Xáo thứ tự:** trong buổi thử, 10 bài được xáo ngẫu nhiên (dùng bình thường thì bài nghệ sĩ mới đứng cuối). Bài của mô hình chính và bài của nghệ sĩ mới vì vậy trung bình ở cùng vị trí, không bị lẫn position bias (L8 tr.7) khi so với nhau.
+- **Không hiện lý do gợi ý** trong buổi thử: lý do kiểu "X giống Y" làm người thử nhận ra bài của nghệ sĩ mới. Server bỏ lý do, cờ nghệ sĩ mới và điểm khỏi phản hồi nhưng vẫn ghi đủ vào log.
+- **Kịch bản:** người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm **đủ 10/10** bài bằng 👍/👎 (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm **+** đưa một bài vào phiên (tính là 👍) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5.
+- **Metric chính:** tỷ lệ 👍 của **từng người thử** trên danh sách chính (số 👍 / số bài đã hiển thị). Đơn vị độc lập là người thử, không phải lượt: so trung bình hai nhóm bằng kiểm định hoán vị (đảo nhãn nhóm giữa người thử) và khoảng tin cậy bootstrap theo người thử (`scripts/app/interleave_report.py`, phần `ab`).
+- **Nhiều metric, không chỉ một** (L8 tr.16): tỷ lệ 👍, tỷ lệ 👎, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 giây), số bài của nghệ sĩ mới được 👍. Chỉ số cuối gần với **serendipity** của L8 (tr.12): bài vừa mới lạ vừa được thích.
+- **Theo vòng:** tỷ lệ 👍 theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được đến 5 bài).
+- **Theo nhóm người thử, không chỉ số tổng** (L8 tr.16): nhóm *kho cũ* (mọi nghệ sĩ đã chọn đều có trong kho 2005–2009) và nhóm *kho mới* (có nghệ sĩ chỉ có trong kho Deezer mới, API phải dịch sang nghệ sĩ gần nhất của kho cũ).
+- **Trong cùng danh sách:** ở mỗi nhóm, so tỷ lệ 👍 của bài mô hình chính với bài của nghệ sĩ mới (cùng người, cùng lượt, vị trí đã xáo).
 
-**Cỡ mẫu.** Xác suất kiểm định dấu (α = 0,05) phát hiện được khác biệt, theo số lượt có bên thắng:
+**Mô tả nghiên cứu** (L8, "Nghiên cứu thực nghiệm"):
 
-| Số lượt có bên thắng | 30 | 60 | 100 | 150 | 200 | 300 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Tỷ lệ thắng thật 60/40 | 0,18 | 0,26 | 0,46 | 0,66 | 0,79 | 0,93 |
-| Tỷ lệ thắng thật 65/35 | 0,36 | 0,56 | 0,83 | 0,96 | 0,99 | 1,00 |
+| Đặc trưng | Pilot của nhóm |
+| --- | --- |
+| Đối tượng | Sinh viên 18–30 tuổi, **không** gồm thành viên nhóm; số người chốt sau buổi thử |
+| Phương pháp | Thực nghiệm: gán ngẫu nhiên người thử vào hai nhóm (khối 2), mỗi người một chế độ (A/B, so sánh giữa hai nhóm người) |
+| Bối cảnh | Có hướng dẫn ngắn, trên máy của người thử, qua một link chung; mỗi trình duyệt nhận một mã ẩn danh tự cấp (`tester_01`, …), không thu thông tin cá nhân |
 
-Khoảng 150 lượt (15 người × 10 lượt) đủ thấy khác biệt lớn (65/35) nhưng dễ bỏ sót khác biệt vừa (60/40). Các lượt của cùng một người không độc lập nên con số thật thấp hơn: kết quả pilot chỉ là chỉ dấu.
+**Cỡ mẫu.** Hiệu ứng chuẩn hóa nhỏ nhất (Cohen d) mà phép so hai nhóm phát hiện được với xác suất 80% (t hai mẫu, α = 0,05):
 
-**Giới hạn (theo L8).** Tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại); hiệu ứng mới lạ; người thử không đại diện (sinh viên 2026 nghe nhạc LastFM 2005–2009); bài không bấm không có nghĩa là không thích.
+| Số người mỗi nhóm | 10 | 15 | 20 | 30 |
+| --- | --- | --- | --- | --- |
+| d nhỏ nhất | 1,33 | 1,06 | 0,91 | 0,74 |
 
-**Kết quả thử nghiệm.** *Chưa chạy; phần này tự điền từ `md/results/online_interleave.json` sau khi chạy `scripts/app/interleave_report.py`.*
+Với khoảng 15 người mỗi nhóm, chỉ khác biệt rất lớn (d ≈ 1) mới chắc chắn thấy được. Đây là giới hạn không khắc phục được trong phạm vi đồ án: kết quả pilot là chỉ dấu, không phải kết luận. Chia nhóm kho cũ / kho mới trong mỗi bên còn ít người hơn nữa.
+
+**Giới hạn (theo L8).** Tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias), không đại diện (sinh viên 2026 nghe nhạc LastFM 2005–2009); hai nhóm khác người nên khác gu, gán ngẫu nhiên chỉ cân bằng được phần nào khi mẫu nhỏ; chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ 👍 (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên trong buổi thử khác với app dùng bình thường (bài nghệ sĩ mới đứng cuối).
+
+Kết quả của danh sách chính và của kệ ở cuối mục này; tự điền từ `md/results/online_interleave.json` sau khi chạy `scripts/app/interleave_report.py`.
+
+**Kệ "Bài mới phát hành" (H1, cùng buổi thử).** Câu hỏi: gợi ý bài mới **theo gu** (công thức mục 4.6) có tốt hơn **bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) không?
+
+- Kệ dùng **interleaving** (L8 tr.15), khác danh sách chính: 5 bài trộn team-draft (Radlinski et al. 2008) hai danh sách, theo gu và phổ biến, cho mọi người thử ở cả hai nhóm; người thử không biết bài nào từ đâu.
+- Danh sách phổ biến lấy lần lượt bài nổi bật nhất của nghệ sĩ nhiều fan Deezer nhất ở từng vùng (Âu Mỹ, V-pop, K-pop, nghệ sĩ kho cũ, quốc tế). Thứ hạng bài của Deezer lệch về người nghe Pháp; xếp toàn cục thì đối chứng gần như toàn rap Pháp và quá dễ thắng.
+- Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài), để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.
+- Tín hiệu: 👍/👎; phân tích thêm một biến thể tính **nghe ≥ 20 giây** của đoạn 30 giây là tích cực.
+- Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn, điểm, nghệ sĩ quen hay mới, phiên bản mô hình.
+
+**Kịch bản mỗi người thử:** mở link chung (app tự cấp mã ẩn danh) → chọn 3 nghệ sĩ và 3 bài mình thích (tìm được cả hai kho) → mỗi vòng: chấm 👍/👎 các bài gợi ý (bài chưa biết thì bấm ▶ nghe thử), bấm **+** một bài để đưa vào phiên → danh sách và kệ đổi theo. Mỗi vòng phải chấm **đủ 10/10** bài của danh sách chính; không có nút bỏ qua (bài không nghe thử được thì chấm theo tên bài và nghệ sĩ, như thói quen với app gợi ý thật). Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5. Kệ là phụ: chấm tùy chọn.
+
+**Cỡ mẫu của kệ.** Kệ trộn trong cùng danh sách nên mỗi lượt là một phép so. 30 người × khoảng 8 lượt có phản hồi ≈ 240 lượt: kiểm định dấu (α = 0,05) phát hiện chênh 65/35 với xác suất 1,00 và chênh 60/40 với xác suất 0,87, trước khi tính đến việc các lượt của cùng một người không độc lập.
+
+**Kết quả kệ.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*
+
 
 ### 5.14 Kiểm soát chất lượng
 
-- 35 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ.
+- 51 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích interleaving của kệ.
 - Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.
 - Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.
 - Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.
+
+### 5.15 Đánh giá v2 và người dùng mới (bổ sung 07/12)
+
+**Đây là thí nghiệm bổ sung sau khi đã chấm test v1 (19/11).** Nhóm đã thấy kết quả test v1, nên mọi lựa chọn của v2 chỉ dựa trên validation, rồi chấm test **một lần** cho mỗi tình huống (`scripts/v2_experiments.py`, `scripts/v2_c.py`; script từ chối chấm lại nếu file kết quả test đã tồn tại).
+
+**Mô phỏng người dùng mới (Acold, Bcold).** Dùng đúng các truy vấn của A và B, nhưng giấu toàn bộ lịch sử của user; thay bằng những gì một người mới sẽ điền vào form: **3 nghệ sĩ và 3 bài nghe nhiều nhất** trong lịch sử đã giấu (`scripts/bench/cold.py`). Đáp án giữ nguyên. Vector ALS được fold-in từ các lựa chọn này, giống hệt cách app xử lý form.
+
+**Chọn tham số trên validation, hai giai đoạn:**
+
+1. *1a:* β ∈ {0; 0,25; 0,5; 1; 2} × gen_w ∈ {0; 0,5; 1; 2; 4} × biến thể thể loại (coarse/fine). *1b:* art_eps × art_w × giới hạn bài mỗi nghệ sĩ (× w_song cho người mới).
+2. *Chọn lại đồng thời:* nhân ×{0,5; 1; 2} các trọng số als_w, knn_w, β, gen_w, art_recent/art_prefix, mk_w quanh điểm tốt nhất, vì thêm thành phần mới làm trọng số cũ không còn tối ưu.
+
+Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887.
+
+**Độ vững của mô phỏng người mới.** Cách chọn seed là một giả định, nên nhóm chạy lại trên validation với 12 cách chọn khác (mục 6.11): 3 nghệ sĩ ngẫu nhiên (6 lần rút), chỉ nghệ sĩ, 5 nghệ sĩ, form đầy đủ 10 lựa chọn, 3 nghệ sĩ + 10 bài, nghệ sĩ ngẫu nhiên trong toàn lịch sử.
+
+**Kịch bản C** dùng lưới nhỏ hơn vì đường chấm điểm đầy đủ chậm (3.662 truy vấn validation, khoảng 30 giây mỗi cấu hình): 1a art_w × art_prefix × β × gen_w; 1b art_eps × biến thể thể loại × mức β, gen_w; 2 nhân ×{0,5; 1; 2} knn_w, mk_w, rep_w, art_w. Không dùng giới hạn bài mỗi nghệ sĩ vì C chỉ xếp hạng một đáp án.
+
 
 ## 6. Kết quả và thảo luận
 
@@ -686,6 +775,22 @@ Số lần đoán: mọi vị trí 379.170, lượt cuối 42.130 (một lần m
 ![C theo loại đáp án](results/figures/l8_c_by_kind.png)
 
 Bài nghe lại dễ hơn một chút, nhưng **chỉ tính bài mới với user, mô hình nhóm vẫn đạt 0,167 (Top-50K), cao hơn 0,158 của bài báo** (số của bài báo gồm cả bài nghe lại). Lợi thế ở C không đến từ việc đoán lại bài đã nghe.
+
+#### Kịch bản C với v2 (đo lại 07/12)
+
+Sản phẩm dùng v2 nên nhóm đo lại C với v2: thêm thành phần nghệ sĩ (để β có tác dụng), nghệ sĩ tương tự và thể loại vào bộ C v1; chọn trên validation C (171 cấu hình), chấm test một lần, đoán **bài cuối** phiên (42.130 truy vấn; 15.768 truy vấn có đáp án là bài user chưa từng nghe).
+
+| | Top-50K v1 | Top-50K v2 | Toàn kho v1 | Toàn kho v2 |
+| --- | --- | --- | --- | --- |
+| NDCG@10 | 0,184 | 0,186 | 0,298 | 0,306 |
+| Recall@10 | 0,213 | 0,217 | 0,347 | 0,361 |
+| NDCG@10, chỉ đáp án là bài mới với user | 0,167 | 0,168 | 0,280 | 0,287 |
+| Recall@10, chỉ đáp án là bài mới với user | 0,190 | 0,192 | 0,324 | 0,331 |
+
+Chênh lệch NDCG@10 (v2 − v1), KTC 95%: Top-50K [0,0021; 0,0031] (có ý nghĩa); toàn kho [0,0069; 0,0085]; riêng đáp án là bài mới với user [0,0010; 0,0025]. Bài báo: NDCG@10 0,158, Recall@10 0,327.
+
+Số v1 ở đây là biến thể **đoán bài cuối phiên**, trùng kết quả đã chấm 19/11 (bảng trên cũng có biến thể đoán mọi vị trí). v2 cho C chọn thành phần nghệ sĩ và thể loại nhưng **không chọn nghệ sĩ tương tự** (β = 0), cùng kết luận với A và B: khi đã có phiên và lịch sử, tín hiệu nội dung chỉ thêm một chút. Khoảng tin cậy lấy mẫu theo truy vấn; mỗi user có nhiều truy vấn nên khoảng thật rộng hơn.
+
 
 ### 6.3 Đóng góp của từng nguồn dữ liệu (ablation trên validation)
 
@@ -837,6 +942,7 @@ Chế độ khám phá: tối đa **m** bài của nghệ sĩ user đã biết; 
 - **Chọn m = 2**: ở B giữ tỷ lệ trúng nghệ sĩ mới ở mức cao nhất (1,0%, như m = 0) mà còn 56% NDCG của chế độ chính xác; từ m = 3 tỷ lệ trúng nghệ sĩ mới giảm dần.
 - **Offline gần như không đo được giá trị khám phá**: đổi gần một nửa NDCG chỉ trúng thêm khoảng 1% truy vấn, vì đáp án chỉ gồm bài user tự tìm ra (exposure bias) và rất khó trúng đúng từng bài của nghệ sĩ mới. Đó là lý do cần đánh giá online (mục 5.13).
 - Hạn chế: độ mới của chế độ khám phá thấp hơn (5,3 so với 6,6 bit) vì với nghệ sĩ chưa nghe, điểm chủ yếu đến từ ALS vốn nghiêng về bài phổ biến.
+- **App hiện dùng ba chế độ** (mục 6.11): mô hình chính (10 + 0), cân bằng (7 + 3) và khám phá (2 + 8). Bài khám phá đứng cuối, chọn theo nghệ sĩ tương tự và thể loại thay cho điểm chính ở bảng trên, để giảm nghiêng về bài phổ biến; NDCG gần như bằng nhau giữa hai cách chọn.
 
 ### 6.9 Vì sao CF theo phiên vượt mô hình đa phương thức của bài báo
 
@@ -855,6 +961,93 @@ Câu hỏi của nhóm khi cô góp ý "dữ liệu có thể quá bias": nếu 
 2. **Nhưng metric offline thưởng cho việc tái hiện bias**, nên điểm cao không có nghĩa người dùng được lợi bằng đó. Nhóm đo điểm đến từ đâu: bài lặp hay bài mới (6.2), bài phổ biến hay long tail (6.6), user nhiều hay ít lịch sử (6.7), nghệ sĩ quen hay mới (6.5).
 3. **Cái giá phải nêu:** bong bóng nghệ sĩ quen (100% nghệ sĩ quen). Nhóm không sửa mô hình chính (để giữ kết quả đã chốt) mà đưa ra chế độ khám phá có đường đánh đổi đo được, và để người dùng thật quyết định qua thử nghiệm online.
 
+### 6.11 v2 và người dùng mới (bổ sung 07/12)
+
+Test, chấm một lần (07/12), NDCG@10 với khoảng tin cậy 95% (bootstrap theo truy vấn, một truy vấn mỗi user). "Chênh lệch" là v2 − v1 trên cùng truy vấn:
+
+| Tình huống | Truy vấn | v1 | v2 | Chênh lệch [KTC 95%] | Có ý nghĩa | Số nghệ sĩ trong top-10 (v1 → v2) | Bài của nghệ sĩ chưa biết (v1 → v2) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A — đầu phiên, có lịch sử | 646 | 0,0200 | 0,0198 | −0,0001 [−0,0008; 0,0005] | không | 1,76 → 1,94 | 0% → 0% |
+| B — giữa phiên, có lịch sử | 646 | 0,2174 | 0,2238 | 0,0064 [0,0027; 0,0104] | có | 1,48 → 1,49 | 0% → 0% |
+| Acold — người mới, đầu phiên | 646 | 0,0035 | 0,0049 | 0,0015 [−0,0016; 0,0057] | không | 1,95 → 3,66 | 0% → 56% |
+| Bcold — người mới, giữa phiên | 646 | 0,2169 | 0,2223 | 0,0055 [0,0014; 0,0096] | có | 1,48 → 1,50 | 0% → 1% |
+
+**Đọc kết quả.**
+
+- **User có lịch sử:** Deezer không giúp (validation chọn β = 0, gen_w = 0). B tăng có ý nghĩa nhờ chọn lại trọng số Markov (mk_w 1 → 0,5) trong giai đoạn chọn đồng thời, không phải nhờ tín hiệu mới. Báo cáo trung thực: v2 với user có lịch sử ≈ v1 chỉnh lại trọng số.
+- **Người mới giữa phiên (Bcold):** tăng nhỏ nhưng có ý nghĩa ở cả validation và test, và thắng ở cả 12 cách chọn seed (bảng dưới).
+- **Người mới đầu phiên (Acold):** độ chính xác tăng không có ý nghĩa (đáp án rất thưa: khoảng 1% truy vấn có bài trúng), nhưng danh sách **đa dạng hơn rõ rệt**: khoảng một nửa số bài là của nghệ sĩ người dùng chưa chọn, thay vì gần như 0%. Đây là mục đích chính của v2 cho form người mới.
+
+**Trúng bài của nghệ sĩ mới** (test, đo thêm sau khi chấm với tham số đã chốt; NDCG@10 của lần đo trùng lần chấm). Chỉ tính đáp án là bài của nghệ sĩ người dùng chưa biết (chưa chọn trong form / chưa nghe, và không có trong phiên):
+
+| Tình huống | Truy vấn có đáp án như vậy | Đáp án như vậy | Trúng (v1 → v2) | Recall@10 trên các đáp án này (v1 → v2) | Truy vấn trúng ít nhất 1 (v1 → v2) |
+| --- | --- | --- | --- | --- | --- |
+| A — đầu phiên, có lịch sử | 348 | 1.628 | 0 → 0 | 0,00% → 0,00% | 0,0% → 0,0% |
+| B — giữa phiên, có lịch sử | 261 | 732 | 0 → 0 | 0,00% → 0,00% | 0,0% → 0,0% |
+| Acold — người mới, đầu phiên | 624 | 3.442 | 0 → 8 | 0,00% → 0,23% | 0,0% → 1,3% |
+| Bcold — người mới, giữa phiên | 425 | 1.430 | 0 → 0 | 0,00% → 0,00% | 0,0% → 0,0% |
+
+v1 không bao giờ trúng bài của nghệ sĩ lạ (nó gần như chỉ gợi ý nghệ sĩ quen). Chỉ Acold, nơi validation chọn β = 4, trúng được: 8 truy vấn so với 0 trên cùng truy vấn (kiểm định dấu p ≈ 0,008). Con số tuyệt đối rất nhỏ, nhưng là bằng chứng offline trực tiếp rằng nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu.
+
+**Độ vững theo cách chọn seed** (validation, NDCG@10, tham số đã chốt):
+
+| Cách chọn seed | Acold v1 | Acold v2 | Bcold v1 | Bcold v2 |
+| --- | --- | --- | --- | --- |
+| 3 nghệ sĩ + 3 bài nghe nhiều nhất (chuẩn) | 0,0068 | 0,0088 | 0,2165 | 0,2211 |
+| 3 nghệ sĩ + 3 bài ngẫu nhiên | 0,0094 | 0,0080 | 0,2178 | 0,2207 |
+| Chỉ 3 nghệ sĩ | 0,0068 | 0,0086 | 0,2174 | 0,2213 |
+| 5 nghệ sĩ + 5 bài | 0,0071 | 0,0080 | 0,2161 | 0,2194 |
+| 3 ngẫu nhiên, lần rút 1 | 0,0024 | 0,0041 | 0,2176 | 0,2198 |
+| 3 ngẫu nhiên, lần rút 2 | 0,0091 | 0,0071 | 0,2180 | 0,2198 |
+| 3 ngẫu nhiên, lần rút 3 | 0,0089 | 0,0074 | 0,2195 | 0,2212 |
+| 3 ngẫu nhiên, lần rút 4 | 0,0016 | 0,0036 | 0,2194 | 0,2235 |
+| 3 ngẫu nhiên, lần rút 5 | 0,0066 | 0,0076 | 0,2208 | 0,2230 |
+| Form đầy đủ 10 lựa chọn | 0,0068 | 0,0089 | 0,2138 | 0,2164 |
+| 3 nghệ sĩ + 10 bài | 0,0067 | 0,0088 | 0,2159 | 0,2189 |
+| 3 nghệ sĩ ngẫu nhiên trong toàn lịch sử | 0,0008 | 0,0004 | 0,2154 | 0,2170 |
+
+v2 thắng v1 ở 8/12 cách (Acold), 12/12 cách (Bcold). Với Acold, v2 thắng khi seed là nghệ sĩ nghe nhiều nhất (đúng điều người dùng thật sẽ chọn), còn với seed ngẫu nhiên thì ngang nhau.
+
+**Người mới theo số bài đã nghe trong phiên** (validation, 516 truy vấn có đủ 5 bài, cùng truy vấn cho mọi dòng):
+
+| Mô hình | 0 bài | 1 bài | 2 bài | 3 bài | 4 bài | 5 bài |
+| --- | --- | --- | --- | --- | --- | --- |
+| Người mới, v2 (Acold khi 0 bài, Bcold từ 1 bài) | 0,005 | 0,182 | 0,209 | 0,219 | 0,225 | 0,230 |
+| Người mới, v1 (tham số A / B) | 0,004 | 0,175 | 0,201 | 0,213 | 0,221 | 0,230 |
+| Người mới, luôn tham số Acold | 0,005 | 0,006 | 0,007 | 0,012 | 0,027 | 0,055 |
+| Có lịch sử (mục 6.4, quy tắc của app) | 0,022 | 0,178 | 0,202 | 0,214 | 0,221 | 0,234 |
+
+Sau **một** bài trong phiên, người mới đạt gần bằng người có lịch sử: dữ liệu phiên (ItemKNN, Markov, nghệ sĩ trong phiên) quan trọng hơn lịch sử dài. Lúc chưa nghe bài nào (0 bài), người mới thấp hơn nhiều; đó là chỗ form và v2 giúp.
+
+![Người mới theo số bài đã nghe](results/figures/session_curve_cold.png)
+
+#### Ba chế độ của app: dành bao nhiêu vị trí cho nghệ sĩ mới (quyết định 07/12)
+
+Với user có lịch sử, validation chọn β = 0, nên danh sách chính gần như không có nghệ sĩ mới. Bật β thẳng vào điểm thì khó điều khiển và tốn nhiều độ chính xác (A: β = 1 mất 24% NDCG mà chỉ 13% bài là nghệ sĩ mới). App vì vậy **dành riêng d vị trí cuối** của 10 bài cho nghệ sĩ user chưa biết (chưa nghe, chưa chọn, không có trong phiên), mỗi nghệ sĩ 1 bài, xếp bằng điểm có nghệ sĩ tương tự và thể loại (núm của Acold). Ba chế độ: **mô hình chính** d = 0 (v2 đã chốt), **cân bằng** d = 3 (7 + 3, mặc định), **khám phá** d = 8 (2 + 8). Đây là chính sách trình bày của app, không đổi tham số đã khóa; số dưới đây chỉ trên validation.
+
+| Tình huống | 10 + 0 | 9 + 1 | 8 + 2 | 7 + 3 | 6 + 4 | 2 + 8 |
+| --- | --- | --- | --- | --- | --- | --- |
+| A — đầu phiên, có lịch sử: NDCG@10 | 0,0241 | 0,0237 | 0,0230 | 0,0226 | 0,0209 | 0,0120 |
+| A — đầu phiên, có lịch sử: bài của nghệ sĩ mới | 0% | 10% | 20% | 30% | 40% | 80% |
+| B — giữa phiên, có lịch sử: NDCG@10 | 0,2197 | 0,2157 | 0,2106 | 0,2036 | 0,1935 | 0,1254 |
+| B — giữa phiên, có lịch sử: bài của nghệ sĩ mới | 0% | 10% | 20% | 30% | 40% | 78% |
+| Acold — người mới, đầu phiên: NDCG@10 | 0,0088 | 0,0090 | 0,0084 | 0,0083 | 0,0079 | 0,0073 |
+| Acold — người mới, đầu phiên: bài của nghệ sĩ mới | 54% | 56% | 59% | 62% | 66% | 86% |
+| Bcold — người mới, giữa phiên: NDCG@10 | 0,2211 | 0,2185 | 0,2142 | 0,2074 | 0,1970 | 0,1292 |
+| Bcold — người mới, giữa phiên: bài của nghệ sĩ mới | 2% | 11% | 21% | 31% | 41% | 78% |
+
+Mỗi vị trí dành cho nghệ sĩ mới tốn khoảng 2–3% NDCG; 7 + 3 tốn khoảng 6–7% ở mọi tình huống và đưa số nghệ sĩ khác nhau trong top-10 từ khoảng 1,5–2 lên khoảng 4,5. Số lần trúng bài của nghệ sĩ mới gần như không đổi (vài truy vấn trên vài trăm): đáp án offline là những gì user tự tìm ra năm 2009, nên offline không đo được lợi ích của khám phá (exposure bias, L8). Lợi ích được đo bằng thử nghiệm online (mục 5.13).
+
+**Chọn nghệ sĩ mới theo nghệ sĩ tương tự hay theo điểm mô hình chính** (chế độ 2 + 8, validation):
+
+| Tình huống | NDCG@10 (tương tự / mô hình chính) | Truy vấn trúng bài nghệ sĩ mới | log độ phổ biến trung bình của bài gợi ý |
+| --- | --- | --- | --- |
+| A — đầu phiên, có lịch sử | 0,0120 / 0,0126 | 1 / 5 (trên 311) | 3,52 / 4,59 |
+| B — giữa phiên, có lịch sử | 0,1254 / 0,1227 | 1 / 8 (trên 234) | 2,84 / 4,21 |
+
+Độ chính xác như nhau. Điểm mô hình chính (chủ yếu ALS) chọn nghệ sĩ mới **nổi tiếng hơn** (độ phổ biến gấp khoảng 3–4 lần) và trúng nhiều hơn một chút (số đếm nhỏ, và đáp án offline thiên về bài phổ biến). Nhóm chọn nghệ sĩ tương tự: sát gu, ít phổ biến hơn (đúng hướng long tail) và có lý do giải thích được ("X giống Y, nghệ sĩ bạn đang nghe"). Cách còn lại vẫn có trong API (`explore_popular`).
+
+
 ## 7. Hệ thống thử nghiệm
 
 ### 7.1 Kiến trúc
@@ -862,7 +1055,9 @@ Câu hỏi của nhóm khi cô góp ý "dữ liệu có thể quá bias": nếu 
 ```
 [App web (thành viên nhóm)]  --HTTP/JSON-->  [API Python: http://localhost:8000/api]
                                                ├─ scripts/app/api_server.py   (máy chủ HTTP, thư viện chuẩn)
-                                               └─ scripts/app/recommender.py  (bộ gợi ý, cache/app_model.pkl)
+                                               ├─ scripts/app/recommender.py  (bộ gợi ý, cache/app_model.pkl)
+                                               └─ scripts/app/new_catalog.py  (kho bài mới + kệ)
+                                                    └── Deezer API: link nghe thử 30 giây khi bấm ▶
 ```
 
 - Chạy trên một máy (laptop trình bày), không triển khai lên máy chủ.
@@ -877,11 +1072,15 @@ Câu hỏi của nhóm khi cô góp ý "dữ liệu có thể quá bias": nếu 
 | Gợi ý đầu phiên | Mở trang user: 10 bài mới kèm lý do | `POST /recommend` với `session: []` |
 | Gợi ý theo phiên | Bấm "Nghe" một bài gợi ý hoặc tìm bài bất kỳ; danh sách đổi ngay sau mỗi bài (tối đa 9 bài); "Bắt đầu phiên mới" để xoá phiên | `POST /recommend` với `session` = các bài đã nghe; `GET /songs?q=` |
 | User mới | Chọn nghệ sĩ (tìm hoặc chọn từ lưới nghệ sĩ phổ biến) và bài yêu thích, nhận gợi ý, rồi nghe tiếp như trên | `GET /artists?q=`, `POST /recommend` với `seeds` |
-| Chính xác / Khám phá | Công tắc đổi chế độ; bài của nghệ sĩ mới có nhãn "Nghệ sĩ mới" | `mode = accurate / explore` |
-| Thử nghiệm online | Đường dẫn chế độ thử nghiệm: nhập mã người thử, danh sách được trộn ẩn, bấm 👍/👎 | `mode = interleave`, `POST /feedback` |
+| Chính xác / Cân bằng / Khám phá | Công tắc ba nấc: 10 bài của mô hình chính, 7 + 3 hoặc 2 + 8 (chỗ cuối cho nghệ sĩ chưa biết, chọn theo nghệ sĩ tương tự) | `mode = accurate / balanced / explore` |
+| Thử nghiệm online | Đường dẫn chế độ thử nghiệm: mở link chung, server tự cấp mã ẩn danh (tester_01, …) chỉ để phân biệt người thử, ba chế độ được trộn ẩn, bấm 👍/👎 | `POST /register`, `POST /login`, `mode = interleave`, `POST /feedback` |
+| Kệ "Bài mới phát hành" | 5 bài gần đây từ kho mới dưới 10 gợi ý chính, cập nhật sau mỗi bài; luôn trộn ẩn theo gu / phổ biến | trường `shelf` của `POST /recommend` |
+| Nghe thử | Nút ▶ trên mọi bài: đoạn 30 giây của Deezer, không có thì link YouTube | `GET /preview/{song_id}` |
+| Tìm cả hai kho | Ô tìm bài/nghệ sĩ tìm trong kho 2005–2009 và kho mới, không cần gõ dấu | `GET /songs?q=`, `GET /artists?q=` |
 
-Phản hồi 👍/👎 được ghi vào `md/results/online_feedback.jsonl` và phân tích bằng
-`scripts/app/interleave_report.py` (mục 5.13).
+Phản hồi 👍/👎, sự kiện nghe và mọi danh sách đã hiển thị được ghi vào `md/results/online_feedback.jsonl`,
+`online_listen.jsonl`, `online_impressions.jsonl` và phân tích bằng `scripts/app/interleave_report.py`
+(mục 5.13). App không tải hay lưu file nhạc: nhạc phát trực tiếp từ máy chủ Deezer.
 
 ### 7.3 Cài đặt và chạy
 
@@ -902,6 +1101,24 @@ Ví dụ thật từ API: user nghe *Karma Police* (Radiohead) trong phiên, g�
 lý do "Thường được nghe ngay sau “Karma Police” (173 lần)". Đây đúng là bài kế tiếp trong album *OK
 Computer*: hệ thống học được thói quen nghe theo album (mục 2.4).
 
+### 7.5 Kho bài mới, kệ và nghe thử (bổ sung 08/12)
+
+**Kho bài mới** (`scripts/external/deezer_fetch.py`, thu 07/12): 127.694 bài của 10.716 nghệ sĩ, 98,8% nghe thử được.
+
+| Vùng | Bài | Nghệ sĩ | Phổ biến (head) | Vừa (mid) | Ít người biết (tail) |
+| --- | --- | --- | --- | --- | --- |
+| Bài mới của nghệ sĩ kho cũ | 30.328 | 1.821 | — | — | — |
+| Âu Mỹ | 67.617 | 6.615 | 8.602 | 26.378 | 32.637 |
+| K-pop | 10.757 | 1.244 | 900 | 2.201 | 7.656 |
+| V-pop | 2.177 | 247 | 235 | 403 | 1.539 |
+| Quốc tế (không tiếng Anh) | 16.815 | 789 | 16.807 | 0 | 8 |
+
+- **Nghệ sĩ gần đây:** có phát hành từ 2022 và ra mắt từ 2010; nghệ sĩ rất nổi tiếng ra mắt sớm hơn vẫn được giữ nhưng chỉ lấy bài từ 2015. Bỏ bản remaster, live, deluxe, tuyển tập.
+- **Ba tầng độ nổi tiếng** theo số fan Deezer, ngưỡng riêng cho từng vùng (Âu Mỹ: ≥300k / 20k–300k / 1k–20k; K-pop: ≥200k / 10k–200k / dưới 10k; V-pop: ≥5k / 1k–5k / trên 20 fan, vì nghệ sĩ Việt có ít fan trên Deezer), tỉ lệ bài 40/35/25%, để kệ có cả nghệ sĩ ít người biết.
+- **Nhạc không tiếng Anh** (Pháp, Latin, Brazil...) gộp thành vùng "quốc tế", tối đa khoảng 10% kho và chỉ tầng phổ biến. Nhận diện ngôn ngữ bằng luật trên tên bài/album và thể loại Deezer; ban đầu khoảng một nửa bài "K-pop" và "Âu Mỹ" bị gán sai vùng, đã sửa và bỏ 39 nghìn bài.
+- **Lệch của kho mới:** Deezer phổ biến ở Pháp nên độ nổi tiếng lệch về nhạc Pháp; V-pop ít bài (nghệ sĩ Việt ít dùng Deezer). Kho mới chỉ dùng cho thử nghiệm online, không vào số liệu offline.
+
+
 
 ## 8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại
 
@@ -912,6 +1129,7 @@ Computer*: hệ thống học được thói quen nghe theo album (mục 2.4).
 | MMMR-Data-LLM (log LastFM-1K làm giàu, file `user_sessions_with_completion.csv`) | Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) | Toàn bộ huấn luyện và đánh giá |
 | LastFM-1K gốc | Celma (2010), *Music Recommendation and Discovery*, Springer | Nguồn log của bộ trên |
 | Bảng kết quả của bài báo | arXiv:2606.00125, Bảng 5 | Đối chiếu ở kịch bản C |
+| Deezer API công khai (`api.deezer.com`, không cần khóa) | Deezer; dùng phi thương mại, ghi nguồn trên giao diện | Nghệ sĩ tương tự và thể loại (v2, mục 4.5); kho bài mới 127 nghìn bài; link nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu file nhạc |
 
 ### 8.2 Gói phần mềm
 
@@ -922,7 +1140,7 @@ Computer*: hệ thống học được thói quen nghe theo album (mục 2.4).
 | pandas | 2.3.3 | Đọc và xử lý log |
 | matplotlib | 3.10.9 | Biểu đồ |
 | markdown-it-py | 4.3.0 | Xuất báo cáo HTML |
-| pytest | 9.2.0 | 35 test tự động |
+| pytest | 9.2.0 | 51 test tự động |
 | Thư viện chuẩn Python (`http.server`) | 3.10 | API cho app |
 | *Thư viện giao diện* | | *(bổ sung theo danh sách của thành viên làm giao diện)* |
 
@@ -939,6 +1157,7 @@ không sao chép mã của dự án khác.
 | Markov chuyển tiếp | Bài giảng L6 (xác suất có điều kiện); Rendle et al. (2010) | Thành phần phiên |
 | Team-draft interleaving | Radlinski, Kurup & Joachims (2008) | Thử nghiệm online |
 | Δ interleaving, phân tích theo người dùng | Chapelle et al. (2012) | Phân tích online |
+| Tri thức nội dung (nghệ sĩ tương tự, thể loại) bổ sung cho CF | Bài giảng L4, L7 (lai ghép có trọng số) | v2, mục 4.5 |
 | Recall hiệu chỉnh IPS | Yang et al. (2018), *Unbiased offline recommender evaluation for missing-not-at-random implicit feedback* | Mục 6.6 |
 | Độ bất ngờ so với bộ gợi ý nguyên thủy | Ge, Delgado-Battenfeld & Jannach (2010) | Mục 6.5 |
 | So sánh baseline đơn giản với mạng nơ-ron | Ferrari Dacrema et al. (2019) | Thảo luận mục 6.9 |
@@ -950,7 +1169,7 @@ không sao chép mã của dự án khác.
 | --- | --- | --- |
 | Không có dữ liệu để làm lọc cộng tác | Tự thu thập bảng xếp hạng (`music_scraper.py`) không có lịch sử nghe theo user | Chuyển sang bộ MMMR-Data-LLM (log LastFM-1K), kiểm tra MD5 với Zenodo |
 | ALS gốc điểm rất thấp (NDCG@10 validation 0,0065) | Bài toán khó: chỉ bài mới, chia theo thời gian, 383 nghìn bài, 18% đáp án chưa ai nghe | Kiểm tra code bằng cách chia ngẫu nhiên kiểu thông thường (Recall@10 0,21, đúng mức quen thuộc) → code đúng; mở rộng lưới ALS lên 35 cấu hình (tốt nhất 0,0068 → ALS đã chạm trần); chuyển hướng sang khai thác dữ liệu phiên và nghệ sĩ |
-| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 35 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
+| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 51 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
 | Bài báo gốc không ghi rõ protocol | Không nói vị trí cần đoán và tập ứng viên | Chạy cả hai phương án (lượt cuối / mọi vị trí × Top-50K / toàn kho), báo cáo đủ 4 cách |
 | Số C bản thử đầu bị phồng | Đáp án ngoài Top-50K bị bỏ nhầm thay vì tính là trượt | Đính chính trước khi chấm test; ghi trong lịch sử |
 | Lỗi mặc định ngữ cảnh ở đường tính nhanh của C | Mặc định N = 1 thay vì N = 0 | Phát hiện nhờ đối chiếu với kết quả Bước 6; sửa trước khi chấm test |
@@ -963,6 +1182,12 @@ không sao chép mã của dự án khác.
 | Chế độ khám phá ban đầu chỉ ra 2 bài | 500 bài điểm cao nhất đều của nghệ sĩ quen (thành phần nghệ sĩ rất nặng) | Xếp hạng riêng nhóm nghệ sĩ mới, mỗi nghệ sĩ một bài |
 | Điểm của app lệch bộ chấm tới 10⁻³ | Nhân ma trận float32 theo lô và theo từng truy vấn cho kết quả khác nhau | So sánh theo từng truy vấn: lệch ≤ 3,8·10⁻⁶, top-10 trùng 40/40 |
 | API trả lời chậm 2 giây trên Windows | `localhost` thử IPv6 trước, máy chủ chỉ nghe IPv4 | Máy chủ nghe cả IPv4 và IPv6: 0,03–0,08 giây |
+| Người dùng mới chỉ nhận gợi ý của đúng 2–3 nghệ sĩ đã chọn | Thành phần nghệ sĩ phạt rất nặng nghệ sĩ chưa nghe | v2: nghệ sĩ tương tự và thể loại từ Deezer, tham số riêng cho người mới (mục 4.5, 6.11) |
+| Đã thấy kết quả test v1 trước khi làm v2 | Chọn v2 theo test sẽ là gian lận | Chỉ chọn trên validation, mô phỏng người mới trên chính truy vấn A/B, chấm test một lần; báo cáo cả phần không cải thiện |
+| Người thử 2026 ít biết nhạc 2005–2009 | Dữ liệu là log Last.fm 2005–2009 | Thu kho bài mới từ Deezer, kệ "Bài mới phát hành" đánh giá online (mục 4.6, 7.5) |
+| Kho mới gán sai vùng (khoảng một nửa "K-pop" và "Âu Mỹ") | Phân vùng theo playlist nguồn và tên | Luật ngôn ngữ trên tên bài/album + thể loại Deezer; gán lại toàn kho, bỏ 39 nghìn bài |
+| Thứ hạng Deezer lệch về nhạc Pháp | Deezer phổ biến nhất ở Pháp | Danh sách đối chứng lấy theo số fan nghệ sĩ, lần lượt từng vùng |
+| Thiếu bộ nhớ khi chạy song song nhiều lưới | Giới hạn bộ nhớ ảo của Windows | Chạy lần lượt từng tình huống, tạm dừng thu dữ liệu khi chạy phần nặng |
 | Làm giao diện và mô hình song song | Mô hình cần dữ liệu vài trăm MB, chỉ chạy được trên một máy | Hợp đồng API cố định + máy chủ giả dùng dữ liệu thật |
 
 
@@ -972,7 +1197,8 @@ không sao chép mã của dự án khác.
 
 1. **Khai thác đủ dữ liệu quan trọng hơn mô hình phức tạp.** Giữ Implicit ALS làm nền, thêm dữ liệu nghệ sĩ,
    phiên, độ mới, giờ nghe: test NDCG@10 tăng khoảng 6 lần ở đầu phiên (A) và khoảng 120 lần ở giữa phiên (B)
-   so với ALS gốc. Ở protocol của bài báo gốc (C), mô hình đếm đơn giản vượt mô hình LLM đa phương thức.
+   so với ALS gốc. Ở protocol của bài báo gốc (C), mô hình đếm đơn giản vượt mô hình LLM đa phương thức về
+   NDCG@10 (cả Top-50K lẫn toàn kho); Recall@10 chỉ vượt khi xếp trên toàn kho.
 2. **Phiên là tín hiệu mạnh nhất, và có tác dụng ngay từ bài đầu tiên.** Gợi ý cập nhật sau từng bài (đúng góp
    ý của cô) tăng NDCG khoảng 8 lần ngay sau bài 1, và xoá khoảng cách giữa user nghe ít với user nghe nhiều.
 3. **Kết luận đứng vững khi đánh giá rộng hơn theo L8:** mô hình nhóm đứng đầu ở mọi metric độ chính xác và
@@ -980,6 +1206,8 @@ không sao chép mã của dự án khác.
 4. **Bias là con dao hai lưỡi.** Mô hình học được quy luật nghe theo album (điểm cộng có thật), nhưng tối ưu
    offline đẩy nó vào bong bóng nghệ sĩ quen. Nhóm không giấu điều này: đo nó, đưa ra chế độ khám phá có
    đánh đổi đo được, và thiết kế đánh giá online cho phần offline không đo được.
+5. **Tri thức nội dung giúp đúng chỗ thiếu dữ liệu.** Nghệ sĩ tương tự và thể loại (v2) không giúp user có lịch
+   sử dài, nhưng giúp người dùng mới: chính xác hơn ở giữa phiên và đa dạng nghệ sĩ hơn nhiều ở đầu phiên.
 
 ### 10.2 Giới hạn
 
@@ -990,13 +1218,20 @@ không sao chép mã của dự án khác.
 - Tái hiện protocol bài báo chưa giống hệt (số user, Top-50K tính từ dữ liệu học).
 - IPS dùng độ phổ biến làm xấp xỉ xác suất được thấy vì không có log hiển thị.
 - Offline không đo được giá trị của khám phá; thử nghiệm online quy mô nhỏ chỉ cho chỉ dấu.
-- Bài của nghệ sĩ mới trong chế độ khám phá chủ yếu do ALS chấm, nên nghiêng về bài phổ biến.
+- Chỗ dành cho nghệ sĩ mới được chọn theo nghệ sĩ tương tự và thể loại (Deezer); offline gần như không trúng
+  đáp án (6.11), nên giá trị thật của chúng chỉ đo được online.
+- v2 là thí nghiệm sau khi đã chấm test v1; chỉ chọn trên validation và chấm test một lần, nhưng vẫn là lần
+  chấm thứ hai trên cùng tập test.
+- Danh sách tương tự và thể loại của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009 (rò rỉ nhỏ;
+  không chứa lượt nghe của 1.000 user Last.fm).
+- Người dùng mới chỉ là mô phỏng (seed lấy từ lịch sử bị giấu); người thật có thể chọn khác.
+- Kho bài mới lệch về nhạc Pháp và ít V-pop; chỉ đánh giá được online.
 
 ### 10.3 Hướng phát triển
 
-1. **Xếp hạng tốt hơn cho nghệ sĩ mới** (nơi mô hình yếu nhất về khám phá): dùng nghệ sĩ tương tự qua đồng
-   xuất hiện trong phiên, hoặc hiệu chỉnh danh sách để tỷ lệ nghệ sĩ mới gần với thói quen của user
-   (calibrated recommendation).
+1. **Xếp hạng tốt hơn cho nghệ sĩ mới:** v2 đã thêm nghệ sĩ tương tự của Deezer; bước tiếp theo là hiệu chỉnh
+   danh sách để tỷ lệ nghệ sĩ mới gần với thói quen của user (calibrated recommendation), và học dần vector
+   của bài mới từ lượt nghe online (fold-in phía bài).
 2. **Mô hình chuỗi** (SASRec, GRU4Rec; bài giảng L6, L10) làm **thêm một thành phần điểm** cho giữa phiên:
    trọng số chọn trên validation nên không làm giảm kết quả hiện có.
 3. **Nội dung đa phương thức** (audio, lời bài hát) cho bài ít hoặc chưa có người nghe, nơi CF yếu nhất.

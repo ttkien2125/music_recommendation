@@ -3,6 +3,11 @@
 Needs the repo's .venv and cache/app_model.pkl (build: .venv\\Scripts\\python -m scripts.app.recommender).
 Standard library HTTP server, no extra dependency. Feedback is appended to md/results/online_feedback.jsonl.
 
+From 08/12: the new catalogue (Deezer, recent music; scripts/app/new_catalog.py) shares the id space
+(song_id >= n_items, artist_id >= n_artists for artists only in it), /api/recommend also returns the 5-song
+"Bài mới" shelf, /api/preview/{song_id} gives a fresh 30 s Deezer preview, and every list shown is logged to
+md/results/online_impressions.jsonl. Only song/artist names and Deezer ids are sent to Deezer.
+
 Run (from the repo root):
     .venv\\Scripts\\python -m scripts.app.api_server            # http://localhost:8000
     .venv\\Scripts\\python -m scripts.app.api_server --port 8001
@@ -12,6 +17,8 @@ import argparse
 import json
 import random
 import time
+import urllib.parse
+import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler
 from threading import Lock
@@ -19,16 +26,28 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from scripts.app.mock_server import ApiError, DualStackServer, int_arg, team_draft
+from scripts.app.mock_server import ApiError, DualStackServer, blind, int_arg
+from scripts.app.testers import Testers
 from scripts.app.recommender import load
 from scripts.bench.data import ROOT
 
 SAMPLE_USERS_FILE = ROOT / "docs" / "app" / "mock" / "users.json"
 FEEDBACK_LOG = ROOT / "md" / "results" / "online_feedback.jsonl"
 LISTEN_LOG = ROOT / "md" / "results" / "online_listen.jsonl"      # play / progress / end events (tester, seconds)
+IMPRESSION_LOG = ROOT / "md" / "results" / "online_impressions.jsonl"   # every list shown (main + shelf)
+TESTER_LOG = ROOT / "md" / "results" / "online_testers.jsonl"   # self-chosen tester names, only to tell testers apart
+SHELF_K = 5
+PREVIEW_TTL = 600            # seconds a Deezer preview link is reused (links expire after about 15 min)
+DEEZER = "https://api.deezer.com"
+MODEL_VERSION = "v2"
+MODES = ("accurate", "balanced", "explore")   # 10 + 0, 7 + 3, 2 + 8 (places for artists the user does not know)
+MIN_TRANSLATE_LISTENERS = 30   # a form artist only in the new catalogue maps to old artists with this many listeners
 
 REC = None
+NC = None                    # new catalogue (scripts/app/new_catalog.NewCatalog)
 SAMPLE_USERS = []
+PREVIEW_CACHE = {}           # song_id -> (time, response)
+TESTERS = None               # scripts.app.testers.Testers, loaded in main()
 LOCK = Lock()     # numpy/implicit calls are not re-entrant-safe enough to share one model across threads
 
 
@@ -43,54 +62,229 @@ def user_info(user_id):
             "top_artists": [str(REC.artist_name[a]) for a in top]}
 
 
+def n_songs():
+    return REC.n_items + (NC.n if NC is not None else 0)
+
+
+def song_any(i):
+    """Song object of either catalogue."""
+    i = int(i)
+    if i >= REC.n_items:
+        return NC.song(i - REC.n_items)
+    return {**REC.song(i), "catalog": "old"}
+
+
 def check_song_ids(ids, name):
     if not isinstance(ids, list) or not all(isinstance(x, int) for x in ids):
         raise ApiError(400, "INVALID_INPUT", f"'{name}' phải là danh sách song_id (số nguyên)")
-    bad = [x for x in ids if not 0 <= x < REC.n_items]
+    bad = [x for x in ids if not 0 <= x < n_songs()]
     if bad:
         raise ApiError(400, "INVALID_INPUT", f"song_id không tồn tại: {bad[:3]}")
+
+
+def split_ids(ids):
+    """(old-catalogue song ids, new-catalogue local indices)."""
+    old = [x for x in ids if x < REC.n_items]
+    new = [x - REC.n_items for x in ids if x >= REC.n_items]
+    return old, new
+
+
+def new_song_old_artists(new_local):
+    """Old-catalogue artist codes of new songs whose artist is in the old catalogue (group A)."""
+    codes = NC.art_code[NC.item_artist[np.asarray(new_local, np.int64)]] if new_local else np.zeros(0, np.int64)
+    return codes[codes >= 0].astype(np.int64)
 
 
 def recommend(body):
     mode = body.get("mode", "accurate")
     k = body.get("k", 10)
     session = body.get("session", [])
-    if mode not in ("accurate", "explore", "interleave"):
-        raise ApiError(400, "INVALID_INPUT", "'mode' phải là 'accurate', 'explore' hoặc 'interleave'")
+    pilot = mode == "pilot"                     # A/B pilot: the tester's arm, kept on the server (scripts/app/testers.py)
+    if pilot:
+        mode = TESTERS.arm(body.get("tester"))
+    if mode not in MODES + ("explore_popular", "interleave"):
+        raise ApiError(400, "INVALID_INPUT",
+                       "'mode' phải là 'accurate', 'balanced', 'explore', 'interleave' hoặc 'pilot'")
     if not isinstance(k, int) or not 1 <= k <= 50:
         raise ApiError(400, "INVALID_INPUT", "'k' phải là số nguyên 1–50")
     check_song_ids(session, "session")          # any length: the model uses the last MAX_SESSION songs
     disliked = body.get("disliked", [])
     check_song_ids(disliked, "disliked")
+    discover = None if pilot else body.get("discover")   # optional override of the places for new artists
+    if discover is not None and (not isinstance(discover, int) or not 0 <= discover <= k):
+        raise ApiError(400, "INVALID_INPUT", "'discover' phải là số nguyên 0–k")
     user_id, seeds = body.get("user_id"), body.get("seeds")
     if bool(user_id) == bool(seeds):
         raise ApiError(400, "INVALID_INPUT", "Gửi đúng một trong hai: 'user_id' hoặc 'seeds'")
-    seed_artists = ()
+    sess_old, sess_new = split_ids(session)
+    dis_old, dis_new = split_ids(disliked)
+    seed_artists, translated, new_seed_arts, real_seed_art, s_new = (), {}, [], None, []
     if user_id:
         if user_id not in REC.user_code:
             raise ApiError(404, "USER_NOT_FOUND", f"Không có user '{user_id}'")
-        req, p = REC.user_request(user_id, session)
+        req, p = REC.user_request(user_id, sess_old)
         source = "user"
     else:
         a_ids, s_ids = seeds.get("artist_ids", []), seeds.get("song_ids", [])
-        if not isinstance(a_ids, list) or not all(isinstance(a, int) and 0 <= a < REC.n_artists for a in a_ids):
+        n_art_all = REC.n_artists + (NC.n_art if NC is not None else 0)
+        if not isinstance(a_ids, list) or not all(isinstance(a, int) and 0 <= a < n_art_all for a in a_ids):
             raise ApiError(400, "INVALID_INPUT", "'seeds.artist_ids' phải là danh sách artist_id hợp lệ")
         check_song_ids(s_ids, "seeds.song_ids")
         if not a_ids and not s_ids:
             raise ApiError(400, "INVALID_INPUT", "'seeds' cần ít nhất 1 nghệ sĩ hoặc 1 bài")
-        req, p = REC.cold_request(a_ids, s_ids, session)
-        seed_artists = tuple(a_ids) + tuple(int(REC.item_artist[s]) for s in s_ids)
+        s_old, s_new = split_ids(s_ids)
+        a_old = [a for a in a_ids if a < REC.n_artists]
+        a_old += [int(c) for c in new_song_old_artists(s_new) if c not in a_old]      # new song, old artist
+        new_seed_arts = [NC.api_to_art[a] for a in a_ids if a >= REC.n_artists]
+        new_seed_arts += [int(NC.item_artist[j]) for j in s_new if NC.art_code[NC.item_artist[j]] < 0]
+        real_seed_art = np.asarray(a_old + [int(REC.item_artist[x]) for x in s_old], np.int64)   # shelf profile
+        for k_art in new_seed_arts:              # Q9: artists only in the new catalogue -> similar old artists
+            tr = NC.translate(k_art, 3, REC.art_has & (REC.artist_listeners >= MIN_TRANSLATE_LISTENERS),
+                              REC.artist_listeners)
+            translated[NC.art_name[k_art]] = [str(REC.artist_name[c]) for c in tr]
+            a_old += [c for c in tr if c not in a_old]
+        if not a_old and not s_old:                # nothing usable: most listened artists of the old catalogue
+            a_old = [int(a) for a in REC.artists_by_listeners[:3]]
+            translated["(không có nghệ sĩ tương tự)"] = [str(REC.artist_name[c]) for c in a_old]
+        req, p = REC.cold_request(a_old, s_old, sess_old)
+        seed_artists = tuple(a_old) + tuple(int(REC.item_artist[s]) for s in s_old)
         source = "cold_start"
-    req.exclude = np.unique(np.concatenate([req.exclude, np.asarray(disliked, np.int64)]))
+    extra = new_song_old_artists(sess_new)        # new songs of old artists count in the artist profile
+    if len(extra):
+        req.session_artists = np.concatenate([req.session_artists, extra])
+    req.exclude = np.unique(np.concatenate([req.exclude, np.asarray(dis_old, np.int64)]))
     request_id = uuid.uuid4().hex[:12]
     if mode == "interleave":
-        a = REC.recommend(req, p, k, "accurate", seed_artists)
-        b = REC.recommend(req, p, k, "explore", seed_artists)
-        items = team_draft(a, b, k, random.Random(request_id))
+        lists = {m: REC.recommend(req, p, k, m, seed_artists) for m in MODES}
+        items = multileave(lists, k, random.Random(request_id))
     else:
-        items = REC.recommend(req, p, k, mode, seed_artists)
-    return {"request_id": request_id, "source": source, "user_id": user_id or None, "mode": mode,
-            "session": [REC.song(i) for i in session], "items": items}
+        items = REC.recommend(req, p, k, mode, seed_artists, discover=discover)
+        if pilot:
+            # pilot only: random order, so the songs of new artists are not always last (L8 position bias); the
+            # main model's songs and the places for new artists are then compared at the same positions on average
+            random.Random(request_id + "p").shuffle(items)
+            for rank, it in enumerate(items, 1):
+                it["list"], it["rank"] = mode, rank   # list: the arm, logged; blind() drops it from the response
+    via = {name: orig for orig, names in translated.items() for name in names}
+    for it in items:
+        it["catalog"] = "old"
+        for r in it["reasons"]:                  # a translated seed is not an artist the tester chose
+            if r["type"] == "artist" and it["artist"] in via:
+                r["text"] = f"{it['artist']} gần với {via[it['artist']]}, nghệ sĩ bạn đã chọn"
+    out = {"request_id": request_id, "source": source, "user_id": user_id or None, "mode": mode, "pilot": pilot,
+           "session": [song_any(i) for i in session], "items": items}
+    if translated:
+        out["translated_seeds"] = translated
+    if NC is not None and body.get("shelf", True):
+        hist_art = (np.concatenate([req.hist_artists, req.recent_artists]).astype(np.int64) if real_seed_art is None
+                    else real_seed_art)
+        sess_art = REC.item_artist[np.asarray(sess_old, np.int64)] if sess_old else np.zeros(0, np.int64)
+        P, g = NC.profile(hist_art, np.concatenate([sess_art, extra]), sess_new, new_seed_arts)
+        sp_ = REC.params.get("Acold", p)
+        sp_ = {"art_w": sp_.get("art_w", 1.0) or 1.0, "beta": sp_.get("beta", 1.0), "gen_w": sp_.get("gen_w", 0.5),
+               "art_eps": sp_.get("art_eps", 1e-3)}
+        out["shelf"] = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new), SHELF_K, random.Random(request_id + "s"),
+                                REC.artist_name)
+        for it in out["shelf"]:                  # artist among the tester's picks or session (as items[].known_artist)
+            it["known_artist"] = bool(P[NC.item_artist[it["song_id"] - NC.base_item]] > 0)
+    log_impression(body, out)
+    return out
+
+
+def multileave(lists, k, rng):
+    """Team-draft multileaving (Schuth et al. 2014; 2 lists = team-draft interleaving of Radlinski et al. 2008):
+    each round the lists pick in a random order, each adds its best song not yet taken. Items carry `list`."""
+    out, taken, pos = [], set(), {m: 0 for m in lists}
+    while len(out) < k and any(pos[m] < len(lst) for m, lst in lists.items()):
+        order = list(lists)
+        rng.shuffle(order)
+        for m in order:
+            if len(out) >= k:
+                break
+            lst, i = lists[m], pos[m]
+            while i < len(lst) and lst[i]["song_id"] in taken:
+                i += 1
+            if i < len(lst):
+                taken.add(lst[i]["song_id"])
+                out.append(dict(lst[i], list=m))
+                i += 1
+            pos[m] = i
+    for rank, it in enumerate(out, 1):
+        it["rank"] = rank
+    return out
+
+
+def log_impression(body, out):
+    row = {"request_id": out["request_id"], "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "tester": body.get("tester"),
+           "source": out["source"], "user_id": out["user_id"], "mode": out["mode"], "pilot": out.get("pilot", False),
+           "model": MODEL_VERSION,
+           "session": body.get("session", []), "disliked": body.get("disliked", []),
+           "seeds": body.get("seeds"), "translated_seeds": out.get("translated_seeds"),
+           "main": [{"song_id": it["song_id"], "rank": it["rank"], "list": it.get("list"),
+                     "known_artist": it.get("known_artist"), "discover": it.get("discover", False)}
+                    for it in out["items"]],
+           "shelf": [{"song_id": it["song_id"], "rank": it["rank"], "list": it["list"], "score": it["score"],
+                      "cold": it["cold"], "known_artist": it.get("known_artist")} for it in out.get("shelf", [])]}
+    with IMPRESSION_LOG.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def _deezer(path, params=None):
+    url = DEEZER + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    req = urllib.request.Request(url, headers={"User-Agent": "music-recsys-demo"})
+    with urllib.request.urlopen(req, timeout=4) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def preview(song_id):
+    """Fresh 30 s Deezer preview (an excerpt chosen by Deezer, not always the start); YouTube search link otherwise."""
+    now = time.time()
+    hit = PREVIEW_CACHE.get(song_id)
+    if hit and now - hit[0] < PREVIEW_TTL:
+        return hit[1]
+    s = song_any(song_id)
+    yt = "https://www.youtube.com/results?search_query=" + urllib.parse.quote(f"{s['artist']} {s['track']}")
+    out = {"song_id": song_id, "track": s["track"], "artist": s["artist"], "preview_url": None,
+           "cover": s.get("cover"), "deezer_url": None, "youtube_url": yt, "source": None,
+           "attribution": "Nghe thử: Deezer"}
+    try:
+        if song_id >= REC.n_items:
+            t = _deezer(f"/track/{int(NC.track_dz[song_id - REC.n_items])}")
+            cands = [t] if "id" in t else []
+        else:
+            q = f'artist:"{s["artist"]}" track:"{s["track"]}"'
+            cands = _deezer("/search", {"q": q, "limit": 5}).get("data", [])
+            if not cands:
+                cands = _deezer("/search", {"q": f'{s["artist"]} {s["track"]}', "limit": 5}).get("data", [])
+        for t in cands:
+            if t.get("readable", True) and t.get("preview"):
+                out.update(preview_url=t["preview"], deezer_url=t.get("link"), source="deezer",
+                           cover=out["cover"] or (t.get("album") or {}).get("cover_medium"))
+                break
+    except Exception:                             # network error / timeout: the YouTube link still works
+        pass
+    PREVIEW_CACHE[song_id] = (now, out)
+    return out
+
+
+def search_songs(q, limit):
+    old = [{**x, "catalog": "old"} for x in REC.search_songs(q, limit)]
+    new = NC.search_songs(q, limit) if NC is not None else []
+    return _alternate(old, new, limit)
+
+
+def search_artists(q, limit):
+    old = [{**x, "catalog": "old", "top_tracks": [{**t, "catalog": "old"} for t in x["top_tracks"]]}
+           for x in REC.search_artists(q, limit)]
+    new = NC.search_artists(q, limit) if NC is not None else []
+    return _alternate(old, new, limit)
+
+
+def _alternate(a, b, limit):
+    out = []
+    for i in range(max(len(a), len(b))):
+        out += ([a[i]] if i < len(a) else []) + ([b[i]] if i < len(b) else [])
+    return out[:limit]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -120,7 +314,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(404, "NOT_FOUND", "Đường dẫn phải bắt đầu bằng /api")
             p = parts[1:]
             if method == "GET" and p == ["health"]:
-                return self._send(200, {"status": "ok", "backend": "model"})
+                return self._send(200, {"status": "ok", "backend": "model", "model": MODEL_VERSION,
+                                        "new_catalog_songs": NC.n if NC is not None else 0, "testers": len(TESTERS)})
             if method == "GET" and p == ["users"]:
                 return self._send(200, {"users": SAMPLE_USERS})
             if method == "GET" and len(p) == 3 and p[0] == "users" and p[2] == "history":
@@ -128,18 +323,35 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(404, "USER_NOT_FOUND", f"Không có user '{p[1]}'")
                 return self._send(200, {"user_id": p[1], "events": REC.history(p[1], int_arg(qs, "limit", 50, 1, 200))})
             if method == "GET" and p == ["artists"]:
-                return self._send(200, {"artists": REC.search_artists(qs.get("q", [""])[0],
-                                                                      int_arg(qs, "limit", 20, 1, 100))})
-            if method == "GET" and p == ["songs"]:
-                return self._send(200, {"songs": REC.search_songs(qs.get("q", [""])[0],
+                return self._send(200, {"artists": search_artists(qs.get("q", [""])[0],
                                                                   int_arg(qs, "limit", 20, 1, 100))})
+            if method == "GET" and p == ["songs"]:
+                return self._send(200, {"songs": search_songs(qs.get("q", [""])[0],
+                                                              int_arg(qs, "limit", 20, 1, 100))})
+            if method == "GET" and len(p) == 2 and p[0] == "preview":
+                try:
+                    sid = int(p[1])
+                except ValueError:
+                    raise ApiError(400, "INVALID_INPUT", "song_id phải là số nguyên")
+                if not 0 <= sid < n_songs():
+                    raise ApiError(404, "NOT_FOUND", f"Không có song_id {sid}")
+                return self._send(200, preview(sid))
+            if method == "POST" and p in (["register"], ["login"]):
+                n = int(self.headers.get("Content-Length", 0))
+                try:
+                    body = json.loads(self.rfile.read(n) or b"{}")
+                except json.JSONDecodeError:
+                    raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+                with LOCK:
+                    out = TESTERS.register(body) if p == ["register"] else TESTERS.login(body)
+                return self._send(201 if out["created"] else 200, out)
             if method == "POST" and p == ["listen"]:
                 n = int(self.headers.get("Content-Length", 0))
                 try:
                     body = json.loads(self.rfile.read(n) or b"{}")
                 except json.JSONDecodeError:
                     raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
-                if not isinstance(body.get("song_id"), int) or not 0 <= body["song_id"] < REC.n_items:
+                if not isinstance(body.get("song_id"), int) or not 0 <= body["song_id"] < n_songs():
                     raise ApiError(400, "INVALID_INPUT", "'song_id' không hợp lệ")
                 if body.get("event") not in ("play", "progress", "end"):
                     raise ApiError(400, "INVALID_INPUT", "'event' phải là 'play', 'progress' hoặc 'end'")
@@ -155,7 +367,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
                 if p == ["recommend"]:
                     with LOCK:
-                        return self._send(200, recommend(body))
+                        return self._send(200, blind(recommend(body)))       # after logging
                 for f in ("request_id", "song_id", "action"):
                     if f not in body:
                         raise ApiError(400, "INVALID_INPUT", f"Thiếu '{f}'")
@@ -177,12 +389,27 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global REC, SAMPLE_USERS
+    global REC, NC, SAMPLE_USERS, TESTERS
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--no-new", action="store_true", help="without the new catalogue and the shelf")
+    ap.add_argument("--logs", help="folder for the online logs (default md/results; use another one when testing)")
     args = ap.parse_args()
+    if args.logs:
+        global FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG
+        from pathlib import Path
+        d = Path(args.logs)
+        d.mkdir(parents=True, exist_ok=True)
+        FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG = (
+            d / x.name for x in (FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG))
+    TESTERS = Testers(TESTER_LOG)
     t0 = time.time()
     REC = load()
+    if not args.no_new:
+        from scripts.app.new_catalog import NewCatalog
+        from scripts.bench.hybrid import signals
+        NC = NewCatalog(REC.n_items, REC.n_artists, REC.artist_name, signals()["G"]["coarse"])
+        print(f"New catalogue: {NC.n} songs, {NC.n_art} artists", flush=True)
     ids = [u["user_id"] for u in json.loads(SAMPLE_USERS_FILE.read_text(encoding="utf-8"))["users"]]
     SAMPLE_USERS = [user_info(u) for u in ids]
     print(f"Model loaded in {time.time() - t0:.0f}s. API: http://localhost:{args.port}/api/health  (Ctrl+C để dừng)",

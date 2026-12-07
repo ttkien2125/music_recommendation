@@ -2,7 +2,8 @@
 
 1. **Khai thác đủ dữ liệu quan trọng hơn mô hình phức tạp.** Giữ Implicit ALS làm nền, thêm dữ liệu nghệ sĩ,
    phiên, độ mới, giờ nghe: test NDCG@10 tăng khoảng 6 lần ở đầu phiên (A) và khoảng 120 lần ở giữa phiên (B)
-   so với ALS gốc. Ở protocol của bài báo gốc (C), mô hình đếm đơn giản vượt mô hình LLM đa phương thức.
+   so với ALS gốc. Ở protocol của bài báo gốc (C), mô hình đếm đơn giản vượt mô hình LLM đa phương thức về
+   NDCG@10 (cả Top-50K lẫn toàn kho); Recall@10 chỉ vượt khi xếp trên toàn kho.
 2. **Phiên là tín hiệu mạnh nhất, và có tác dụng ngay từ bài đầu tiên.** Gợi ý cập nhật sau từng bài (đúng góp
    ý của cô) tăng NDCG khoảng 8 lần ngay sau bài 1, và xoá khoảng cách giữa user nghe ít với user nghe nhiều.
 3. **Kết luận đứng vững khi đánh giá rộng hơn theo L8:** mô hình nhóm đứng đầu ở mọi metric độ chính xác và
@@ -10,6 +11,8 @@
 4. **Bias là con dao hai lưỡi.** Mô hình học được quy luật nghe theo album (điểm cộng có thật), nhưng tối ưu
    offline đẩy nó vào bong bóng nghệ sĩ quen. Nhóm không giấu điều này: đo nó, đưa ra chế độ khám phá có
    đánh đổi đo được, và thiết kế đánh giá online cho phần offline không đo được.
+5. **Tri thức nội dung giúp đúng chỗ thiếu dữ liệu.** Nghệ sĩ tương tự và thể loại (v2) không giúp user có lịch
+   sử dài, nhưng giúp người dùng mới: chính xác hơn ở giữa phiên và đa dạng nghệ sĩ hơn nhiều ở đầu phiên.
 
 ## Giới hạn
 
@@ -20,13 +23,20 @@
 - Tái hiện protocol bài báo chưa giống hệt (số user, Top-50K tính từ dữ liệu học).
 - IPS dùng độ phổ biến làm xấp xỉ xác suất được thấy vì không có log hiển thị.
 - Offline không đo được giá trị của khám phá; thử nghiệm online quy mô nhỏ chỉ cho chỉ dấu.
-- Bài của nghệ sĩ mới trong chế độ khám phá chủ yếu do ALS chấm, nên nghiêng về bài phổ biến.
+- Chỗ dành cho nghệ sĩ mới được chọn theo nghệ sĩ tương tự và thể loại (Deezer); offline gần như không trúng
+  đáp án (6.11), nên giá trị thật của chúng chỉ đo được online.
+- v2 là thí nghiệm sau khi đã chấm test v1; chỉ chọn trên validation và chấm test một lần, nhưng vẫn là lần
+  chấm thứ hai trên cùng tập test.
+- Danh sách tương tự và thể loại của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009 (rò rỉ nhỏ;
+  không chứa lượt nghe của 1.000 user Last.fm).
+- Người dùng mới chỉ là mô phỏng (seed lấy từ lịch sử bị giấu); người thật có thể chọn khác.
+- Kho bài mới lệch về nhạc Pháp và ít V-pop; chỉ đánh giá được online.
 
 ## Hướng phát triển
 
-1. **Xếp hạng tốt hơn cho nghệ sĩ mới** (nơi mô hình yếu nhất về khám phá): dùng nghệ sĩ tương tự qua đồng
-   xuất hiện trong phiên, hoặc hiệu chỉnh danh sách để tỷ lệ nghệ sĩ mới gần với thói quen của user
-   (calibrated recommendation).
+1. **Xếp hạng tốt hơn cho nghệ sĩ mới:** v2 đã thêm nghệ sĩ tương tự của Deezer; bước tiếp theo là hiệu chỉnh
+   danh sách để tỷ lệ nghệ sĩ mới gần với thói quen của user (calibrated recommendation), và học dần vector
+   của bài mới từ lượt nghe online (fold-in phía bài).
 2. **Mô hình chuỗi** (SASRec, GRU4Rec; bài giảng L6, L10) làm **thêm một thành phần điểm** cho giữa phiên:
    trọng số chọn trên validation nên không làm giảm kết quả hiện có.
 3. **Nội dung đa phương thức** (audio, lời bài hát) cho bài ít hoặc chưa có người nghe, nơi CF yếu nhất.

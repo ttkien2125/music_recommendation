@@ -5,6 +5,8 @@ No number is typed by hand."""
 import json
 from math import comb
 
+import numpy as np
+
 from scripts.baseline_report import RES, f, pct
 
 MAIN = "Nhóm (ALS + D1–D5 + phiên)"
@@ -21,6 +23,18 @@ def neg(s):
 
 def thousands(x):
     return f"{x:,.0f}".replace(",", ".")
+
+
+def ab_d80(n, alpha=0.05, target=0.8):
+    """Smallest Cohen d a two-sample t test (n per arm) detects with the target power."""
+    from scipy import stats
+    df, t = 2 * n - 2, stats.t.ppf(1 - alpha / 2, 2 * n - 2)
+    d = 0.01
+    while True:
+        nc = d * np.sqrt(n / 2)
+        if 1 - stats.nct.cdf(t, df, nc) + stats.nct.cdf(-t, df, nc) >= target:
+            return d
+        d += 0.01
 
 
 def power(n, q, alpha=0.05):
@@ -64,8 +78,8 @@ def parts():
     w(f"- **Bias:** dữ liệu lệch mạnh về bài phổ biến (10% số bài chiếm {pct(pop['play_share_top10pct_items'], 0)} "
       f"lượt nghe) và về thứ tự album ({pct(order['consecutive_same_artist'], 0)} bài nghe liền nhau cùng nghệ sĩ). "
       f"Mô hình gợi ý {pct(mA[MAIN]['known_artist'], 0)} bài của nghệ sĩ user đã biết, trong khi "
-      f"{pct(newB, 0)}–{pct(newA, 0)} đáp án là nghệ sĩ mới. App có chế độ khám phá và thử nghiệm interleaving "
-      "để đo phần này.\n")
+      f"{pct(newB, 0)}–{pct(newA, 0)} đáp án là nghệ sĩ mới. App có ba chế độ dành 0, 3 hoặc 8 chỗ cho nghệ sĩ "
+      "mới; buổi thử online so 3 với 8 chỗ bằng A/B (mục 5.13).\n")
 
     # ------------------------------------------------------------------ data bias (chapter 2)
     start("data_bias")
@@ -116,7 +130,7 @@ def parts():
     w("| Bias và metric hiệu chỉnh | 5 loại bias đo trên dữ liệu (mục 2.4) và trên gợi ý; Recall hiệu chỉnh IPS |")
     w("| Không chỉ nhìn trung bình | Theo nhóm user (mức độ nghe), nhóm bài (long tail), loại đáp án (C) |")
     w("| Khoảng tin cậy | Bootstrap theo user (mỗi user một truy vấn) |")
-    w("| Đánh giá online: A/B testing, bandit, interleaving | Thiết kế thử nghiệm interleaving và công cụ phân tích (mục 5.13) |")
+    w("| Đánh giá online: A/B testing, bandit, interleaving | A/B cho danh sách chính, interleaving cho kệ bài mới, công cụ phân tích (mục 5.13) |")
     w("")
     w("Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình đã chốt tham số, chỉ đo thêm, không chọn "
       "lại tham số**. Script kiểm tra trước rằng NDCG@10 của lần chạy lại trùng kết quả chấm test 19/11 ở mọi "
@@ -127,46 +141,66 @@ def parts():
     w("**Vì sao cần.** Đáp án offline chỉ gồm những gì user tự tìm ra dưới hệ thống cũ (exposure bias, "
       "feedback loop), nên offline không đo được giá trị của gợi ý mới lạ: chế độ khám phá mất NDCG offline "
       "(mục 6.8) nhưng chưa biết người nghe có thích hơn không.\n")
-    w("**Vì sao chọn interleaving.** L8 nêu ba cách: A/B testing, multi-armed bandit, interleaving. A/B so sánh "
-      "giữa hai nhóm người nên cần nhiều người; bandit cần lưu lượng liên tục. Interleaving so sánh trong cùng "
-      "một người, cùng một lượt, nên cần ít người hơn nhiều; phù hợp thử nghiệm 10–20 người.\n")
-    w("**Thiết kế.**\n")
-    w("- So sánh danh sách *chính xác* (mô hình đã chốt) với danh sách *khám phá* (m = 2, mục 6.8).")
-    w("- Team-draft interleaving (Radlinski et al. 2008), trộn ở server: mỗi vòng tung đồng xu chọn bên được "
-      "chọn trước, mỗi bên lấy bài tốt nhất chưa có; mỗi bài nhớ nguồn của nó, giao diện không hiển thị.")
-    w("- 10–20 người thử, mỗi người một mã; ưu tiên chế độ user mới (tự chọn nghệ sĩ mình thích) để đánh giá "
-      "theo gu của chính mình.")
-    w("- Tín hiệu: 👍/👎 trên từng bài. Mỗi lượt, mỗi danh sách được điểm = số like − số dislike trên các bài "
-      "của nó; bên nhiều điểm hơn thắng lượt đó.")
-    w("- Phân tích (`scripts/app/interleave_report.py`): kiểm định dấu hai phía trên các lượt có bên thắng; "
-      "Δ = (thắng khám phá − thắng chính xác) / số lượt (Chapelle et al. 2012) với khoảng tin cậy bootstrap "
-      "**theo người thử**; số người nghiêng về mỗi bên; tỷ lệ like của mỗi danh sách.\n")
-    ns = (30, 60, 100, 150, 200, 300)
-    w("**Cỡ mẫu.** Xác suất kiểm định dấu (α = 0,05) phát hiện được khác biệt, theo số lượt có bên thắng:\n")
-    w("| Số lượt có bên thắng | " + " | ".join(str(n) for n in ns) + " |")
-    w("| --- |" + " --- |" * len(ns))
-    for q in (0.6, 0.65):
-        w(f"| Tỷ lệ thắng thật {round(q * 100)}/{round((1 - q) * 100)} | " + " | ".join(f(power(n, q), 2) for n in ns) + " |")
-    w("")
-    w("Khoảng 150 lượt (15 người × 10 lượt) đủ thấy khác biệt lớn (65/35) nhưng dễ bỏ sót khác biệt vừa (60/40). "
-      "Các lượt của cùng một người không độc lập nên con số thật thấp hơn: kết quả pilot chỉ là chỉ dấu.\n")
-    w("**Giới hạn (theo L8).** Tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại); hiệu ứng mới lạ; "
-      "người thử không đại diện (sinh viên 2026 nghe nhạc LastFM 2005–2009); bài không bấm không có nghĩa là "
-      "không thích.\n")
-    oi = RES / "online_interleave.json"
-    if oi.exists():
-        r = json.loads(oi.read_text(encoding="utf-8"))
-        wins, tp = r["wins"], r["testers_preferring"]
-        lo, hi = r["delta_ci95_bootstrap_testers"]
-        w(f"**Kết quả thử nghiệm.** {r['testers']} người thử, {r['impressions_with_feedback']} lượt có phản hồi: "
-          f"khám phá thắng {wins['explore']}, chính xác thắng {wins['accurate']}, hòa {wins['tie']} (kiểm định dấu "
-          f"p = {f(r['sign_test_p'], 3)}); Δ = {neg(f(r['delta_explore_minus_accurate'], 3))} (KTC 95% theo người thử "
-          f"{neg(f(lo, 3))} … {neg(f(hi, 3))}); {tp['explore']} người nghiêng về khám phá, {tp['accurate']} về chính xác, "
-          f"{tp['equal']} ngang nhau. Tỷ lệ like: chính xác {pct(r['like_rate']['accurate'] or 0, 0)}, khám phá "
-          f"{pct(r['like_rate']['explore'] or 0, 0)}.\n")
-    else:
-        w("**Kết quả thử nghiệm.** *Chưa chạy; phần này tự điền từ `md/results/online_interleave.json` sau khi chạy "
-          "`scripts/app/interleave_report.py`.*\n")
+    w("**Vì sao chọn A/B.** L8 nêu ba cách: A/B testing, multi-armed bandit, interleaving. Câu hỏi của pilot là "
+      "**dành bao nhiêu chỗ trong 10 bài cho nghệ sĩ người dùng chưa biết**: 3 (chế độ *cân bằng*, 7 + 3) hay 8 "
+      "(chế độ *khám phá*, 2 + 8). Tỷ lệ này là tính chất của **cả danh sách**. Trộn hai danh sách (interleaving) "
+      "thì người thử nào cũng thấy khoảng 6 bài quen + 4 bài nghệ sĩ mới, nên không so được hai tỷ lệ; vì vậy mỗi "
+      "người thử phải thấy trọn một chế độ (A/B). Bandit cần lưu lượng liên tục, không hợp với một buổi thử.\n")
+    w("**Thiết kế** (chốt 08/12).\n")
+    w("- **Hai nhóm:** *cân bằng* (7 + 3) và *khám phá* (2 + 8): 7 hoặc 2 bài đầu là mô hình chính v2 đã chốt, các "
+      "chỗ cuối dành cho nghệ sĩ người thử chưa biết, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại "
+      "(mục 6.11). *Mô hình chính* (10 + 0) không tham gia buổi thử; app dùng bình thường vẫn có đủ ba chế độ.")
+    w("- **So với mô hình chính:** đã làm offline (mục 6.11: NDCG@10 và tỷ lệ nghệ sĩ mới của 10 + 0, 7 + 3, 2 + 8 "
+      "trên validation). Offline không đo được người nghe có thích bài của nghệ sĩ mới hay không (exposure bias), "
+      "nên buổi thử chỉ so hai cách dành chỗ cho nghệ sĩ mới với nhau.")
+    w("- **Gán nhóm:** server gán lúc cấp mã người thử, theo khối 2: cứ hai người đăng ký liên tiếp thì một người mỗi "
+      "nhóm, thứ tự ngẫu nhiên, nên hai nhóm luôn gần bằng nhau. Nhóm chỉ lưu ở server; người thử không biết mình ở "
+      "nhóm nào và thấy nhóm đó suốt buổi.")
+    w("- **Xáo thứ tự:** trong buổi thử, 10 bài được xáo ngẫu nhiên (dùng bình thường thì bài nghệ sĩ mới đứng "
+      "cuối). Bài của mô hình chính và bài của nghệ sĩ mới vì vậy trung bình ở cùng vị trí, không bị lẫn position "
+      "bias (L8 tr.7) khi so với nhau.")
+    w("- **Không hiện lý do gợi ý** trong buổi thử: lý do kiểu \"X giống Y\" làm người thử nhận ra bài của nghệ sĩ mới. "
+      "Server bỏ lý do, cờ nghệ sĩ mới và điểm khỏi phản hồi nhưng vẫn ghi đủ vào log.")
+    w("- **Kịch bản:** người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm **đủ "
+      "10/10** bài bằng 👍/👎 (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm **+** đưa một bài vào "
+      "phiên (tính là 👍) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5.")
+    w("- **Metric chính:** tỷ lệ 👍 của **từng người thử** trên danh sách chính (số 👍 / số bài đã hiển thị). Đơn vị "
+      "độc lập là người thử, không phải lượt: so trung bình hai nhóm bằng kiểm định hoán vị (đảo nhãn nhóm giữa "
+      "người thử) và khoảng tin cậy bootstrap theo người thử (`scripts/app/interleave_report.py`, phần `ab`).")
+    w("- **Nhiều metric, không chỉ một** (L8 tr.16): tỷ lệ 👍, tỷ lệ 👎, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 "
+      "giây), số bài của nghệ sĩ mới được 👍. Chỉ số cuối gần với **serendipity** của L8 (tr.12): bài vừa mới lạ "
+      "vừa được thích.")
+    w("- **Theo vòng:** tỷ lệ 👍 theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được "
+      "đến 5 bài).")
+    w("- **Theo nhóm người thử, không chỉ số tổng** (L8 tr.16): nhóm *kho cũ* (mọi nghệ sĩ đã chọn đều có trong kho "
+      "2005–2009) và nhóm *kho mới* (có nghệ sĩ chỉ có trong kho Deezer mới, API phải dịch sang nghệ sĩ gần nhất "
+      "của kho cũ).")
+    w("- **Trong cùng danh sách:** ở mỗi nhóm, so tỷ lệ 👍 của bài mô hình chính với bài của nghệ sĩ mới (cùng "
+      "người, cùng lượt, vị trí đã xáo).\n")
+    w("**Mô tả nghiên cứu** (L8, \"Nghiên cứu thực nghiệm\"):\n")
+    w("| Đặc trưng | Pilot của nhóm |")
+    w("| --- | --- |")
+    w("| Đối tượng | Sinh viên 18–30 tuổi, **không** gồm thành viên nhóm; số người chốt sau buổi thử |")
+    w("| Phương pháp | Thực nghiệm: gán ngẫu nhiên người thử vào hai nhóm (khối 2), mỗi người một chế độ (A/B, "
+      "so sánh giữa hai nhóm người) |")
+    w("| Bối cảnh | Có hướng dẫn ngắn, trên máy của người thử, qua một link chung; mỗi trình duyệt nhận một mã ẩn "
+      "danh tự cấp (`tester_01`, …), không thu thông tin cá nhân |\n")
+    w("**Cỡ mẫu.** Hiệu ứng chuẩn hóa nhỏ nhất (Cohen d) mà phép so hai nhóm phát hiện được với xác suất 80% "
+      "(t hai mẫu, α = 0,05):\n")
+    w("| Số người mỗi nhóm | 10 | 15 | 20 | 30 |")
+    w("| --- | --- | --- | --- | --- |")
+    w("| d nhỏ nhất | " + " | ".join(f(ab_d80(n), 2) for n in (10, 15, 20, 30)) + " |\n")
+    w("Với khoảng 15 người mỗi nhóm, chỉ khác biệt rất lớn (d ≈ 1) mới chắc chắn thấy được. Đây là giới hạn không "
+      "khắc phục được trong phạm vi đồ án: kết quả pilot là chỉ dấu, không phải kết luận. Chia nhóm kho cũ / kho mới "
+      "trong mỗi bên còn ít người hơn nữa.\n")
+    w("**Giới hạn (theo L8).** Tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng "
+      "mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias), không đại diện (sinh "
+      "viên 2026 nghe nhạc LastFM 2005–2009); hai nhóm khác người nên khác gu, gán ngẫu nhiên chỉ cân bằng được "
+      "phần nào khi mẫu nhỏ; chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ 👍 (giống precision) chứ không "
+      "đo được recall (tr.29); thứ tự xáo ngẫu nhiên trong buổi thử khác với app dùng bình thường (bài nghệ sĩ mới "
+      "đứng cuối).\n")
+    w("Kết quả của danh sách chính và của kệ ở cuối mục này; tự điền từ `md/results/online_interleave.json` sau khi "
+      "chạy `scripts/app/interleave_report.py`.\n")
 
     # ------------------------------------------------------------------ accuracy (chapter 6.1)
     start("accuracy")
@@ -330,7 +364,10 @@ def parts():
       "vấn, vì đáp án chỉ gồm bài user tự tìm ra (exposure bias) và rất khó trúng đúng từng bài của nghệ sĩ "
       "mới. Đó là lý do cần đánh giá online (mục 5.13).")
     w(f"- Hạn chế: độ mới của chế độ khám phá thấp hơn ({f(m2['novelty'], 1)} so với {f(acc['novelty'], 1)} bit) "
-      "vì với nghệ sĩ chưa nghe, điểm chủ yếu đến từ ALS vốn nghiêng về bài phổ biến.\n")
+      "vì với nghệ sĩ chưa nghe, điểm chủ yếu đến từ ALS vốn nghiêng về bài phổ biến.")
+    w("- **App hiện dùng ba chế độ** (mục 6.11): mô hình chính (10 + 0), cân bằng (7 + 3) và khám phá (2 + 8). "
+      "Bài khám phá đứng cuối, chọn theo nghệ sĩ tương tự và thể loại thay cho điểm chính ở bảng trên, để giảm "
+      "nghiêng về bài phổ biến; NDCG gần như bằng nhau giữa hai cách chọn.\n")
 
     # ------------------------------------------------------------------ bias discussion (chapter 6.10)
     start("bias_discussion")

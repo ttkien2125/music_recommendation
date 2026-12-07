@@ -44,6 +44,15 @@ SEED_TRACKS_PER_ARTIST = 5     # cold start: a chosen artist counts as having he
 EXPLORE_MAX_KNOWN = 2          # explore mode: at most this many songs of known artists in the top-k (chosen on validation,
                                # scripts/explore_curve.py) and at most one song per new artist
 MAX_SESSION = 9
+DISCOVER = 3                   # "balanced" mode: the last DISCOVER of the k places go to artists the user does not know,
+                               # chosen with the similar-artist / genre knobs of Acold (decision 07/12, "7 + 3";
+                               # cost and gain on validation: md/results/discover_slots.json)
+DISCOVER_KEYS = ("beta", "art_eps", "gen_w", "gen_var")
+# modes (decision 07/12): accurate = the locked v2 list (10 + 0); balanced = 7 + 3 (similar artists);
+# explore = 2 + 8 (similar artists); explore_popular (API only) = 2 + 8 with the new artists ranked by the main score
+EXPLORE_SIMILAR = True         # explore mode = "2 + 8": first EXPLORE_MAX_KNOWN songs of the main list + the best songs
+                               # of unknown artists by the similar-artist score (same as the DISCOVER places);
+                               # False = explore as chosen on 06/12 (new artists ranked by the main score)
 
 
 @dataclass
@@ -172,13 +181,34 @@ class Recommender:
                        exclude=np.unique(np.concatenate([np.asarray(song_ids, np.int64), all_sess])),
                        markov_from_history=False, seed_items=seed), p
 
-    def recommend(self, r: Request, p, k=10, mode="accurate", seed_artists=()):
+    def discover_params(self, p):
+        src = self.params.get("Acold", {})
+        return {**p, **{key: src[key] for key in DISCOVER_KEYS if key in src}}
+
+    def recommend(self, r: Request, p, k=10, mode="accurate", seed_artists=(), discover=None):
+        """discover: places for unknown artists in accurate mode (None = 0; "balanced" = DISCOVER)."""
+        if mode == "balanced":
+            mode, discover = "accurate", DISCOVER if discover is None else discover
+        discover = discover or 0
         s, parts, last = self.score(r, p)
         s = s.copy()
         s[r.exclude] = -np.inf
         known = np.zeros(self.n_artists, bool)
         known[np.concatenate([r.hist_artists, r.session_artists]).astype(np.int64)] = True
         known[list(seed_artists)] = True
+        disc, parts2 = np.zeros(0, np.int64), None
+        by_main = mode == "explore_popular"      # new artists ranked by the main score (popular new artists)
+        if mode == "explore_popular" or (mode == "explore" and EXPLORE_SIMILAR and "Acold" in self.params):
+            mode, discover = "accurate", k - EXPLORE_MAX_KNOWN
+        if mode == "accurate" and discover > 0 and ("Acold" in self.params or by_main):
+            # "7 + 3": best songs of artists the user does not know, one per artist, by the similar-artist score
+            # (explore_popular: by the main score)
+            s2, parts2, _ = self.score(r, p if by_main else self.discover_params(p))
+            s2 = s2.copy()
+            s2[r.exclude] = -np.inf
+            s2[known[self.item_artist]] = -np.inf
+            disc = _best_per_artist(s2, self.item_artist, discover)
+            k_main = k - len(disc)
         if mode == "explore":
             # at most EXPLORE_MAX_KNOWN songs of known artists; the rest are the best songs of new artists
             known_item = known[self.item_artist]
@@ -197,12 +227,18 @@ class Recommender:
             top = top[top >= 0]
         else:
             top = _top(s, k)
+        if len(disc):
+            dset = set(disc.tolist())
+            top = np.concatenate([[i for i in top if i not in dset][:k_main], disc]).astype(np.int64)
         ctx_items = np.concatenate([r.session_items, r.recent_items]).astype(np.int64)
         items = []
+        dset = set(disc.tolist())
         for rank, i in enumerate(top, 1):
-            items.append({**self.song(i), "rank": rank, "score": round(float(s[i]), 4),
+            pr = parts2 if i in dset else parts
+            sc = s2[i] if i in dset else s[i]
+            items.append({**self.song(i), "rank": rank, "score": round(float(sc), 4), "discover": i in dset,
                           "known_artist": bool(known[self.item_artist[i]]),
-                          "reasons": self.reasons(i, r, parts, last, ctx_items, seed_artists)})
+                          "reasons": self.reasons(i, r, pr, last, ctx_items, seed_artists)})
         return items
 
     # ------------------------------------------------------------------ explanations
@@ -304,6 +340,14 @@ def _top(s, k):
     idx = np.argpartition(-s, k - 1)[:k]
     idx = idx[np.isfinite(s[idx])]
     return idx[np.argsort(-s[idx], kind="stable")]
+
+
+def _best_per_artist(s, item_artist, n):
+    """The n best-scored songs with at most one song per artist, over every finite score (best first)."""
+    idx = np.flatnonzero(np.isfinite(s))
+    order = idx[np.argsort(-s[idx], kind="stable")]
+    _, first = np.unique(item_artist[order], return_index=True)
+    return order[np.sort(first)][:n].astype(np.int64)
 
 
 def _dist(codes, n):

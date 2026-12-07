@@ -20,7 +20,9 @@ file md cũ ở `md/archive/`. Còn: demo, slide (khi user yêu cầu). Chi ti�
 - Thử nhanh nghệ sĩ + phiên: A 0,019; B 0,120 NDCG@10. Cộng điểm ALS thô làm giảm → Bước 6 phải
   tìm cách để phần CF cộng thêm (ALS xếp hạng trong nghệ sĩ, ALS user×nghệ sĩ, D3b, D3c).
 - Theo protocol bài báo (đoán lượt 10, Top-50K): Markov Recall@10 0,347 / NDCG@10 0,311; ItemKNN-phiên
-  0,344 / 0,207; bài báo tốt nhất (LLaMA-2-13B fine-tune) 0,327 / 0,158.
+  0,344 / 0,207; bài báo tốt nhất (LLaMA-2-13B fine-tune) 0,327 / 0,158. *(Số thử nhanh ban đầu, đã sửa
+  sau khi rà protocol 19/11 — xem HISTORY 19/11. Số chính thức: REPORT 1.2 và 6.2, Top-50K Recall@10 0,219 /
+  NDCG@10 0,189, thấp hơn bài báo ở Recall; toàn kho 0,349 / 0,301.)*
 
 ---
 

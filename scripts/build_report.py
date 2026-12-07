@@ -13,7 +13,7 @@ import base64
 import re
 from pathlib import Path
 
-from scripts import baseline_report, l8_report, parameter_report, signal_statistics
+from scripts import baseline_report, l8_report, parameter_report, signal_statistics, v2_report
 
 ROOT = Path(__file__).resolve().parents[1]
 MD = ROOT / "md"
@@ -59,6 +59,7 @@ CHAPTERS = ["1. Giới thiệu bài toán", "2. Dữ liệu và bias", "3. Tín 
 def build():
     b = baseline_report.parts()
     e = l8_report.parts()
+    v = v2_report.parts()
     L = []
     w = L.append
     ch = iter(CHAPTERS)
@@ -74,6 +75,7 @@ def build():
     w("### 1.2 Kết quả chính\n")
     w(b["summary"])
     w(e["summary"])
+    w(v["summary"])
     w("### 1.3 Ba kịch bản đánh giá\n")
     w(b["scenarios"])
 
@@ -90,6 +92,7 @@ def build():
     w("### 4.2 Các thành phần và công thức chấm điểm\n")
     w(b["model"])
     w(number(shift(text("method_hybrid.md")), 4, first=3) + "\n")
+    w(v["method"])
 
     w(f"\n## {next(ch)}\n")
     w(shift(text("protocol.md")) + "\n")
@@ -97,8 +100,11 @@ def build():
     w(e["eval_l8"])
     w("### 5.13 Đánh giá online\n")
     w(e["online"])
+    w(v["online_shelf"])
     w("### 5.14 Kiểm soát chất lượng\n")
     w(b["qc"])
+    w("### 5.15 Đánh giá v2 và người dùng mới (bổ sung 07/12)\n")
+    w(v["protocol"])
 
     w(f"## {next(ch)}\n")
     w("### 6.1 Kết quả test kịch bản A và B\n")
@@ -108,6 +114,7 @@ def build():
     w(b["test_c"])
     w("#### Đáp án là bài nghe lại hay bài mới\n")
     w(e["c_kind"])
+    w(v["c"])
     w("### 6.3 Đóng góp của từng nguồn dữ liệu (ablation trên validation)\n")
     w(b["ablation"])
     w("### 6.4 Gợi ý cập nhật theo từng bài trong phiên\n")
@@ -125,9 +132,13 @@ def build():
     w(b["why"])
     w("### 6.10 Học được bias có phải điểm cộng?\n")
     w(e["bias_discussion"])
+    w("### 6.11 v2 và người dùng mới (bổ sung 07/12)\n")
+    w(v["results"])
 
     w(f"## {next(ch)}\n")
     w(number(shift(text("system.md")), 7) + "\n")
+    w("### 7.5 Kho bài mới, kệ và nghe thử (bổ sung 08/12)\n")
+    w(v["catalogue"])
     w(f"\n## {next(ch)}\n")
     w(number(shift(text("reuse.md")), 8) + "\n")
     w(f"\n## {next(ch)}\n")

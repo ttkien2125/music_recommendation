@@ -249,7 +249,7 @@ class _C:
         from scripts.bench.evaluate import next_item_ranks, sparse_next_item_ranks
         from scripts.bench.hybrid import DEFAULTS, Hybrid, parts_needed, subset_view
         full_p = {**DEFAULTS, "N": 0, **p}       # scenario C: no past sessions in the context unless set
-        dense_terms = ("als_w", "art_w", "cfart_w", "lam", "gamma")
+        dense_terms = ("als_w", "art_w", "cfart_w", "lam", "gamma", "gen_w")
         sparse_only = all(full_p[k] == 0 for k in dense_terms)
         als_only = all(v == DEFAULTS[k] for k, v in full_p.items() if k not in ("N",)) and full_p["als_w"] > 0
         N, parts = full_p["N"], parts_needed(p)

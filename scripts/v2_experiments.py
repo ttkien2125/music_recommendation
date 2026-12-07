@@ -51,7 +51,7 @@ class Runner(_AB):
                                                 self.model(tau, 0.0), self.variant, w_song)
         return self.cold_cache[key]
 
-    def run(self, p):
+    def run(self, p, return_recs=False):
         from scripts.bench.hybrid import Hybrid
         tau, w = p.get("tau"), p.get("w_artist", 0.0)    # same ALS as the app (seeds are folded into it)
         ctx = self.context(tau)
@@ -65,7 +65,15 @@ class Runner(_AB):
         base = self.context(None)
         r = evaluate(recs, self.q, base.support, h.scorable, base.pop, base.n_items)
         r.update(self.diversity(recs, f))
-        return r
+        return (r, recs, f) if return_recs else r
+
+    def known_artists(self, i, f):
+        """Artists the user is known to like at query i (cold: seeds + session; warm: history + session)."""
+        ia, arts = self.ds.item_artist, self.ds.ev["artist"].values
+        if self.cold:
+            return (set(f.seeds[i][0].tolist()) | set(ia[f.seeds[i][1]].tolist())
+                    | set(arts[self.v.s_start[i]:self.v.hi[i]].tolist()))
+        return set(arts[self.v.lo[i]:self.v.hi[i]].tolist())
 
     def diversity(self, recs, f):
         """Distinct artists in the top-10 and share of songs by artists the user had not heard before."""
@@ -198,6 +206,134 @@ def test(scenarios=SCENARIOS):
               flush=True)
 
 
+def newartist(scenarios=SCENARIOS):
+    """Measurement only, after test scoring (item 11g, approved 07/12): with the LOCKED v1/v2 parameters, how often
+    the top-10 hits a target song by an artist the user did not know (seeds/history + session). Checks first that
+    NDCG@10 equals the scored test files. Writes md/results/v2_test_newartist.json."""
+    locked = json.loads(V2_PARAMS.read_text(encoding="utf-8"))
+    ds = load_dataset()
+    ia = ds.item_artist
+    out = {"note": "measurement only with locked parameters, after test scoring; parameters not re-chosen"}
+    for sc in scenarios:
+        scored = json.loads((RESULTS / f"v2_test_{sc}.json").read_text(encoding="utf-8"))
+        R = Runner(ds, sc, phase=TEST, mode="final")
+        res = {}
+        for name, p in (("v1", v1_params(sc)), ("v2", locked[sc]["params"])):
+            r, recs, f = R.run(p, return_recs=True)
+            assert abs(r["ndcg@10"] - scored[name]["ndcg@10"]) < 1e-9, (sc, name, r["ndcg@10"])
+            n_q = n_tgt_new = hit_new = q_new = q_hit = 0
+            for i, (rec, tgt) in enumerate(zip(recs, R.q.targets)):
+                known = R.known_artists(i, f)
+                new_t = {int(t) for t in tgt if ia[t] not in known}
+                if not new_t:
+                    continue
+                q_new += 1
+                n_tgt_new += len(new_t)
+                h = len(new_t & set(int(x) for x in rec[rec >= 0]))
+                hit_new += h
+                q_hit += h > 0
+            res[name] = {"queries_with_new_artist_targets": q_new, "new_artist_targets": n_tgt_new,
+                         "new_artist_hits": hit_new, "recall_new_artist@10": hit_new / max(n_tgt_new, 1),
+                         "hit_new_artist@10": q_hit / max(q_new, 1), "ndcg@10_check": r["ndcg@10"]}
+            print(f"[{sc} {name}] hits on new-artist songs {hit_new}/{n_tgt_new}, queries hit {q_hit}/{q_new}", flush=True)
+        out[sc] = res
+    out["measured_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    (RESULTS / "v2_test_newartist.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+DISCOVER_FROM = "Acold"     # the discovery slots score unheard artists with the similar-artist / genre knobs of Acold
+DISCOVER_KEYS = ("beta", "art_eps", "gen_w", "gen_var")
+
+
+def discover_params(p, locked):
+    """Parameters of the discovery list: the scenario's locked weights + Acold's similar-artist and genre knobs."""
+    return {**p, **{k: locked[DISCOVER_FROM]["params"][k] for k in DISCOVER_KEYS}}
+
+
+def mixed_recs(R, p, pd_, d, k=10, batch=64):
+    """Top-k = first k-d of the main list + d songs of artists the user does not know, best by the discovery score,
+    one per artist (app policy "7 + 3"). Returns (recs, features, number of discovery songs actually placed)."""
+    from scripts.bench.evaluate import cap_per_artist
+    from scripts.bench.hybrid import Hybrid
+    tau = p.get("tau")
+    ctx = R.context(tau)
+    f = (R.features(p.get("N", 1), p.get("w_song", 3.0), tau) if R.cold else R.features(p.get("N", 1)))
+    clean = lambda q: {a: b for a, b in q.items() if a not in ("tau", "w_artist", "factors", "w_song")}
+    model = R.model(tau, p.get("w_artist", 0.0))
+    h1 = Hybrid(R.ds, model, ctx, f, clean(p))
+    h2 = Hybrid(R.ds, model, ctx, f, clean(pd_)) if d else None
+    ia = R.ds.item_artist
+    n = len(R.q)
+    out = np.full((n, k), -1, np.int64)
+    placed = 0
+    for start in range(0, n, batch):
+        idx = np.arange(start, min(start + batch, n))
+        s1 = np.asarray(h1.score(R.v, idx), np.float32)
+        s2 = np.asarray(h2.score(R.v, idx), np.float32) if d else None
+        for j, q in enumerate(idx):
+            s1[j, R.q.history[q]] = -np.inf
+            top = np.argpartition(-s1[j], k)[:k]
+            top = top[np.argsort(-s1[j][top], kind="stable")]
+            top = top[np.isfinite(s1[j][top])]
+            disc = np.zeros(0, np.int64)
+            if d:
+                row = s2[j]
+                row[R.q.history[q]] = -np.inf
+                known = np.fromiter(R.known_artists(q, f), np.int64)
+                row[np.isin(ia, known)] = -np.inf
+                cand = np.argpartition(-row, 500)[:500]      # measured 07/12 with this pool: B, Bcold 2 + 8
+                cand = cand[np.argsort(-row[cand], kind="stable")]   # placed 7.8 of 8 new artists on average
+                cand = cand[np.isfinite(row[cand])]
+                disc = cap_per_artist(cand, ia, d, 1)
+                disc = disc[disc >= 0]
+            placed += len(disc)
+            main = [x for x in top if x not in set(disc.tolist())][:k - len(disc)]
+            lst = np.asarray(main + disc.tolist(), np.int64)
+            out[q, :len(lst)] = lst
+    return out, f, placed
+
+
+def discover(scenarios=("A", "B", "Acold", "Bcold"), slots=(0, 1, 2, 3, 4)):
+    """VALIDATION only (08/12 decision "7 + 3"): cost and gain of reserving the last d of 10 places for artists the
+    user does not know, chosen with the similar-artist knobs. Locked parameters are not changed; test not read.
+    Writes md/results/discover_slots.json."""
+    from scripts.bench.evaluate import per_query
+    locked = json.loads(V2_PARAMS.read_text(encoding="utf-8"))
+    ds = load_dataset()
+    ia = ds.item_artist
+    out = {"note": "validation only; app policy, model parameters unchanged", "discover_from": DISCOVER_FROM}
+    for sc in scenarios:
+        R = Runner(ds, sc)
+        p = locked[sc]["params"]
+        pd_ = discover_params(p, locked)
+        rows, base = {}, None
+        for d in slots:
+            recs, f, placed = mixed_recs(R, p, pd_, d)
+            rec, ndcg, hit = per_query(recs, R.q.targets)
+            div = R.diversity(recs, f)
+            hit_new = n_new = 0
+            for i, (r, tgt) in enumerate(zip(recs, R.q.targets)):
+                known = R.known_artists(i, f)
+                nt = {int(t) for t in tgt if ia[t] not in known}
+                if nt:
+                    n_new += 1
+                    hit_new += bool(nt & set(int(x) for x in r[r >= 0]))
+            row = {"ndcg@10": float(ndcg.mean()), "recall@10": float(rec.mean()), "hit@10": float(hit.mean()),
+                   **div, "queries_hit_new_artist": hit_new, "queries_with_new_artist_targets": n_new,
+                   "discovery_songs_per_query": placed / len(R.q)}
+            if base is None:
+                base = ndcg
+            else:
+                row["diff_ndcg@10_ci95"] = bootstrap_ci(ndcg - base)
+            rows[str(d)] = row
+            print(f"[{sc} 10-{d}+{d}] ndcg {row['ndcg@10']:.4f}  artists {div['distinct_artists@10']:.2f}  "
+                  f"new {div['new_artist_share@10']:.2f}  hit-new {hit_new}/{n_new}", flush=True)
+        out[sc] = rows
+    out["measured_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    (RESULTS / "discover_slots.json").write_text(json.dumps(out, indent=2, ensure_ascii=False, default=str),
+                                                 encoding="utf-8")
+
+
 def check(scenario):
     """v1 through the v2 code path reproduces the locked validation NDCG@10 (A 0.0240, B 0.2184)."""
     ds = load_dataset()
@@ -213,4 +349,5 @@ if __name__ == "__main__":
     {"tune": lambda: [tune(s) for s in args], "robust": lambda: [robust(s) for s in args],
      "robust2": lambda: [robust(s, extra=True) for s in args],
      "lock": lambda: lock(args or SCENARIOS), "test": lambda: test(args or SCENARIOS),
-     "check": lambda: [check(s) for s in args]}[cmd]()
+     "check": lambda: [check(s) for s in args], "newartist": lambda: newartist(args or SCENARIOS),
+     "discover": lambda: discover(args or ("A", "B", "Acold", "Bcold"))}[cmd]()

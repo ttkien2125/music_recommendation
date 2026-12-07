@@ -6,10 +6,30 @@ items. The list with more credit wins the impression; impressions with equal cre
 a winner, H0 "both lists equally good" means wins ~ Binomial(n, 0.5) (two-sided sign test).
 Testers are the independent units: the result is also given per tester and with a bootstrap over testers.
 
+Pilot design (chốt 08/12, A/B): each tester is given one arm, balanced (7 + 3) or explore (2 + 8), in blocks of
+two (scripts/app/testers.py), and sees only that mode. Interleaving 7 + 3 with 2 + 8 would show about 6 + 4 to
+everyone and so could not compare the two proportions, which are a property of the whole list. The unit is the
+tester: primary metric = the tester's like rate on the main list (likes / songs shown); arms are compared with a
+permutation test on the arm labels and a bootstrap over testers within each arm. Inside each arm, the songs in the
+places kept for new artists (discover) are compared with the songs of the main model. The shelf is still a
+team-draft interleaving of model vs popular (below).
+
+Earlier design (07/12, kept for reference): the 10 main recommendations multileave three modes (accurate 10 + 0, balanced 7 + 3,
+explore 2 + 8; team-draft multileaving, Schuth et al. 2014) and are compared pair by pair: for a pair, the credit
+of each mode counts only feedback on its own songs (songs of the third mode are ignored); "shelf" = model vs popular in
+the 5-song "Bài mới" shelf (H1, plan_new_songs_online.md §7.2). For the shelf a second credit counts a positive
+listen (>= 20 s of the 30 s preview, md/results/online_listen.jsonl, or a like) as +1 and a dislike as -1, with the
+list of each shown song read from md/results/online_impressions.jsonl.
+
+Per mode (L8 tr.16: several metrics, by sub-population), over the songs each mode contributed to the shown lists:
+like rate and dislike rate (per shown song), rate of songs listened >= 20 s, and songs of artists new to the tester
+(known_artist = false) shown and liked. Testers are split by their picks: "new_catalogue" when some picked artist is
+only in the new catalogue (the API translated it, translated_seeds), "old_catalogue" otherwise.
+
 Input: md/results/online_feedback.jsonl (one JSON per like/dislike, written by scripts/app/api_server.py).
 Run:
     .venv\\Scripts\\python -m scripts.app.interleave_report [path.jsonl]
-Result: md/results/online_interleave.json
+Result: online_interleave.json next to the feedback log (md/results/ by default)
 """
 
 import json
@@ -22,6 +42,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 LOG = ROOT / "md" / "results" / "online_feedback.jsonl"
+LISTEN = ROOT / "md" / "results" / "online_listen.jsonl"
+IMPRESSIONS = ROOT / "md" / "results" / "online_impressions.jsonl"
+POSITIVE_SECONDS = 20
+MAIN_MODES = ("accurate", "balanced", "explore")       # 10 + 0, 7 + 3, 2 + 8 (multileaved from 08/12)
+ARMS = ("balanced", "explore")                          # pilot arms (A/B, one per tester)
+EXPERIMENTS = {"shelf": ("model", "popular")}           # interleaved experiments
 OUT = ROOT / "md" / "results" / "online_interleave.json"
 LISTS = ("accurate", "explore")
 
@@ -35,13 +61,22 @@ def sign_test(wins_a, wins_b):
     return min(1.0, p)
 
 
-def load(path):
-    rows = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+def _jsonl(path):
+    path = Path(path)
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
-            r = json.loads(line)
-            if r.get("list") in LISTS:
-                rows.append(r)
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return out
+
+
+def load(path, lists=LISTS):
+    rows = [r for r in _jsonl(path) if r.get("list") in lists]
     # the last action of a tester on a song of a request counts (a tester may change like -> dislike)
     last = {}
     for r in rows:
@@ -49,38 +84,173 @@ def load(path):
     return list(last.values())
 
 
-def analyse(rows, n_boot=2000, seed=42):
-    credit = defaultdict(lambda: {"accurate": 0, "explore": 0, "tester": None})
-    likes = {l: {"like": 0, "dislike": 0} for l in LISTS}
+def listen_rows(feedback, listen_path=LISTEN, impressions_path=IMPRESSIONS):
+    """Shelf credit with listens: like or >= POSITIVE_SECONDS listened = like; dislike stays dislike."""
+    shown = {}
+    for imp in _jsonl(impressions_path):
+        for it in imp.get("shelf", []):
+            shown[(imp["request_id"], it["song_id"])] = (it["list"], imp.get("tester"))
+    rows = {(r["request_id"], r["song_id"], r.get("tester")): r for r in feedback}
+    for e in _jsonl(listen_path):
+        key = (e.get("request_id"), e.get("song_id"))
+        if e.get("event") == "end" and (e.get("seconds") or 0) >= POSITIVE_SECONDS and key in shown:
+            k = (key[0], key[1], e.get("tester") or shown[key][1])
+            if k not in rows:
+                rows[k] = {"request_id": key[0], "song_id": key[1], "tester": k[2], "list": shown[key][0],
+                           "action": "like"}
+    return list(rows.values())
+
+
+def load_any(path):
+    """Feedback rows of any list; the last action of a tester on a song of a request counts."""
+    last = {}
+    for r in _jsonl(path):
+        if r.get("action") in ("like", "dislike"):
+            last[(r["request_id"], r["song_id"], r.get("tester"))] = r
+    return list(last.values())
+
+
+def ab_analysis(impressions, feedback, listens, n_perm=10000, n_boot=2000, seed=42):
+    """A/B pilot: per-tester rates on the main list, compared between the arms (testers are the unit)."""
+    by_tester = defaultdict(list)
+    for imp in impressions:
+        if imp.get("mode") in ARMS:
+            by_tester[imp.get("tester") or "?"].append(imp)
+    per = {}
+    for t, imps in by_tester.items():
+        arm = imps[0]["mode"]
+        c = mode_metrics(imps, feedback, listens, "main", ARMS)[arm]
+        if c["shown"]:
+            per[t] = {"arm": arm, "lists": len(imps), **c}
+    rates = {a: np.array([v["like_rate"] for v in per.values() if v["arm"] == a]) for a in ARMS}
+    A, E = ARMS
+    def diff(x, y):
+        return float(y.mean() - x.mean()) if len(x) and len(y) else None
+    out = {"testers": {a: int(len(rates[a])) for a in ARMS},
+           "mean_tester_like_rate": {a: float(rates[a].mean()) if len(rates[a]) else None for a in ARMS},
+           f"diff_{E}_minus_{A}": diff(rates[A], rates[E])}
+    if len(rates[A]) and len(rates[E]):
+        rng = np.random.default_rng(seed)
+        pooled, n_a = np.concatenate([rates[A], rates[E]]), len(rates[A])
+        obs = abs(out[f"diff_{E}_minus_{A}"])
+        hits = 0
+        for _ in range(n_perm):
+            rng.shuffle(pooled)
+            hits += abs(pooled[n_a:].mean() - pooled[:n_a].mean()) >= obs - 1e-12
+        out["permutation_p"] = (hits + 1) / (n_perm + 1)
+        boots = [rng.choice(rates[E], len(rates[E])).mean() - rng.choice(rates[A], len(rates[A])).mean()
+                 for _ in range(n_boot)]
+        out["diff_ci95_bootstrap_testers"] = [float(np.quantile(boots, 0.025)), float(np.quantile(boots, 0.975))]
+    # inside each arm: places kept for new artists vs the main model's places
+    last = {(r["request_id"], r["song_id"]): r["action"] for r in feedback}
+    slots = {a: {s_: {"shown": 0, "like": 0} for s_ in ("main_model", "discover")} for a in ARMS}
+    for imp in impressions:
+        if imp.get("mode") in ARMS:
+            for it in imp.get("main", []):
+                c = slots[imp["mode"]]["discover" if it.get("discover") else "main_model"]
+                c["shown"] += 1
+                c["like"] += last.get((imp["request_id"], it["song_id"])) == "like"
+    for a in ARMS:
+        for c in slots[a].values():
+            c["like_rate"] = c["like"] / c["shown"] if c["shown"] else None
+    out["slots"] = slots
+    out["per_tester"] = per
+    return out
+
+
+def tester_groups(impressions):
+    """tester -> "new_catalogue" if any of their lists needed translated seeds, else "old_catalogue"."""
+    group = {}
+    for imp in impressions:
+        t = imp.get("tester") or "?"
+        if imp.get("translated_seeds"):
+            group[t] = "new_catalogue"
+        else:
+            group.setdefault(t, "old_catalogue")
+    return group
+
+
+MAX_ROUND = 9          # the model keeps the last 9 songs as the session; longer sessions are grouped with 9
+
+
+def by_round(impressions, feedback, listens, part, modes):
+    """Online counterpart of the offline session curve (report 6.4): metrics per mode by the number of songs already
+    in the session when the list was shown (0 = first list, from the picks only)."""
+    rounds = defaultdict(list)
+    for imp in impressions:
+        rounds[min(len(imp.get("session") or []), MAX_ROUND)].append(imp)
+    return {str(k): mode_metrics(rounds[k], feedback, listens, part, modes) for k in sorted(rounds)}
+
+
+def mode_metrics(impressions, feedback, listens, part, modes, testers=None):
+    """Per mode: shown songs, like / dislike rate, >= POSITIVE_SECONDS listen rate, new-artist songs shown and liked."""
+    last = {}
+    for r in feedback:
+        last[(r["request_id"], r["song_id"])] = r["action"]
+    heard = defaultdict(float)
+    for e in listens:
+        if e.get("event") == "end":
+            k = (e.get("request_id"), e.get("song_id"))
+            heard[k] = max(heard[k], e.get("seconds") or 0)
+    m = {l: {"shown": 0, "like": 0, "dislike": 0, "listened": 0, "new_artist_shown": 0, "new_artist_liked": 0}
+         for l in modes}
+    for imp in impressions:
+        if testers is not None and (imp.get("tester") or "?") not in testers:
+            continue
+        for it in imp.get(part, []):
+            c = m.get(it.get("list"))
+            if c is None:
+                continue
+            k = (imp["request_id"], it["song_id"])
+            act = last.get(k)
+            new = it.get("known_artist") is False
+            c["shown"] += 1
+            c["like"] += act == "like"
+            c["dislike"] += act == "dislike"
+            c["listened"] += heard.get(k, 0) >= POSITIVE_SECONDS
+            c["new_artist_shown"] += new
+            c["new_artist_liked"] += new and act == "like"
+    for c in m.values():
+        n = c["shown"]
+        c.update(like_rate=c["like"] / n if n else None, dislike_rate=c["dislike"] / n if n else None,
+                 listen_rate=c["listened"] / n if n else None,
+                 new_artist_like_rate=c["new_artist_liked"] / c["new_artist_shown"] if c["new_artist_shown"] else None)
+    return m
+
+
+def analyse(rows, lists=LISTS, n_boot=2000, seed=42):
+    A, E = lists
+    credit = defaultdict(lambda: {A: 0, E: 0, "tester": None})
+    likes = {l: {"like": 0, "dislike": 0} for l in lists}
     for r in rows:
         c = credit[r["request_id"]]
         c["tester"] = r.get("tester") or "?"
         c[r["list"]] += 1 if r["action"] == "like" else -1
         likes[r["list"]][r["action"]] += 1
-    per_tester = defaultdict(lambda: {"accurate": 0, "explore": 0, "tie": 0})
+    per_tester = defaultdict(lambda: {A: 0, E: 0, "tie": 0})
     for c in credit.values():
-        w = "accurate" if c["accurate"] > c["explore"] else "explore" if c["explore"] > c["accurate"] else "tie"
+        w = A if c[A] > c[E] else E if c[E] > c[A] else "tie"
         per_tester[c["tester"]][w] += 1
-    tot = {k: sum(t[k] for t in per_tester.values()) for k in ("accurate", "explore", "tie")}
-    n = tot["accurate"] + tot["explore"]
+    tot = {k: sum(t[k] for t in per_tester.values()) for k in (A, E, "tie")}
+    n = tot[A] + tot[E]
     testers = sorted(per_tester)
-    # Δ_AB of Chapelle et al. (2012): (wins_explore − wins_accurate) / impressions; bootstrap over testers
+    # Δ_AB of Chapelle et al. (2012): (wins_second − wins_first) / impressions; bootstrap over testers
     def delta(ts):
-        a = sum(per_tester[t]["accurate"] for t in ts)
-        e = sum(per_tester[t]["explore"] for t in ts)
+        a = sum(per_tester[t][A] for t in ts)
+        e = sum(per_tester[t][E] for t in ts)
         m = a + e + sum(per_tester[t]["tie"] for t in ts)
         return (e - a) / m if m else 0.0
     rng = np.random.default_rng(seed)
     boots = [delta(rng.choice(testers, len(testers))) for _ in range(n_boot)] if testers else [0.0]
     return {
         "impressions_with_feedback": len(credit), "testers": len(testers), "feedback_rows": len(rows),
-        "wins": tot, "explore_win_share": tot["explore"] / n if n else None,
-        "sign_test_p": sign_test(tot["accurate"], tot["explore"]),
-        "delta_explore_minus_accurate": delta(testers),
+        "lists": list(lists), "wins": tot, f"{E}_win_share": tot[E] / n if n else None,
+        "sign_test_p": sign_test(tot[A], tot[E]),
+        f"delta_{E}_minus_{A}": delta(testers),
         "delta_ci95_bootstrap_testers": [float(np.quantile(boots, 0.025)), float(np.quantile(boots, 0.975))],
-        "testers_preferring": {"accurate": sum(per_tester[t]["accurate"] > per_tester[t]["explore"] for t in testers),
-                               "explore": sum(per_tester[t]["explore"] > per_tester[t]["accurate"] for t in testers),
-                               "equal": sum(per_tester[t]["explore"] == per_tester[t]["accurate"] for t in testers)},
+        "testers_preferring": {A: sum(per_tester[t][A] > per_tester[t][E] for t in testers),
+                               E: sum(per_tester[t][E] > per_tester[t][A] for t in testers),
+                               "equal": sum(per_tester[t][E] == per_tester[t][A] for t in testers)},
         "like_rate": {l: (v["like"] / (v["like"] + v["dislike"]) if v["like"] + v["dislike"] else None)
                       for l, v in likes.items()},
         "counts": likes, "per_tester": {t: per_tester[t] for t in testers},
@@ -92,10 +262,34 @@ def main():
     if not path.exists():
         print(f"Chưa có log: {path}")
         return
-    res = analyse(load(path))
+    res = {name: analyse(load(path, lists), lists) for name, lists in EXPERIMENTS.items()}
+    d = path.parent                       # the listen and impression logs sit next to the feedback log
+    res["shelf_with_listens"] = analyse(listen_rows(load(path, EXPERIMENTS["shelf"]), d / LISTEN.name,
+                                                    d / IMPRESSIONS.name), EXPERIMENTS["shelf"])
+    imps, listens = _jsonl(d / IMPRESSIONS.name), _jsonl(d / LISTEN.name)
+    if any(i.get("pilot") for i in imps):
+        imps = [i for i in imps if i.get("pilot")]    # only the pilot's lists (not demo use of the app)
+    fb = {"main": load_any(path), "shelf": load(path, EXPERIMENTS["shelf"])}
+    modes = {"main": ARMS, "shelf": EXPERIMENTS["shelf"]}
+    res["ab"] = ab_analysis(imps, fb["main"], listens)
+    groups = tester_groups(imps)
+    res["metrics"] = {part: mode_metrics(imps, fb[part], listens, part, modes[part]) for part in modes}
+    res["by_round"] = {part: by_round(imps, fb[part], listens, part, modes[part]) for part in modes}
+    res["groups"] = {}
+    for g in sorted(set(groups.values())):
+        ts = {t for t, x in groups.items() if x == g}
+        res["groups"][g] = {
+            "testers": len(ts),
+            "metrics": {part: mode_metrics(imps, fb[part], listens, part, modes[part], ts) for part in modes},
+            "ab": ab_analysis([i for i in imps if (i.get("tester") or "?") in ts], fb["main"], listens),
+            "pairs": {name: analyse([r for r in load(path, lists) if (r.get("tester") or "?") in ts], lists)
+                      for name, lists in EXPERIMENTS.items()}}
     res["source"] = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
-    OUT.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({k: v for k, v in res.items() if k != "per_tester"}, indent=2, ensure_ascii=False))
+    out = d / OUT.name
+    out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"→ {out}")
+    print(json.dumps({k: ({a: b for a, b in v.items() if a != "per_tester"} if isinstance(v, dict) else v)
+                      for k, v in res.items()}, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
