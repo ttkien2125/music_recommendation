@@ -95,7 +95,7 @@ Chi tiết kỹ thuật ở cuối [API.md](API.md).
 - **Nút 👍 / 👎** trên mỗi bài gợi ý. Bấm thì gọi `POST /api/feedback` với `request_id`, `song_id`,
   `action` (`like` / `dislike`), và `list` nếu có. Bấm rồi thì làm mờ nút để không bấm lại.
 - **Chế độ thử nghiệm:** một công tắc ẩn hoặc một đường dẫn riêng, ví dụ `?test=1`. Khi bật:
-  - **không hỏi mã người thử nữa**: mọi người mở cùng một link; lần đầu app gọi `POST /api/register` với `{}`,
+  - **không hỏi mã người thử nữa**: mọi người mở cùng một link; lần đầu bấm "Bắt đầu" (không phải lúc mở link) app gọi `POST /api/register` với `{}`,
     nhận mã ẩn danh (`tester_07`), lưu vào `localStorage` (thay cho `sessionStorage`), lần sau mở không gọi lại.
     Gửi `tester` kèm mọi `feedback` (xem [API.md](API.md));
   - gọi `/api/recommend` với `mode = "pilot"` và `tester`. **Server tự chọn chế độ** của người thử (gán lúc

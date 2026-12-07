@@ -194,7 +194,7 @@ gì khác, không mật khẩu, không giới hạn số người.
 
 **Cách dùng chính — mã ẩn danh tự cấp, người thử không phải gõ gì:**
 1. Mở app ở chế độ thử nghiệm: đọc `localStorage`; đã có `tester` thì dùng luôn.
-2. Chưa có: gọi `POST /api/register` với body `{}` → `201 { "tester": "tester_07", "created": true }`. Lưu vào
+2. Chưa có: khi người thử bấm "Bắt đầu" (không gọi lúc vừa mở link, để người mở rồi bỏ đi không chiếm suất A/B) mới gọi `POST /api/register` với body `{}` → `201 { "tester": "tester_07", "created": true }`. Lưu vào
    `localStorage`. Server cấp số tăng dần `tester_01`, `tester_02`, … và nhớ cả khi khởi động lại.
 3. Có thể hiện nhỏ ở góc "Mã của bạn: tester_07" để người thử nhắc lại nếu cần.
 

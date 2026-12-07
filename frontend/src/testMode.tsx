@@ -1,10 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
 import { api } from './api'
 
 /**
  * Chế độ thử nghiệm online (HANDOVER Mức 3–4), bật bằng `?test=1`. Mọi người thử mở cùng một link.
  *
- * Mã người thử: lần đầu app gọi `POST /api/register` với `{}`, nhận mã ẩn danh (`tester_07`) và lưu ở localStorage;
+ * Mã người thử: khi bấm "Bắt đầu" lần đầu, app gọi `POST /api/register` với `{}`, nhận mã ẩn danh (`tester_07`) và lưu ở localStorage;
  * tải lại trang hay mở tab mới vẫn là cùng người thử. Server gán nhóm A/B (Cân bằng / Khám phá) lúc đăng ký và không
  * trả nhóm về app; mọi `/api/recommend` dùng `mode = "pilot"` kèm `tester`.
  * Máy dùng chung: nút 🔄 (Người thử mới) xin mã mới và bắt đầu lại từ đầu.
@@ -58,13 +58,20 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
     return pending.current
   }, [])
 
-  useEffect(() => {
-    if (enabled && !tester) register().catch(() => {})
-  }, [tester, register])
-
-  const start = () => {
-    if (tester) localStorage.setItem(STARTED_KEY, tester)
-    setStarted(true)
+  // Chỉ đăng ký khi bấm "Bắt đầu": mở link rồi bỏ đi thì server không ghi người thử nào và không tốn một suất
+  // trong cặp chia nhóm A/B.
+  const [busy, setBusy] = useState(false)
+  const start = async () => {
+    setBusy(true)
+    try {
+      const code = tester ?? await register()
+      localStorage.setItem(STARTED_KEY, code)
+      setStarted(true)
+    } catch {
+      // lỗi đã hiện trên màn chào; bấm "Bắt đầu" lại để thử lại
+    } finally {
+      setBusy(false)
+    }
   }
   const finish = () => {
     if (tester) localStorage.setItem(DONE_KEY, tester)
@@ -79,7 +86,7 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
 
   if (enabled && finished) return <ThankYou code={tester} onNewTester={newTester} />
   if (enabled && (!tester || !started)) {
-    return <TesterWelcome code={tester} error={error} onRetry={() => register().catch(() => {})} onStart={start} />
+    return <TesterWelcome code={tester} error={error} busy={busy} onStart={start} />
   }
   return (
     <TestModeContext.Provider value={{ enabled, tester, finished, finish, newTester, reRegister: register }}>
@@ -88,20 +95,21 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
   )
 }
 
-function TesterWelcome({ code, error, onRetry, onStart }: {
-  code: string | null; error: string | null; onRetry: () => void; onStart: () => void
+function TesterWelcome({ code, error, busy, onStart }: {
+  code: string | null; error: string | null; busy: boolean; onStart: () => void
 }) {
   return (
     <div className="tester-prompt">
       <div className="panel">
         <h2>Thử nghiệm gợi ý bài hát</h2>
         <p>Cảm ơn bạn đã tham gia! App không thu thông tin cá nhân.</p>
-        <p className="muted">Mã người thử của bạn</p>
-        {code
-          ? <p className="tester-code">{code}</p>
-          : error
-            ? <p className="error">{error} <button className="pill small" onClick={onRetry}>Thử lại</button></p>
-            : <p className="muted">Đang cấp mã…</p>}
+        {code && (
+          <>
+            <p className="muted">Mã người thử của bạn</p>
+            <p className="tester-code">{code}</p>
+          </>
+        )}
+        {error && <p className="error">{error} — bấm "Bắt đầu" để thử lại.</p>}
         <ol className="steps">
           <li>Chọn <strong>3 nghệ sĩ</strong> và <strong>3 bài hát</strong> bạn thích.</li>
           <li>Mỗi vòng có 10 gợi ý: bấm 👍 hoặc 👎 cho <strong>đủ 10 bài</strong>. Bài chưa biết thì bấm ▶ nghe thử.</li>
@@ -109,7 +117,7 @@ function TesterWelcome({ code, error, onRetry, onStart }: {
           <li>Cố gắng làm <strong>{ROUNDS} vòng</strong>, ít nhất {MIN_ROUNDS}. Kệ "Bài mới phát hành" chấm nếu muốn.</li>
         </ol>
         <p className="muted small-text">Dùng một trình duyệt, không mở tab ẩn danh (trình duyệt khác là người thử mới).</p>
-        <button className="pill primary" autoFocus disabled={!code} onClick={onStart}>Bắt đầu</button>
+        <button className="pill primary" autoFocus disabled={busy} onClick={onStart}>{busy ? "Đang bắt đầu…" : "Bắt đầu"}</button>
       </div>
     </div>
   )
