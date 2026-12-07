@@ -4,9 +4,9 @@ Chi tiết và lý do: [plan.md](plan.md). Lịch sử toàn bộ quá trình: [
 phiên (ItemKNN-phiên, Markov). Ba kịch bản chấm riêng: A đầu phiên, B giữa phiên (chỉ bài mới), C tái
 hiện protocol bài báo gốc arXiv:2606.00125 (đoán bài kế tiếp).
 
-**Trạng thái 19/11/2026:** Bước 1–8, Mốc kiểm tra 2 xong; test đã chấm (một lần). Báo cáo duy nhất
-`md/REPORT.md` (+ HTML, `scripts/build_report.py`); file md cũ trong `md/archive/`. Slide: chưa làm
-(theo yêu cầu). Tiếp: demo. Chưa commit.
+**Trạng thái 08/12/2026:** Bước 1–8 xong; test v1 chấm 19/11, v2 chấm 07/12 (mỗi bản một lần). Báo cáo duy
+nhất `md/REPORT.md` (+ HTML, `scripts/build_report.py`). API thật + A/B pilot sẵn sàng; chờ frontend. Nộp
+báo cáo sáng thứ Tư 09/12, trình bày chiều thứ Năm 10/12. Slide: chờ duyệt nội dung.
 
 ## Đã xong
 - [x] Xác nhận dataset, schema, khóa bài, timestamp (`scripts/audit_dataset.py`).
@@ -61,16 +61,40 @@ hiện protocol bài báo gốc arXiv:2606.00125 (đoán bài kế tiếp).
   (`scripts/explore_curve.py`, chốt m = 2), phân tích interleaving (`scripts/app/interleave_report.py`).
   Đã ghép vào REPORT (06/12). Chi tiết: HISTORY 05/12.
 - [x] 11a. Trọng số riêng theo độ dài phiên: **không làm** (nhóm chốt 06/12), giữ một bộ B cho mọi độ dài ≥ 1.
-- [ ] 11b. Chạy pilot interleaving hay chỉ thiết kế (chốt tối 08/12).
+- [ ] 11b. Pilot online: chốt 08/12 là **A/B** cân bằng (7 + 3) với khám phá (2 + 8), mỗi người thử một nhóm;
+  kệ bài mới vẫn interleaving (mô hình / phổ biến). Chạy hay chỉ thiết kế tuỳ frontend xong kịp.
+- [x] 11c. Kế hoạch kho bài mới và đánh giá online đã duyệt (`tasks/plan_new_songs_online.md` bản 2, Deezer).
+- [x] 11d. v2 khóa và chấm test 07/12 17:08–17:10; app dựng lại, tương đương benchmark (HISTORY 07/12 17:08).
+- [x] 11d2. **(Xong: khóa 21:58, test 22:07 — HISTORY 07/12 tối)** **v2 cho kịch bản C (nhóm yêu cầu 07/12 17:25, "khách quan vì sản phẩm dùng v2"):** cách (2) — từ C v1
+  đã khóa (knn 3, mk 10, rep 0,1, chỉ thành phần thưa) thêm núm v2 (art_w để β có tác dụng, β, gen_w, cap), chọn hai giai
+  đoạn trên validation C (lưới nhỏ hơn vì đường điểm dày chậm), báo nhóm duyệt → khóa → chấm test C một lần (cả Top-50K,
+  toàn kho; thêm dòng chỉ đáp án bài mới với user). Không dùng tham số B của sản phẩm cho C (sản phẩm không gợi ý lại
+  bài đã nghe, 63% đáp án C là bài nghe lại). Tạm dừng các lượt thu khi chạy (bộ nhớ).
+- [x] 11e0. **(Đã sửa bằng `relabel` 07/12 17:50, HISTORY)** **LỖI PHÂN VÙNG kho mới (phát hiện 07/12 17:35, lượt chính đã dừng):** mẫu 60 bài cho thấy khoảng một nửa
+  "K-pop" không phải K-pop (Halestorm, Thornhill, True Damage, Dj Boss… — lọt qua danh sách tương tự, ngưỡng fan K-pop
+  thấp) và khoảng một nửa "US-UK" không phải tiếng Anh (rap Pháp/Đức, Latin, Brazil — mặc định mọi thứ không phải chữ
+  châu Á là US-UK). Cần: nhận diện ngôn ngữ tên bài theo nghệ sĩ (thư viện nhận diện ngôn ngữ) + tỉ lệ thể loại album
+  (Latin 197, Brazil, châu Phi, Ả Rập), K-pop cần Hangul hoặc album Asian Music hoặc nguồn playlist K-pop; gán lại vùng
+  cho bản ghi đã có (không thu lại). **Nhóm đã chốt (17:40):** nhạc ngoài tiếng Anh → vùng "Quốc tế" ≤10% kho, chỉ
+  tầng nổi tiếng; hạ ngưỡng fan K-pop (đề xuất 500 → 100) kèm điều kiện nhận diện K-pop chặt; rồi thu bù. Nghe thử: 57/60 mẫu phát
+  được; 3 bài K-pop `readable=false` (bản quyền vùng) → app kiểm tra `readable` khi phát, lùi về link YouTube.
+- [x] 11e. **Kho mới đã thu xong (07/12 18:16): 127.687 bài** (A 30.320, US-UK 67.618, Quốc tế 16.807, K-pop 10.757,
+  V-pop 2.185). Không thu thêm. Khi nạp: gộp `new_catalog.jsonl` + `new_catalog_vpop.jsonl` (bỏ trùng mã nghệ sĩ/bài).
+- [x] 11f. (làm sớm tối 07/12) Kho mới vào API, kệ 5 bài (team-draft theo gu / phổ biến theo vùng), tìm hai kho
+  không dấu, dịch seed ngoài kho, `/api/preview`, log hiển thị, phân tích kệ, API.md/HANDOVER Mức 4; báo cáo v2
+  (`scripts/v2_report.py`: 1.2, 4.5, 4.6, 5.13, 5.15, 6.2, 6.11, 7.5; chương 7–10). **Cắt:** học dần vector bài mới
+  và số đếm online (H2) — không làm, ghi hướng phát triển.
+- [x] 11g. (Xong 21:55: v1 0, v2 Acold 8/624) Đo thêm Acold "trúng bài của nghệ sĩ mới" v1/v2 trên test (tham số đã chốt, chỉ đo) — chạy sau lưới C.
+- [x] 11h. (Xong 07/12 khuya) Ba chế độ app: accurate 10 + 0, balanced 7 + 3, explore 2 + 8; interleave trộn cả ba (thiết kế cũ, không dùng; pilot là A/B, xem 11b).
 - [ ] 12. Tích hợp app của thành viên (`frontend/`) với API thật trên máy demo (07–08/12).
 - [x] 13a. Tái cấu trúc REPORT theo dàn ý L0 (10 chương + 2 phụ lục), ghép phần L8 (06/12).
 - [ ] 13b. Ảnh chụp app + thư viện giao diện vào chương 7–8; PDF; README cuối; zip mã nguồn.
 - [ ] 8b. Cập nhật slide `md/Music_Recsys.pptx` (sửa tại chỗ) — chờ duyệt nội dung.
-- [ ] 9. Sản phẩm nộp: demo gợi ý (A/B kèm lý do), báo cáo PDF, thuyết trình ~15 phút.
+- [ ] 9. Sản phẩm nộp: demo gợi ý (ba chế độ, có lý do; buổi thử A/B ẩn lý do), báo cáo PDF, thuyết trình ~15 phút.
 
 ## Giai đoạn 2
 - [ ] Mô hình chuỗi (GRU4Rec/SASRec) cho kịch bản giữa phiên.
 - [ ] Nhánh multimodal (lyrics / audio / metadata).
 - [ ] Hybrid CF + nội dung.
 - [ ] LightGCN (nếu chưa làm).
-- [ ] Form khảo sát cho cold-start user.
+- [x] Form khảo sát cho cold-start user: đã có trong app (chọn 3 nghệ sĩ + 3 bài, `seeds`).

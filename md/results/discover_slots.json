@@ -1,0 +1,334 @@
+{
+  "note": "validation only; app policy, model parameters unchanged",
+  "discover_from": "Acold",
+  "A": {
+    "0": {
+      "ndcg@10": 0.02412151257761967,
+      "recall@10": 0.03468693405773943,
+      "hit@10": 0.06040268456375839,
+      "distinct_artists@10": 1.9966442953020134,
+      "new_artist_share@10": 0.0,
+      "queries_hit_new_artist": 0,
+      "queries_with_new_artist_targets": 311,
+      "discovery_songs_per_query": 0.0
+    },
+    "1": {
+      "ndcg@10": 0.023654074658669248,
+      "recall@10": 0.033559044423138375,
+      "hit@10": 0.06040268456375839,
+      "distinct_artists@10": 2.924496644295302,
+      "new_artist_share@10": 0.09999999999999999,
+      "queries_hit_new_artist": 1,
+      "queries_with_new_artist_targets": 311,
+      "discovery_songs_per_query": 1.0,
+      "diff_ndcg@10_ci95": [
+        -0.0012259823638029715,
+        0.00011399899482934691
+      ]
+    },
+    "2": {
+      "ndcg@10": 0.023042544693374648,
+      "recall@10": 0.03171340683924576,
+      "hit@10": 0.0587248322147651,
+      "distinct_artists@10": 3.8221476510067114,
+      "new_artist_share@10": 0.19999999999999998,
+      "queries_hit_new_artist": 1,
+      "queries_with_new_artist_targets": 311,
+      "discovery_songs_per_query": 2.0,
+      "diff_ndcg@10_ci95": [
+        -0.002402381670185764,
+        -3.82248118180954e-05
+      ]
+    },
+    "3": {
+      "ndcg@10": 0.022583313999324495,
+      "recall@10": 0.030897784169596248,
+      "hit@10": 0.05704697986577181,
+      "distinct_artists@10": 4.756711409395973,
+      "new_artist_share@10": 0.3,
+      "queries_hit_new_artist": 1,
+      "queries_with_new_artist_targets": 311,
+      "discovery_songs_per_query": 3.0,
+      "diff_ndcg@10_ci95": [
+        -0.00301142529855744,
+        -0.0003578281164785545
+      ]
+    },
+    "4": {
+      "ndcg@10": 0.020884987584914645,
+      "recall@10": 0.02707600937466709,
+      "hit@10": 0.05201342281879195,
+      "distinct_artists@10": 5.686241610738255,
+      "new_artist_share@10": 0.39999999999999997,
+      "queries_hit_new_artist": 1,
+      "queries_with_new_artist_targets": 311,
+      "discovery_songs_per_query": 4.0,
+      "diff_ndcg@10_ci95": [
+        -0.005236932860389542,
+        -0.0013768683747360526
+      ]
+    },
+    "8": {
+      "ndcg@10": 0.012008414408171414,
+      "recall@10": 0.01128089378928305,
+      "hit@10": 0.026845637583892617,
+      "distinct_artists@10": 9.197986577181208,
+      "new_artist_share@10": 0.7996644295302012,
+      "queries_hit_new_artist": 1,
+      "queries_with_new_artist_targets": 311,
+      "discovery_songs_per_query": 7.996644295302014,
+      "diff_ndcg@10_ci95": [
+        -0.017866294652228665,
+        -0.0074335587041102
+      ]
+    }
+  },
+  "B": {
+    "0": {
+      "ndcg@10": 0.2196626702882536,
+      "recall@10": 0.2481032412965186,
+      "hit@10": 0.3378151260504202,
+      "distinct_artists@10": 1.4974789915966387,
+      "new_artist_share@10": 0.0,
+      "queries_hit_new_artist": 0,
+      "queries_with_new_artist_targets": 234,
+      "discovery_songs_per_query": 0.0
+    },
+    "1": {
+      "ndcg@10": 0.2157156189403698,
+      "recall@10": 0.2394237695078031,
+      "hit@10": 0.33277310924369746,
+      "distinct_artists@10": 2.46218487394958,
+      "new_artist_share@10": 0.1,
+      "queries_hit_new_artist": 0,
+      "queries_with_new_artist_targets": 234,
+      "discovery_songs_per_query": 1.0,
+      "diff_ndcg@10_ci95": [
+        -0.00574768829285523,
+        -0.002274833240495494
+      ]
+    },
+    "2": {
+      "ndcg@10": 0.2105825698108173,
+      "recall@10": 0.2299639855942377,
+      "hit@10": 0.3243697478991597,
+      "distinct_artists@10": 3.436974789915966,
+      "new_artist_share@10": 0.2,
+      "queries_hit_new_artist": 0,
+      "queries_with_new_artist_targets": 234,
+      "discovery_songs_per_query": 2.0,
+      "diff_ndcg@10_ci95": [
+        -0.011690448385759906,
+        -0.006592593317089402
+      ]
+    },
+    "3": {
+      "ndcg@10": 0.20363024328111176,
+      "recall@10": 0.21660264105642257,
+      "hit@10": 0.31932773109243695,
+      "distinct_artists@10": 4.3882352941176475,
+      "new_artist_share@10": 0.2998319327731092,
+      "queries_hit_new_artist": 0,
+      "queries_with_new_artist_targets": 234,
+      "discovery_songs_per_query": 2.9983193277310924,
+      "diff_ndcg@10_ci95": [
+        -0.02009477202871285,
+        -0.01222043372397081
+      ]
+    },
+    "4": {
+      "ndcg@10": 0.1934520047454444,
+      "recall@10": 0.19901960784313727,
+      "hit@10": 0.3142857142857143,
+      "distinct_artists@10": 5.3428571428571425,
+      "new_artist_share@10": 0.3991596638655462,
+      "queries_hit_new_artist": 0,
+      "queries_with_new_artist_targets": 234,
+      "discovery_songs_per_query": 3.991596638655462,
+      "diff_ndcg@10_ci95": [
+        -0.03141727888839056,
+        -0.02087466155083135
+      ]
+    },
+    "8": {
+      "ndcg@10": 0.1253629735764625,
+      "recall@10": 0.10232092837134854,
+      "hit@10": 0.2571428571428571,
+      "distinct_artists@10": 8.973109243697479,
+      "new_artist_share@10": 0.7842016806722688,
+      "queries_hit_new_artist": 1,
+      "queries_with_new_artist_targets": 234,
+      "discovery_songs_per_query": 7.842016806722689,
+      "diff_ndcg@10_ci95": [
+        -0.10756683372887905,
+        -0.08055754029042676
+      ]
+    }
+  },
+  "Acold": {
+    "0": {
+      "ndcg@10": 0.008791196982355011,
+      "recall@10": 0.01000519335250879,
+      "hit@10": 0.028523489932885907,
+      "distinct_artists@10": 3.5906040268456376,
+      "new_artist_share@10": 0.540268456375839,
+      "queries_hit_new_artist": 6,
+      "queries_with_new_artist_targets": 575,
+      "discovery_songs_per_query": 0.0
+    },
+    "1": {
+      "ndcg@10": 0.008976025294277495,
+      "recall@10": 0.01000519335250879,
+      "hit@10": 0.028523489932885907,
+      "distinct_artists@10": 3.7583892617449663,
+      "new_artist_share@10": 0.5582214765100671,
+      "queries_hit_new_artist": 6,
+      "queries_with_new_artist_targets": 575,
+      "discovery_songs_per_query": 1.0,
+      "diff_ndcg@10_ci95": [
+        -0.0005331268404055167,
+        0.0010000845249938045
+      ]
+    },
+    "2": {
+      "ndcg@10": 0.008443623417139405,
+      "recall@10": 0.00972555129434324,
+      "hit@10": 0.026845637583892617,
+      "distinct_artists@10": 4.117449664429531,
+      "new_artist_share@10": 0.5860738255033558,
+      "queries_hit_new_artist": 6,
+      "queries_with_new_artist_targets": 575,
+      "discovery_songs_per_query": 2.0,
+      "diff_ndcg@10_ci95": [
+        -0.001192536904145912,
+        0.00045668648570221313
+      ]
+    },
+    "3": {
+      "ndcg@10": 0.008258791064339977,
+      "recall@10": 0.00934803451581975,
+      "hit@10": 0.025167785234899327,
+      "distinct_artists@10": 4.662751677852349,
+      "new_artist_share@10": 0.6192953020134229,
+      "queries_hit_new_artist": 6,
+      "queries_with_new_artist_targets": 575,
+      "discovery_songs_per_query": 3.0,
+      "diff_ndcg@10_ci95": [
+        -0.001433305773532949,
+        0.0004125469039304945
+      ]
+    },
+    "4": {
+      "ndcg@10": 0.007931049966743802,
+      "recall@10": 0.008732821987855544,
+      "hit@10": 0.02181208053691275,
+      "distinct_artists@10": 5.370805369127517,
+      "new_artist_share@10": 0.6573825503355705,
+      "queries_hit_new_artist": 6,
+      "queries_with_new_artist_targets": 575,
+      "discovery_songs_per_query": 4.0,
+      "diff_ndcg@10_ci95": [
+        -0.0020194673440522364,
+        0.00020559273665461393
+      ]
+    },
+    "8": {
+      "ndcg@10": 0.007349912915457215,
+      "recall@10": 0.007794023649728347,
+      "hit@10": 0.016778523489932886,
+      "distinct_artists@10": 8.884228187919463,
+      "new_artist_share@10": 0.8593959731543624,
+      "queries_hit_new_artist": 7,
+      "queries_with_new_artist_targets": 575,
+      "discovery_songs_per_query": 8.0,
+      "diff_ndcg@10_ci95": [
+        -0.0029638516361455494,
+        4.3824722932608816e-05
+      ]
+    }
+  },
+  "Bcold": {
+    "0": {
+      "ndcg@10": 0.2210999846402677,
+      "recall@10": 0.2428291316526611,
+      "hit@10": 0.32941176470588235,
+      "distinct_artists@10": 1.5176470588235293,
+      "new_artist_share@10": 0.016638655462184872,
+      "queries_hit_new_artist": 0,
+      "queries_with_new_artist_targets": 381,
+      "discovery_songs_per_query": 0.0
+    },
+    "1": {
+      "ndcg@10": 0.21853799789528922,
+      "recall@10": 0.23781112444977986,
+      "hit@10": 0.32941176470588235,
+      "distinct_artists@10": 2.450420168067227,
+      "new_artist_share@10": 0.11310924369747899,
+      "queries_hit_new_artist": 3,
+      "queries_with_new_artist_targets": 381,
+      "discovery_songs_per_query": 1.0,
+      "diff_ndcg@10_ci95": [
+        -0.003940501988674362,
+        -0.0012633058712211128
+      ]
+    },
+    "2": {
+      "ndcg@10": 0.2141834806784767,
+      "recall@10": 0.22957182873149257,
+      "hit@10": 0.32605042016806723,
+      "distinct_artists@10": 3.4050420168067226,
+      "new_artist_share@10": 0.21058823529411763,
+      "queries_hit_new_artist": 3,
+      "queries_with_new_artist_targets": 381,
+      "discovery_songs_per_query": 2.0,
+      "diff_ndcg@10_ci95": [
+        -0.009524317969386947,
+        -0.004650800602212574
+      ]
+    },
+    "3": {
+      "ndcg@10": 0.20741700462515653,
+      "recall@10": 0.21721888755502203,
+      "hit@10": 0.3176470588235294,
+      "distinct_artists@10": 4.366386554621848,
+      "new_artist_share@10": 0.3084033613445378,
+      "queries_hit_new_artist": 3,
+      "queries_with_new_artist_targets": 381,
+      "discovery_songs_per_query": 3.0,
+      "diff_ndcg@10_ci95": [
+        -0.017308131956298524,
+        -0.010282932638563738
+      ]
+    },
+    "4": {
+      "ndcg@10": 0.19696694771453252,
+      "recall@10": 0.1999359743897559,
+      "hit@10": 0.3126050420168067,
+      "distinct_artists@10": 5.33109243697479,
+      "new_artist_share@10": 0.4063865546218487,
+      "queries_hit_new_artist": 4,
+      "queries_with_new_artist_targets": 381,
+      "discovery_songs_per_query": 3.9983193277310924,
+      "diff_ndcg@10_ci95": [
+        -0.029289031664481373,
+        -0.01953459566508192
+      ]
+    },
+    "8": {
+      "ndcg@10": 0.1291875001964827,
+      "recall@10": 0.10645058023209283,
+      "hit@10": 0.2689075630252101,
+      "distinct_artists@10": 8.929411764705883,
+      "new_artist_share@10": 0.7828571428571428,
+      "queries_hit_new_artist": 5,
+      "queries_with_new_artist_targets": 381,
+      "discovery_songs_per_query": 7.816806722689075,
+      "diff_ndcg@10_ci95": [
+        -0.10573333277052144,
+        -0.0779685023952362
+      ]
+    }
+  },
+  "measured_at": "2026-12-07 22:21:50",
+  "measured_at_8": "2026-12-07 22:24:12"
+}

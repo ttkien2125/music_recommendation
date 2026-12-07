@@ -20,10 +20,13 @@ Hệ thống thử nghiệm (chương 7) dùng **đúng công thức chấm đi�
   Thời gian trả lời 0,03–0,08 giây.
 - **Mô hình triển khai** học một lần trên toàn bộ log với đúng siêu tham số đã chốt (khoảng 30 giây). Số
   liệu đánh giá vẫn chỉ lấy từ benchmark.
-- **Kiểm tra tương đương** (`scripts/app/check_equivalence.py`): trên 40 truy vấn validation mỗi kịch bản,
-  top-10 của app trùng hoàn toàn với bộ chấm benchmark; chênh lệch điểm ≤ 3,8·10⁻⁶.
-- **User mới:** nghệ sĩ/bài được chọn chuyển thành lịch sử giả (bài đã chọn + 5 bài nổi bật của mỗi nghệ sĩ
-  đã chọn), rồi fold-in vào ALS và dùng như một user bình thường.
+- **Kiểm tra tương đương** (`scripts/app/check_equivalence.py`): trên 40 truy vấn validation cho mỗi trường
+  hợp (A, B, Acold, Bcold, cả v1 và v2), top-10 của app trùng hoàn toàn với bộ chấm benchmark; chênh lệch điểm
+  ≤ 7,6·10⁻⁶.
+- **Tham số theo tình huống (v2, mục 4.5):** phiên rỗng dùng bộ A, từ 1 bài dùng bộ B; người dùng mới (form)
+  dùng Acold / Bcold. Phiên không giới hạn số bài: 9 bài gần nhất là phiên, bài cũ hơn gộp vào lịch sử.
+- **User mới:** nghệ sĩ/bài được chọn chuyển thành lịch sử giả (bài đã chọn, lặp `w_song` lần, + 5 bài nổi bật
+  của mỗi nghệ sĩ đã chọn), rồi fold-in vào ALS và dùng như một user bình thường.
 - **Lý do gợi ý** lấy từ thành phần đóng góp nhiều điểm nhất cho bài đó: Markov ("thường được nghe ngay sau
-  *X*, n lần"), ItemKNN ("hay được nghe cùng phiên với *X*"), nghệ sĩ ("bạn đã nghe n lượt của *X*"), ALS
-  ("người có gu giống bạn hay nghe bài này").
+  *X*, n lần"), ItemKNN ("hay được nghe cùng phiên với *X*"), nghệ sĩ ("bạn đã nghe n lượt của *X*"), nghệ sĩ tương tự
+  ("*Y* giống *X*, nghệ sĩ bạn đang nghe"), thể loại, ALS ("người có gu giống bạn hay nghe bài này").

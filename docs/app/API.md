@@ -90,16 +90,26 @@ Endpoint chính. Gửi **đúng một** trong hai: `user_id` (user mẫu) hoặc
 |---|---|---|---|
 | `user_id` | string | một trong hai | User mẫu, lấy từ `/api/users` |
 | `seeds` | object | một trong hai | `{ "artist_ids": [int], "song_ids": [int] }`, ít nhất 1 phần tử. Khuyến nghị 3 trở lên |
-| `session` | int[] | không | Các `song_id` đã nghe **trong phiên hiện tại**, theo thứ tự nghe, 0–9 bài. Mặc định `[]` |
-| `mode` | string | không | `"accurate"` (mặc định), `"explore"` (ưu tiên nghệ sĩ mới) hoặc `"interleave"` (trộn hai danh sách, dùng cho thử nghiệm online, xem cuối tài liệu) |
+| `session` | int[] | không | Các `song_id` đã nghe **trong phiên hiện tại**, theo thứ tự nghe, **bao nhiêu bài cũng được** (từ 08/12). Mô hình dùng 9 bài gần nhất làm phiên; bài cũ hơn vẫn tính vào độ thích nghệ sĩ và thể loại. Mặc định `[]` |
+| `disliked` | int[] | không | Các `song_id` người dùng đã bấm 👎 trong phiên. Không gợi ý lại các bài này. Mặc định `[]` |
+| `mode` | string | không | `"accurate"` (mặc định, mô hình chính: 10 bài theo điểm), `"balanced"` (7 + 3: 7 bài của mô hình chính rồi 3 bài nghệ sĩ người dùng chưa biết), `"explore"` (2 + 8), `"pilot"` (buổi thử: chế độ server đã gán cho người thử, cần `tester`, xem mục "Thử nghiệm online") hoặc `"interleave"` (trộn cả ba; thiết kế cũ, không dùng) |
+| `discover` | int | không | Ghi đè số chỗ cuối danh sách dành cho nghệ sĩ chưa biết (0 đến `k`). Chỉ dùng khi thử; app không cần gửi |
 | `k` | int | không | Số bài trả về, 1–50, mặc định 10 |
 
 **`session` là cách gợi ý thay đổi theo phiên:** mỗi lần người dùng "nghe" thêm một bài, app thêm `song_id`
 vào cuối `session` rồi gọi lại endpoint này. `session` rỗng nghĩa là đầu phiên.
 
+**👍 / 👎 và nút + (chốt 08/12):** 👍/👎 **chỉ chấm** (gọi `/api/feedback`), danh sách không đổi ngay. Bài bị 👎
+được thêm vào `disliked` ở lần gọi sau, nên không bị gợi ý lại. Chỉ nút **+** đưa bài vào `session` và gọi lại
+endpoint này (app gửi kèm `like` cho bài đó nếu chưa 👍). Kịch bản buổi thử: HANDOVER, Mức 4.
+
 Ở API thật: phiên rỗng thì gợi ý theo toàn bộ lịch sử (lượt cũ có trọng số giảm dần) và phiên gần nhất (10 bài);
 phiên có từ 1 bài thì các bài trong phiên được ưu tiên (cùng nghệ sĩ, hay nghe cùng phiên, hay nghe ngay sau).
-Chế độ `explore`: tối đa 2 bài của nghệ sĩ quen, mỗi nghệ sĩ mới tối đa 1 bài.
+**Ba chế độ (từ 07/12, API thật).** `accurate` = 10 bài của mô hình chính (bộ tham số v2 đã khóa). `balanced` = 7 bài
+đầu của mô hình chính, **3 chỗ cuối** cho nghệ sĩ người dùng chưa biết (không có trong lịch sử, lựa chọn hay phiên),
+mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự (Deezer) và thể loại. `explore` = 2 + 8 theo cùng cách. Bài khám phá
+luôn đứng cuối và có `items[].discover = true`; **không cần nhãn riêng**, app có thể dùng `known_artist` như cũ.
+Trên validation, 7 + 3 giảm NDCG@10 khoảng 6–7% và đưa tỉ lệ nghệ sĩ mới từ 0 lên 30% (báo cáo, mục 6.11).
 
 ```json
 { "user_id": "user_000325", "session": [257753], "mode": "accurate", "k": 10 }
@@ -131,10 +141,11 @@ Chế độ `explore`: tối đa 2 bài của nghệ sĩ quen, mỗi nghệ sĩ 
 |---|---|
 | `source` | `"user"` hoặc `"cold_start"` |
 | `items[].known_artist` | `true` nếu nghệ sĩ đã có trong lịch sử hoặc lựa chọn của người dùng. Dùng để tô màu hoặc gắn nhãn "Nghệ sĩ mới" |
-| `items[].reasons` | 1–3 lý do, cái quan trọng nhất đứng đầu. Hiện `text`; `type` ∈ `artist`, `session`, `next`, `similar_users`, `time`, `popular`, dùng để chọn icon |
+| `items[].reasons` | 1–3 lý do, cái quan trọng nhất đứng đầu. Hiện `text`; `type` ∈ `artist`, `session`, `next`, `similar_users`, `similar_artist`, `genre`, `time`, `popular`, dùng để chọn icon |
 | `items[].score` | Chỉ để tham khảo, **không** cần hiển thị |
 | `request_id` | Gửi kèm khi gọi `/api/feedback` |
-| `items[].list` | Chỉ có khi `mode = "interleave"`: `"accurate"` hoặc `"explore"`, danh sách đã đóng góp bài này. **Không hiển thị** cho người thử; chỉ gửi lại trong `/api/feedback` |
+| `items[].discover` | `true` nếu bài nằm ở chỗ dành cho nghệ sĩ chưa biết (chế độ `balanced`, `explore`) |
+| `items[].list` | Chỉ có khi `mode = "interleave"` (thiết kế cũ): danh sách góp bài. **Không hiển thị**; gửi lại trong `/api/feedback`. Ở `mode = "pilot"` server bỏ trường này để không lộ nhóm |
 | `mock` | Chỉ có ở server giả |
 
 Gợi ý không bao giờ chứa bài đã có trong `session` hoặc `seeds.song_ids`. Với user mẫu, API thật còn loại mọi bài
@@ -152,19 +163,166 @@ Ghi một lần bấm 👍 / 👎 của người dùng trên một bài gợi ý
 | `request_id` | có | Lấy từ phản hồi `/api/recommend` chứa bài đó |
 | `song_id` | có | Bài được bấm |
 | `action` | có | `"like"` hoặc `"dislike"` |
-| `list` | khi trộn | Giá trị `items[].list` của bài (chỉ có ở `mode = "interleave"`) |
-| `tester` | không | Mã người thử, ví dụ nhập một lần ở đầu buổi thử. Dùng để đếm theo từng người |
+| `list` | với bài trên kệ | Giá trị `shelf[].list` của bài (`model` / `popular`); bài của danh sách chính ở buổi thử không cần |
+| `tester` | không | Tên người thử, lấy từ `/api/register` hoặc `/api/login` (giá trị `tester` trong phản hồi). Dùng để đếm theo từng người |
 
 Phản hồi: `{ "ok": true }`. Server ghi mỗi lần bấm thành một dòng JSON vào file log để nhóm phân tích sau
 (API thật: `md/results/online_feedback.jsonl`).
 
-## Thử nghiệm online: trộn danh sách (interleaving)
+## `POST /api/listen` (từ 08/12)
+Ghi sự kiện nghe, để nhóm biết bài nào được nghe bao lâu (lượt nghe tích cực: ≥ 20 giây hoặc 👍) và để hệ thống học
+dần giữa các người thử.
 
-Mục đích (slide L8, tr.15): so sánh chế độ Chính xác và Khám phá trên **cùng một người, cùng một lúc**.
+```json
+{ "song_id": 257808, "event": "end", "seconds": 24.5, "tester": "nguoi-thu-03", "request_id": "772ae373679a" }
+```
 
-1. App gọi `/api/recommend` với `mode = "interleave"`. **Server tự trộn** hai danh sách theo cách team-draft:
-   mỗi lượt tung đồng xu xem danh sách nào chọn trước, mỗi danh sách thêm bài tốt nhất của nó chưa có trong
-   danh sách chung. App **không** cần tự trộn.
-2. App hiển thị danh sách trộn **như một danh sách bình thường**, không cho người thử biết bài nào từ đâu.
-3. Mỗi lần người thử bấm 👍 hoặc 👎, app gọi `/api/feedback` kèm `list` của bài đó.
-4. Nhóm đếm: trong mỗi lượt gợi ý, danh sách nào nhận nhiều 👍 hơn thì thắng lượt đó.
+| Trường | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `song_id` | có | Bài đang phát |
+| `event` | có | `"play"` (bấm ▶), `"progress"` (tùy chọn, mỗi 5 giây), `"end"` (dừng, hết đoạn hoặc chuyển bài) |
+| `seconds` | với `end` | Số giây đã nghe |
+| `tester` | nên có | Tên người thử (như ở `/api/feedback`) |
+| `request_id` | không | Nếu bài được bấm từ một danh sách gợi ý |
+
+Phản hồi: `{ "ok": true }`. API thật ghi vào `md/results/online_listen.jsonl`.
+
+## `POST /api/register` và `POST /api/login` — tên người thử (từ 08/12)
+
+**Mọi người thử mở cùng một link.** Mã người thử **chỉ để phân biệt người thử** trong log (ẩn danh); server không lưu
+gì khác, không mật khẩu, không giới hạn số người.
+
+**Cách dùng chính — mã ẩn danh tự cấp, người thử không phải gõ gì:**
+1. Mở app ở chế độ thử nghiệm: đọc `localStorage`; đã có `tester` thì dùng luôn.
+2. Chưa có: gọi `POST /api/register` với body `{}` → `201 { "tester": "tester_07", "created": true }`. Lưu vào
+   `localStorage`. Server cấp số tăng dần `tester_01`, `tester_02`, … và nhớ cả khi khởi động lại.
+3. Có thể hiện nhỏ ở góc "Mã của bạn: tester_07" để người thử nhắc lại nếu cần.
+
+Mỗi trình duyệt là một người thử: mở bằng trình duyệt khác hoặc tab ẩn danh sẽ nhận mã mới.
+
+**Tùy chọn — người thử tự đặt tên** (nếu nhóm muốn cho đăng nhập lại trên máy khác): gửi `{ "name": "Minh Anh" }`.
+
+| Endpoint | Thành công | Lỗi |
+|---|---|---|
+| `register` `{}` | `201 { "tester": "tester_07", "created": true }` | — |
+| `register` `{"name"}` | `201 { "tester": "Minh Anh", "created": true }` | `400 INVALID_INPUT` (tên sai quy tắc hoặc dạng `tester_số`), `409 NAME_TAKEN` |
+| `login` `{"name"}` | `200 { "tester": "Minh Anh", "created": false }` | `404 TESTER_NOT_FOUND` |
+
+- Tên dài 2–30 ký tự: chữ (có dấu cũng được), số, dấu cách, `.`, `_`, `-`; phải có ít nhất một chữ hoặc số.
+- Hai tên trùng nhau nếu giống nhau khi bỏ dấu, chữ hoa và dấu cách thừa: `Minh Anh` = `minh  ánh`. Gõ khác kiểu
+  vẫn đăng nhập được, và `tester` trả về luôn là tên lúc đăng ký.
+- App gửi `tester` trong mọi `/api/recommend`, `/api/feedback`, `/api/listen`.
+  (Nếu dùng tên tự đặt: gặp `409` thì hỏi "Tên này đã có. Bạn là người này? → Đăng nhập".)
+- Không có mật khẩu: ai biết tên cũng đăng nhập được. Đủ cho pilot; nhắc người thử dùng biệt danh, không cần tên thật.
+- API thật ghi tên vào `md/results/online_testers.jsonl` (giữ được khi khởi động lại); server giả giữ trong bộ nhớ.
+  `GET /api/health` có thêm `testers` = số người đã đăng ký.
+
+## Thử nghiệm online: A/B hai chế độ (chốt 08/12)
+
+Mục đích (slide L8, tr.14): so sánh **Cân bằng (7 + 3)** với **Khám phá (2 + 8)**. Mô hình chính (`accurate`) không
+tham gia buổi thử; khi dùng bình thường app vẫn có đủ ba chế độ.
+
+**Vì sao A/B, không trộn:** trộn 7 + 3 với 2 + 8 thì danh sách nào cũng ra khoảng 6 bài quen + 4 bài nghệ sĩ mới,
+nên không so được hai *tỷ lệ*. Tỷ lệ là tính chất của cả danh sách, nên mỗi người phải thấy trọn một chế độ.
+
+1. Lúc `POST /api/register`, server **gán ngẫu nhiên** cho người thử một chế độ, theo cặp: cứ hai người đăng ký liên
+   tiếp thì một người `balanced`, một người `explore`, nên hai bên luôn gần bằng nhau. Chế độ **chỉ lưu ở server**,
+   không trả về app.
+2. App gọi `/api/recommend` với `mode = "pilot"` và `tester`. Server tự dùng chế độ của người đó; phản hồi ghi
+   `"mode": "pilot"`, không lộ chế độ. Thiếu `tester` hoặc `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`.
+   Server **xáo ngẫu nhiên thứ tự** 10 bài (dùng bình thường thì bài nghệ sĩ mới đứng cuối), để bài của mô hình
+   chính và bài của nghệ sĩ mới so được với nhau không bị lẫn vị trí; app hiển thị đúng thứ tự `rank`.
+3. Ở `mode = "pilot"` server **không trả** `reasons`, `known_artist`, `discover`, `score` (cả danh sách chính lẫn
+   kệ): lý do kiểu "X giống Y" làm người thử nhận ra bài của nghệ sĩ mới. App không hiện lý do trong buổi thử;
+   server vẫn ghi đủ vào log.
+4. Danh sách chính ở `mode = "pilot"` **không có** `items[].list` (giá trị đó là chế độ của người thử; server ghi
+   nó vào log hiển thị và phân tích đọc từ đó). App gửi `/api/feedback` không kèm `list` cho bài của danh sách
+   chính; với kệ vẫn gửi `list` = `shelf[].list` (`model` / `popular`).
+5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`.
+   Phần `ab`: tỷ lệ 👍 của **từng người thử** trên danh sách chính, so giữa hai nhóm (kiểm định hoán vị, bootstrap
+   theo người thử); trong mỗi nhóm, so bài ở chỗ dành cho nghệ sĩ mới với bài của mô hình chính. Phần `metrics`,
+   `by_round`, `groups`: tỷ lệ 👍, 👎, nghe ≥ 20 giây, bài nghệ sĩ mới được 👍, theo vòng, theo nhóm kho cũ / kho
+   mới. Kệ vẫn trộn team-draft theo gu / phổ biến (`shelf`, `shelf_with_listens`).
+
+`mode = "interleave"` (trộn ba chế độ, thiết kế cũ 07/12) vẫn chạy được nhưng **không dùng** trong buổi thử.
+
+---
+
+## Kho mới, kệ "Bài mới" và nghe thử (từ 08/12, chỉ API thật)
+
+Người thử 18–30 tuổi ít nghe nhạc 2005–2009 của kho chính, nên API thật có thêm **kho mới**: 127.694 bài phát hành
+gần đây (Âu Mỹ, V-pop, K-pop, quốc tế, và bài mới của nghệ sĩ kho cũ), thu từ Deezer. Server giả không có phần này.
+
+### Mã bài và mã nghệ sĩ
+- Hai kho dùng **chung một dãy số**. `song_id` < 382.727 là kho cũ, từ 382.727 trở lên là kho mới.
+  `artist_id` < 43.405 là nghệ sĩ kho cũ, lớn hơn là nghệ sĩ chỉ có trong kho mới.
+- Mọi object bài có thêm `catalog`: `"old"` hoặc `"new"`. Bài kho mới có thêm `cover` (ảnh bìa 250×250),
+  `release_date`, `region` (`Âu Mỹ`, `V-pop`, `K-pop`, `Quốc tế`, `Nghệ sĩ trong kho cũ`) và `artist_id`.
+- App **không cần phân biệt** hai kho khi gửi: `session`, `disliked`, `seeds.song_ids`, `seeds.artist_ids`,
+  `/api/feedback`, `/api/listen` đều nhận mã của cả hai kho.
+
+### Tìm kiếm
+`GET /api/songs?q=` và `GET /api/artists?q=` trả kết quả **xen kẽ hai kho** (cũ, mới, cũ, mới...), mỗi kết quả có
+`catalog`. Tìm **không phân biệt dấu**: gõ "son tung" hay "sơn tùng" đều ra. Gợi ý: gắn nhãn nhỏ "mới" cho
+`catalog = "new"`. Nghệ sĩ kho mới có `fans` (số fan Deezer) thay cho `listeners`.
+
+### `POST /api/recommend`: thêm kệ và seed được dịch
+Body thêm hai trường tùy chọn:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `tester` | Mã người thử. **Nên gửi** ở chế độ thử nghiệm: server ghi mọi danh sách đã hiển thị kèm mã này |
+| `shelf` | `false` để không tính kệ. Mặc định `true` |
+
+Phản hồi thêm:
+
+```json
+{
+  "items": [ ... 10 gợi ý chính từ kho cũ, như trước, mỗi bài có "catalog": "old" ... ],
+  "shelf": [
+    { "rank": 1, "song_id": 401234, "track": "like JENNIE", "artist": "JENNIE", "artist_id": 44120,
+      "catalog": "new", "cover": "https://cdn-images.dzcdn.net/...jpg", "release_date": "2025-03-07",
+      "region": "K-pop", "list": "model", "cold": true, "score": -3.1,
+      "reasons": [ { "type": "similar_artist", "text": "JENNIE giống BLACKPINK, nghệ sĩ bạn đang nghe" } ] }
+  ],
+  "translated_seeds": { "BLACKPINK": ["浜崎あゆみ", "Pizzicato Five"] }
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `shelf` | **Kệ "Bài mới phát hành", 5 bài** từ kho mới. Hiện dưới 10 gợi ý chính, có ảnh bìa, ▶, 👍/👎, lý do |
+| `shelf[].list` | `"model"` (theo gu) hoặc `"popular"` (bài mới phổ biến, giống nhau cho mọi người). **Không hiển thị**; gửi lại trong `/api/feedback` |
+| `shelf[].known_artist` | `true` nếu nghệ sĩ có trong lựa chọn hoặc phiên của người thử (như `items[].known_artist`) |
+| `translated_seeds` | Chỉ có khi người thử chọn nghệ sĩ/bài **chỉ có ở kho mới**: 10 gợi ý chính (kho cũ) dùng các nghệ sĩ kho cũ gần nhất thay thế. Nên hiện một dòng nhỏ: "Kho nhạc 2005–2009 chưa có BLACKPINK, gợi ý dựa trên: …" |
+
+**Kệ luôn là thử nghiệm trộn** (không phụ thuộc `mode`): server trộn team-draft danh sách theo gu với danh sách
+phổ biến. Đây là câu hỏi chính của buổi thử (H1): gợi ý theo gu có tốt hơn gợi ý chung không.
+
+**Bài trên kệ cũng "nghe" được:** bấm ▶ hoặc 👍 một bài kệ thì thêm `song_id` của nó vào `session` như bài kho cũ.
+Kệ và 10 gợi ý chính đều cập nhật theo bài vừa nghe.
+
+### `GET /api/preview/{song_id}` — nghe thử 30 giây
+Gọi **khi người dùng bấm ▶** (link Deezer hết hạn sau khoảng 15 phút, nên không lấy sẵn cho cả danh sách).
+
+```json
+{ "song_id": 401234, "track": "like JENNIE", "artist": "JENNIE",
+  "preview_url": "https://cdnt-preview.dzcdn.net/...mp3?hdnea=...", "cover": "https://...jpg",
+  "deezer_url": "https://www.deezer.com/track/...", "source": "deezer",
+  "youtube_url": "https://www.youtube.com/results?search_query=JENNIE%20like%20JENNIE",
+  "attribution": "Nghe thử: Deezer" }
+```
+
+- Phát bằng `<audio src="{preview_url}" autoplay>`. Đoạn 30 giây do Deezer chọn, không phải luôn là đầu bài.
+- `preview_url = null` (bài không có trên Deezer hoặc mất mạng): hiện nút "Mở YouTube" với `youtube_url`.
+- Dùng được cho **cả hai kho** (bài kho cũ được tìm trên Deezer theo tên). Mỗi lần gọi mất khoảng 0,3–1 giây;
+  server giữ link 10 phút.
+- Nếu `<audio>` báo lỗi khi phát (link vừa hết hạn), gọi lại endpoint này một lần.
+- Giao diện cần ghi nguồn: **"Nghe thử: Deezer"**.
+
+### Ghi log khi thử nghiệm
+- `/api/listen`: gửi `play` khi bắt đầu phát, `end` kèm `seconds` khi dừng/hết/chuyển bài, và **`request_id`**
+  của danh sách chứa bài đó. Nghe ≥ 20 giây được tính là lượt nghe tích cực của bài trên kệ.
+- `/api/feedback` trên kệ: như danh sách chính, gửi `list` = `shelf[].list`.
+- Server tự ghi mọi danh sách đã hiển thị vào `md/results/online_impressions.jsonl` (cần `tester` trong body
+  `/api/recommend`).

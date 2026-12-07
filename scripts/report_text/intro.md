@@ -10,14 +10,15 @@ nhất. Nhóm xây dựng hệ gợi ý **bài hát người dùng chưa từng 
 2. **Trong phiên:** mỗi khi người dùng nghe thêm một bài, danh sách gợi ý cập nhật ngay theo các bài vừa
    nghe (kịch bản B, mở rộng cho 1, 2, 3… bài).
 3. **Người dùng mới:** chọn vài nghệ sĩ hoặc bài mình thích để nhận gợi ý ban đầu (cold-start).
-4. Mỗi bài gợi ý kèm **lý do** (ví dụ "thường được nghe ngay sau bài bạn vừa nghe"). Người dùng chọn chế
-   độ *chính xác* (bám gu hiện tại) hoặc *khám phá* (ưu tiên nghệ sĩ mới).
+4. Mỗi bài gợi ý kèm **lý do** (ví dụ "thường được nghe ngay sau bài bạn vừa nghe"). Người dùng chọn một
+   trong ba chế độ: *chính xác* (10 bài của mô hình chính), *cân bằng* (7 + 3: 3 chỗ cuối cho nghệ sĩ chưa
+   biết, mặc định) hoặc *khám phá* (2 + 8).
 
 **Đầu vào / đầu ra.**
 
 | | Nội dung |
 | --- | --- |
-| Đầu vào | Lịch sử nghe của user (bài, nghệ sĩ, thời điểm); các bài đã nghe trong phiên hiện tại (0–9 bài); hoặc nghệ sĩ/bài user mới chọn; chế độ chính xác/khám phá |
+| Đầu vào | Lịch sử nghe của user (bài, nghệ sĩ, thời điểm); các bài đã nghe trong phiên hiện tại (0–9 bài); hoặc nghệ sĩ/bài user mới chọn; chế độ chính xác / cân bằng / khám phá |
 | Đầu ra | 10 bài user chưa nghe, xếp hạng, mỗi bài kèm lý do và cờ "nghệ sĩ mới" |
 
 **Yêu cầu và khó khăn.**

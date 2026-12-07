@@ -1,0 +1,441 @@
+"""Report sections of v2 (07–08/12/2026): Deezer similar artists + genres, cold-start users, scenario C with v2,
+the new catalogue and the "Bài mới" shelf of the online pilot. Every number is read from md/results/*.json:
+v2_params.json, v2_val_*.json, v2_test_*.json, session_curve_cold.json, new_catalog_stats.json,
+online_interleave.json (when the pilot has run). Used by scripts/build_report.py.
+"""
+
+import json
+from pathlib import Path
+
+RES = Path(__file__).resolve().parents[1] / "md" / "results"
+SC_NAME = {"A": "A — đầu phiên, có lịch sử", "B": "B — giữa phiên, có lịch sử",
+           "Acold": "Acold — người mới, đầu phiên", "Bcold": "Bcold — người mới, giữa phiên"}
+
+
+def _j(name):
+    p = RES / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def f(x, d=4):
+    return f"{x:.{d}f}".replace(".", ",")
+
+
+def pct(x, d=1):
+    return f"{100 * x:.{d}f}%".replace(".", ",")
+
+
+def ci(c, d=4):
+    return f"[{f(c[0], d)}; {f(c[1], d)}]".replace("-", "−")
+
+
+def num(x):
+    return f"{x:,}".replace(",", ".")
+
+
+def pv(x):
+    """Parameter value in Vietnamese notation."""
+    if isinstance(x, float) and 0 < x < 0.01:
+        return f"10^{round(__import__('math').log10(x))}".replace("^-5", "⁻⁵").replace("^-3", "⁻³").replace("^-2", "⁻²")
+    return str(x).replace(".", ",")
+
+
+def sig(c):
+    return "có" if c[0] > 0 or c[1] < 0 else "không"
+
+
+def parts():
+    out = {}
+    tests = {sc: _j(f"v2_test_{sc}.json") for sc in SC_NAME}
+    vals = {sc: _j(f"v2_val_{sc}.json") for sc in SC_NAME}
+    params = _j("v2_params.json") or {}
+    cat = _j("new_catalog_stats.json")
+    val_c, test_c = _j("v2_val_C.json"), _j("v2_test_C.json")
+
+    # ------------------------------------------------------------------ 1.2 summary
+    L = []
+    w = L.append
+    if all(tests.values()):
+        tb, tbc, tac = tests["B"], tests["Bcold"], tests["Acold"]
+        w(f"- **v2 (07/12): thêm nghệ sĩ tương tự và thể loại từ Deezer, và tham số riêng cho người dùng mới.** "
+          f"Chọn tham số chỉ trên validation, chấm test một lần. Có lịch sử: A không đổi "
+          f"({f(tests['A']['v1']['ndcg@10'])} → {f(tests['A']['v2']['ndcg@10'])}); B {f(tb['v1']['ndcg@10'])} → "
+          f"{f(tb['v2']['ndcg@10'])} (+{pct(tb['diff_ndcg@10'] / tb['v1']['ndcg@10'])}, có ý nghĩa), nhưng phần tăng "
+          f"đến từ chọn lại trọng số Markov chứ không từ Deezer (β = 0, thể loại = 0 ở A và B). Người mới giữa phiên "
+          f"(Bcold): {f(tbc['v1']['ndcg@10'])} → {f(tbc['v2']['ndcg@10'])} (có ý nghĩa). Người mới đầu phiên (Acold): "
+          f"độ chính xác tăng không có ý nghĩa thống kê, nhưng số nghệ sĩ khác nhau trong top-10 tăng từ "
+          f"{f(tac['v1']['distinct_artists@10'], 2)} lên {f(tac['v2']['distinct_artists@10'], 2)} và "
+          f"{pct(tac['v2']['new_artist_share@10'], 0)} bài là nghệ sĩ người dùng chưa chọn.")
+    if test_c:
+        w(f"- **Kịch bản C với v2** (đo lại vì sản phẩm dùng v2): NDCG@10 Top-50K {f(test_c['v1']['ndcg@10'], 3)} → "
+          f"{f(test_c['v2']['ndcg@10'], 3)}, toàn kho {f(test_c['v1']['ndcg@10_full'], 3)} → "
+          f"{f(test_c['v2']['ndcg@10_full'], 3)} (bài báo 0,158; biến thể đoán bài cuối phiên, dùng để so v1 với v2). Mục 6.2.")
+    if cat:
+        w(f"- **Kho bài mới cho thử nghiệm online:** {num(cat['songs'])} bài phát hành từ 2010 của {num(cat['artists'])} "
+          f"nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; kệ 5 bài \"Bài mới phát hành\" dưới 10 gợi ý chính, so "
+          f"sánh gợi ý theo gu với bài mới phổ biến bằng interleaving (mục 5.13).")
+    out["summary"] = "\n".join(L) + "\n" if L else ""
+
+    # ------------------------------------------------------------------ 4.5 method
+    L = []
+    w = L.append
+    w("### 4.5 v2: nghệ sĩ tương tự và thể loại (bổ sung 07/12)\n")
+    w("**Lỗ hổng cần lấp.** Thành phần nghệ sĩ của v1 là `art_w · log(aff(a) + 10⁻⁵)`: nghệ sĩ user chưa nghe "
+      "bị phạt rất nặng, nên top-10 gần như chỉ gồm nghệ sĩ quen (mục 6.5). Với **người dùng mới** chỉ chọn vài "
+      "nghệ sĩ trong form, điều đó nghĩa là chỉ gợi ý đúng 2–3 nghệ sĩ đó. v2 thêm hai nguồn tri thức nội dung "
+      "(bài giảng L4) vào **cùng tổng có trọng số**, không thêm mô hình mới:\n")
+    w("- **Nghệ sĩ tương tự (β).** `aff′ = aff + β · aff·S`, với `S[a, b] = 1 − (hạng − 1)/20` theo danh sách "
+      "\"related\" (20 nghệ sĩ) của Deezer, đối xứng bằng max. Nghệ sĩ chưa nghe nhưng giống nghệ sĩ user nghe "
+      "nhiều được nâng lên. Đi kèm `art_eps` thay cho hằng 10⁻⁵ (mức phạt nghệ sĩ hoàn toàn lạ).")
+    w("- **Hồ sơ thể loại (gen_w).** `gen_w · cos(aff·G, G[a])`: G là 20 thể loại gốc của Deezer (theo album) "
+      "(biến thể *coarse*), hoặc ghép thêm genre/tag của metadata bộ dữ liệu (*fine*).")
+    w("- **Giới hạn bài mỗi nghệ sĩ** trong top-10 (`max_per_artist`), và với người mới, **trọng số của bài "
+      "được chọn** so với bài nổi bật của nghệ sĩ được chọn (`w_song`).")
+    w("- Khi β = gen_w = 0, `art_eps` = 10⁻⁵ và không giới hạn, điểm bằng đúng v1 (test tự động "
+      "`scripts/tests/test_v2.py`).\n")
+    w("Nguồn: Deezer API công khai (không cần khóa), tra theo tên nghệ sĩ; 95,9% trong 16.145 tên nghệ sĩ kho cũ đã tra "
+      "(các nghệ sĩ nhiều người nghe) khớp được một nghệ sĩ Deezer. Chỉ tên nghệ sĩ được gửi lên Deezer.\n")
+    w("**Bộ tham số cho từng tình huống** (`md/results/v2_params.json`, app chọn theo số bài trong phiên và việc "
+      "người dùng có lịch sử hay không):\n")
+    w("| Tình huống | β | gen_w | art_eps | Thay đổi khác so với v1 |")
+    w("| --- | --- | --- | --- | --- |")
+    for sc in SC_NAME:
+        p = params.get(sc, {}).get("params")
+        if not p:
+            continue
+        v1 = vals[sc]["v1_params"] if vals[sc] else {}
+        diff = [f"{k} {pv(v1.get(k))} → {pv(p[k])}" for k in ("als_w", "knn_w", "mk_w", "art_recent", "art_prefix", "art_w")
+                if k in p and v1.get(k) != p[k]]
+        if "w_song" in p:
+            diff.append(f"w_song {pv(p['w_song'])}")
+        if p.get("max_per_artist"):
+            diff.append(f"tối đa {p['max_per_artist']} bài/nghệ sĩ")
+        w(f"| {SC_NAME[sc]} | {pv(p.get('beta', 0))} | {pv(p.get('gen_w', 0))}"
+          f"{' (' + p.get('gen_var', '') + ')' if p.get('gen_w') else ''} | {pv(p.get('art_eps', 1e-5))} | "
+          f"{', '.join(diff) or '—'} |")
+    if params.get("C"):
+        p = params["C"]["params"]
+        w(f"| C — bài kế tiếp (protocol bài báo) | {pv(p.get('beta', 0))} | {pv(p.get('gen_w', 0))}"
+          f"{' (' + p.get('gen_var', '') + ')' if p.get('gen_w') else ''} | {pv(p.get('art_eps', 1e-5))} | "
+          f"art_w {pv(p.get('art_w'))}, art_prefix {pv(p.get('art_prefix'))}, knn_w {pv(p.get('knn_w'))}, "
+          f"mk_w {pv(p.get('mk_w'))}, rep_w {pv(p.get('rep_w'))} |")
+    w("")
+    w("Với user có lịch sử (A, B), validation chọn **β = 0 và gen_w = 0**: lịch sử dài đã đủ cho biết nghệ sĩ "
+      "user thích, tín hiệu Deezer không thêm được gì đo được. Nghệ sĩ tương tự và thể loại chỉ được chọn khi "
+      "thiếu lịch sử (Acold, Bcold).\n")
+    w("### 4.6 Kệ \"Bài mới phát hành\" trong hệ thống thử nghiệm\n")
+    w("Người thử năm 2026 ít nghe nhạc 2005–2009 của bộ dữ liệu, nên app có thêm **kho bài mới** (mục 7) và một "
+      "kệ 5 bài dưới 10 gợi ý chính. Bài mới **không có lượt nghe nào** trong dữ liệu (cold-start phía bài), nên "
+      "kệ chấm điểm bằng chính thành phần nghệ sĩ và thể loại của v2, áp lên nghệ sĩ Deezer:\n")
+    w("`điểm(bài) = art_w · log(P[X] + β · Σ_Y S[X, Y]·P[Y] + art_eps) + gen_w · cos(hồ sơ thể loại, G[X]) + "
+      "0,1 · log(1 + rank Deezer)`\n")
+    w("- X là nghệ sĩ của bài; P là hồ sơ nghệ sĩ của người dùng: lịch sử hoặc lựa chọn trong form (nghệ sĩ kho "
+      "cũ được ánh xạ sang Deezer) cộng 2 × các nghệ sĩ trong phiên đang nghe, kể cả bài của kho mới.")
+    w("- β, gen_w, art_eps, art_w lấy đúng bộ Acold đã chốt (với kho mới, ai cũng là \"người mới\").")
+    w("- Số hạng cuối chỉ để xếp các bài của cùng một nghệ sĩ (bài nổi bật trước). Mỗi nghệ sĩ tối đa 1 bài trên kệ.")
+    w("- Nghệ sĩ chỉ có trong kho mới mà người thử chọn trong form được **dịch** sang tối đa 3 nghệ sĩ kho cũ "
+      "gần nhất (danh sách tương tự, không có thì nghệ sĩ nhiều người nghe nhất cùng thể loại) để 10 gợi ý chính "
+      "vẫn chạy; app hiện cho người thử thấy bản dịch.\n")
+    out["method"] = "\n".join(L) + "\n"
+
+    # ------------------------------------------------------------------ 5.15 protocol
+    L = []
+    w = L.append
+    w("**Đây là thí nghiệm bổ sung sau khi đã chấm test v1 (19/11).** Nhóm đã thấy kết quả test v1, nên mọi lựa "
+      "chọn của v2 chỉ dựa trên validation, rồi chấm test **một lần** cho mỗi tình huống "
+      "(`scripts/v2_experiments.py`, `scripts/v2_c.py`; script từ chối chấm lại nếu file kết quả test đã tồn tại).\n")
+    w("**Mô phỏng người dùng mới (Acold, Bcold).** Dùng đúng các truy vấn của A và B, nhưng giấu toàn bộ lịch sử "
+      "của user; thay bằng những gì một người mới sẽ điền vào form: **3 nghệ sĩ và 3 bài nghe nhiều nhất** trong "
+      "lịch sử đã giấu (`scripts/bench/cold.py`). Đáp án giữ nguyên. Vector ALS được fold-in từ các lựa chọn này, "
+      "giống hệt cách app xử lý form.\n")
+    w("**Chọn tham số trên validation, hai giai đoạn:**\n")
+    w("1. *1a:* β ∈ {0; 0,25; 0,5; 1; 2} × gen_w ∈ {0; 0,5; 1; 2; 4} × biến thể thể loại (coarse/fine). "
+      "*1b:* art_eps × art_w × giới hạn bài mỗi nghệ sĩ (× w_song cho người mới).")
+    w("2. *Chọn lại đồng thời:* nhân ×{0,5; 1; 2} các trọng số als_w, knn_w, β, gen_w, art_recent/art_prefix, mk_w "
+      "quanh điểm tốt nhất, vì thêm thành phần mới làm trọng số cũ không còn tối ưu.\n")
+    n_tried = {sc: vals[sc]["settings_tried"] for sc in SC_NAME if vals[sc]}
+    if n_tried:
+        w("Số cấu hình đã thử: " + ", ".join(f"{sc} {n}" for sc, n in n_tried.items()) + ".\n")
+    w("**Độ vững của mô phỏng người mới.** Cách chọn seed là một giả định, nên nhóm chạy lại trên validation với "
+      "12 cách chọn khác (mục 6.11): 3 nghệ sĩ ngẫu nhiên (6 lần rút), chỉ nghệ sĩ, 5 nghệ sĩ, form đầy đủ 10 lựa "
+      "chọn, 3 nghệ sĩ + 10 bài, nghệ sĩ ngẫu nhiên trong toàn lịch sử.\n")
+    w("**Kịch bản C** dùng lưới nhỏ hơn vì đường chấm điểm đầy đủ chậm (3.662 truy vấn validation, khoảng 30 giây "
+      "mỗi cấu hình): 1a art_w × art_prefix × β × gen_w; 1b art_eps × biến thể thể loại × mức β, gen_w; 2 nhân "
+      "×{0,5; 1; 2} knn_w, mk_w, rep_w, art_w. Không dùng giới hạn bài mỗi nghệ sĩ vì C chỉ xếp hạng một đáp án.\n")
+    out["protocol"] = "\n".join(L) + "\n"
+
+    # ------------------------------------------------------------------ 6.11 results
+    L = []
+    w = L.append
+    if all(tests.values()):
+        w("Test, chấm một lần (07/12), NDCG@10 với khoảng tin cậy 95% (bootstrap theo truy vấn, một truy vấn mỗi "
+          "user). \"Chênh lệch\" là v2 − v1 trên cùng truy vấn:\n")
+        w("| Tình huống | Truy vấn | v1 | v2 | Chênh lệch [KTC 95%] | Có ý nghĩa | Số nghệ sĩ trong top-10 (v1 → v2) "
+          "| Bài của nghệ sĩ chưa biết (v1 → v2) |")
+        w("| --- | --- | --- | --- | --- | --- | --- | --- |")
+        for sc, t in tests.items():
+            w(f"| {SC_NAME[sc]} | {t['queries']} | {f(t['v1']['ndcg@10'])} | {f(t['v2']['ndcg@10'])} | "
+              f"{f(t['diff_ndcg@10']).replace('-', '−')} {ci(t['diff_ndcg@10_ci95'])} | {sig(t['diff_ndcg@10_ci95'])} | "
+              f"{f(t['v1']['distinct_artists@10'], 2)} → {f(t['v2']['distinct_artists@10'], 2)} | "
+              f"{pct(t['v1']['new_artist_share@10'], 0)} → {pct(t['v2']['new_artist_share@10'], 0)} |")
+        w("")
+        w("**Đọc kết quả.**\n")
+        w("- **User có lịch sử:** Deezer không giúp (validation chọn β = 0, gen_w = 0). B tăng có ý nghĩa nhờ chọn "
+          "lại trọng số Markov (mk_w 1 → 0,5) trong giai đoạn chọn đồng thời, không phải nhờ tín hiệu mới. Báo "
+          "cáo trung thực: v2 với user có lịch sử ≈ v1 chỉnh lại trọng số.")
+        w("- **Người mới giữa phiên (Bcold):** tăng nhỏ nhưng có ý nghĩa ở cả validation và test, và thắng ở cả "
+          "12 cách chọn seed (bảng dưới).")
+        w("- **Người mới đầu phiên (Acold):** độ chính xác tăng không có ý nghĩa (đáp án rất thưa: khoảng 1% truy "
+          "vấn có bài trúng), nhưng danh sách **đa dạng hơn rõ rệt**: khoảng một nửa số bài là của nghệ sĩ người "
+          "dùng chưa chọn, thay vì gần như 0%. Đây là mục đích chính của v2 cho form người mới.\n")
+    na = _j("v2_test_newartist.json")
+    if na:
+        w("**Trúng bài của nghệ sĩ mới** (test, đo thêm sau khi chấm với tham số đã chốt; NDCG@10 của lần đo trùng "
+          "lần chấm). Chỉ tính đáp án là bài của nghệ sĩ người dùng chưa biết (chưa chọn trong form / chưa nghe, "
+          "và không có trong phiên):\n")
+        w("| Tình huống | Truy vấn có đáp án như vậy | Đáp án như vậy | Trúng (v1 → v2) | Recall@10 trên các đáp án này "
+          "(v1 → v2) | Truy vấn trúng ít nhất 1 (v1 → v2) |")
+        w("| --- | --- | --- | --- | --- | --- |")
+        for sc in SC_NAME:
+            if sc not in na:
+                continue
+            a, b = na[sc]["v1"], na[sc]["v2"]
+            w(f"| {SC_NAME[sc]} | {a['queries_with_new_artist_targets']} | {num(a['new_artist_targets'])} | "
+              f"{a['new_artist_hits']} → {b['new_artist_hits']} | {pct(a['recall_new_artist@10'], 2)} → "
+              f"{pct(b['recall_new_artist@10'], 2)} | {pct(a['hit_new_artist@10'], 1)} → {pct(b['hit_new_artist@10'], 1)} |")
+        w("")
+        w("v1 không bao giờ trúng bài của nghệ sĩ lạ (nó gần như chỉ gợi ý nghệ sĩ quen). Chỉ Acold, nơi validation chọn "
+          "β = 4, trúng được: 8 truy vấn so với 0 trên cùng truy vấn (kiểm định dấu p ≈ 0,008). Con số tuyệt đối rất "
+          "nhỏ, nhưng là bằng chứng offline trực tiếp rằng nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu.\n")
+    rob = [(sc, vals[sc]) for sc in ("Acold", "Bcold") if vals[sc] and vals[sc].get("robustness")]
+    if rob:
+        w("**Độ vững theo cách chọn seed** (validation, NDCG@10, tham số đã chốt):\n")
+        names = {"top3": "3 nghệ sĩ + 3 bài nghe nhiều nhất (chuẩn)", "rand3": "3 nghệ sĩ + 3 bài ngẫu nhiên",
+                 "artists3": "Chỉ 3 nghệ sĩ", "top5": "5 nghệ sĩ + 5 bài", "full10": "Form đầy đủ 10 lựa chọn",
+                 "a3s10": "3 nghệ sĩ + 10 bài", "randall3": "3 nghệ sĩ ngẫu nhiên trong toàn lịch sử"}
+        w("| Cách chọn seed | " + " | ".join(f"{sc} v1 | {sc} v2" for sc, _ in rob) + " |")
+        w("| --- |" + " --- | --- |" * len(rob))
+        keys = list(rob[0][1]["robustness"]) + list(rob[0][1].get("robustness_extra", {}))
+        for k in keys:
+            label = names.get(k, k.replace("rand3_s", "3 ngẫu nhiên, lần rút "))
+            cells = []
+            for _, v in rob:
+                r = {**v["robustness"], **v.get("robustness_extra", {})}.get(k)
+                cells += [f(r["v1"]["ndcg@10"]), f(r["v2"]["ndcg@10"])] if r else ["—", "—"]
+            w(f"| {label} | " + " | ".join(cells) + " |")
+        wins = {sc: sum(r["v2"]["ndcg@10"] > r["v1"]["ndcg@10"]
+                        for r in {**v["robustness"], **v.get("robustness_extra", {})}.values()) for sc, v in rob}
+        tot = {sc: len({**v["robustness"], **v.get("robustness_extra", {})}) for sc, v in rob}
+        w("")
+        w("v2 thắng v1 ở " + ", ".join(f"{wins[sc]}/{tot[sc]} cách ({sc})" for sc in wins) + ". Với Acold, v2 thắng "
+          "khi seed là nghệ sĩ nghe nhiều nhất (đúng điều người dùng thật sẽ chọn), còn với seed ngẫu nhiên thì "
+          "ngang nhau.\n")
+    sc_cold = _j("session_curve_cold.json")
+    if sc_cold:
+        ks = sc_cold["ks"]
+        w(f"**Người mới theo số bài đã nghe trong phiên** (validation, {sc_cold['common_queries']} truy vấn có đủ "
+          f"{max(ks)} bài, cùng truy vấn cho mọi dòng):\n")
+        models = list(sc_cold["by_k"][str(ks[0])]["models"])
+        w("| Mô hình | " + " | ".join(f"{k} bài" for k in ks) + " |")
+        w("| --- |" + " --- |" * len(ks))
+        for m in models:
+            w(f"| {m} | " + " | ".join(f(sc_cold['by_k'][str(k)]['models'][m]['ndcg@10_common'], 3)
+                                       if m in sc_cold['by_k'][str(k)]['models'] else "—" for k in ks) + " |")
+        w("")
+        w("Sau **một** bài trong phiên, người mới đạt gần bằng người có lịch sử: dữ liệu phiên (ItemKNN, Markov, "
+          "nghệ sĩ trong phiên) quan trọng hơn lịch sử dài. Lúc chưa nghe bài nào (0 bài), người mới thấp hơn nhiều; "
+          "đó là chỗ form và v2 giúp.\n")
+        w("![Người mới theo số bài đã nghe](results/figures/session_curve_cold.png)\n")
+    ds_ = _j("discover_slots.json")
+    if ds_:
+        w("#### Ba chế độ của app: dành bao nhiêu vị trí cho nghệ sĩ mới (quyết định 07/12)\n")
+        w("Với user có lịch sử, validation chọn β = 0, nên danh sách chính gần như không có nghệ sĩ mới. Bật β "
+          "thẳng vào điểm thì khó điều khiển và tốn nhiều độ chính xác (A: β = 1 mất 24% NDCG mà chỉ 13% bài là nghệ "
+          "sĩ mới). App vì vậy **dành riêng d vị trí cuối** của 10 bài cho nghệ sĩ user chưa biết (chưa nghe, chưa "
+          "chọn, không có trong phiên), mỗi nghệ sĩ 1 bài, xếp bằng điểm có nghệ sĩ tương tự và thể loại (núm của "
+          "Acold). Ba chế độ: **mô hình chính** d = 0 (v2 đã chốt), **cân bằng** d = 3 (7 + 3, mặc định), **khám phá** "
+          "d = 8 (2 + 8). Đây là chính sách trình bày của app, không đổi tham số đã khóa; số dưới đây chỉ trên "
+          "validation.\n")
+        ds_keys = [k for k in ("0", "1", "2", "3", "4", "8") if k in ds_["A"]]
+        w("| Tình huống | " + " | ".join(f"{10 - int(k)} + {k}" for k in ds_keys) + " |")
+        w("| --- |" + " --- |" * len(ds_keys))
+        for sc in SC_NAME:
+            if sc in ds_:
+                w(f"| {SC_NAME[sc]}: NDCG@10 | " + " | ".join(f(ds_[sc][k]["ndcg@10"]) for k in ds_keys) + " |")
+                w(f"| {SC_NAME[sc]}: bài của nghệ sĩ mới | "
+                  + " | ".join(pct(ds_[sc][k]["new_artist_share@10"], 0) for k in ds_keys) + " |")
+        w("")
+        w("Mỗi vị trí dành cho nghệ sĩ mới tốn khoảng 2–3% NDCG; 7 + 3 tốn khoảng 6–7% ở mọi tình huống và đưa số "
+          "nghệ sĩ khác nhau trong top-10 từ khoảng 1,5–2 lên khoảng 4,5. Số lần trúng bài của nghệ sĩ mới gần như "
+          "không đổi (vài truy vấn trên vài trăm): đáp án offline là những gì user tự tìm ra năm 2009, nên offline "
+          "không đo được lợi ích của khám phá (exposure bias, L8). Lợi ích được đo bằng thử nghiệm online (mục 5.13).\n")
+        cmp_ = _j("discover_explore_compare.json")
+        if cmp_:
+            w("**Chọn nghệ sĩ mới theo nghệ sĩ tương tự hay theo điểm mô hình chính** (chế độ 2 + 8, validation):\n")
+            w("| Tình huống | NDCG@10 (tương tự / mô hình chính) | Truy vấn trúng bài nghệ sĩ mới | log độ phổ biến trung "
+              "bình của bài gợi ý |")
+            w("| --- | --- | --- | --- |")
+            for sc in ("A", "B"):
+                a, b = cmp_[sc]["similar"], cmp_[sc]["main_score"]
+                w(f"| {SC_NAME[sc]} | {f(a['ndcg@10'])} / {f(b['ndcg@10'])} | {a['hit_new_artist_queries']} / "
+                  f"{b['hit_new_artist_queries']} (trên {a['queries_with_new_artist_targets']}) | "
+                  f"{f(a['mean_log_pop'], 2)} / {f(b['mean_log_pop'], 2)} |")
+            w("")
+            w("Độ chính xác như nhau. Điểm mô hình chính (chủ yếu ALS) chọn nghệ sĩ mới **nổi tiếng hơn** (độ phổ biến "
+              "gấp khoảng 3–4 lần) và trúng nhiều hơn một chút (số đếm nhỏ, và đáp án offline thiên về bài phổ biến). "
+              "Nhóm chọn nghệ sĩ tương tự: sát gu, ít phổ biến hơn (đúng hướng long tail) và có lý do giải thích "
+              "được (\"X giống Y, nghệ sĩ bạn đang nghe\"). Cách còn lại vẫn có trong API (`explore_popular`).\n")
+    out["results"] = "\n".join(L) + "\n" if L else ""
+
+    # ------------------------------------------------------------------ 6.2 C with v2
+    L = []
+    w = L.append
+    if test_c:
+        w("#### Kịch bản C với v2 (đo lại 07/12)\n")
+        w(f"Sản phẩm dùng v2 nên nhóm đo lại C với v2: thêm thành phần nghệ sĩ (để β có tác dụng), nghệ sĩ tương tự "
+          f"và thể loại vào bộ C v1; chọn trên validation C ({val_c['settings_tried'] if val_c else '?'} cấu hình), "
+          f"chấm test một lần, đoán **bài cuối** phiên ({num(test_c['queries'])} truy vấn; "
+          f"{num(test_c['queries_new_to_user'])} truy vấn có đáp án là bài user chưa từng nghe).\n")
+        w("| | Top-50K v1 | Top-50K v2 | Toàn kho v1 | Toàn kho v2 |")
+        w("| --- | --- | --- | --- | --- |")
+        for lab, k in (("NDCG@10", "ndcg@10"), ("Recall@10", "recall@10"),
+                       ("NDCG@10, chỉ đáp án là bài mới với user", "new_ndcg@10"),
+                       ("Recall@10, chỉ đáp án là bài mới với user", "new_recall@10")):
+            w(f"| {lab} | {f(test_c['v1'][k], 3)} | {f(test_c['v2'][k], 3)} | {f(test_c['v1'][k + '_full'], 3)} | "
+              f"{f(test_c['v2'][k + '_full'], 3)} |")
+        w("")
+        w(f"Chênh lệch NDCG@10 (v2 − v1), KTC 95%: Top-50K {ci(test_c['diff_ndcg@10_ci95'])} "
+          f"({sig(test_c['diff_ndcg@10_ci95'])} ý nghĩa); toàn kho {ci(test_c['diff_ndcg@10_full_ci95'])}; riêng đáp "
+          f"án là bài mới với user {ci(test_c['diff_new_ndcg@10_ci95'])}. Bài báo: NDCG@10 0,158, Recall@10 0,327.\n")
+        w("Số v1 ở đây là biến thể **đoán bài cuối phiên**, trùng kết quả đã chấm 19/11 (bảng trên cũng có biến thể "
+          "đoán mọi vị trí). v2 cho C chọn thành phần nghệ sĩ và thể loại nhưng **không chọn nghệ sĩ tương tự** "
+          "(β = 0), cùng kết luận với A và B: khi đã có phiên và lịch sử, tín hiệu nội dung chỉ thêm một chút. "
+          "Khoảng tin cậy lấy mẫu theo truy vấn; mỗi user có nhiều truy vấn nên khoảng thật rộng hơn.\n")
+    elif val_c:
+        w("#### Kịch bản C với v2\n")
+        w(f"Validation: NDCG@10 {f(val_c['v1']['ndcg@10'], 3)} → {f(val_c['v2']['ndcg@10'], 3)}; test chưa chấm.\n")
+    out["c"] = "\n".join(L) + "\n" if L else ""
+
+    # ------------------------------------------------------------------ 5.13 online: shelf
+    L = []
+    w = L.append
+    w("**Kệ \"Bài mới phát hành\" (H1, cùng buổi thử).** Câu hỏi: gợi ý bài mới **theo gu** (công thức mục 4.6) "
+      "có tốt hơn **bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) không?\n")
+    w("- Kệ dùng **interleaving** (L8 tr.15), khác danh sách chính: 5 bài trộn team-draft (Radlinski et al. 2008) "
+      "hai danh sách, theo gu và phổ biến, cho mọi người thử ở cả hai nhóm; người thử không biết bài nào từ đâu.")
+    w("- Danh sách phổ biến lấy lần lượt bài nổi bật nhất của nghệ sĩ nhiều fan Deezer nhất ở từng vùng (Âu Mỹ, "
+      "V-pop, K-pop, nghệ sĩ kho cũ, quốc tế). Thứ hạng bài của Deezer lệch về người nghe Pháp; xếp toàn cục thì "
+      "đối chứng gần như toàn rap Pháp và quá dễ thắng.")
+    w("- Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ"
+      + (f" ({num(cat['shelf_candidates'])} bài)" if cat else "")
+      + ", để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.")
+    w("- Tín hiệu: 👍/👎; phân tích thêm một biến thể tính **nghe ≥ 20 giây** của đoạn 30 giây là tích cực.")
+    w("- Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn, "
+      "điểm, nghệ sĩ quen hay mới, phiên bản mô hình.\n")
+    w("**Kịch bản mỗi người thử:** mở link chung (app tự cấp mã ẩn danh) → chọn 3 nghệ sĩ và 3 bài mình thích (tìm "
+      "được cả hai kho) → mỗi vòng: chấm 👍/👎 các bài gợi ý (bài chưa biết thì bấm ▶ nghe thử), bấm **+** một bài để "
+      "đưa vào phiên → danh sách và kệ đổi theo. Mỗi vòng phải chấm **đủ 10/10** bài của danh sách chính; không có nút "
+      "bỏ qua (bài không nghe thử được thì chấm theo tên bài và nghệ sĩ, như thói quen với app gợi ý thật). Mục tiêu "
+      "10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5. Kệ là phụ: chấm tùy chọn.\n")
+    from scripts.l8_report import power      # exact two-sided sign test
+    w(f"**Cỡ mẫu của kệ.** Kệ trộn trong cùng danh sách nên mỗi lượt là một phép so. 30 người × khoảng 8 lượt có "
+      f"phản hồi ≈ 240 lượt: kiểm định dấu (α = 0,05) phát hiện chênh 65/35 với xác suất {f(power(240, 0.65), 2)} "
+      f"và chênh 60/40 với xác suất {f(power(240, 0.6), 2)}, trước khi tính đến việc các lượt của cùng một người "
+      "không độc lập.\n")
+    oi = _j("online_interleave.json")
+    if oi and "shelf" in oi:
+        for key, lab in (("shelf", "chỉ 👍/👎"), ("shelf_with_listens", "👍 hoặc nghe ≥ 20 giây")):
+            r = oi[key]
+            if not r["impressions_with_feedback"]:
+                continue
+            wins, tp = r["wins"], r["testers_preferring"]
+            lo, hi = r["delta_ci95_bootstrap_testers"]
+            w(f"**Kết quả kệ ({lab}).** {r['testers']} người thử, {r['impressions_with_feedback']} lượt có phản hồi: "
+              f"theo gu thắng {wins['model']}, phổ biến thắng {wins['popular']}, hòa {wins['tie']} (kiểm định dấu "
+              f"p = {f(r['sign_test_p'], 3)}); Δ(phổ biến − theo gu) = {f(r['delta_popular_minus_model'], 3)} "
+              f"(KTC 95% theo người thử {f(lo, 3)} … {f(hi, 3)}); {tp['model']} người nghiêng về theo gu, "
+              f"{tp['popular']} về phổ biến. Tỷ lệ like: theo gu {pct(r['like_rate']['model'] or 0, 0)}, phổ biến "
+              f"{pct(r['like_rate']['popular'] or 0, 0)}.\n".replace("-", "−"))
+    else:
+        w("**Kết quả kệ.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
+    names = {"balanced": "cân bằng (7 + 3)", "explore": "khám phá (2 + 8)"}     # the two pilot arms (A/B)
+    ab = (oi or {}).get("ab", {})
+    if all(ab.get("testers", {}).get(a) for a in names):
+        lo, hi = ab["diff_ci95_bootstrap_testers"]
+        mr = ab["mean_tester_like_rate"]
+        w("**Kết quả danh sách chính (A/B).**\n")
+        w("| | Cân bằng (7 + 3) | Khám phá (2 + 8) |")
+        w("| --- | --- | --- |")
+        w(f"| Số người thử | {ab['testers']['balanced']} | {ab['testers']['explore']} |")
+        w(f"| Tỷ lệ 👍 trung bình của một người thử | {pct(mr['balanced'], 0)} | {pct(mr['explore'], 0)} |")
+        for slot, lab in (("main_model", "Tỷ lệ 👍, bài của mô hình chính"), ("discover", "Tỷ lệ 👍, bài của nghệ sĩ mới")):
+            w(f"| {lab} | " + " | ".join(
+                pct(ab["slots"][a][slot]["like_rate"], 0) if ab["slots"][a][slot]["shown"] else "—" for a in names) + " |")
+        w("")
+        d_ = ab["diff_explore_minus_balanced"]
+        w(f"Chênh lệch (khám phá − cân bằng) của tỷ lệ 👍 trung bình: {f(d_ * 100, 1)} điểm phần trăm, KTC 95% "
+          f"bootstrap theo người thử {f(lo * 100, 1)} … {f(hi * 100, 1)}; kiểm định hoán vị p = "
+          f"{f(ab['permutation_p'], 3)}.\n".replace("-", "−"))
+    metric_names = {**names, "model": "kệ: theo gu", "popular": "kệ: phổ biến"}
+    def metric_rows(m):
+        for part in ("main", "shelf"):
+            for mode, c in m.get(part, {}).items():
+                if c["shown"]:
+                    w(f"| {metric_names[mode]} | {num(c['shown'])} | {pct(c['like_rate'], 0)} | {pct(c['dislike_rate'], 0)} "
+                      f"| {pct(c['listen_rate'], 0)} | {c['new_artist_liked']} / {c['new_artist_shown']} |")
+    head = ("| Chế độ | Bài đã hiển thị | Tỷ lệ 👍 | Tỷ lệ 👎 | Nghe ≥ 20 giây | Bài nghệ sĩ mới được 👍 / đã hiển thị |\n"
+            "| --- | --- | --- | --- | --- | --- |")
+    if any(c["shown"] for part in (oi or {}).get("metrics", {}).values() for c in part.values()):
+        w("**Các metric theo chế độ** (trên các bài mỗi chế độ đóng góp vào danh sách đã hiển thị).\n")
+        w(head)
+        metric_rows(oi["metrics"])
+        w("")
+        rounds = oi.get("by_round", {}).get("main", {})
+        if rounds:
+            w("**Tỷ lệ 👍 theo số bài đã có trong phiên** (bản online của mục 6.4; 0 = danh sách đầu, chỉ dựa trên "
+              "nghệ sĩ và bài đã chọn; offline chỉ đo được đến 5 bài).\n")
+            w("| Số bài trong phiên | " + " | ".join(names[m] for m in names) + " | Bài đã hiển thị |")
+            w("| --- |" + " --- |" * (len(names) + 1))
+            for k, m in rounds.items():
+                shown = sum(m[x]["shown"] for x in names if x in m)
+                if shown:
+                    w(f"| {k} | " + " | ".join(pct(m[x]["like_rate"], 0) if m.get(x, {}).get("shown") else "—"
+                                              for x in names) + f" | {num(shown)} |")
+            w("")
+        group_names = {"old_catalogue": "Nhóm kho cũ", "new_catalogue": "Nhóm kho mới"}
+        for g, gr in oi.get("groups", {}).items():
+            w(f"**{group_names.get(g, g)}** ({gr['testers']} người thử).\n")
+            w(head)
+            metric_rows(gr["metrics"])
+            w("")
+    out["online_shelf"] = "\n".join(L) + "\n"
+
+    # ------------------------------------------------------------------ catalogue (chapter 7)
+    L = []
+    w = L.append
+    if cat:
+        n = num
+        sr, tr = cat["songs_by_region"], cat["songs_by_region_tier"]
+        w(f"**Kho bài mới** (`scripts/external/deezer_fetch.py`, thu 07/12): {n(cat['songs'])} bài của "
+          f"{n(cat['artists'])} nghệ sĩ, {pct(cat['readable_share'])} nghe thử được.\n")
+        w("| Vùng | Bài | Nghệ sĩ | Phổ biến (head) | Vừa (mid) | Ít người biết (tail) |")
+        w("| --- | --- | --- | --- | --- | --- |")
+        names = {"A": "Bài mới của nghệ sĩ kho cũ", "usuk": "Âu Mỹ", "kpop": "K-pop", "vpop": "V-pop",
+                 "intl": "Quốc tế (không tiếng Anh)"}
+        for r, lab in names.items():
+            t = tr.get(r, {})
+            w(f"| {lab} | {n(sr[r])} | {n(cat['artists_by_region'][r])} | {n(t.get('head', 0)) if t else '—'} | "
+              f"{n(t.get('mid', 0)) if t else '—'} | {n(t.get('tail', 0)) if t else '—'} |")
+        w("")
+        w("- **Nghệ sĩ gần đây:** có phát hành từ 2022 và ra mắt từ 2010; nghệ sĩ rất nổi tiếng ra mắt sớm hơn vẫn "
+          "được giữ nhưng chỉ lấy bài từ 2015. Bỏ bản remaster, live, deluxe, tuyển tập.")
+        w("- **Ba tầng độ nổi tiếng** theo số fan Deezer, ngưỡng riêng cho từng vùng (Âu Mỹ: ≥300k / 20k–300k / "
+          "1k–20k; K-pop: ≥200k / 10k–200k / dưới 10k; V-pop: ≥5k / 1k–5k / trên 20 fan, vì nghệ sĩ Việt có ít fan "
+          "trên Deezer), tỉ lệ bài 40/35/25%, để kệ có cả nghệ sĩ ít người biết.")
+        w("- **Nhạc không tiếng Anh** (Pháp, Latin, Brazil...) gộp thành vùng \"quốc tế\", tối đa khoảng 10% kho và "
+          "chỉ tầng phổ biến. Nhận diện ngôn ngữ bằng luật trên tên bài/album và thể loại Deezer; ban đầu khoảng "
+          "một nửa bài \"K-pop\" và \"Âu Mỹ\" bị gán sai vùng, đã sửa và bỏ 39 nghìn bài.")
+        w("- **Lệch của kho mới:** Deezer phổ biến ở Pháp nên độ nổi tiếng lệch về nhạc Pháp; V-pop ít bài "
+          "(nghệ sĩ Việt ít dùng Deezer). Kho mới chỉ dùng cho thử nghiệm online, không vào số liệu offline.\n")
+    out["catalogue"] = "\n".join(L) + "\n" if L else ""
+    return out

@@ -23,16 +23,39 @@ def bucket_of(support):
     return out
 
 
-def recommend(score_fn, queries, k=K, batch=64):
+def cap_per_artist(cand, item_artist, k, cap):
+    """First k items of the ranked candidate list with at most `cap` items per artist (-1 padded)."""
+    out, seen = [], {}
+    for i in cand:
+        a = item_artist[i]
+        if seen.get(a, 0) < cap:
+            out.append(i)
+            seen[a] = seen.get(a, 0) + 1
+            if len(out) == k:
+                break
+    return np.asarray(out + [-1] * (k - len(out)), np.int64)
+
+
+def recommend(score_fn, queries, k=K, batch=64, max_per_artist=0, item_artist=None):
     """score_fn(idx) -> float32 array (len(idx), n_items); -inf = cannot score.
+    max_per_artist > 0: at most that many songs of one artist in the top-k (needs item_artist).
     Returns int array (n_queries, k) of item codes, -1 where fewer than k items are scorable."""
     n = len(queries)
     out = np.full((n, k), -1, np.int64)
+    pool = k * 50 if max_per_artist else k
     for start in range(0, n, batch):
         idx = np.arange(start, min(start + batch, n))
         s = np.asarray(score_fn(idx), np.float32)
         for j, q in enumerate(idx):
             s[j, queries.history[q]] = -np.inf
+        if max_per_artist:
+            top = np.argpartition(-s, pool, axis=1)[:, :pool]
+            val = np.take_along_axis(s, top, axis=1)
+            order = np.argsort(-val, axis=1, kind="stable")
+            top, val = np.take_along_axis(top, order, axis=1), np.take_along_axis(val, order, axis=1)
+            for j in range(len(idx)):
+                out[idx[j]] = cap_per_artist(top[j][np.isfinite(val[j])], item_artist, k, max_per_artist)
+            continue
         top = np.argpartition(-s, k, axis=1)[:, :k]
         val = np.take_along_axis(s, top, axis=1)
         order = np.argsort(-val, axis=1, kind="stable")

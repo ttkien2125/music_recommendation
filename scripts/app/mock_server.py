@@ -13,6 +13,7 @@ import contextlib
 import json
 import random
 import socket
+import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -130,6 +131,25 @@ def _artists_of(song_ids):
     return out
 
 
+BLIND_FIELDS = ("reasons", "known_artist", "discover", "score")
+
+
+def blind(out):
+    """Pilot (mode = pilot or interleave): drop every per-song field that could tell a tester which mode or list a
+    song came from (reasons such as "X giống Y", the new-artist flag, scores), and the tester's arm. The server logs
+    them before this."""
+    if out.pop("pilot", False):
+        out["mode"] = "pilot"
+        for it in out.get("items", []):          # list = the arm; the analysis reads it from the impression log
+            it.pop("list", None)
+    elif out.get("mode") != "interleave":
+        return out
+    for it in out.get("items", []) + out.get("shelf", []):
+        for f in BLIND_FIELDS:
+            it.pop(f, None)
+    return out
+
+
 def team_draft(a, b, k, rng):
     """Team-draft interleaving (Radlinski et al. 2008): each round a coin decides which list picks first;
     each list adds its best song not yet taken. Every item is tagged with the list that contributed it."""
@@ -155,22 +175,54 @@ def team_draft(a, b, k, rng):
     return out
 
 
+TESTER_LOCK = threading.Lock()
+_TESTERS = []
+
+
+def _testers():
+    """Tester names, in memory only (the real API keeps them in a file)."""
+    if not _TESTERS:
+        from scripts.app.testers import Testers   # imported here: testers imports this module
+        _TESTERS.append(Testers())
+    return _TESTERS[0]
+
+
 def recommend(body):
     mode = body.get("mode", "accurate")
+    if mode == "pilot":                         # as the real API: the tester's arm (balanced or explore)
+        with TESTER_LOCK:
+            arm = _testers().arm(body.get("tester"))
+        out = recommend({**body, "mode": arm})
+        random.Random(out["request_id"] + "p").shuffle(out["items"])     # as the real API: random order
+        for rank, it in enumerate(out["items"], 1):
+            it["list"], it["rank"] = arm, rank
+        return {**out, "pilot": True}
     if mode == "interleave":
         k = body.get("k", 10)
         a = recommend({**body, "mode": "accurate"})
         b = recommend({**body, "mode": "explore"})
         rng = random.Random(a["request_id"])
         return {**a, "mode": "interleave", "items": team_draft(a["items"], b["items"], k, rng)}
+    if mode == "balanced":                      # as the real API: 7 songs of the main list, then 3 of explore
+        k = body.get("k", 10)
+        a = recommend({**body, "mode": "accurate"})
+        b = recommend({**body, "mode": "explore"})
+        keep = a["items"][:max(k - 3, 0)]
+        taken = {x["song_id"] for x in keep}
+        extra = [{**x, "discover": True} for x in b["items"] if x["song_id"] not in taken][:k - len(keep)]
+        items = keep + extra
+        for rank, it in enumerate(items, 1):
+            it["rank"], it["score"] = rank, round(1 - 0.05 * rank, 3)
+        return {**a, "mode": "balanced", "items": items}
     k = body.get("k", 10)
     session = body.get("session", [])
     if mode not in ("accurate", "explore"):
-        raise ApiError(400, "INVALID_INPUT", "'mode' phải là 'accurate', 'explore' hoặc 'interleave'")
+        raise ApiError(400, "INVALID_INPUT", "'mode' phải là 'accurate', 'balanced', 'explore' hoặc 'interleave'")
     if not isinstance(k, int) or not 1 <= k <= 50:
         raise ApiError(400, "INVALID_INPUT", "'k' phải là số nguyên 1–50")
-    if not isinstance(session, list) or len(session) > 9 or not all(isinstance(x, int) for x in session):
-        raise ApiError(400, "INVALID_INPUT", "'session' phải là danh sách 0–9 song_id (số nguyên)")
+    if not isinstance(session, list) or not all(isinstance(x, int) for x in session):
+        raise ApiError(400, "INVALID_INPUT", "'session' phải là danh sách song_id (số nguyên)")
+    session = session[-9:]                      # as the real API: the last 9 songs are the current session
     user_id, seeds = body.get("user_id"), body.get("seeds")
     if bool(user_id) == bool(seeds):
         raise ApiError(400, "INVALID_INPUT", "Gửi đúng một trong hai: 'user_id' hoặc 'seeds'")
@@ -254,6 +306,15 @@ class Handler(BaseHTTPRequestHandler):
                 q = qs.get("q", [""])[0]
                 hits = search(SONGS, lambda s: f"{s['track']} {s['artist']}", q, limit)
                 return self._send(200, {"songs": hits})
+            if method == "POST" and p in (["register"], ["login"]):
+                n = int(self.headers.get("Content-Length", 0))
+                try:
+                    body = json.loads(self.rfile.read(n) or b"{}")
+                except json.JSONDecodeError:
+                    raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+                with TESTER_LOCK:
+                    out = _testers().register(body) if p == ["register"] else _testers().login(body)
+                return self._send(201 if out["created"] else 200, out)
             if method == "POST" and p in (["recommend"], ["feedback"]):
                 n = int(self.headers.get("Content-Length", 0))
                 try:
@@ -261,7 +322,7 @@ class Handler(BaseHTTPRequestHandler):
                 except json.JSONDecodeError:
                     raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
                 if p == ["recommend"]:
-                    return self._send(200, recommend(body))
+                    return self._send(200, blind(recommend(body)))
                 for f in ("request_id", "song_id", "action"):
                     if f not in body:
                         raise ApiError(400, "INVALID_INPUT", f"Thiếu '{f}'")

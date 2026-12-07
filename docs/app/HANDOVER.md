@@ -66,7 +66,7 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
   `session` = danh sách `song_id` đã nghe trong phiên, theo thứ tự.
 - Danh sách gợi ý cập nhật ngay sau mỗi bài: sau 1 bài, 2 bài, 3 bài... Không phải đợi đủ 3 bài.
 - Có ô tìm bài (`GET /api/songs?q=`) để "nghe" một bài bất kỳ, và nút **"Bắt đầu phiên mới"** để xoá phiên.
-- Phiên tối đa 9 bài.
+- Phiên không giới hạn số bài (từ 08/12; mô hình dùng 9 bài gần nhất). Bấm 👍 thì thêm bài vào phiên, bấm 👎 thì gửi trong `disliked`.
 
 **Màn 2. User mới**
 - Form chọn nghệ sĩ: ô tìm (`GET /api/artists?q=`), mặc định hiện lưới các nghệ sĩ phổ biến; có thể chọn thêm bài.
@@ -75,28 +75,106 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
 
 ### Mức 2 — nên có
 
-- **Công tắc "Chính xác / Khám phá"** ở cả hai màn, đổi `mode` giữa `accurate` và `explore`.
+- **Công tắc ba nấc "Chính xác / Cân bằng / Khám phá"** ở cả hai màn, đổi `mode` giữa `accurate` (10 bài của mô hình
+  chính), `balanced` (7 + 3: 3 chỗ cuối cho nghệ sĩ chưa biết) và `explore` (2 + 8). Nên để mặc định `balanced`.
 - Gắn nhãn **"Nghệ sĩ mới"** cho bài có `known_artist = false`.
 - Mục đích: cho thấy hệ thống có thể giảm việc chỉ gợi ý nghệ sĩ quen. Nhóm dùng phần này để trả lời câu hỏi
   về bias dữ liệu.
 
 ### Mức 3 — thử nghiệm online (nên làm ngay sau Mức 1, trước thứ 3)
 
-Nhóm dùng phần này để cho 10–20 bạn thử thật, so sánh chế độ Chính xác và Khám phá (slide L8: đánh giá online).
+Nhóm dùng phần này để cho khoảng 30 bạn thử thật, so sánh hai chế độ **Cân bằng (7 + 3)** và **Khám phá (2 + 8)**
+bằng **A/B** (slide L8 tr.14, chốt 08/12): mỗi người thử được server gán **một** chế độ và thấy chế độ đó suốt buổi.
+Mô hình chính không tham gia buổi thử (đã so offline); dùng bình thường app vẫn có đủ ba chế độ.
 Chi tiết kỹ thuật ở cuối [API.md](API.md).
 
 - **Nút 👍 / 👎** trên mỗi bài gợi ý. Bấm thì gọi `POST /api/feedback` với `request_id`, `song_id`,
   `action` (`like` / `dislike`), và `list` nếu có. Bấm rồi thì làm mờ nút để không bấm lại.
 - **Chế độ thử nghiệm:** một công tắc ẩn hoặc một đường dẫn riêng, ví dụ `?test=1`. Khi bật:
-  - đầu buổi hỏi **mã người thử** (ví dụ `nguoi-thu-03`), gửi kèm mọi `feedback` trong trường `tester`;
-  - gọi `/api/recommend` với `mode = "interleave"`. Server tự trộn hai danh sách, app **không** cần tự trộn;
+  - **không hỏi mã người thử nữa**: mọi người mở cùng một link; lần đầu app gọi `POST /api/register` với `{}`,
+    nhận mã ẩn danh (`tester_07`), lưu vào `localStorage` (thay cho `sessionStorage`), lần sau mở không gọi lại.
+    Gửi `tester` kèm mọi `feedback` (xem [API.md](API.md));
+  - gọi `/api/recommend` với `mode = "pilot"` và `tester`. **Server tự chọn chế độ** của người thử (gán lúc
+    `register`, không trả về app) và **tự xáo thứ tự** 10 bài; app hiển thị đúng thứ tự server trả, không cần
+    biết người thử ở nhóm nào. Thiếu `tester` hoặc `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`
+    (khi đó gọi lại `register`);
   - hiển thị danh sách như bình thường. **Không** hiện trường `list`, **không** hiện nhãn "Nghệ sĩ mới",
-    và ẩn công tắc Chính xác / Khám phá, để người thử không biết bài nào từ chế độ nào.
-- Người thử chọn một user mẫu hoặc điền form user mới, nghe vài bài, rồi bấm 👍 / 👎 cho các bài gợi ý.
+    **không** hiện lý do, và ẩn công tắc chế độ, để người thử không biết mình ở nhóm nào và bài nào của nghệ sĩ
+    mới. Server cũng không trả `reasons`, `known_artist`, `discover`, `score` ở chế độ này (phản hồi ghi
+    `"mode": "pilot"`), nên app chỉ cần chịu được các trường bị thiếu. Bài của danh sách chính cũng **không có**
+    `list` (server tự biết nhóm từ log); bài trên kệ vẫn có `shelf[].list`, gửi lại trong `feedback`;
+- Kịch bản và các nút cụ thể của buổi thử: Mức 4.
+
+### Mức 4 — buổi thử (8/12; chi tiết cuối [API.md](API.md), mục "Kho mới")
+
+Chỉ làm với **API thật** (server giả không có kho mới, kệ, nghe thử). Làm theo thứ tự ưu tiên; mục 6–7 làm sau
+cùng, không kịp thì bỏ.
+
+1. **Mã người thử tự cấp** (đã tả ở Mức 3): `POST /api/register` với `{}`, lưu `tester` vào `localStorage`.
+   Server gán nhóm A/B cùng lúc; mọi `/api/recommend` của buổi thử dùng `mode = "pilot"` kèm `tester`.
+2. **Form người mới:** người thử chọn **3 nghệ sĩ và 3 bài** (đủ mới bấm "Bắt đầu"). Ô tìm tìm được cả hai kho,
+   không cần gõ dấu; gắn nhãn "mới" cho `catalog = "new"`. Nếu phản hồi có `translated_seeds`, hiện một dòng
+   "Kho 2005–2009 chưa có X, gợi ý dựa trên: …". Pilot **chỉ dùng màn User mới** (lịch sử user mẫu không phải gu
+   của người thử).
+3. **Ba nút trên mỗi bài gợi ý:**
+
+   | Nút | Làm gì | API |
+   |---|---|---|
+   | ▶ | Nghe thử 30 giây; **không** đổi danh sách | `GET /api/preview/{song_id}`; `POST /api/listen` (`play`, rồi `end` + `seconds`) |
+   | 👍 / 👎 | Chấm bài; **không** đổi danh sách. Bấm lại để đổi ý | `POST /api/feedback` (`like` / `dislike`; `list` chỉ với bài trên kệ) |
+   | **+** | Đưa bài vào phiên: thêm `song_id` vào `session`, gọi lại `/api/recommend` → danh sách mới | Trước đó gửi `like` cho bài này nếu chưa 👍 |
+
+   `preview_url = null` thì hiện link YouTube; người thử chấm theo tên bài và nghệ sĩ như app thật. Ghi nguồn
+   "Nghe thử: Deezer".
+4. **Chấm đủ 10/10:** nút **+** của danh sách chính chỉ bấm được khi cả 10 bài đã có 👍 hoặc 👎. Không có nút
+   "bỏ qua". Hiện tiến độ: "Đã chấm 7/10".
+5. **Đếm vòng:** "Vòng 3/10". Sau vòng 5 hiện nút "Kết thúc" (được dừng); sau vòng 10 hiện lời cảm ơn.
+6. **Kệ "Bài mới phát hành" (phụ):** 5 bài từ `shelf` dưới danh sách chính, thẻ nhỏ hơn (ảnh bìa `cover`, tên,
+   nghệ sĩ, ▶, 👍/👎, +). **Không bắt buộc chấm**, không chặn nút + của danh sách chính. Không hiển thị `list`.
+   Không kịp làm: gửi `"shelf": false` trong `/api/recommend`.
+7. **Gửi `tester`** trong mọi `/api/recommend`, `/api/feedback`, `/api/listen`.
+
+**Kịch bản mỗi người thử** (mục tiêu 10 vòng, ít nhất 5; khoảng 2 phút mỗi vòng):
+
+```
+Mở link chung (app tự cấp mã, server gán nhóm) → chọn 3 nghệ sĩ + 3 bài
+┌─► 10 gợi ý (+ kệ 5 bài mới)
+│   ▶ nghe thử bài chưa biết (hoặc chấm theo tên) → 👍/👎 đủ 10 bài   [kệ: chấm nếu muốn]
+│   bấm + một bài muốn nghe tiếp → bài vào phiên → danh sách mới
+└── vòng sau (10 vòng; mệt thì dừng sau vòng 5)
+```
+
+**Lời dặn gửi kèm link:** mở trên **một** máy, không dùng tab ẩn danh (trình duyệt khác là mã mới, có thể sang
+nhóm khác); chấm đủ 10 bài mỗi vòng (bài chưa biết
+thì bấm ▶ nghe thử); cố gắng 10 vòng, ít nhất 5; kệ "Bài mới" chấm nếu muốn. App không thu thông tin cá nhân.
+**Thành viên nhóm không làm người thử.**
+
+**Chạy buổi thử** (một laptop, 3 cửa sổ cmd; trước đó thêm `allowedHosts: ['.trycloudflare.com']` vào mục
+`server` của `frontend/vite.config.ts`):
+
+```
+:: 1 — API (log vào md\results)
+cd /d D:\Project\music_recommendation
+.venv\Scripts\python -m scripts.app.api_server
+
+:: 2 — app (chuyển /api sang cổng 8000)
+cd /d D:\Project\music_recommendation\frontend
+npm install
+npm run build
+npm run preview
+
+:: 3 — mở ra Internet; gửi người thử https://<địa chỉ in ra>/?test=1
+cloudflared tunnel --url http://localhost:4173
+```
+
+Laptop cắm sạc, không cho ngủ (`powercfg /change standby-timeout-ac 0`); không tắt cửa sổ 3 (tắt rồi mở lại thì
+link đổi). Thử trước bằng điện thoại dùng 4G. Khi nhóm tự thử, chạy cửa sổ 1 với `--logs cache\logs\thu` để không
+lẫn vào log thật. Sau buổi thử: sao lưu `md\results\online_*.jsonl`, chạy
+`.venv\Scripts\python -m scripts.app.interleave_report`.
 
 ### Không cần
 
-Ảnh bìa, link nghe nhạc (dữ liệu không có), đăng nhập, lưu tài khoản, giao diện điện thoại.
+Đăng nhập, lưu tài khoản, giao diện điện thoại.
 
 ## 4. Kịch bản demo (khoảng 3 phút), app cần làm được đúng các bước này
 
@@ -121,7 +199,8 @@ Chi tiết kỹ thuật ở cuối [API.md](API.md).
 |---|---|
 | Thứ 7–CN, 5–6/12 | Dựng Màn 1 và Màn 2 với server giả |
 | Thứ 2, 7/12 | Gửi code app lần đầu (đẩy vào thư mục `frontend/` trên GitHub) để ghép thử với API thật; làm Mức 2 và Mức 3 |
-| **Tối thứ 3, 8/12** | **Chốt code**: sau mốc này chỉ sửa lỗi |
+| Sáng–chiều thứ 3, 8/12 | Mức 4 (kệ, nghe thử, kho mới) với API thật; chạy thử end-to-end |
+| **Tối thứ 3, 8/12** | **Chốt code**, buổi thử khoảng 30 người |
 | Thứ 4, 9/12 | Tổng duyệt trên laptop trình bày; chụp ảnh màn hình cho báo cáo |
 
 ## 7. Khi xong, gửi lại

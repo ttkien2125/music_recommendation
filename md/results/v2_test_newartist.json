@@ -1,0 +1,76 @@
+{
+  "note": "measurement only with locked parameters, after test scoring; parameters not re-chosen",
+  "A": {
+    "v1": {
+      "queries_with_new_artist_targets": 348,
+      "new_artist_targets": 1628,
+      "new_artist_hits": 0,
+      "recall_new_artist@10": 0.0,
+      "hit_new_artist@10": 0.0,
+      "ndcg@10_check": 0.01996647081396638
+    },
+    "v2": {
+      "queries_with_new_artist_targets": 348,
+      "new_artist_targets": 1628,
+      "new_artist_hits": 0,
+      "recall_new_artist@10": 0.0,
+      "hit_new_artist@10": 0.0,
+      "ndcg@10_check": 0.019825987920197265
+    }
+  },
+  "B": {
+    "v1": {
+      "queries_with_new_artist_targets": 261,
+      "new_artist_targets": 732,
+      "new_artist_hits": 0,
+      "recall_new_artist@10": 0.0,
+      "hit_new_artist@10": 0.0,
+      "ndcg@10_check": 0.21744149800341842
+    },
+    "v2": {
+      "queries_with_new_artist_targets": 261,
+      "new_artist_targets": 732,
+      "new_artist_hits": 0,
+      "recall_new_artist@10": 0.0,
+      "hit_new_artist@10": 0.0,
+      "ndcg@10_check": 0.22382738129666335
+    }
+  },
+  "Acold": {
+    "v1": {
+      "queries_with_new_artist_targets": 624,
+      "new_artist_targets": 3442,
+      "new_artist_hits": 0,
+      "recall_new_artist@10": 0.0,
+      "hit_new_artist@10": 0.0,
+      "ndcg@10_check": 0.0034945872130408505
+    },
+    "v2": {
+      "queries_with_new_artist_targets": 624,
+      "new_artist_targets": 3442,
+      "new_artist_hits": 8,
+      "recall_new_artist@10": 0.002324230098779779,
+      "hit_new_artist@10": 0.01282051282051282,
+      "ndcg@10_check": 0.0049491384566639545
+    }
+  },
+  "Bcold": {
+    "v1": {
+      "queries_with_new_artist_targets": 425,
+      "new_artist_targets": 1430,
+      "new_artist_hits": 0,
+      "recall_new_artist@10": 0.0,
+      "hit_new_artist@10": 0.0,
+      "ndcg@10_check": 0.2168623737598867
+    },
+    "v2": {
+      "queries_with_new_artist_targets": 425,
+      "new_artist_targets": 1430,
+      "new_artist_hits": 0,
+      "recall_new_artist@10": 0.0,
+      "hit_new_artist@10": 0.0,
+      "ndcg@10_check": 0.22231268934129056
+    }
+  },
+  "measured_at": "2026-12-07 21:54:43"
+}

@@ -10,6 +10,11 @@ score(u, i) = als_w   · z(u_t · v_i)                      ALS; u_t = (1-λ-γ)
 Items without learning data use δ · u_t · v_artist(i) (D2) for the ALS term.
 With every extra weight at 0 the ranking equals the base ALS.
 
+v2 (07/12/2026), both off by default so the locked v1 scores are unchanged:
+  artist term uses aff′ = aff + beta · aff·S (S: Deezer similar artists) and log(aff′ + art_eps);
+  + gen_w · cos(aff·G, G[artist(i)])      genre profile of the user (G: v2_signals, variant gen_var)
+  max_per_artist (in evaluate.recommend) caps the songs of one artist in the top-k.
+
 Context of a query = rows of ds.ev before its cut (hi): `prefix` rows [s_start, hi) of the current
 session and the N sessions before s_start. Nothing at or after hi is ever read.
 """
@@ -23,7 +28,18 @@ from .data import count_matrix, local_context
 from .paper_split import session_first_row
 
 DEFAULTS = dict(als_w=1.0, lam=0.0, gamma=0.0, N=1, delta=0.0, cfart_w=0.0, art_w=0.0, art_recent=0.0,
-                art_prefix=0.0, knn_w=0.0, mk_w=0.0, rep_w=0.0, pop_w=0.0)
+                art_prefix=0.0, knn_w=0.0, mk_w=0.0, rep_w=0.0, pop_w=0.0,
+                beta=0.0, art_eps=1e-5, gen_w=0.0, gen_var="coarse", max_per_artist=0)
+_SIGNALS = None
+
+
+def signals():
+    """v2 artist signals (cache/v2_signals.npz), loaded once."""
+    global _SIGNALS
+    if _SIGNALS is None:
+        from .v2_signals import load
+        _SIGNALS = load()
+    return _SIGNALS
 
 
 # ---------------------------------------------------------------- session structures (D3b, D3c)
@@ -117,7 +133,7 @@ def parts_needed(p):
         need.add("ctx")
     if p["rep_w"]:
         need.add("hist")
-    if p["art_w"]:
+    if p["art_w"] or p["gen_w"]:
         need.add("art")
     if p["mk_w"]:
         need.add("mk")
@@ -205,6 +221,24 @@ def slot_codes(ds, v, offset):
 
 # ---------------------------------------------------------------- scorer
 
+def artist_terms(aff, p):
+    """Per-artist score (n, n_artists) of the artist affinity term and the v2 genre term.
+    aff: dense (n, n_artists) affinity. With beta = gen_w = 0 and art_eps = 1e-5 this is v1."""
+    out = np.zeros_like(aff, dtype=np.float32)
+    if p["art_w"]:
+        a = aff
+        if p["beta"]:
+            a = aff + p["beta"] * np.asarray((signals()["S"].T @ aff.T).T)
+        out += p["art_w"] * np.log(a + p["art_eps"])
+    if p["gen_w"]:
+        G = signals()["G"][p["gen_var"]]
+        prof = aff @ G
+        n = np.linalg.norm(prof, axis=1, keepdims=True)
+        prof = np.divide(prof, n, out=np.zeros_like(prof), where=n > 0)
+        out += p["gen_w"] * (prof @ G.T)
+    return out
+
+
 def _z(x, mask):
     m = x[:, mask]
     mu, sd = m.mean(axis=1, keepdims=True), m.std(axis=1, keepdims=True) + 1e-9
@@ -226,16 +260,18 @@ class Hybrid:
         art_has = np.zeros(ds.n_artists, bool)
         art_has[self.ia[has]] = True
         p = self.p
-        artist_terms = p["delta"] > 0 or p["art_w"] > 0 or p["cfart_w"] > 0
+        uses_artist = p["delta"] > 0 or p["art_w"] > 0 or p["cfart_w"] > 0 or p["gen_w"] > 0
         self.has = has
-        self.scorable = has | (artist_terms & art_has[self.ia]) if catalog is None else catalog
+        self.scorable = has | (uses_artist & art_has[self.ia]) if catalog is None else catalog
         self.fallback = (~has) & art_has[self.ia] & (p["delta"] > 0) & (als.V_art is not None)
 
     def user_vectors(self, idx, users):
-        p, U = self.p, self.als.U[users]
+        p = self.p
+        U0 = getattr(self.f, "U0", None)          # cold-start simulation: vectors folded in from the seeds
+        U = self.als.U[users] if U0 is None else U0[idx]
         if p["lam"] > 0:
             U = (1 - p["lam"]) * U + p["lam"] * self.als.fold_in(self.f.ctx[idx])
-        if p["gamma"] > 0:
+        if p["gamma"] > 0 and self.f.slot is not None:
             U = (1 - p["gamma"]) * U + p["gamma"] * self.als.fold_in(self.f.slot[idx])
         return U
 
@@ -254,9 +290,9 @@ class Hybrid:
             s += p["als_w"] * a
         if p["cfart_w"] and self.als.V_art is not None:
             s += p["cfart_w"] * _z(U @ self.als.V_art.T, np.ones(self.ds.n_artists, bool))[:, self.ia]
-        if p["art_w"]:
+        if p["art_w"] or p["gen_w"]:
             aff = (f.art_hist[idx] + p["art_recent"] * f.art_rec[idx] + p["art_prefix"] * f.art_pre[idx]).toarray()
-            s += p["art_w"] * np.log(aff + 1e-5)[:, self.ia]
+            s += artist_terms(aff, p)[:, self.ia]
         if p["knn_w"]:
             s += p["knn_w"] * f.knn[idx].toarray()
         if p["mk_w"]:

@@ -166,7 +166,7 @@ def parts():
       f"{f(nB['ndcg@10'])} so với {f(B['ALS gốc']['ndcg@10'])} (×{nB['ndcg@10'] / B['ALS gốc']['ndcg@10']:.0f}); "
       f"ở B, {pct(nB['hit@10'])} user có ít nhất một bài mới trúng trong Top-10.")
     w(f"- **So với bài báo gốc** (arXiv:2606.00125, LLM đa phương thức), theo protocol tái hiện (kịch bản C, "
-      f"đoán mọi vị trí trong phiên test): "
+      f"biến thể chính: đoán mọi vị trí trong phiên test; mục 6.2 có thêm biến thể chỉ đoán bài cuối phiên): "
       f"NDCG@10 của nhóm {f(cN['ndcg@10'], 3)} (Top-50K) / {f(cN['ndcg@10_full'], 3)} (toàn kho) so với "
       f"{f(PAPER_FT['ndcg@10'], 3)}; Recall@10 {f(cN['recall@10'], 3)} / {f(cN['recall@10_full'], 3)} so với "
       f"{f(PAPER_FT['recall@10'], 3)}.")
@@ -296,9 +296,10 @@ def parts():
       "test nằm ngoài Top-50K.\n")
 
     start("qc")
-    w("- 35 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án "
+    w("- 51 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án "
       "B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, "
-      "cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ.")
+      "cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; "
+      "phân tích interleaving của kệ.")
     w(f"- Tham số chốt trước khi chấm test: A {prm['A']['locked_at']}, B {prm['B']['locked_at']}, "
       f"C {prm['C']['locked_at']}; test chấm {t['A']['scored_at']}, {t['B']['scored_at']}, "
       f"{t['C']['scored_at']}. Script chấm test từ chối chạy lại khi đã có kết quả.")

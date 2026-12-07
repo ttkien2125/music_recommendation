@@ -1,0 +1,147 @@
+"""Online pilot (08/12): accent-insensitive search and the interleaving report for the shelf."""
+
+import json
+
+from scripts.app.interleave_report import analyse, listen_rows
+from scripts.app.new_catalog import fold
+
+
+def test_fold_removes_vietnamese_accents():
+    assert fold("Sơn Tùng M-TP") == "son tung m-tp"
+    assert fold("Đen Vâu") == "den vau"
+
+
+def test_shelf_credit_and_listens(tmp_path):
+    fb = [{"request_id": "r1", "song_id": 1, "tester": "t1", "list": "model", "action": "like"},
+          {"request_id": "r2", "song_id": 3, "tester": "t1", "list": "popular", "action": "dislike"}]
+    res = analyse(fb, ("model", "popular"))
+    assert res["wins"] == {"model": 2, "popular": 0, "tie": 0}      # r2: popular got -1, so model wins
+    imp = tmp_path / "imp.jsonl"
+    imp.write_text(json.dumps({"request_id": "r3", "tester": "t2", "shelf": [
+        {"song_id": 5, "list": "popular"}, {"song_id": 6, "list": "model"}]}) + "\n", encoding="utf-8")
+    lis = tmp_path / "lis.jsonl"
+    lis.write_text("\n".join(json.dumps(e) for e in [
+        {"request_id": "r3", "song_id": 5, "event": "end", "seconds": 20, "tester": "t2"},
+        {"request_id": "r3", "song_id": 6, "event": "end", "seconds": 5, "tester": "t2"}]) + "\n", encoding="utf-8")
+    rows = listen_rows(fb, lis, imp)
+    res = analyse(rows, ("model", "popular"))
+    assert res["wins"]["popular"] == 1 and res["testers"] == 2       # 20 s listen = positive; 5 s does not count
+
+
+def test_tester_register_and_login(tmp_path):
+    import pytest
+    from scripts.app.mock_server import ApiError
+    from scripts.app.testers import Testers
+    t = Testers(tmp_path / "testers.jsonl")
+    assert t.register({"name": "  Minh  Anh "}) == {"tester": "Minh Anh", "created": True}
+    with pytest.raises(ApiError) as e:
+        t.register({"name": "minh ánh"})                     # same name up to accents, case and spaces
+    assert e.value.status == 409
+    for bad in ("a", "x" * 31, "__", "<b>"):
+        with pytest.raises(ApiError) as e:
+            t.register({"name": bad})
+        assert e.value.status == 400
+    assert t.login({"name": "MINH ANH"})["tester"] == "Minh Anh"
+    with pytest.raises(ApiError) as e:
+        t.login({"name": "ai đó"})
+    assert e.value.status == 404
+    again = Testers(tmp_path / "testers.jsonl")              # names survive a server restart
+    assert again.login({"name": "minh anh"})["tester"] == "Minh Anh" and len(again) == 1
+
+
+def test_tester_anonymous_ids(tmp_path):
+    import pytest
+    from scripts.app.mock_server import ApiError
+    from scripts.app.testers import Testers
+    t = Testers(tmp_path / "testers.jsonl")
+    assert [t.register({})["tester"] for _ in range(2)] == ["tester_01", "tester_02"]
+    assert t.register({"name": ""})["tester"] == "tester_03"
+    t.register({"name": "Lan"})                              # a chosen name does not use up a number
+    with pytest.raises(ApiError):
+        t.register({"name": "tester_99"})                    # would collide with a future anonymous id
+    assert Testers(tmp_path / "testers.jsonl").register({})["tester"] == "tester_04"   # numbering survives a restart
+
+
+def test_mode_metrics_and_groups():
+    from scripts.app.interleave_report import MAIN_MODES, mode_metrics, tester_groups
+    imps = [{"request_id": "r1", "tester": "t1", "translated_seeds": None, "main": [
+                {"song_id": 1, "list": "accurate", "known_artist": True},
+                {"song_id": 2, "list": "explore", "known_artist": False},
+                {"song_id": 3, "list": "balanced", "known_artist": False}]},
+            {"request_id": "r2", "tester": "t2", "translated_seeds": {"Sơn Tùng": ["x"]}, "main": [
+                {"song_id": 4, "list": "explore", "known_artist": False}]}]
+    fb = [{"request_id": "r1", "song_id": 2, "action": "dislike"}, {"request_id": "r1", "song_id": 2, "action": "like"},
+          {"request_id": "r1", "song_id": 1, "action": "dislike"}]
+    listens = [{"request_id": "r1", "song_id": 3, "event": "end", "seconds": 20},
+               {"request_id": "r2", "song_id": 4, "event": "end", "seconds": 19}]
+    m = mode_metrics(imps, fb, listens, "main", MAIN_MODES)
+    assert m["explore"]["shown"] == 2 and m["explore"]["like_rate"] == 0.5          # last action counts
+    assert m["explore"]["new_artist_liked"] == 1 and m["explore"]["new_artist_like_rate"] == 0.5
+    assert m["accurate"]["dislike_rate"] == 1.0
+    assert m["balanced"]["listen_rate"] == 1.0 and m["explore"]["listen_rate"] == 0.0   # 20 s counts, 19 s does not
+    assert tester_groups(imps) == {"t1": "old_catalogue", "t2": "new_catalogue"}
+    assert mode_metrics(imps, fb, listens, "main", MAIN_MODES, {"t2"})["explore"]["shown"] == 1
+
+
+def test_by_round_groups_lists_by_session_length():
+    from scripts.app.interleave_report import MAIN_MODES, by_round
+    imps = [{"request_id": f"r{n}", "tester": "t1", "session": list(range(n)),
+             "main": [{"song_id": 100 + n, "list": "accurate", "known_artist": True}]} for n in (0, 1, 12)]
+    fb = [{"request_id": "r1", "song_id": 101, "action": "like"}]
+    r = by_round(imps, fb, [], "main", MAIN_MODES)
+    assert list(r) == ["0", "1", "9"]                       # 12 songs in the session count as 9
+    assert r["1"]["accurate"]["like_rate"] == 1.0 and r["0"]["accurate"]["like_rate"] == 0.0
+
+
+def test_blind_hides_source_clues_only_in_pilot_mode():
+    from scripts.app.mock_server import blind
+    item = lambda: {"song_id": 1, "track": "t", "artist": "a", "list": "explore", "reasons": [{"type": "similar_artist"}],
+                    "known_artist": False, "discover": True, "score": 0.3}
+    out = blind({"mode": "interleave", "items": [item()], "shelf": [item()]})
+    assert out["items"][0] == out["shelf"][0] == {"song_id": 1, "track": "t", "artist": "a", "list": "explore"}
+    assert "reasons" in blind({"mode": "balanced", "items": [item()]})["items"][0]      # demo keeps the reasons
+
+
+def test_pilot_arms_are_balanced_in_blocks_and_kept(tmp_path):
+    import random
+    from scripts.app.testers import ARMS, Testers
+    t = Testers(tmp_path / "testers.jsonl", rng=random.Random(0))
+    names = [t.register({})["tester"] for _ in range(10)]
+    arms = [t.arm(n) for n in names]
+    for i in range(0, 10, 2):
+        assert sorted(arms[i:i + 2]) == sorted(ARMS)            # each block of two has one of each arm
+    assert "arm" not in t.register({})                         # the arm is never returned to the app
+    again = Testers(tmp_path / "testers.jsonl")
+    assert [again.arm(n) for n in names] == arms                # arms survive a restart
+
+
+def test_ab_analysis_compares_testers_and_slots():
+    from scripts.app.interleave_report import ab_analysis
+    imps, fb = [], []
+    for n, arm in enumerate(["balanced"] * 3 + ["explore"] * 3):
+        rid = f"r{n}"
+        imps.append({"request_id": rid, "tester": f"t{n}", "mode": arm, "pilot": True,
+                     "main": [{"song_id": j, "list": arm, "known_artist": j < 5, "discover": j >= 8} for j in range(10)]})
+        likes = 2 if arm == "balanced" else 6                    # explore testers like more
+        fb += [{"request_id": rid, "song_id": j, "action": "like"} for j in range(10 - likes, 10)]
+    r = ab_analysis(imps, fb, [], n_perm=2000)
+    assert r["testers"] == {"balanced": 3, "explore": 3}
+    assert abs(r["diff_explore_minus_balanced"] - 0.4) < 1e-9
+    assert r["permutation_p"] < 0.2                             # 3 vs 3 testers: smallest possible p is 0.1
+    assert r["slots"]["balanced"]["discover"]["like_rate"] == 1.0   # the 2 liked songs were places 8-9
+
+
+def test_pilot_lists_are_shuffled_and_blinded():
+    from scripts.app import mock_server as m
+    t = m._testers().register({})["tester"]
+    arm = m._testers().arm(t)
+    last_three_all_new = []
+    for _ in range(8):
+        out = m.recommend({"seeds": {"artist_ids": [29553]}, "mode": "pilot", "tester": t})
+        assert [it["rank"] for it in out["items"]] == list(range(1, len(out["items"]) + 1))
+        assert {it["list"] for it in out["items"]} == {arm}
+        last_three_all_new.append(all(it.get("discover") for it in out["items"][-3:]))
+        shown = m.blind(out)
+        assert shown["mode"] == "pilot" and "discover" not in shown["items"][0]
+        assert not any("list" in it for it in shown["items"])   # the arm is not leaked through list
+    assert not all(last_three_all_new)                          # new-artist songs are not always at the end
