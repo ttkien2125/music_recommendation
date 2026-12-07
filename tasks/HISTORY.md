@@ -781,6 +781,15 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   bài kho mới gần như luôn có đoạn 30 giây còn bài kho cũ đôi khi chỉ có link YouTube; server giả trên Render không
   loại bài ⊘ và bài đã hiện (chỉ để demo giao diện). 54 test qua.
 
+
+**08/12/2026 — Buổi thử: tối đa 2 bài một nghệ sĩ mỗi danh sách**
+- Nhóm thấy danh sách có 5 bài Muse (mô hình chính v2 không giới hạn số bài mỗi nghệ sĩ, `max_per_artist = 0`).
+  Ở buổi thử bật `max_per_artist = 2` cho 5 bài mô hình chính, và 3 bài kho mới lấy từ 12 ứng viên theo gu, bỏ bài
+  của nghệ sĩ đã đủ 2 bài trong danh sách (`MIX_MAX_PER_ARTIST`, `api_server.py`). Dùng bình thường và số liệu
+  offline không đổi. Thử hai người giả lập × 10 vòng (một người gu Muse / Radiohead / Depeche Mode): không nghệ sĩ
+  nào quá 2 bài, luôn đủ 5 + 2 + 3, không lặp bài.
+- Hỏi ảnh bìa: buổi thử ẩn ảnh bìa vì chỉ bài kho mới có (lộ nguồn bài).
+
 ---
 
 ## Việc tiếp theo

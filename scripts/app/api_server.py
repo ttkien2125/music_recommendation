@@ -21,6 +21,7 @@ import traceback
 import urllib.parse
 import urllib.request
 import uuid
+from collections import Counter
 from http.server import BaseHTTPRequestHandler
 from threading import Lock
 from urllib.parse import parse_qs, urlparse
@@ -28,6 +29,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 from scripts.app.mock_server import ApiError, DualStackServer, blind, int_arg
+from scripts.app.new_catalog import fold
 from scripts.app.testers import Testers, key as tester_key
 from scripts.app.recommender import load
 from scripts.bench.data import ROOT
@@ -48,7 +50,8 @@ MODES = ("accurate", "balanced", "explore")   # 10 + 0, 7 + 3, 2 + 8 (places for
 # off-taste), shuffled; each item is logged with its `slot`. A pilot list never repeats a song shown to the tester
 # in an earlier round (shown_before).
 MIX = {"main": 5, "discover": 2, "new": 3}
-MIX_NEW = {"model": 3}
+MIX_MAX_PER_ARTIST = 2         # at most 2 songs of one artist in a pilot list (the main model alone often gave 5)
+MIX_NEW_POOL = 12              # taste candidates drawn for the 3 new places, before the per-artist cap
 MIN_TRANSLATE_LISTENERS = 30   # a form artist only in the new catalogue maps to old artists with this many listeners
 
 REC = None
@@ -189,7 +192,8 @@ def recommend(body):
         items = multileave(lists, k, random.Random(request_id))
     elif mix:
         # 5 + 2: the main model's best 5 and 2 songs of artists the tester does not know (as the balanced mode)
-        items = REC.recommend(req, p, MIX["main"] + MIX["discover"], "balanced", seed_artists, discover=MIX["discover"])
+        items = REC.recommend(req, {**p, "max_per_artist": MIX_MAX_PER_ARTIST}, MIX["main"] + MIX["discover"],
+                              "balanced", seed_artists, discover=MIX["discover"])
         for it in items:
             it["slot"] = it["list"] = "discover" if it.get("discover") else "main"
     else:
@@ -212,8 +216,20 @@ def recommend(body):
         sp_ = REC.params.get("Acold", p)
         sp_ = {"art_w": sp_.get("art_w", 1.0) or 1.0, "beta": sp_.get("beta", 1.0), "gen_w": sp_.get("gen_w", 0.5),
                "art_eps": sp_.get("art_eps", 1e-3)}
-        shelf = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new) | set(seen_new), MIX["new"] if mix else SHELF_K,
-                         random.Random(request_id + "s"), REC.artist_name, quota=MIX_NEW if mix else None)
+        shelf = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new) | set(seen_new), MIX_NEW_POOL if mix else SHELF_K,
+                         random.Random(request_id + "s"), REC.artist_name,
+                         quota={"model": MIX_NEW_POOL} if mix else None)
+        if mix:                                  # 3 new songs, none of an artist already twice in the list
+            count = Counter(fold(it["artist"]) for it in items)
+            keep = []
+            for it in shelf:
+                a = fold(it["artist"])
+                if count[a] < MIX_MAX_PER_ARTIST:
+                    keep.append(it)
+                    count[a] += 1
+                if len(keep) == MIX["new"]:
+                    break
+            shelf = keep
         for it in shelf:                         # artist among the tester's picks or session (as items[].known_artist)
             it["known_artist"] = bool(P[NC.item_artist[it["song_id"] - NC.base_item]] > 0)
     if mix:                                      # the 3 new-catalogue songs join the list; `list` stays model / popular

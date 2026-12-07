@@ -148,7 +148,9 @@ def parts():
       "nên khác biệt về gu giữa người với người bị loại khỏi phép so (cùng ý với interleaving). Bandit cần lưu "
       "lượng liên tục, không hợp với một buổi thử.\n")
     w("**Thiết kế** (chốt 08/12).\n")
-    w("- **Mỗi danh sách 10 bài = 5 + 2 + 3:** 5 bài đầu của mô hình chính v2 đã chốt (kho cũ); 2 bài của nghệ sĩ "
+    w("- **Mỗi danh sách 10 bài = 5 + 2 + 3:** 5 bài đầu của mô hình chính v2 đã chốt (kho cũ), "
+      "**tối đa 2 bài một nghệ sĩ** trong cả danh sách (không giới hạn thì mô hình hay cho cả 5 bài cùng một "
+      "nghệ sĩ, do bias nghe liền nhau cùng nghệ sĩ của dữ liệu, mục 2.4; offline v2 không giới hạn); 2 bài của nghệ sĩ "
       "người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài "
       "**kho mới** (bài phát hành từ 2010, mục 5.12), cả 3 **theo gu** (nghệ sĩ tương tự và thể loại, cùng công thức "
       "với nghệ sĩ mới của v2). Kho mới bù chỗ kho chính là nhạc 2005–2009 còn người thử nghe nhạc 2026. Bản đầu dành "

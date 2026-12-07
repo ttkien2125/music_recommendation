@@ -227,7 +227,7 @@ Dùng bình thường app vẫn có đủ ba chế độ và kệ 5 bài mới.
 
 | Chỗ | Số bài | Nguồn |
 |---|---|---|
-| `main` | 5 | Mô hình chính (kho cũ), như 5 bài đầu của `balanced` |
+| `main` | 5 | Mô hình chính (kho cũ), như 5 bài đầu của `balanced` nhưng **tối đa 2 bài một nghệ sĩ** (không giới hạn thì mô hình hay cho cả 5 bài cùng nghệ sĩ). Cả danh sách 10 bài cũng không có nghệ sĩ nào quá 2 bài: bài kho mới của nghệ sĩ đã đủ 2 bài bị bỏ qua |
 | `discover` | 2 | Nghệ sĩ người thử chưa biết (kho cũ), chọn theo nghệ sĩ tương tự và thể loại |
 | `new` | 3 | Kho mới, cả 3 **theo gu** (`model`, như danh sách theo gu của kệ). Không lấy bài phổ biến: giống nhau cho mọi người nên lặp ở mọi vòng |
 
