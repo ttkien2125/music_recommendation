@@ -117,7 +117,7 @@ cùng, không kịp thì bỏ.
 1. **Mã người thử tự cấp** (đã tả ở Mức 3): `POST /api/register` với `{}`, lưu `tester` vào `localStorage`.
    Server gán nhóm A/B cùng lúc; mọi `/api/recommend` của buổi thử dùng `mode = "pilot"` kèm `tester`.
 2. **Form người mới:** người thử chọn **3 nghệ sĩ và 3 bài** (đủ mới bấm "Bắt đầu"). Ô tìm tìm được cả hai kho,
-   không cần gõ dấu; gắn nhãn "mới" cho `catalog = "new"`. Nếu phản hồi có `translated_seeds`, hiện một dòng
+   không cần gõ dấu; **không** gắn nhãn kho cũ / kho mới, không hiện số fan (nhóm chốt 08/12). Nếu phản hồi có `translated_seeds`, hiện một dòng
    "Kho 2005–2009 chưa có X, gợi ý dựa trên: …". Pilot **chỉ dùng màn User mới** (lịch sử user mẫu không phải gu
    của người thử).
 3. **Ba nút trên mỗi bài gợi ý:**

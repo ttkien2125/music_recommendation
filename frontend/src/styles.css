@@ -238,29 +238,21 @@ button:disabled { cursor: default; }
 .session-list.played { max-height: 260px; overflow-y: auto; }
 .queue .search { margin-top: 0.2rem; }
 
-/* ---------- phản hồi 👍 / 👎: cụm hai nút, nút đã chọn được tô ---------- */
-.feedback {
-  position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
-  border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
-  transition: border-color 0.15s, background 0.15s;
-}
-.feedback:hover { border-color: #4a4a50; }
+/* ---------- thích / không thích: hai nút icon rời, không viền ---------- */
+.feedback { position: relative; display: inline-flex; align-items: center; gap: 0.15rem; flex-shrink: 0; }
 .feedback.sending { opacity: 0.7; }
 .fb {
-  display: grid; place-items: center; width: 38px; height: 32px; color: var(--muted);
-  transition: color 0.12s, background 0.12s, transform 0.1s;
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--faint);
+  transition: color 0.12s, background 0.12s;
 }
-.fb.like { border-radius: 999px 0 0 999px; padding-left: 4px; }
-.fb.dislike { border-radius: 0 999px 999px 0; padding-right: 4px; }
 .fb:hover:not(:disabled) { color: var(--text); background: rgba(255, 255, 255, 0.08); }
-.fb:active:not(:disabled) svg { transform: scale(0.85); }
 .fb svg { transition: transform 0.1s; }
-.fb-sep { width: 1px; height: 18px; background: var(--border); }
-.fb.like.chosen { color: var(--accent); background: var(--accent-soft); }
-.fb.dislike.chosen { color: var(--bad); background: rgba(248, 113, 113, 0.14); }
+.fb:active:not(:disabled) svg { transform: scale(0.85); }
+.fb.like.chosen { color: var(--accent); }
+.fb.dislike.chosen { color: var(--bad); }
 .fb.chosen svg { animation: fb-pop 0.25s ease-out; }
 @keyframes fb-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
-.feedback.compact .fb { width: 32px; height: 28px; }
+.feedback.compact .fb { width: 30px; height: 30px; }
 .fb-error { position: absolute; top: 100%; right: 0; font-size: 0.72rem; white-space: nowrap; }
 
 /* ---------- đầu trang gợi ý ---------- */
@@ -385,11 +377,6 @@ button:disabled { cursor: default; }
 
 /* ---------- lý do, nhãn kho mới, tiến độ buổi thử ---------- */
 .reason { font-size: 0.8rem; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.badge.cat-new {
-  margin-left: 0.4rem; padding: 0.05rem 0.4rem; font-size: 0.65rem; vertical-align: middle;
-  background: rgba(251, 191, 36, 0.16); color: var(--warn);
-}
-.artist-name .badge.cat-new { margin-left: 0.3rem; }
 .progress-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; margin: 0.25rem 0 0; font-size: 0.88rem; }
 .ok-text { color: var(--accent); font-weight: 700; }
 .translated { margin: 0 0 0.5rem; }

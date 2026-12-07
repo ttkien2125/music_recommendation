@@ -213,7 +213,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
                 return (
                   <li key={it.song_id} className={`shelf-card ${playing?.song.song_id === it.song_id ? 'playing' : ''}`}>
                     <Cover seed={it.artist} src={it.cover} size={120} className="shelf-cover" />
-                    <SongLabel song={it} showCatalog={false} title={reason ? `${it.track} — ${it.artist}\n• ${reason}` : undefined} />
+                    <SongLabel song={it} title={reason ? `${it.track} — ${it.artist}\n• ${reason}` : undefined} />
                     <div className="shelf-actions">
                       <FeedbackButtons value={r?.action} sending={r?.sending} error={r?.error} onRate={(a) => rate(it, a)} compact />
                       <button className="play" onClick={() => play(it, requestId)} aria-label={`Nghe thử ${it.track}`} title="Nghe thử">

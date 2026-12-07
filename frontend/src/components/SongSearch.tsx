@@ -51,14 +51,11 @@ export default function SongSearch({ placeholder, actionLabel, actionTitle, onPi
   )
 }
 
-/** Tên bài + nghệ sĩ. Bài kho mới (API thật) có nhãn nhỏ "mới", trừ khi `showCatalog = false` (ví dụ trên kệ). */
-export function SongLabel({ song, title, showCatalog = true }: { song: Song; title?: string; showCatalog?: boolean }) {
+/** Tên bài + nghệ sĩ (không gắn nhãn kho cũ / kho mới, theo yêu cầu nhóm 08/12). */
+export function SongLabel({ song, title }: { song: Song; title?: string }) {
   return (
     <span className="song-label" title={title ?? `${song.track} — ${song.artist}`}>
-      <span className="track">
-        {song.track}
-        {showCatalog && song.catalog === 'new' && <span className="badge cat-new">mới</span>}
-      </span>
+      <span className="track">{song.track}</span>
       <span className="artist">{song.artist}</span>
     </span>
   )

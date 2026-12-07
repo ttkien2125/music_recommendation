@@ -76,14 +76,18 @@ export const MusicIcon = ({ size = 20 }: P) => (
   </svg>
 )
 
-/** Ngón cái (kiểu Lucide). `filled` khi đã chọn. Ngón cái xuống = xoay 180°. */
-const Thumb = ({ size = 18, filled = false, down = false }: P & { filled?: boolean; down?: boolean }) => (
+/** Thích: trái tim, tô kín khi đã chọn. */
+export const HeartIcon = ({ size = 18, filled = false }: P & { filled?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={filled ? 'currentColor' : 'none'}
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-    style={down ? { transform: 'rotate(180deg)' } : undefined}>
-    <path d="M7 10v12" fill="none" />
-    <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.4 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.5 3.7 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
   </svg>
 )
-export const ThumbUpIcon = (p: P & { filled?: boolean }) => <Thumb {...p} />
-export const ThumbDownIcon = (p: P & { filled?: boolean }) => <Thumb {...p} down />
+
+/** Không thích: vòng tròn gạch chéo ("đừng gợi ý bài này"). */
+export const BanIcon = ({ size = 18 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" />
+  </svg>
+)

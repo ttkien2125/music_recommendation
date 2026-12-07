@@ -190,13 +190,9 @@ function ArtistPicker({ selected, onToggle }: PickerProps) {
                 <Cover seed={a.artist} size={104} round />
                 {on && <span className="check"><CheckIcon size={16} /></span>}
               </span>
-              <span className="artist-name">
-                {a.artist}
-                {a.catalog === 'new' && <span className="badge cat-new">mới</span>}
-              </span>
-              <span className="muted small-text">
-                {a.fans !== undefined ? `${a.fans.toLocaleString('vi-VN')} fan` : `${a.listeners ?? 0} người nghe`}
-              </span>
+              <span className="artist-name">{a.artist}</span>
+              {/* Nghệ sĩ kho mới (Deezer) chỉ có số fan, không so được với số người nghe LastFM: chỉ hiện số người nghe. */}
+              {a.listeners !== undefined && <span className="muted small-text">{a.listeners} người nghe</span>}
             </button>
           )
         })}

@@ -711,6 +711,10 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   không được ghi vào `online_testers.jsonl` và không chiếm suất trong cặp chia nhóm A/B. API.md, HANDOVER sửa theo.
 - Nút 👍/👎 làm lại: icon ngón cái SVG (không phụ thuộc font emoji), một cụm hai nút, đã chọn thì tô (thích xanh,
   không thích đỏ) kèm hiệu ứng nhỏ; thẻ kệ dùng bản nhỏ hơn.
+- Theo góp ý khi nhóm xem app: nút thích / không thích đổi sang **trái tim / vòng gạch chéo**, hai nút rời không
+  viền (ngón cái trông xấu); **bỏ nhãn "mới" và số fan** ở form và ô tìm (nghệ sĩ kho mới chỉ có fan Deezer, không
+  so được với số người nghe LastFM). Hỏi "chọn bài thì thêm nghệ sĩ vào ưa thích": API đã làm sẵn (nghệ sĩ của
+  `seeds.song_ids` vào hồ sơ nghệ sĩ, `known_artist`, lý do, kệ), nên không đổi.
 
 ---
 

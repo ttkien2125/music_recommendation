@@ -1,9 +1,9 @@
-import { ThumbDownIcon, ThumbUpIcon } from './Icons'
+import { BanIcon, HeartIcon } from './Icons'
 
 export type Rating = 'like' | 'dislike'
 
 /**
- * 👍 / 👎 cho một bài gợi ý: một cụm hai nút, nút đã chọn được tô (thích = xanh, không thích = đỏ). Chỉ chấm, không
+ * Thích (trái tim) / Không thích (vòng gạch chéo) cho một bài gợi ý; nút đã chọn được tô (xanh / đỏ). Chỉ chấm, không
  * đổi danh sách. Bấm nút kia để đổi ý (HANDOVER Mức 4); trạng thái do bảng gợi ý giữ (để đếm "Đã chấm 7/10" và gửi
  * `disliked`), việc gọi /api/feedback cũng do bảng gợi ý làm.
  */
@@ -15,7 +15,7 @@ export default function FeedbackButtons({ value, sending, error, onRate, compact
   /** Thẻ nhỏ trên kệ. */
   compact?: boolean
 }) {
-  const size = compact ? 15 : 17
+  const size = compact ? 17 : 19
   return (
     <span className={`feedback ${compact ? 'compact' : ''} ${value ? 'rated' : ''} ${sending ? 'sending' : ''}`}
       role="group" aria-label="Đánh giá bài này">
@@ -26,8 +26,7 @@ export default function FeedbackButtons({ value, sending, error, onRate, compact
         aria-label="Thích bài này"
         title="Thích"
         onClick={() => value !== 'like' && onRate('like')}
-      ><ThumbUpIcon size={size} filled={value === 'like'} /></button>
-      <span className="fb-sep" aria-hidden="true" />
+      ><HeartIcon size={size} filled={value === 'like'} /></button>
       <button
         className={`fb dislike ${value === 'dislike' ? 'chosen' : ''}`}
         disabled={sending}
@@ -35,7 +34,7 @@ export default function FeedbackButtons({ value, sending, error, onRate, compact
         aria-label="Không thích bài này"
         title="Không thích"
         onClick={() => value !== 'dislike' && onRate('dislike')}
-      ><ThumbDownIcon size={size} filled={value === 'dislike'} /></button>
+      ><BanIcon size={size} /></button>
       {error && <span className="error fb-error" title={error}>Lỗi, bấm lại</span>}
     </span>
   )
