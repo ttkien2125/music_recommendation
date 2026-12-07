@@ -43,8 +43,11 @@ export default function NewUserScreen() {
     return (
       <div className="screen">
         <section className="hero" style={{ background: 'linear-gradient(180deg, hsl(162 40% 26%), transparent)' }}>
-          <div className="hero-collage">
-            {[...artists.values()].slice(0, 4).map((a) => <Cover key={a.artist_id} seed={a.artist} size={74} />)}
+          {/* Ảnh ghép 2×2 khi có từ 4 nghệ sĩ; ít hơn thì một ảnh lớn (tránh ô trống). */}
+          <div className={`hero-collage ${artists.size < 4 ? 'single' : ''}`}>
+            {artists.size < 4
+              ? <Cover seed={[...artists.values()][0]?.artist ?? '?'} size={148} />
+              : [...artists.values()].slice(0, 4).map((a) => <Cover key={a.artist_id} seed={a.artist} size={74} />)}
           </div>
           <div className="hero-text">
             <span className="eyebrow">Gu của bạn</span>

@@ -249,6 +249,19 @@ button:disabled { cursor: default; }
 .fb.chosen:disabled { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
 .fb-error { font-size: 0.75rem; }
 
+/* ---------- đầu trang gợi ý ---------- */
+.hero {
+  display: flex; align-items: flex-end; gap: 1.6rem; padding: 2rem 1.4rem 1.4rem; border-radius: var(--radius);
+}
+.hero-text { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; align-items: flex-start; }
+.hero h1 { font-size: clamp(2rem, 4.5vw, 3.6rem); font-weight: 900; line-height: 1.05; }
+.hero-collage {
+  display: grid; grid-template-columns: repeat(2, 74px); border-radius: 8px; overflow: hidden; flex-shrink: 0;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+.hero-collage.single { grid-template-columns: 148px; }
+.hero-collage .cover { border-radius: 0; box-shadow: none; }
+
 /* ---------- chọn gu ---------- */
 .artist-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 0.4rem; margin-top: 0.3rem;
