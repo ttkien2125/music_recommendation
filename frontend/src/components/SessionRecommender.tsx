@@ -6,6 +6,7 @@ import FeedbackButtons from './FeedbackButtons'
 import Cover from './Cover'
 import { PlayIcon, WaveIcon } from './Icons'
 import { useTestMode } from '../testMode'
+import { usePublishPlayer } from '../player'
 
 export const MAX_SESSION = 9
 
@@ -40,11 +41,21 @@ export default function SessionRecommender({ target }: { target: Target }) {
   const recs = useAsync(() => api.recommend(target, ids, mode), [JSON.stringify(target), ids.join(','), mode])
   const items = recs.data?.items ?? []
   const newArtists = items.filter((it) => !it.known_artist).length
+  // Danh sách đang tải lại thì chưa cho "Tiếp", tránh nghe nhầm gợi ý của bài trước.
+  const nextSong = !full && !recs.loading ? items[0] ?? null : null
 
   const listen = (song: Song) => {
     if (full || ids.includes(song.song_id)) return
     setSession([...session, { song_id: song.song_id, track: song.track, artist: song.artist }])
   }
+
+  usePublishPlayer({
+    song: nowPlaying ?? null,
+    position: session.length,
+    max: MAX_SESSION,
+    next: nextSong,
+    playNext: () => { if (nextSong) listen(nextSong) },
+  })
 
   return (
     <div className="recommender">

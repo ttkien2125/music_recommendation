@@ -36,3 +36,30 @@ export const WaveIcon = ({ size = 22 }: P) => (
     <rect x="13" y="2" width="3" height="20" rx="1.5" /><rect x="18" y="7" width="3" height="10" rx="1.5" />
   </svg>
 )
+
+export const PauseIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+    <rect x="3" y="2.5" width="3.5" height="11" rx="1" /><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" />
+  </svg>
+)
+
+export const PrevIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+    <rect x="2.5" y="2.5" width="2" height="11" rx="0.8" /><path d="M13.5 2.8v10.4L5.5 8z" />
+  </svg>
+)
+
+export const NextIcon = ({ size = 16 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+    <rect x="11.5" y="2.5" width="2" height="11" rx="0.8" /><path d="M2.5 2.8v10.4L10.5 8z" />
+  </svg>
+)
+
+export const VolumeIcon = ({ size = 18, level = 2 }: P & { level?: 0 | 1 | 2 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none" />
+    {level === 0 && <path d="m16 9 6 6m0-6-6 6" />}
+    {level >= 1 && <path d="M16.5 9.5a3.5 3.5 0 0 1 0 5" />}
+    {level >= 2 && <path d="M19 7a7 7 0 0 1 0 10" />}
+  </svg>
+)

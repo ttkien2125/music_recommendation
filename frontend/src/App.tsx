@@ -5,16 +5,18 @@ import SampleUserScreen from './screens/SampleUserScreen'
 import NewUserScreen from './screens/NewUserScreen'
 import { TestModeProvider, useTestMode } from './testMode'
 import { UserIcon, UserPlusIcon, WaveIcon } from './components/Icons'
+import PlayerBar from './components/PlayerBar'
+import { PlayerProvider, PlayerScreen } from './player'
 
 type Tab = 'sample' | 'new'
 
 export default function App() {
-  return <TestModeProvider><Shell /></TestModeProvider>
+  return <TestModeProvider><PlayerProvider><Shell /></PlayerProvider></TestModeProvider>
 }
 
 function Shell() {
   const test = useTestMode()
-  const [tab, setTab] = useState<Tab>('sample')
+  const [tab, setTab] = useState<Tab>('new')
   const health = useAsync(() => api.health(), [])
 
   return (
@@ -23,16 +25,16 @@ function Shell() {
         <div className="brand">
           <span className="brand-mark"><WaveIcon /></span>
           <div>
-            <strong>Gợi ý bài hát mới</strong>
-            <span>IT4613 · Nhóm 3</span>
+            <strong>Sóng Nhạc</strong>
+            <span>Gợi ý bài hát mới · Nhóm 3</span>
           </div>
         </div>
         <nav className="tabs">
-          <button className={tab === 'sample' ? 'active' : ''} onClick={() => setTab('sample')}>
-            <UserIcon /> User mẫu
-          </button>
           <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>
             <UserPlusIcon /> User mới
+          </button>
+          <button className={tab === 'sample' ? 'active' : ''} onClick={() => setTab('sample')}>
+            <UserIcon /> User mẫu
           </button>
         </nav>
         <div className="sidebar-foot">
@@ -52,8 +54,9 @@ function Shell() {
       </aside>
 
       {/* Giữ cả hai màn trong DOM để chuyển tab không mất phiên đang nghe. */}
-      <main className="content" hidden={tab !== 'sample'}><SampleUserScreen /></main>
-      <main className="content" hidden={tab !== 'new'}><NewUserScreen /></main>
+      <main className="content" hidden={tab !== 'new'}><PlayerScreen id="new"><NewUserScreen /></PlayerScreen></main>
+      <main className="content" hidden={tab !== 'sample'}><PlayerScreen id="sample"><SampleUserScreen /></PlayerScreen></main>
+      <PlayerBar screen={tab} />
     </div>
   )
 }
