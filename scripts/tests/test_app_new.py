@@ -142,7 +142,7 @@ def test_pilot_lists_are_shuffled_and_blinded():
         out = m.recommend({"seeds": {"artist_ids": [29553]}, "mode": "pilot", "tester": t})
         assert [it["rank"] for it in out["items"]] == list(range(1, len(out["items"]) + 1))
         assert Counter(it["slot"] for it in out["items"]) == {"main": 5, "discover": 2, "new": 3}
-        assert Counter(it["list"] for it in out["items"] if it["slot"] == "new") == {"model": 2, "popular": 1}
+        assert {it["list"] for it in out["items"] if it["slot"] == "new"} == {"model"}
         last_three_new.append(all(it["slot"] == "new" for it in out["items"][-3:]))
         shown = m.blind(out)
         assert shown["mode"] == "pilot"
@@ -180,3 +180,16 @@ def test_mix_analysis_pairs_places_inside_testers():
     assert cmp_["main_vs_new"]["testers"] == 4 and cmp_["main_vs_new"]["diff_b_minus_a"] > 0
     assert cmp_["main_vs_discover"]["diff_b_minus_a"] < 0 and cmp_["main_vs_discover"]["a_higher"] == 4
     assert r["rounds_completed"]["per_tester"]["t0"] == 1
+
+
+def test_pilot_never_repeats_songs_shown_to_the_tester(tmp_path, monkeypatch):
+    import scripts.app.api_server as api
+    log = tmp_path / "online_impressions.jsonl"
+    rows = [{"tester": "tester_01", "pilot": True, "main": [{"song_id": 1}, {"song_id": 2}], "shelf": []},
+            {"tester": "tester_01", "pilot": False, "main": [{"song_id": 3}], "shelf": []},        # normal use
+            {"tester": "tester_02", "pilot": True, "main": [{"song_id": 4}], "shelf": []},
+            {"tester": "tester_01", "pilot": True, "main": [{"song_id": 2}], "shelf": [{"song_id": 5}]}]
+    log.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(api, "IMPRESSION_LOG", log)
+    assert api.shown_before("tester_01") == [1, 2, 5]
+    assert api.shown_before("tester_03") == [] and api.shown_before(None) == []

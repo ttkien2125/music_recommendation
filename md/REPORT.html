@@ -85,7 +85,7 @@ gợi ý thay đổi sau từng bài trong phiên.</li>
 <p><strong>Kịch bản C với v2</strong> (đo lại vì sản phẩm dùng v2): NDCG@10 Top-50K 0,184 → 0,186, toàn kho 0,298 → 0,306 (bài báo 0,158; biến thể đoán bài cuối phiên, dùng để so v1 với v2). Mục 6.2.</p>
 </li>
 <li>
-<p><strong>Kho bài mới cho thử nghiệm online:</strong> 127.694 bài phát hành từ 2010 của 10.716 nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; trong buổi thử 3 trên 10 bài mỗi danh sách lấy từ kho mới, so gợi ý theo gu với bài mới phổ biến bằng interleaving (mục 5.13); dùng bình thường là kệ 5 bài.</p>
+<p><strong>Kho bài mới cho thử nghiệm online:</strong> 127.694 bài phát hành từ 2010 của 10.716 nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; trong buổi thử 3 trên 10 bài mỗi danh sách lấy từ kho mới, chọn theo gu (mục 5.13); dùng bình thường là kệ 5 bài trộn theo gu với bài mới phổ biến (interleaving).</p>
 </li>
 </ul>
 <h3>1.3 Ba kịch bản đánh giá</h3>
@@ -1295,7 +1295,7 @@ từ dữ liệu học của chế độ tương ứng.</li>
 </tr>
 <tr>
 <td>Đánh giá online: A/B testing, bandit, interleaving</td>
-<td>So trong từng người thử trên danh sách trộn 5 + 2 + 3 (bài kho mới: theo gu với phổ biến), interleaving cho kệ khi dùng bình thường, công cụ phân tích (mục 5.13)</td>
+<td>So trong từng người thử trên danh sách trộn 5 + 2 + 3, interleaving theo gu / phổ biến cho kệ khi dùng bình thường, công cụ phân tích (mục 5.13)</td>
 </tr>
 </tbody>
 </table>
@@ -1305,13 +1305,14 @@ từ dữ liệu học của chế độ tương ứng.</li>
 <p><strong>Vì sao một thiết kế, so trong từng người.</strong> L8 nêu ba cách: A/B testing, multi-armed bandit, interleaving. Ban đầu nhóm định A/B hai chế độ (7 + 3 với 2 + 8), nhưng với khoảng 30 người thử thì mỗi nhóm chỉ khoảng 15 người và chỉ thấy được khác biệt rất lớn (bảng cỡ mẫu dưới). Nhóm đổi sang đánh giá <strong>một</strong> danh sách có đủ ba nguồn bài và so các nguồn <strong>trong cùng người thử</strong>: mỗi người chấm cả ba loại bài trong cùng danh sách, nên khác biệt về gu giữa người với người bị loại khỏi phép so (cùng ý với interleaving). Bandit cần lưu lượng liên tục, không hợp với một buổi thử.</p>
 <p><strong>Thiết kế</strong> (chốt 08/12).</p>
 <ul>
-<li><strong>Mỗi danh sách 10 bài = 5 + 2 + 3:</strong> 5 bài đầu của mô hình chính v2 đã chốt (kho cũ); 2 bài của nghệ sĩ người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài <strong>kho mới</strong> (bài phát hành từ 2010, mục 5.12), gồm <strong>2 bài theo gu</strong> (nghệ sĩ tương tự và thể loại, cùng công thức với nghệ sĩ mới của v2) và <strong>1 bài phổ biến</strong> (bài nổi nhất của nghệ sĩ nhiều fan Deezer, giống nhau cho mọi người); phần phổ biến không còn bài thì lấy thêm bài theo gu. Phần lớn bài kho mới vì vậy hợp gu người thử, vẫn còn mốc so sánh. Kho mới bù chỗ kho chính là nhạc 2005–2009 còn người thử nghe nhạc 2026; danh sách phổ biến là mốc so cho danh sách theo gu.</li>
+<li><strong>Mỗi danh sách 10 bài = 5 + 2 + 3:</strong> 5 bài đầu của mô hình chính v2 đã chốt (kho cũ); 2 bài của nghệ sĩ người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài <strong>kho mới</strong> (bài phát hành từ 2010, mục 5.12), cả 3 <strong>theo gu</strong> (nghệ sĩ tương tự và thể loại, cùng công thức với nghệ sĩ mới của v2). Kho mới bù chỗ kho chính là nhạc 2005–2009 còn người thử nghe nhạc 2026. Bản đầu dành 1 chỗ cho bài mới phổ biến làm mốc so, nhưng bài phổ biến giống nhau cho mọi người nên lặp ở mọi vòng và lệch gu; nhóm bỏ khỏi buổi thử (mốc này chỉ còn ở kệ khi dùng bình thường).</li>
+<li><strong>Không lặp bài:</strong> server loại mọi bài đã hiện cho người thử ở các vòng trước, để không bài nào bị chấm hai lần.</li>
 <li><strong>Mọi người thử cùng thiết kế</strong>, không chia nhóm. Dùng bình thường app vẫn có ba chế độ (10 + 0, 7 + 3, 2 + 8) và kệ 5 bài mới; so ba chế độ đã làm offline (mục 6.11).</li>
 <li><strong>Xáo thứ tự:</strong> 10 bài được xáo ngẫu nhiên, nên ba nguồn trung bình ở cùng vị trí, không bị lẫn position bias (L8 tr.7) khi so với nhau.</li>
 <li><strong>Không lộ nguồn bài:</strong> mỗi bài chỉ hiện tên bài, nghệ sĩ, nút nghe thử. Không lý do gợi ý (&quot;X giống Y&quot; làm lộ bài của nghệ sĩ mới), không ảnh bìa (chỉ bài kho mới có), không nhãn kho. Server vẫn ghi đủ nguồn bài, nghệ sĩ đã biết hay chưa vào log hiển thị.</li>
 <li><strong>Kịch bản:</strong> người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm <strong>đủ 10/10</strong> bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm <strong>+</strong> đưa một bài vào phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5.</li>
 <li><strong>Nhiều metric, không chỉ một</strong> (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm (mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với <strong>serendipity</strong> của L8 (tr.12).</li>
-<li><strong>Phép so chính:</strong> với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Ba cặp: mô hình chính với nghệ sĩ mới, mô hình chính với kho mới, kho mới theo gu với kho mới phổ biến (<code>scripts/app/interleave_report.py</code>, phần <code>mix</code>). Đơn vị độc lập là người thử, không phải lượt.</li>
+<li><strong>Phép so chính:</strong> với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Hai cặp: mô hình chính với nghệ sĩ mới, mô hình chính với kho mới (<code>scripts/app/interleave_report.py</code>, phần <code>mix</code>). Đơn vị độc lập là người thử, không phải lượt.</li>
 <li><strong>Theo vòng:</strong> tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được đến 5 bài).</li>
 <li><strong>Theo nhóm người thử, không chỉ số tổng</strong> (L8 tr.16): nhóm <em>kho cũ</em> (mọi nghệ sĩ đã chọn đều có trong kho 2005–2009) và nhóm <em>kho mới</em> (có nghệ sĩ chỉ có trong kho Deezer mới, API phải dịch sang nghệ sĩ gần nhất của kho cũ).</li>
 </ul>
@@ -1360,19 +1361,19 @@ từ dữ liệu học của chế độ tương ứng.</li>
 </tbody>
 </table>
 <p>Với A/B hai nhóm, mỗi nhóm 15 người cần d khoảng 1,06; so cặp trên cả 30 người cần khoảng một nửa. Vẫn là mẫu nhỏ: kết quả pilot là chỉ dấu, không phải kết luận. Chia nhóm kho cũ / kho mới còn ít người hơn nữa.</p>
-<p><strong>Giới hạn (theo L8).</strong> So trong cùng danh sách đo <strong>ưa thích tương đối</strong> giữa các nguồn, không phải giá trị của một chế độ dùng riêng (danh sách 5 + 2 + 3 không phải chế độ nào của app); bài kho mới có lợi thế quen thuộc và mới phát hành nên so mô hình chính với kho mới lẫn cả độ lệch thời đại của kho (2005–2009), không chỉ chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline; danh sách theo gu hay gợi ý bài mới của chính nghệ sĩ người thử đã chọn, nên tách thêm theo nghệ sĩ đã biết / chưa biết. Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ ♥ (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với app dùng bình thường.</p>
+<p><strong>Giới hạn (theo L8).</strong> So trong cùng danh sách đo <strong>ưa thích tương đối</strong> giữa các nguồn, không phải giá trị của một chế độ dùng riêng (danh sách 5 + 2 + 3 không phải chế độ nào của app); bài kho mới có lợi thế quen thuộc và mới phát hành nên so mô hình chính với kho mới lẫn cả độ lệch thời đại của kho (2005–2009), không chỉ chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline, và buổi thử không có mốc bài mới phổ biến để so; danh sách theo gu hay gợi ý bài mới của chính nghệ sĩ người thử đã chọn, nên tách thêm theo nghệ sĩ đã biết / chưa biết. Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ ♥ (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với app dùng bình thường.</p>
 <p>Kết quả ở cuối mục này; tự điền từ <code>md/results/online_interleave.json</code> sau khi chạy <code>scripts/app/interleave_report.py</code>.</p>
-<p><strong>3 bài kho mới trong danh sách (H1).</strong> Câu hỏi: gợi ý bài mới <strong>theo gu</strong> (công thức mục 4.6) có tốt hơn <strong>bài mới phổ biến</strong> (giống nhau cho mọi người, tương ứng MostPop offline) không?</p>
+<p><strong>3 bài kho mới trong danh sách.</strong> Cả 3 chọn <strong>theo gu</strong> (công thức mục 4.6, mỗi nghệ sĩ 1 bài), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu.</p>
 <ul>
-<li>3 chỗ kho mới của mỗi danh sách cố định <strong>2 bài theo gu + 1 bài phổ biến</strong> (phần phổ biến không còn bài thì lấy bài theo gu), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu. Phép so tính trên tỷ lệ của từng bài trong cùng người thử nên không cần số bài hai bên bằng nhau. Dùng bình thường, kệ 5 bài trộn team-draft hai danh sách (Radlinski et al. 2008; interleaving, L8 tr.15).</li>
-<li>Danh sách phổ biến lấy lần lượt bài nổi bật nhất của nghệ sĩ nhiều fan Deezer nhất ở từng vùng (Âu Mỹ, V-pop, K-pop, nghệ sĩ kho cũ, quốc tế). Thứ hạng bài của Deezer lệch về người nghe Pháp; xếp toàn cục thì đối chứng gần như toàn rap Pháp và quá dễ thắng.</li>
+<li>Bản đầu dành 1 chỗ cho <strong>bài mới phổ biến</strong> (giống nhau cho mọi người, tương ứng MostPop offline) để so với bài theo gu. Thử với ba kiểu gu (V-pop, K-pop, Âu Mỹ) thấy bài phổ biến lặp ở mọi vòng và lệch gu (fan K-pop gặp bài Giáng sinh của Ed Sheeran), nên nhóm bỏ khỏi buổi thử. So theo gu với phổ biến chỉ còn ở kệ 5 bài khi dùng bình thường (team-draft, Radlinski et al. 2008; interleaving, L8 tr.15); buổi thử không có số liệu cho câu hỏi này.</li>
+<li><strong>Không lặp bài:</strong> trong buổi thử, server loại mọi bài đã hiện cho người thử ở các vòng trước (cả kho cũ lẫn kho mới), đọc từ log hiển thị. Không có bước này thì bài được ♥ nhưng không được chọn bằng + quay lại ở vòng sau và bị chấm hai lần.</li>
 <li>Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài), để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.</li>
 <li>Mọi danh sách đã hiển thị được ghi lại (<code>md/results/online_impressions.jsonl</code>): người thử, vị trí, nguồn bài, điểm, nghệ sĩ quen hay mới, phiên bản mô hình.</li>
 </ul>
 <p><strong>Kết quả buổi thử.</strong> <em>Chưa chạy; tự điền từ <code>md/results/online_interleave.json</code> sau buổi thử.</em></p>
 <h3>5.14 Kiểm soát chất lượng</h3>
 <ul>
-<li>52 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
+<li>53 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
 <li>Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.</li>
 <li>Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.</li>
 <li>Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.</li>
@@ -3196,7 +3197,7 @@ Computer</em>: hệ thống học được thói quen nghe theo album (mục 2.4
 <tr>
 <td>pytest</td>
 <td>9.2.0</td>
-<td>52 test tự động</td>
+<td>53 test tự động</td>
 </tr>
 <tr>
 <td>Thư viện chuẩn Python (<code>http.server</code>)</td>
@@ -3297,7 +3298,7 @@ không sao chép mã của dự án khác.</p>
 <tr>
 <td>Dễ rò rỉ tương lai</td>
 <td>Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý</td>
-<td>Chốt protocol trước khi chạy mô hình; 52 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
+<td>Chốt protocol trước khi chạy mô hình; 53 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
 </tr>
 <tr>
 <td>Bài báo gốc không ghi rõ protocol</td>

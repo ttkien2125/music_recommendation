@@ -130,7 +130,7 @@ def parts():
     w("| Bias và metric hiệu chỉnh | 5 loại bias đo trên dữ liệu (mục 2.4) và trên gợi ý; Recall hiệu chỉnh IPS |")
     w("| Không chỉ nhìn trung bình | Theo nhóm user (mức độ nghe), nhóm bài (long tail), loại đáp án (C) |")
     w("| Khoảng tin cậy | Bootstrap theo user (mỗi user một truy vấn) |")
-    w("| Đánh giá online: A/B testing, bandit, interleaving | So trong từng người thử trên danh sách trộn 5 + 2 + 3 (bài kho mới: theo gu với phổ biến), interleaving cho kệ khi dùng bình thường, công cụ phân tích (mục 5.13) |")
+    w("| Đánh giá online: A/B testing, bandit, interleaving | So trong từng người thử trên danh sách trộn 5 + 2 + 3, interleaving theo gu / phổ biến cho kệ khi dùng bình thường, công cụ phân tích (mục 5.13) |")
     w("")
     w("Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình đã chốt tham số, chỉ đo thêm, không chọn "
       "lại tham số**. Script kiểm tra trước rằng NDCG@10 của lần chạy lại trùng kết quả chấm test 19/11 ở mọi "
@@ -150,11 +150,12 @@ def parts():
     w("**Thiết kế** (chốt 08/12).\n")
     w("- **Mỗi danh sách 10 bài = 5 + 2 + 3:** 5 bài đầu của mô hình chính v2 đã chốt (kho cũ); 2 bài của nghệ sĩ "
       "người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài "
-      "**kho mới** (bài phát hành từ 2010, mục 5.12), gồm **2 bài theo gu** (nghệ sĩ tương tự và thể loại, cùng "
-      "công thức với nghệ sĩ mới của v2) và **1 bài phổ biến** (bài nổi nhất của nghệ sĩ nhiều fan Deezer, giống "
-      "nhau cho mọi người); phần phổ biến không còn bài thì lấy thêm bài theo gu. Phần lớn bài kho mới vì vậy hợp gu "
-      "người thử, vẫn còn mốc so sánh. Kho mới bù chỗ kho chính là nhạc 2005–2009 còn người thử nghe nhạc 2026; danh sách phổ biến là mốc "
-      "so cho danh sách theo gu.")
+      "**kho mới** (bài phát hành từ 2010, mục 5.12), cả 3 **theo gu** (nghệ sĩ tương tự và thể loại, cùng công thức "
+      "với nghệ sĩ mới của v2). Kho mới bù chỗ kho chính là nhạc 2005–2009 còn người thử nghe nhạc 2026. Bản đầu dành "
+      "1 chỗ cho bài mới phổ biến làm mốc so, nhưng bài phổ biến giống nhau cho mọi người nên lặp ở mọi vòng và lệch "
+      "gu; nhóm bỏ khỏi buổi thử (mốc này chỉ còn ở kệ khi dùng bình thường).")
+    w("- **Không lặp bài:** server loại mọi bài đã hiện cho người thử ở các vòng trước, để không bài nào bị chấm "
+      "hai lần.")
     w("- **Mọi người thử cùng thiết kế**, không chia nhóm. Dùng bình thường app vẫn có ba chế độ (10 + 0, 7 + 3, "
       "2 + 8) và kệ 5 bài mới; so ba chế độ đã làm offline (mục 6.11).")
     w("- **Xáo thứ tự:** 10 bài được xáo ngẫu nhiên, nên ba nguồn trung bình ở cùng vị trí, không bị lẫn position "
@@ -169,9 +170,8 @@ def parts():
       "(của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm "
       "(mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với **serendipity** của L8 (tr.12).")
     w("- **Phép so chính:** với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm "
-      "định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Ba cặp: mô hình "
-      "chính với nghệ sĩ mới, mô hình chính với kho mới, kho mới theo gu với kho mới phổ biến "
-      "(`scripts/app/interleave_report.py`, phần `mix`). Đơn vị độc lập là người thử, không phải lượt.")
+      "định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Hai cặp: mô hình "
+      "chính với nghệ sĩ mới, mô hình chính với kho mới (`scripts/app/interleave_report.py`, phần `mix`). Đơn vị độc lập là người thử, không phải lượt.")
     w("- **Theo vòng:** tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được "
       "đến 5 bài).")
     w("- **Theo nhóm người thử, không chỉ số tổng** (L8 tr.16): nhóm *kho cũ* (mọi nghệ sĩ đã chọn đều có trong kho "
@@ -195,7 +195,8 @@ def parts():
     w("**Giới hạn (theo L8).** So trong cùng danh sách đo **ưa thích tương đối** giữa các nguồn, không phải giá trị "
       "của một chế độ dùng riêng (danh sách 5 + 2 + 3 không phải chế độ nào của app); bài kho mới có lợi thế quen "
       "thuộc và mới phát hành nên so mô hình chính với kho mới lẫn cả độ lệch thời đại của kho (2005–2009), không chỉ "
-      "chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline; danh sách "
+      "chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline, và buổi thử không có mốc bài mới "
+      "phổ biến để so; danh sách "
       "theo gu hay gợi ý bài mới của chính nghệ sĩ người thử đã chọn, nên tách thêm theo nghệ sĩ đã biết / chưa biết. "
       "Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và "
       "thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý "

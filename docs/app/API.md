@@ -229,7 +229,7 @@ Dùng bình thường app vẫn có đủ ba chế độ và kệ 5 bài mới.
 |---|---|---|
 | `main` | 5 | Mô hình chính (kho cũ), như 5 bài đầu của `balanced` |
 | `discover` | 2 | Nghệ sĩ người thử chưa biết (kho cũ), chọn theo nghệ sĩ tương tự và thể loại |
-| `new` | 3 | Kho mới: **2 bài theo gu** (`model`, như kệ) + **1 bài phổ biến** (`popular`, giống nhau cho mọi người). Phần phổ biến không còn bài thì lấy thêm bài theo gu |
+| `new` | 3 | Kho mới, cả 3 **theo gu** (`model`, như danh sách theo gu của kệ). Không lấy bài phổ biến: giống nhau cho mọi người nên lặp ở mọi vòng |
 
 **Vì sao không A/B nữa:** 30 người chia hai nhóm thì mỗi nhóm khoảng 15, chỉ thấy được chênh lệch rất lớn. So
 **trong từng người** (cùng người chấm cả ba loại bài trong cùng danh sách) loại được khác biệt giữa người với
@@ -242,6 +242,8 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    `region`, `cold`, `artist_id` (ảnh bìa chỉ bài kho mới có, nên cũng ẩn). Server vẫn ghi đủ vào log hiển thị
    (`online_impressions.jsonl`, mỗi bài có `slot`, `list`, `catalog`, `known_artist`).
 3. App gửi `/api/feedback` **không kèm `list`**; phân tích lấy nguồn bài từ log hiển thị theo `request_id`.
+   **Không lặp bài:** server loại mọi bài đã hiện cho người thử ở các vòng trước (đọc từ log hiển thị theo
+   `tester`, giữ được khi khởi động lại API), nên app không cần gửi gì thêm. Server giả không làm việc này.
 4. Người thử được gán nhóm `balanced` / `explore` (A/B) trước khi đổi thiết kế vẫn giữ nhóm đó; người đăng ký mới đều
    là `mix`.
 5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`, phần

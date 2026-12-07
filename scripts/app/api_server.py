@@ -43,10 +43,11 @@ MODEL_VERSION = "v2"
 MODES = ("accurate", "balanced", "explore")   # 10 + 0, 7 + 3, 2 + 8 (places for artists the user does not know)
 # Pilot design "mix" (08/12, replaces the A/B of balanced vs explore): one list of 10 for every tester =
 # 5 songs of the main model + 2 of artists the tester does not know (old catalogue) + 3 new-catalogue songs
-# (2 of the shelf's "model" list, by taste, + 1 of its "popular" list; model fills a place popular cannot), shuffled;
-# each item is logged with its `slot`.
+# (all 3 from the shelf's "model" list, by taste: the popular list is the same for everyone, so it repeated and was
+# off-taste), shuffled; each item is logged with its `slot`. A pilot list never repeats a song shown to the tester
+# in an earlier round (shown_before).
 MIX = {"main": 5, "discover": 2, "new": 3}
-MIX_NEW = {"model": 2, "popular": 1}
+MIX_NEW = {"model": 3}
 MIN_TRANSLATE_LISTENERS = 30   # a form artist only in the new catalogue maps to old artists with this many listeners
 
 REC = None
@@ -88,6 +89,22 @@ def check_song_ids(ids, name):
         raise ApiError(400, "INVALID_INPUT", f"song_id không tồn tại: {bad[:3]}")
 
 
+def shown_before(tester):
+    """Song ids of every pilot list already shown to this tester (read from the impression log, so a restart of the
+    API keeps it). Without this the songs rated but not picked with + come back next round and are rated twice."""
+    if not tester or not IMPRESSION_LOG.exists():
+        return []
+    ids = set()
+    with IMPRESSION_LOG.open(encoding="utf-8") as fh:
+        for line in fh:
+            if f'"tester": {json.dumps(tester, ensure_ascii=False)}' not in line:
+                continue
+            row = json.loads(line)
+            if row.get("tester") == tester and row.get("pilot"):
+                ids.update(it["song_id"] for part in ("main", "shelf") for it in row.get(part, []))
+    return sorted(ids)
+
+
 def split_ids(ids):
     """(old-catalogue song ids, new-catalogue local indices)."""
     old = [x for x in ids if x < REC.n_items]
@@ -125,6 +142,7 @@ def recommend(body):
         raise ApiError(400, "INVALID_INPUT", "Gửi đúng một trong hai: 'user_id' hoặc 'seeds'")
     sess_old, sess_new = split_ids(session)
     dis_old, dis_new = split_ids(disliked)
+    seen_old, seen_new = split_ids(shown_before(body.get("tester"))) if pilot else ([], [])
     seed_artists, translated, new_seed_arts, real_seed_art, s_new = (), {}, [], None, []
     if user_id:
         if user_id not in REC.user_code:
@@ -159,7 +177,7 @@ def recommend(body):
     extra = new_song_old_artists(sess_new)        # new songs of old artists count in the artist profile
     if len(extra):
         req.session_artists = np.concatenate([req.session_artists, extra])
-    req.exclude = np.unique(np.concatenate([req.exclude, np.asarray(dis_old, np.int64)]))
+    req.exclude = np.unique(np.concatenate([req.exclude, np.asarray(dis_old + seen_old, np.int64)]))
     request_id = uuid.uuid4().hex[:12]
     if mode == "interleave":
         lists = {m: REC.recommend(req, p, k, m, seed_artists) for m in MODES}
@@ -189,7 +207,7 @@ def recommend(body):
         sp_ = REC.params.get("Acold", p)
         sp_ = {"art_w": sp_.get("art_w", 1.0) or 1.0, "beta": sp_.get("beta", 1.0), "gen_w": sp_.get("gen_w", 0.5),
                "art_eps": sp_.get("art_eps", 1e-3)}
-        shelf = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new), MIX["new"] if mix else SHELF_K,
+        shelf = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new) | set(seen_new), MIX["new"] if mix else SHELF_K,
                          random.Random(request_id + "s"), REC.artist_name, quota=MIX_NEW if mix else None)
         for it in shelf:                         # artist among the tester's picks or session (as items[].known_artist)
             it["known_artist"] = bool(P[NC.item_artist[it["song_id"] - NC.base_item]] > 0)

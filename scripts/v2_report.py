@@ -73,7 +73,7 @@ def parts():
     if cat:
         w(f"- **Kho bài mới cho thử nghiệm online:** {num(cat['songs'])} bài phát hành từ 2010 của {num(cat['artists'])} "
           f"nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; trong buổi thử 3 trên 10 bài mỗi danh sách lấy từ kho "
-          f"mới, so gợi ý theo gu với bài mới phổ biến bằng interleaving (mục 5.13); dùng bình thường là kệ 5 bài.")
+          f"mới, chọn theo gu (mục 5.13); dùng bình thường là kệ 5 bài trộn theo gu với bài mới phổ biến (interleaving).")
     out["summary"] = "\n".join(L) + "\n" if L else ""
 
     # ------------------------------------------------------------------ 4.5 method
@@ -319,15 +319,16 @@ def parts():
     # ------------------------------------------------------------------ 5.13 online: the 5 + 2 + 3 pilot
     L = []
     w = L.append
-    w("**3 bài kho mới trong danh sách (H1).** Câu hỏi: gợi ý bài mới **theo gu** (công thức mục 4.6) có tốt hơn "
-      "**bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) không?\n")
-    w("- 3 chỗ kho mới của mỗi danh sách cố định **2 bài theo gu + 1 bài phổ biến** (phần phổ biến không còn bài thì "
-      "lấy bài theo gu), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu. Phép so tính trên tỷ lệ của "
-      "từng bài trong cùng người thử nên không cần số bài hai bên bằng nhau. Dùng bình thường, kệ 5 bài trộn "
-      "team-draft hai danh sách (Radlinski et al. 2008; interleaving, L8 tr.15).")
-    w("- Danh sách phổ biến lấy lần lượt bài nổi bật nhất của nghệ sĩ nhiều fan Deezer nhất ở từng vùng (Âu Mỹ, "
-      "V-pop, K-pop, nghệ sĩ kho cũ, quốc tế). Thứ hạng bài của Deezer lệch về người nghe Pháp; xếp toàn cục thì "
-      "đối chứng gần như toàn rap Pháp và quá dễ thắng.")
+    w("**3 bài kho mới trong danh sách.** Cả 3 chọn **theo gu** (công thức mục 4.6, mỗi nghệ sĩ 1 bài), xáo cùng 7 "
+      "bài còn lại; người thử không biết bài nào từ đâu.\n")
+    w("- Bản đầu dành 1 chỗ cho **bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) để so với "
+      "bài theo gu. Thử với ba kiểu gu (V-pop, K-pop, Âu Mỹ) thấy bài phổ biến lặp ở mọi vòng và lệch gu (fan K-pop "
+      "gặp bài Giáng sinh của Ed Sheeran), nên nhóm bỏ khỏi buổi thử. So theo gu với phổ biến chỉ còn ở kệ 5 bài khi "
+      "dùng bình thường (team-draft, Radlinski et al. 2008; interleaving, L8 tr.15); buổi thử không có số liệu cho "
+      "câu hỏi này.")
+    w("- **Không lặp bài:** trong buổi thử, server loại mọi bài đã hiện cho người thử ở các vòng trước (cả kho cũ "
+      "lẫn kho mới), đọc từ log hiển thị. Không có bước này thì bài được ♥ nhưng không được chọn bằng + quay lại ở "
+      "vòng sau và bị chấm hai lần.")
     w("- Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ"
       + (f" ({num(cat['shelf_candidates'])} bài)" if cat else "")
       + ", để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.")

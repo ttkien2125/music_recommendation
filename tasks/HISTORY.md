@@ -745,6 +745,15 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   vẫn team-draft. Phép so theo gu / phổ biến vẫn tính trên tỷ lệ từng bài trong cùng người thử.
 - API.md, HANDOVER, báo cáo 5.13 sửa theo.
 
+
+**08/12/2026 — 3 bài kho mới đều theo gu; buổi thử không lặp bài**
+- Nhóm chọn bỏ bài phổ biến khỏi 3 chỗ kho mới (bản 2 + 1 ở mục trên): bài phổ biến giống nhau cho mọi người nên
+  lặp ở mọi vòng và lệch gu. `MIX_NEW = {"model": 3}`. So theo gu / phổ biến chỉ còn ở kệ khi dùng bình thường.
+- Phát hiện khi thử: server chỉ loại bài trong phiên và bài bị ⊘, nên bài được ♥ mà không được chọn quay lại vòng
+  sau (gu Âu Mỹ: 9/10 bài lặp ở vòng 2). Thêm `shown_before(tester)` trong `api_server.py`: ở buổi thử loại mọi bài
+  đã hiện cho người thử ở các vòng trước, đọc từ log hiển thị. Thử lại ba gu × 3 vòng: 0 bài lặp, 3 bài kho mới đều
+  đúng gu (vd. K-pop: LISA, ROSÉ, JISOO, JENNIE, BLACKPINK, KATSEYE). 53 test qua.
+
 ---
 
 ## Việc tiếp theo

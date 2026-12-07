@@ -88,7 +88,7 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
 ### Mức 3 — thử nghiệm online (nên làm ngay sau Mức 1, trước thứ 3)
 
 Nhóm dùng phần này để cho khoảng 30 bạn thử thật. Thiết kế chốt 08/12 (thay A/B hai chế độ): mọi người thử thấy
-cùng một kiểu danh sách 10 bài = **5 bài mô hình chính + 2 bài nghệ sĩ chưa biết + 3 bài kho mới (2 theo gu, 1 phổ biến)**, server trộn
+cùng một kiểu danh sách 10 bài = **5 bài mô hình chính + 2 bài nghệ sĩ chưa biết + 3 bài kho mới theo gu**, server trộn
 thứ tự. Nhóm đánh giá thiết kế này qua ♥ / ⊘, thời gian nghe, bài được chọn bằng +, số vòng, và so ba loại bài
 **trong từng người thử**. Dùng bình thường app vẫn có đủ ba chế độ và kệ.
 Chi tiết kỹ thuật ở cuối [API.md](API.md).
