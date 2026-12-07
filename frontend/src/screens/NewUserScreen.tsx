@@ -42,7 +42,7 @@ export default function NewUserScreen() {
             {[...artists.values()].slice(0, 4).map((a) => <Cover key={a.artist_id} seed={a.artist} size={74} />)}
           </div>
           <div className="hero-text">
-            <span className="eyebrow">User mới</span>
+            <span className="eyebrow">Gu của bạn</span>
             <h1>Gợi ý từ lựa chọn của bạn</h1>
             <div className="chips">
               {[...artists.values()].map((a) => <span key={a.artist_id} className="chip">{a.artist}</span>)}

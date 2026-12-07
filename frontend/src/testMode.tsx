@@ -9,7 +9,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
  * - `?test=1&tester=nguoi-thu-05` dùng đúng mã đó (khi nhóm phát đường dẫn có đánh số);
  * - nếu không, mỗi trình duyệt được một mã ngẫu nhiên, lưu ở localStorage: tải lại trang hay mở tab mới
  *   vẫn là cùng một người thử;
- * - máy dùng chung: nút "Người thử mới" cấp mã mới và bắt đầu lại từ đầu.
+ * - máy dùng chung: nút 🔄 (Người thử mới) cấp mã mới và bắt đầu lại từ đầu.
  */
 interface TestMode {
   enabled: boolean
@@ -75,7 +75,7 @@ function TesterWelcome({ code, onStart }: { code: string; onStart: () => void })
         <p className="muted">Mã người thử của bạn</p>
         <p className="tester-code">{code}</p>
         <p className="muted">
-          Chọn một user mẫu hoặc điền form user mới, nghe vài bài, và bấm 👍 nếu bạn muốn nghe bài được gợi ý,
+          Chọn vài nghệ sĩ hoặc bài hát bạn thích, nghe vài bài, và bấm 👍 nếu bạn muốn nghe bài được gợi ý,
           👎 nếu không. Cố gắng đánh giá ít nhất 10 bài.
         </p>
         <button className="pill primary" autoFocus onClick={onStart}>Bắt đầu</button>

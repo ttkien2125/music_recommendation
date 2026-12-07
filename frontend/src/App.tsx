@@ -1,14 +1,10 @@
-import { useState } from 'react'
 import { api } from './api'
 import { useAsync } from './hooks'
-import SampleUserScreen from './screens/SampleUserScreen'
 import NewUserScreen from './screens/NewUserScreen'
 import { TestModeProvider, useTestMode } from './testMode'
-import { UserIcon, UserPlusIcon, WaveIcon } from './components/Icons'
+import { MusicIcon, WaveIcon } from './components/Icons'
 import PlayerBar from './components/PlayerBar'
 import { PlayerProvider, PlayerScreen } from './player'
-
-type Tab = 'sample' | 'new'
 
 export default function App() {
   return <TestModeProvider><PlayerProvider><Shell /></PlayerProvider></TestModeProvider>
@@ -16,7 +12,6 @@ export default function App() {
 
 function Shell() {
   const test = useTestMode()
-  const [tab, setTab] = useState<Tab>('new')
   const health = useAsync(() => api.health(), [])
   // Chấm trạng thái trên logo: vàng = server giả, xanh = mô hình thật, đỏ = không kết nối được API.
   const status = health.error
@@ -38,31 +33,30 @@ function Shell() {
           <strong>Sóng Nhạc</strong>
         </div>
         <nav className="tabs">
-          <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>
-            <UserPlusIcon /> User mới
-          </button>
-          <button className={tab === 'sample' ? 'active' : ''} onClick={() => setTab('sample')}>
-            <UserIcon /> User mẫu
+          <button className="active" aria-current="page">
+            <MusicIcon /> Gợi ý theo gu của bạn
           </button>
         </nav>
-        <div className="sidebar-foot">
-          <div className="backend">
-            {test.enabled && (
-              <span className="badge test">
-                Thử nghiệm · {test.tester}{' '}
-                <button className="link" onClick={test.newTester} title="Máy dùng chung: cấp mã mới cho người tiếp theo">
-                  người thử mới
-                </button>
+        {test.enabled && (
+          <div className="sidebar-foot">
+            <div className="tester-chip">
+              <span className="eyebrow">Thử nghiệm</span>
+              <span className="tester-row">
+                <code title={test.tester ?? ''}>{test.tester}</code>
+                <button
+                  className="emoji-link"
+                  onClick={test.newTester}
+                  aria-label="Người thử mới"
+                  title="Người thử mới: cấp mã mới cho người tiếp theo (máy dùng chung)"
+                >🔄</button>
               </span>
-            )}
+            </div>
           </div>
-        </div>
+        )}
       </aside>
 
-      {/* Giữ cả hai màn trong DOM để chuyển tab không mất phiên đang nghe. */}
-      <main className="content" hidden={tab !== 'new'}><PlayerScreen id="new"><NewUserScreen /></PlayerScreen></main>
-      <main className="content" hidden={tab !== 'sample'}><PlayerScreen id="sample"><SampleUserScreen /></PlayerScreen></main>
-      <PlayerBar screen={tab} />
+      <main className="content"><PlayerScreen id="taste"><NewUserScreen /></PlayerScreen></main>
+      <PlayerBar screen="taste" />
     </div>
   )
 }

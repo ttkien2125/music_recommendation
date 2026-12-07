@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Song } from './api'
 
 /**
- * Thanh phát nhạc ở cuối màn hình. Mỗi màn (User mới / User mẫu) có phiên riêng; bảng gợi ý của màn đó
+ * Thanh phát nhạc ở cuối màn hình. Mỗi màn có phiên riêng (hiện app có một màn); bảng gợi ý của màn đó
  * báo cho thanh phát biết bài đang nghe và cách "nghe bài tiếp theo". Thanh phát hiển thị nguồn của màn
  * đang mở. Không có âm thanh thật (dữ liệu không có file nhạc): tiến trình và âm lượng là mô phỏng.
  */

@@ -39,7 +39,7 @@ $env:API_TARGET="http://127.0.0.1:8001"; npm run dev            # PowerShell
 
 | Địa chỉ | Dùng khi |
 |---|---|
-| `http://localhost:5173/` | Demo: Màn 1 (User mẫu), Màn 2 (User mới), công tắc Chính xác / Khám phá |
+| `http://localhost:5173/` | Demo: chọn nghệ sĩ / bài hát yêu thích, nhận gợi ý, nghe và thêm vào hàng chờ, công tắc Chính xác / Khám phá |
 | `http://localhost:5173/?test=1` | Thử nghiệm online: tự gán mã người thử (hoặc `&tester=nguoi-thu-05`), trộn hai danh sách, ẩn nhãn và công tắc |
 
 Phản hồi 👍 / 👎 được server ghi lại: server giả vào `docs/app/feedback_mock.jsonl`, API thật vào
