@@ -42,7 +42,9 @@ function Shell() {
             {test.enabled && (
               <span className="badge test">
                 Thử nghiệm · {test.tester}{' '}
-                <button className="link" onClick={test.changeTester}>đổi</button>
+                <button className="link" onClick={test.newTester} title="Máy dùng chung: cấp mã mới cho người tiếp theo">
+                  người thử mới
+                </button>
               </span>
             )}
             {health.error && <span className="badge bad" title={health.error}>API chưa chạy</span>}

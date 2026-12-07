@@ -1,58 +1,85 @@
-import { createContext, useContext, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 
 /**
- * Chế độ thử nghiệm online (HANDOVER Mức 3), bật bằng `?test=1`: hỏi mã người thử, gợi ý dùng
+ * Chế độ thử nghiệm online (HANDOVER Mức 3), bật bằng `?test=1`: gán mã người thử tự động, gợi ý dùng
  * mode = "interleave", và ẩn mọi thứ cho biết bài đến từ danh sách nào (công tắc chế độ, nhãn
  * "Nghệ sĩ mới", trường `list`).
+ *
+ * Mã người thử:
+ * - `?test=1&tester=nguoi-thu-05` dùng đúng mã đó (khi nhóm phát đường dẫn có đánh số);
+ * - nếu không, mỗi trình duyệt được một mã ngẫu nhiên, lưu ở localStorage: tải lại trang hay mở tab mới
+ *   vẫn là cùng một người thử;
+ * - máy dùng chung: nút "Người thử mới" cấp mã mới và bắt đầu lại từ đầu.
  */
 interface TestMode {
   enabled: boolean
   tester: string | null
-  changeTester: () => void
+  newTester: () => void
 }
 
-const TestModeContext = createContext<TestMode>({ enabled: false, tester: null, changeTester: () => {} })
+const TestModeContext = createContext<TestMode>({ enabled: false, tester: null, newTester: () => {} })
 export const useTestMode = () => useContext(TestModeContext)
 
-const STORAGE_KEY = 'recsys-demo-tester'
-const enabled = new URLSearchParams(window.location.search).get('test') === '1'
+const CODE_KEY = 'recsys-demo-tester'
+const STARTED_KEY = 'recsys-demo-tester-started'
+const params = new URLSearchParams(window.location.search)
+const enabled = params.get('test') === '1'
+const fromUrl = params.get('tester')?.trim() || null
 
-export function TestModeProvider({ children }: { children: ReactNode }) {
-  // sessionStorage: tải lại trang không phải nhập lại, đóng tab thì người sau phải nhập mã của mình.
-  const [tester, setTester] = useState<string | null>(() => (enabled ? sessionStorage.getItem(STORAGE_KEY) : null))
+// Không có 0/o, 1/l/i để đọc mã cho nhau không nhầm. 31^5 ≈ 28 triệu mã: 20 người thử gần như không thể trùng.
+const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
 
-  const save = (code: string) => {
-    sessionStorage.setItem(STORAGE_KEY, code)
-    setTester(code)
-  }
-  const changeTester = () => {
-    sessionStorage.removeItem(STORAGE_KEY)
-    setTester(null)
-  }
-
-  if (enabled && !tester) return <TesterPrompt onSubmit={save} />
-  return <TestModeContext.Provider value={{ enabled, tester, changeTester }}>{children}</TestModeContext.Provider>
+/** crypto.getRandomValues chạy cả trên http://192.168.x.x (randomUUID chỉ chạy trên HTTPS / localhost). */
+function makeCode(): string {
+  const bytes = new Uint8Array(5)
+  crypto.getRandomValues(bytes)
+  return 'nguoi-thu-' + Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('')
 }
 
-function TesterPrompt({ onSubmit }: { onSubmit: (code: string) => void }) {
-  const [code, setCode] = useState('')
-  const clean = code.trim()
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (clean) onSubmit(clean)
+function initialCode(): string | null {
+  if (!enabled) return null
+  const code = fromUrl ?? localStorage.getItem(CODE_KEY) ?? makeCode()
+  localStorage.setItem(CODE_KEY, code)
+  return code
+}
+
+export function TestModeProvider({ children }: { children: ReactNode }) {
+  const [tester, setTester] = useState<string | null>(initialCode)
+  // Đã bấm "Bắt đầu" với mã này chưa (tải lại trang thì không hiện lại màn chào).
+  const [started, setStarted] = useState(() => tester !== null && localStorage.getItem(STARTED_KEY) === tester)
+
+  const start = () => {
+    if (tester) localStorage.setItem(STARTED_KEY, tester)
+    setStarted(true)
   }
+  const newTester = () => {
+    const code = makeCode()
+    localStorage.setItem(CODE_KEY, code)
+    localStorage.removeItem(STARTED_KEY)
+    setTester(code)
+    setStarted(false)
+    // Bỏ ?tester=... khỏi địa chỉ để tải lại trang không quay về mã cũ.
+    if (fromUrl) window.history.replaceState(null, '', `${window.location.pathname}?test=1`)
+  }
+
+  if (enabled && tester && !started) return <TesterWelcome code={tester} onStart={start} />
+  return <TestModeContext.Provider value={{ enabled, tester, newTester }}>{children}</TestModeContext.Provider>
+}
+
+function TesterWelcome({ code, onStart }: { code: string; onStart: () => void }) {
   return (
     <div className="tester-prompt">
-      <form className="panel" onSubmit={submit}>
+      <div className="panel">
         <h2>Thử nghiệm gợi ý bài hát</h2>
-        <p>Cảm ơn bạn đã tham gia! Nhập mã người thử mà nhóm đưa cho bạn.</p>
-        <input autoFocus value={code} placeholder="ví dụ: nguoi-thu-03" onChange={(e) => setCode(e.target.value)} />
+        <p>Cảm ơn bạn đã tham gia!</p>
+        <p className="muted">Mã người thử của bạn</p>
+        <p className="tester-code">{code}</p>
         <p className="muted">
-          Sau đó chọn một user mẫu hoặc điền form user mới, nghe vài bài, và bấm 👍 nếu bạn muốn nghe bài được gợi ý,
-          👎 nếu không.
+          Chọn một user mẫu hoặc điền form user mới, nghe vài bài, và bấm 👍 nếu bạn muốn nghe bài được gợi ý,
+          👎 nếu không. Cố gắng đánh giá ít nhất 10 bài.
         </p>
-        <button type="submit" disabled={!clean}>Bắt đầu</button>
-      </form>
+        <button className="pill primary" autoFocus onClick={onStart}>Bắt đầu</button>
+      </div>
     </div>
   )
 }
