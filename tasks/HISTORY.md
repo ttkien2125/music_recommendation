@@ -754,6 +754,13 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   đã hiện cho người thử ở các vòng trước, đọc từ log hiển thị. Thử lại ba gu × 3 vòng: 0 bài lặp, 3 bài kho mới đều
   đúng gu (vd. K-pop: LISA, ROSÉ, JISOO, JENNIE, BLACKPINK, KATSEYE). 53 test qua.
 
+
+**08/12/2026 — Mã người thử cũ vẫn ra 15 bài: sửa**
+- Nhóm mở app bằng trình duyệt còn giữ mã cũ (tester_01–03, nhóm A/B): server giữ nhóm cũ nên trả 10 bài + kệ 5 bài,
+  kệ mất ảnh bìa (bị ẩn ở buổi thử). Sửa: buổi thử luôn dùng 5 + 2 + 3, nhóm đã lưu chỉ còn để kiểm tra mã đã đăng ký
+  (`api_server.py`, server giả cũng vậy). Ẩn dòng "Kho 2005–2009 chưa có X, gợi ý dựa trên …" ở chế độ thử nghiệm
+  (lộ cách gợi ý; kiểu aespa → 浜崎あゆみ trông vô lý).
+
 ---
 
 ## Việc tiếp theo

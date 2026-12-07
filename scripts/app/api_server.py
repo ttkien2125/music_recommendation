@@ -124,7 +124,8 @@ def recommend(body):
     session = body.get("session", [])
     pilot = mode == "pilot"                     # pilot: the tester's design, kept on the server (scripts/app/testers.py)
     if pilot:
-        mode = TESTERS.arm(body.get("tester"))  # "mix" (5 + 2 + 3); older testers may have "balanced" / "explore"
+        TESTERS.arm(body.get("tester"))         # only checks the tester is registered (TESTER_NOT_FOUND)
+        mode = "mix"                            # every tester gets 5 + 2 + 3, also those registered under the old A/B
     mix = pilot and mode == "mix"
     if mode not in MODES + ("explore_popular", "interleave") and not mix:
         raise ApiError(400, "INVALID_INPUT",

@@ -244,8 +244,8 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
 3. App gửi `/api/feedback` **không kèm `list`**; phân tích lấy nguồn bài từ log hiển thị theo `request_id`.
    **Không lặp bài:** server loại mọi bài đã hiện cho người thử ở các vòng trước (đọc từ log hiển thị theo
    `tester`, giữ được khi khởi động lại API), nên app không cần gửi gì thêm. Server giả không làm việc này.
-4. Người thử được gán nhóm `balanced` / `explore` (A/B) trước khi đổi thiết kế vẫn giữ nhóm đó; người đăng ký mới đều
-   là `mix`.
+4. Mọi người thử đều nhận 5 + 2 + 3, kể cả mã đăng ký từ thời A/B (server bỏ qua nhóm cũ đã lưu). Ở buổi thử app
+   không hiện dòng `translated_seeds` (lộ cách gợi ý).
 5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`, phần
    `mix`:
    - `totals`: theo loại bài (`main`, `discover`, `new`, `new_model`, `new_popular`) số bài hiển thị, ♥, ⊘, nghe

@@ -195,7 +195,8 @@ def recommend(body):
     mode = body.get("mode", "accurate")
     if mode == "pilot":                         # as the real API: the tester's design ("mix", or an older A/B arm)
         with TESTER_LOCK:
-            arm = _testers().arm(body.get("tester"))
+            _testers().arm(body.get("tester"))     # checks registration; every tester gets 5 + 2 + 3
+            arm = "mix"
         if arm == "mix":                        # 5 + 2 + 3; the mock has no new catalogue: the 3 "new" are stand-ins
             a = recommend({**body, "mode": "accurate"})
             b = recommend({**body, "mode": "explore"})

@@ -169,7 +169,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
               </button>
             )}
           </div>
-          {translated.length > 0 && (
+          {translated.length > 0 && !test.enabled && (
             <p className="muted small-text translated">
               {translated.map(([name, alts]) => (
                 <span key={name}>Kho 2005–2009 chưa có {name}, gợi ý dựa trên: {alts.join(', ')}. </span>
