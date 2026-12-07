@@ -14,26 +14,30 @@ export default function PlayerBar({ screen }: { screen: string }) {
   const duration = song ? durationOf(song.song_id) : 0
 
   const [playing, setPlaying] = useState(false)
-  const [elapsed, setElapsed] = useState(0)
+  // Tiến trình gắn với bài: đổi bài thì tiến trình về 0 ngay trong lần vẽ đầu tiên. Nếu reset bằng effect, kiểm tra
+  // "hết bài" bên dưới còn thấy thời gian của bài trước và có thể bỏ qua luôn bài mới.
+  const [prog, setProg] = useState<{ id: number; t: number } | null>(null)
+  const elapsed = song && prog?.id === song.song_id ? prog.t : 0
+  const setElapsed = (t: number) => { if (song) setProg({ id: song.song_id, t }) }
   const [volume, setVolume] = useState(() => Number(localStorage.getItem(VOLUME_KEY) ?? 70))
   const [muted, setMuted] = useState(false)
 
   // Bài mới (bấm Nghe, Tiếp, hoặc đổi màn) thì phát từ đầu.
   useEffect(() => {
-    setElapsed(0)
     setPlaying(song !== null)
   }, [song?.song_id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!playing || !song) return
-    const t = setInterval(() => setElapsed((e) => Math.min(e + 1, duration)), 1000)
+    const id = song.song_id
+    const t = setInterval(() => setProg((p) => ({ id, t: Math.min((p?.id === id ? p.t : 0) + 1, duration) })), 1000)
     return () => clearInterval(t)
   }, [playing, song, duration])
 
-  // Hết bài: nếu hàng chờ còn bài thì phát tiếp; không tự phát gợi ý, để phiên chỉ đổi theo bài người dùng chọn.
+  // Hết bài: phát bài kế tiếp trong danh sách gợi ý (nghe thử không đổi danh sách); hết danh sách thì dừng.
   useEffect(() => {
     if (!song || elapsed < duration) return
-    if (src?.nextFrom === 'queue') src.playNext()
+    if (src?.next) src.playNext()
     else setPlaying(false)
   }, [elapsed, duration, song, src])
 
@@ -87,9 +91,7 @@ export default function PlayerBar({ screen }: { screen: string }) {
             disabled={!src?.next}
             onClick={() => src?.playNext()}
             aria-label="Bài tiếp theo"
-            title={src?.next
-              ? `Tiếp: ${src.next.track} — ${src.next.artist} (${src.nextFrom === 'queue' ? 'hàng chờ' : 'gợi ý số 1'})`
-              : 'Chưa có bài tiếp theo'}
+            title={src?.next ? `Tiếp: ${src.next.track} — ${src.next.artist}` : 'Chưa có bài tiếp theo'}
           ><NextIcon /></button>
         </div>
         <div className="player-progress">

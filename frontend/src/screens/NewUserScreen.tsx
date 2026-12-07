@@ -7,14 +7,19 @@ import Cover from '../components/Cover'
 import { CheckIcon, SearchIcon } from '../components/Icons'
 
 const MIN_RECOMMENDED = 3
+type Step = 'artists' | 'songs'
 
 export default function NewUserScreen() {
   const [artists, setArtists] = useState<Map<number, Artist>>(new Map())
   const [songs, setSongs] = useState<Map<number, Song>>(new Map())
   const [seeds, setSeeds] = useState<Seeds | null>(null)
   const [runId, setRunId] = useState(0)
+  const [step, setStep] = useState<Step>('artists')
 
-  const total = artists.size + songs.size
+  const goTo = (s: Step) => {
+    setStep(s)
+    window.scrollTo({ top: 0 })
+  }
 
   const toggleArtist = (a: Artist) => {
     const next = new Map(artists)
@@ -48,7 +53,7 @@ export default function NewUserScreen() {
               {[...artists.values()].map((a) => <span key={a.artist_id} className="chip">{a.artist}</span>)}
               {[...songs.values()].map((s) => <span key={s.song_id} className="chip song">{s.track} — {s.artist}</span>)}
             </div>
-            <button className="pill outline" onClick={() => setSeeds(null)}>← Sửa lựa chọn</button>
+            <button className="pill outline" onClick={() => { setSeeds(null); goTo('artists') }}>← Sửa lựa chọn</button>
           </div>
         </section>
         <SessionRecommender key={runId} target={{ seeds }} />
@@ -56,40 +61,62 @@ export default function NewUserScreen() {
     )
   }
 
+  // Bước 1: nghệ sĩ. Khuyến khích chọn ít nhất 3 trước khi sang bước 2.
+  if (step === 'artists') {
+    return (
+      <div className="screen with-cta">
+        <section>
+          <span className="eyebrow">Bước 1/2</span>
+          <h1 className="page-title">Bạn thích nghe ai?</h1>
+          <p className="muted section-sub">Chọn ít nhất {MIN_RECOMMENDED} nghệ sĩ để gợi ý chính xác hơn.</p>
+        </section>
+
+        <ArtistPicker selected={artists} onToggle={toggleArtist} />
+
+        <div className="cta-bar">
+          <div className="chips">
+            {artists.size === 0 && <span className="muted">Chưa chọn nghệ sĩ nào</span>}
+            {[...artists.values()].map((a) => (
+              <button key={a.artist_id} className="chip removable" onClick={() => toggleArtist(a)}>{a.artist} ✕</button>
+            ))}
+          </div>
+          <span className={artists.size < MIN_RECOMMENDED ? 'hint' : 'muted'}>{artists.size}/{MIN_RECOMMENDED}+</span>
+          <button className="pill primary" disabled={artists.size === 0} onClick={() => goTo('songs')}>
+            Tiếp tục ({artists.size})
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // Bước 2: bài hát (bài nổi bật của nghệ sĩ đã chọn, hoặc tìm). Khuyến khích chọn ít nhất 3.
   const pickedTracks = [...artists.values()].flatMap((a) => a.top_tracks.slice(0, 4))
 
   return (
     <div className="screen with-cta">
       <section>
-        <h1 className="page-title">Bạn thích nghe ai?</h1>
-        <p className="muted section-sub">
-          Chọn ít nhất {MIN_RECOMMENDED} nghệ sĩ hoặc bài hát để gợi ý chính xác hơn.
-        </p>
+        <span className="eyebrow">Bước 2/2</span>
+        <h1 className="page-title">Bạn thích bài nào?</h1>
+        <p className="muted section-sub">Chọn ít nhất {MIN_RECOMMENDED} bài hát để gợi ý chính xác hơn.</p>
       </section>
-
-      <ArtistPicker selected={artists} onToggle={toggleArtist} />
 
       <div className="two-col">
         <section className="panel">
           <h2>Bài nổi bật của nghệ sĩ bạn chọn</h2>
-          {pickedTracks.length === 0
-            ? <p className="muted">Chọn một nghệ sĩ ở trên để xem bài nổi bật của họ.</p>
-            : (
-              <ul className="track-picks">
-                {pickedTracks.map((t) => (
-                  <li key={t.song_id}>
-                    <button
-                      className={`track-pick ${songs.has(t.song_id) ? 'active' : ''}`}
-                      onClick={() => toggleSong(t)}
-                    >
-                      <Cover seed={t.artist} size={36} />
-                      <SongLabel song={t} />
-                      <span className="tick">{songs.has(t.song_id) && <CheckIcon />}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <ul className="track-picks">
+            {pickedTracks.map((t) => (
+              <li key={t.song_id}>
+                <button
+                  className={`track-pick ${songs.has(t.song_id) ? 'active' : ''}`}
+                  onClick={() => toggleSong(t)}
+                >
+                  <Cover seed={t.artist} size={36} />
+                  <SongLabel song={t} />
+                  <span className="tick">{songs.has(t.song_id) && <CheckIcon />}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
         <section className="panel">
           <h2>Tìm bài hát</h2>
@@ -103,19 +130,17 @@ export default function NewUserScreen() {
       </div>
 
       <div className="cta-bar">
+        <button className="pill outline" onClick={() => goTo('artists')}>← Nghệ sĩ</button>
         <div className="chips">
-          {total === 0 && <span className="muted">Chưa chọn gì</span>}
-          {[...artists.values()].map((a) => (
-            <button key={a.artist_id} className="chip removable" onClick={() => toggleArtist(a)}>{a.artist} ✕</button>
-          ))}
+          {songs.size === 0 && <span className="muted">Chưa chọn bài nào</span>}
           {[...songs.values()].map((s) => (
             <button key={s.song_id} className="chip song removable" onClick={() => toggleSong(s)}>
               {s.track} ✕
             </button>
           ))}
         </div>
-        <span className={total < MIN_RECOMMENDED ? 'hint' : 'muted'}>{total}/{MIN_RECOMMENDED}+</span>
-        <button className="pill primary" disabled={total === 0} onClick={submit}>Nhận gợi ý ({total})</button>
+        <span className={songs.size < MIN_RECOMMENDED ? 'hint' : 'muted'}>{songs.size}/{MIN_RECOMMENDED}+</span>
+        <button className="pill primary" disabled={songs.size === 0} onClick={submit}>Nhận gợi ý ({songs.size})</button>
       </div>
     </div>
   )
