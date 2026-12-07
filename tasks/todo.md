@@ -62,6 +62,25 @@ hiện protocol bài báo gốc arXiv:2606.00125 (đoán bài kế tiếp).
   Đã ghép vào REPORT (06/12). Chi tiết: HISTORY 05/12.
 - [x] 11a. Trọng số riêng theo độ dài phiên: **không làm** (nhóm chốt 06/12), giữ một bộ B cho mọi độ dài ≥ 1.
 - [ ] 11b. Chạy pilot interleaving hay chỉ thiết kế (chốt tối 08/12).
+- [x] 11c. Kế hoạch kho bài mới và đánh giá online đã duyệt (`tasks/plan_new_songs_online.md` bản 2, Deezer).
+- [x] 11d. v2 khóa và chấm test 07/12 17:08–17:10; app dựng lại, tương đương benchmark (HISTORY 07/12 17:08).
+- [ ] 11d2. **v2 cho kịch bản C (nhóm yêu cầu 07/12 17:25, "khách quan vì sản phẩm dùng v2"):** cách (2) — từ C v1
+  đã khóa (knn 3, mk 10, rep 0,1, chỉ thành phần thưa) thêm núm v2 (art_w để β có tác dụng, β, gen_w, cap), chọn hai giai
+  đoạn trên validation C (lưới nhỏ hơn vì đường điểm dày chậm), báo nhóm duyệt → khóa → chấm test C một lần (cả Top-50K,
+  toàn kho; thêm dòng chỉ đáp án bài mới với user). Không dùng tham số B của sản phẩm cho C (sản phẩm không gợi ý lại
+  bài đã nghe, 63% đáp án C là bài nghe lại). Tạm dừng các lượt thu khi chạy (bộ nhớ).
+- [ ] 11e0. **LỖI PHÂN VÙNG kho mới (phát hiện 07/12 17:35, lượt chính đã dừng):** mẫu 60 bài cho thấy khoảng một nửa
+  "K-pop" không phải K-pop (Halestorm, Thornhill, True Damage, Dj Boss… — lọt qua danh sách tương tự, ngưỡng fan K-pop
+  thấp) và khoảng một nửa "US-UK" không phải tiếng Anh (rap Pháp/Đức, Latin, Brazil — mặc định mọi thứ không phải chữ
+  châu Á là US-UK). Cần: nhận diện ngôn ngữ tên bài theo nghệ sĩ (thư viện nhận diện ngôn ngữ) + tỉ lệ thể loại album
+  (Latin 197, Brazil, châu Phi, Ả Rập), K-pop cần Hangul hoặc album Asian Music hoặc nguồn playlist K-pop; gán lại vùng
+  cho bản ghi đã có (không thu lại). **Nhóm đã chốt (17:40):** nhạc ngoài tiếng Anh → vùng "Quốc tế" ≤10% kho, chỉ
+  tầng nổi tiếng; hạ ngưỡng fan K-pop (đề xuất 500 → 100) kèm điều kiện nhận diện K-pop chặt; rồi thu bù. Nghe thử: 57/60 mẫu phát
+  được; 3 bài K-pop `readable=false` (bản quyền vùng) → app kiểm tra `readable` khi phát, lùi về link YouTube.
+- [x] 11e. **Kho mới đã thu xong (07/12 18:16): 127.687 bài** (A 30.320, US-UK 67.618, Quốc tế 16.807, K-pop 10.757,
+  V-pop 2.185). Không thu thêm. Khi nạp: gộp `new_catalog.jsonl` + `new_catalog_vpop.jsonl` (bỏ trùng mã nghệ sĩ/bài).
+- [ ] 11f. Thứ Ba 08/12: kho mới vào recommender, kệ 5 bài (team-draft so với bài mới phổ biến), tìm hai kho,
+  `/api/preview`, form/log, API.md/HANDOVER; sửa báo cáo theo phạm vi ở HISTORY 07/12 (v2, người mới, 4.4, 5.13).
 - [ ] 12. Tích hợp app của thành viên (`frontend/`) với API thật trên máy demo (07–08/12).
 - [x] 13a. Tái cấu trúc REPORT theo dàn ý L0 (10 chương + 2 phụ lục), ghép phần L8 (06/12).
 - [ ] 13b. Ảnh chụp app + thư viện giao diện vào chương 7–8; PDF; README cuối; zip mã nguồn.

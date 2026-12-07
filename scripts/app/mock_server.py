@@ -169,8 +169,9 @@ def recommend(body):
         raise ApiError(400, "INVALID_INPUT", "'mode' phải là 'accurate', 'explore' hoặc 'interleave'")
     if not isinstance(k, int) or not 1 <= k <= 50:
         raise ApiError(400, "INVALID_INPUT", "'k' phải là số nguyên 1–50")
-    if not isinstance(session, list) or len(session) > 9 or not all(isinstance(x, int) for x in session):
-        raise ApiError(400, "INVALID_INPUT", "'session' phải là danh sách 0–9 song_id (số nguyên)")
+    if not isinstance(session, list) or not all(isinstance(x, int) for x in session):
+        raise ApiError(400, "INVALID_INPUT", "'session' phải là danh sách song_id (số nguyên)")
+    session = session[-9:]                      # as the real API: the last 9 songs are the current session
     user_id, seeds = body.get("user_id"), body.get("seeds")
     if bool(user_id) == bool(seeds):
         raise ApiError(400, "INVALID_INPUT", "Gửi đúng một trong hai: 'user_id' hoặc 'seeds'")

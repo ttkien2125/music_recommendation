@@ -66,7 +66,7 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
   `session` = danh sách `song_id` đã nghe trong phiên, theo thứ tự.
 - Danh sách gợi ý cập nhật ngay sau mỗi bài: sau 1 bài, 2 bài, 3 bài... Không phải đợi đủ 3 bài.
 - Có ô tìm bài (`GET /api/songs?q=`) để "nghe" một bài bất kỳ, và nút **"Bắt đầu phiên mới"** để xoá phiên.
-- Phiên tối đa 9 bài.
+- Phiên không giới hạn số bài (từ 08/12; mô hình dùng 9 bài gần nhất). Bấm 👍 thì thêm bài vào phiên, bấm 👎 thì gửi trong `disliked`.
 
 **Màn 2. User mới**
 - Form chọn nghệ sĩ: ô tìm (`GET /api/artists?q=`), mặc định hiện lưới các nghệ sĩ phổ biến; có thể chọn thêm bài.

@@ -312,6 +312,198 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - **Quyết định (06/12):** không dùng trọng số riêng theo độ dài phiên; giữ một bộ tham số B cho mọi phiên từ 1 bài
   (lời tối đa +0,003 NDCG, trong nhiễu). Khai báo công cụ hỗ trợ trong chương 8: Thành tự xử lý.
 
+**07/12/2026 — Lập kế hoạch kho bài mới và đánh giá online (chờ duyệt)**
+- Vấn đề: người thử là sinh viên 2026, kho nhạc là 2005–2009. Bài và nghệ sĩ ngoài kho không có mối nối (vector,
+  số đếm, nghệ sĩ) nên mô hình không gợi ý được (cold-start phía bài hát).
+- Đo nghe thử: đoạn 30 giây của iTunes có cho khoảng 77% bài mô hình gợi ý (mẫu 70 bài; 80% / 72% với bài
+  ≥5 / <5 người nghe). Kho cũ 382.727 bài nghe được qua tra khi cần, không tải file nhạc.
+- Đề xuất: kệ "Bài mới" riêng, chấm bằng công thức lai hiện có, cộng thêm ưa thích nghệ sĩ mở rộng bằng nghệ sĩ
+  tương tự của Last.fm (β), fold-in phía bài hát, số đếm ItemKNN/Markov cộng dồn trực tuyến. 10 gợi ý chính giữ
+  nguyên mô hình đã chấm (β = 0). Chỉ đánh giá online. Không đưa Last.fm vào mô hình chính vì phải tune lại và
+  similarity Last.fm gây rò rỉ tương lai.
+- Kế hoạch và 9 quyết định cần chốt: `tasks/plan_new_songs_online.md`. Chưa làm code.
+
+**07/12/2026 — Phản hồi lần 1 cho kế hoạch kho bài mới**
+- Chốt: H1–H3, H1 là câu chính (Q1); kho mới khoảng 100k bài (Q3), thu qua đêm 07/12, thiếu thì dùng phần đã thu.
+- Sửa: nghệ sĩ ngoài kho cũng vào hồ sơ phiên của kệ. Chỉ 10 gợi ý chính là không bị nó tác động, vì không có
+  bài cũ nào của nghệ sĩ đó (trừ khi bật β, không làm). Viết lại phần vì sao không chấm lại test.
+- Thêm: form khảo sát tự tìm nghệ sĩ/bài trong cả hai kho và câu hỏi chia nhóm; quyết định mới Q9 (dịch seed
+  ngoài kho sang nghệ sĩ trong kho cho 10 gợi ý chính) và Q10 (thể loại có làm seed không).
+
+**07/12/2026 — Đính chính về Last.fm trong mô hình chính**
+- Bản trước nói chấm lại test thì con số "mất giá trị": quá tay. Làm được v2 (v1 + Last.fm, chọn β trên
+  validation, chấm test một lần, báo cáo là thí nghiệm bổ sung). Train lại từ đầu không giải quyết việc đã thấy test.
+- Rò rỉ: LastFM-1K là log của người dùng Last.fm, nên lượt nghe giai đoạn test nằm trong dữ liệu tính similarity.
+  Ảnh hưởng nhỏ (1.000 trên hàng chục triệu người dùng), ghi là hạn chế. Rào cản chính là thời gian.
+- Thêm quyết định Q11 (làm v2 hay để hướng phát triển). Ghi rõ: mô hình hiện không dùng thể loại; metadata top-50K
+  (tag, 81 thể loại) để dành giai đoạn 2.
+
+**07/12/2026 — Đánh giá khả thi v2 (Last.fm + thể loại)**
+- Yêu cầu: bản app test là bản tốt nhất có thể. Đo lúc 10:00: chấm một cấu hình validation khoảng 7–10 giây; chấm
+  test A/B khoảng 4–5 phút, C khoảng 26 phút.
+- Thể loại có sẵn ở top-50K (cột `genre`, `tags`), gom theo nghệ sĩ: 4.200 nghệ sĩ, phủ 80% lượt nghe (2.000 nghệ
+  sĩ đầu phủ 95%). Last.fm getTopTags bù phần thiếu.
+- Thiết kế v2: thêm β (nghệ sĩ tương tự) và gen_w · cos(hồ sơ thể loại, thể loại nghệ sĩ). Chọn trên validation,
+  cổng quyết định trước khi chấm test một lần. Nếu thắng thì hai danh sách dùng chung mô hình; thể loại cũng làm cầu
+  nối cho nghệ sĩ mới không có nghệ sĩ tương tự trong kho.
+- Kết luận: khả thi trong ngày nếu có key trước khoảng 11:00. Lịch và cổng ở `tasks/plan_new_songs_online.md` 1.6, 8.
+
+**07/12/2026 — Kế hoạch bản 2: thay Last.fm bằng Deezer (chờ duyệt)**
+- Last.fm bắt buộc tài khoản Pro từ 01/12/2026 cho key mới và các hàm nghệ sĩ tương tự/tag. Trang tạo key còn bị
+  tường lửa chặn. Quyết định không dùng.
+- API Deezer miễn phí, không cần key, đã gọi thử: nghệ sĩ tương tự (thứ hạng, tối đa 20), bài nổi bật có nghe thử
+  30 giây, thể loại theo album. Giới hạn khoảng 50 lần gọi mỗi 5 giây, nhanh hơn iTunes khoảng 30 lần.
+- Viết lại `tasks/plan_new_songs_online.md` thành bản 2: v2 (nghệ sĩ tương tự Deezer + thể loại, cổng quyết định
+  trên validation), kho mới 100k từ Deezer, kệ, nghe thử, form, quyết định mới Q12 (tìm trực tiếp Deezer). Rò rỉ
+  nhỏ hơn Last.fm vì LastFM-1K không phải người dùng Deezer. Chưa chạy gì.
+
+**07/12/2026 — Đo khớp tên nghệ sĩ với Deezer**
+- Mẫu 60 nghệ sĩ mỗi nhóm, khớp chặt tên sau chuẩn hóa: top 1–500 98%, 501–2.000 98%, 2.001–10.800 93%
+  (khoảng 97% lượt nghe). Có danh sách tương tự: 56, 58, 50/60. Có thể loại từ một album: 54, 47, 16/60.
+- Quyết định (user): làm v2 đầy đủ, nghệ sĩ tương tự + thể loại. Thể loại nhóm đuôi yếu: ưu tiên bộ dữ liệu, Deezer
+  xét nhiều album, thiếu thì thành phần thể loại bằng 0.
+
+**07/12/2026 — Duyệt kế hoạch bản 2**
+- Duyệt toàn bộ khuyên ở mục 10. Nghe nhạc: đoạn 30 giây cộng nút "Nghe đầy đủ" mở YouTube ở tab mới.
+- Thể loại: bảng chung khoảng 20 thể loại theo danh mục Deezer. Validation chọn giữa bảng thô và bảng thô + 100 tag
+  chi tiết của bộ dữ liệu (chỉ ở kho cũ). Kệ bài mới luôn dùng bảng thô.
+- Đánh giá lại v2 theo hai giai đoạn trên validation: chọn tham số mới, rồi chọn lại toàn bộ trọng số. Không train
+  lại ALS/ItemKNN/Markov vì hai thành phần mới chỉ cộng vào tổng điểm. Cổng, rồi chấm test một lần.
+
+**07/12/2026 — Duyệt lại hệ thống, bổ sung kế hoạch**
+- Chạy API thật với người dùng mới: chế độ chính xác cho 10/10 bài của nghệ sĩ đã chọn (Radiohead/Coldplay/Muse →
+  chỉ Radiohead, Muse; nghe 1 bài Radiohead → 10/10 Radiohead). Chế độ khám phá thì đa dạng. Nguyên nhân: phạt
+  khoảng 46 điểm cho nghệ sĩ chưa nghe, tham số chọn cho người có lịch sử dài.
+- Đã duyệt: luôn dùng v2 (v2 chứa v1); thêm ε, giới hạn m bài mỗi nghệ sĩ vào grid; mô phỏng người dùng mới trên
+  validation/test (seed 3 nghệ sĩ + 3 bài), bộ tham số riêng cho người mới; form 3–10 nghệ sĩ, 0–10 bài vào lịch
+  sử; phiên không giới hạn, mô hình dùng 9 bài gần nhất; 👍/👎 có tác dụng, `/api/listen`; gộp tên nghệ sĩ ở lớp
+  tìm kiếm theo mã Deezer; hạn chế offline với bài mới đưa vào hướng multimodal (17,8% đáp án A chưa có dữ liệu học).
+- Phát hiện thêm: tên nghệ sĩ trùng/viết sai trong kho (ví dụ "Rhianna" và "Rihanna").
+
+**07/12/2026 — Code v2 (chưa chọn tham số)**
+- `scripts/external/deezer_fetch.py`: thu Deezer cho 16.145 nghệ sĩ ≥3 người nghe (94% lượt nghe), chạy nền, khớp
+  khoảng 99%. `scripts/bench/v2_signals.py`: ma trận nghệ sĩ tương tự S, thể loại thô (20 thể loại Deezer) và chi
+  tiết (tag bộ dữ liệu), nhóm tên cùng mã Deezer.
+- `hybrid.py`: thêm beta, art_eps, gen_w, gen_var (tắt mặc định); `evaluate.recommend`: max_per_artist.
+  `scripts/bench/cold.py`: mô phỏng người dùng mới. `scripts/v2_experiments.py`: tune/robust/lock/test.
+- Kiểm tra: v1 qua code mới ra đúng số đã khóa (val A 0,0240, B 0,2184). 41/41 test qua.
+- Đo trên v1 (validation): top 10 chỉ có 1,83 nghệ sĩ (A), 1,50 (B), 0% nghệ sĩ người dùng chưa nghe; người dùng
+  mới mô phỏng NDCG@10 A 0,0053 (so với 0,024 khi có lịch sử).
+- App: `recommender.py` dùng v2 và bộ tham số người mới khi có `v2_params.json`; phiên không giới hạn (cửa sổ 9 bài);
+  form = seed vào lịch sử và phiên gần nhất; giới hạn mỗi nghệ sĩ; lý do mới `similar_artist`, `genre`.
+  `api_server.py`: bỏ lỗi phiên >9 bài, thêm `disliked`, `/api/listen`. `check_equivalence.py`: app = bench cho v1,
+  v2, người mới (40/40 truy vấn mỗi loại). API.md cập nhật.
+
+**07/12/2026 — Thiết kế kho bài mới theo vùng, kệ 5 bài**
+- Vì sao: người thử 18–30 tuổi ít nghe nhạc 2005–2009; nhóm muốn tập trung US-UK (tiếng Anh), sau đó V-pop, K-pop.
+- Quyết định: kho mới khoảng 200k bài (trước là 100k), hạn mức nhóm A (nghệ sĩ kho cũ còn hoạt động) 30k, US-UK
+  110k, V-pop 30k, K-pop 30k; phần thừa chuyển sang US-UK. Kệ bài mới 5 bài (trước là 3).
+- Cách thu (`deezer_fetch.py newcat`): nghệ sĩ nhóm B từ playlist Deezer theo từ khóa vùng và danh sách tương tự
+  (ưu tiên: bài trong playlist, nghệ sĩ tương tự của nghệ sĩ mới đã thu, rồi tương tự của nghệ sĩ kho cũ, cộng theo
+  số fan). `chart/{thể loại}` của Deezer trả cùng một danh sách nên bỏ. Vùng theo chữ viết. Lọc ≥1.000 fan, có
+  album từ 2018, bài từ album từ 2010, tối đa 20 bài/nghệ sĩ, bỏ trùng mã bài và trùng bài kho cũ.
+- Chạy thử hạn mức nhỏ: 963 bài, nghệ sĩ đúng vùng (US-UK: Bruno Mars, Ariana Grande, Olivia Rodrigo; V-pop: Sơn
+  Tùng M-TP, Đen, Vũ.; K-pop: BTS, BLACKPINK, Stray Kids). Lỗi nhỏ còn lại: vài "nghệ sĩ" là tên chương trình (Rap
+  Việt), vài bài không có ngày phát hành vẫn giữ. Bản đầy đủ đang chạy nền → `cache/deezer/new_catalog.jsonl`.
+- Kế hoạch `plan_new_songs_online.md` mục 11 và các chỗ 100k/3 bài đã sửa.
+
+**07/12/2026 — Kho mới: ba tầng phổ biến, chỉ nghệ sĩ gần đây**
+- Yêu cầu: kho 200k có cả nghệ sĩ nổi tiếng lẫn ít phổ biến, nhưng đều là nghệ sĩ gần đây. Bản trước xếp hàng theo
+  số fan nên tầng ít phổ biến gần như không vào, và chỉ cần một album từ 2018 nên nghệ sĩ đời cũ vẫn lọt.
+- Đo số fan Deezer: US-UK nổi tiếng 2–20 triệu, tầm trung 150–500k (Clairo, beabadoobee), nhỏ vài nghìn; K-pop BTS
+  3,9 triệu, NewJeans 361k; V-pop Sơn Tùng M-TP 26k, Đen 8k, Vũ. 1,3k → ngưỡng tầng phải riêng từng vùng.
+- Quyết định (đã duyệt): ba tầng theo vùng, chia bài 40/35/25, 25/15/8 bài mỗi nghệ sĩ; "gần đây" = còn phát hành
+  từ 2022 và ra mắt từ 2010; ngoại lệ cho tầng nổi tiếng ra mắt sớm hơn (chỉ lấy bài từ 2015). Chi tiết ở
+  `plan_new_songs_online.md` mục 11.
+- Sửa khi chạy thử: `artist/top` của Deezer chỉ trả 1 bài cho một số nghệ sĩ (wave to earth, Gus Dapperton) → lấy
+  thêm từ album nhiều fan nhất; nghệ sĩ EDM phương Tây lọt vào V-pop qua playlist "edm viet" → V-pop phải có chữ
+  Việt có dấu trong tên nghệ sĩ hoặc tên bài.
+- Sửa thêm: nhóm A có Queen, Michael Jackson nhờ bản tái phát hành sau 2010 (bài cũ, ngày mới) → bỏ album tuyển tập
+  và bài/album remaster, live, deluxe, anniversary, "version"; nghệ sĩ kho cũ nhiều cách viết cùng mã Deezer chỉ thu
+  một lần. Chạy thử lần 2 (1.065 bài): đủ 25/15/8 bài mỗi nghệ sĩ, vùng đúng, 2/3 số bài phát hành từ 2019.
+  Bản đầy đủ chạy nền từ 12:13 → `cache/deezer/new_catalog.jsonl`.
+
+**07/12/2026 — Thu Deezer cho kho cũ xong; chọn tham số v2 (validation, chưa khóa)**
+- Kho cũ: 15.489/16.145 nghệ sĩ khớp Deezer (96%). Tín hiệu v2 dựng lại: 93,1% lượt nghe có thể loại, 90,6% có
+  nghệ sĩ tương tự.
+- A và B (user có lịch sử): v2 không hơn v1 — A 0,0240 → 0,0241, B 0,2184 → 0,2197, KTC chênh lệch chứa 0; tham số
+  tốt nhất tắt nghệ sĩ tương tự và thể loại. Các núm mới đổi độ chính xác lấy đa dạng (A, β = 1: NDCG −24%, nghệ sĩ
+  khác nhau trong top 10 1,8 → 2,9, 13% nghệ sĩ chưa nghe). Giải thích: lịch sử dài đã đủ tín hiệu nghệ sĩ; đáp án
+  offline chủ yếu nghệ sĩ quen; exploration bias (L8). Chương 6 (v1) không phải tính lại.
+- Acold (người mới mô phỏng) sơ bộ: 0,0068 → 0,0083 với β = 2 và thể loại; Bcold đang chạy.
+- Kho mới: V-pop trên Deezer rất mỏng (lượt chính chỉ tìm được 113 nghệ sĩ, 1.167 bài). Đã duyệt lượt bổ sung V-pop
+  (`deezer_fetch.py vpop`): khoảng 70 tên nghệ sĩ V-pop tra trực tiếp và thêm từ khóa playlist, cùng ngưỡng và quy
+  tắc, ghi `cache/deezer/new_catalog_vpop.jsonl` (gộp với file chính, bỏ trùng mã nghệ sĩ/bài khi nạp).
+- Phạm vi sửa báo cáo (đối chiếu L0, L8): thêm v2 và người mới (1.2, 1.3, chương 4–6), viết lại 4.4 và 5.13 (kệ 5 bài,
+  kho 200k), bias của kho mới (2.4), Deezer ở chương 8, khó khăn mới ở chương 9; số v1 giữ nguyên.
+
+**07/12/2026 16:25 — Chọn tham số v2 xong cả 4 kịch bản (validation), CHỜ DUYỆT khóa và chấm test**
+- NDCG@10 validation v1 → v2: A 0,0240 → 0,0241 (KTC chênh lệch chứa 0); B 0,2184 → 0,2197 (chứa 0); Acold 0,0068 →
+  0,0088 (chứa 0; nghệ sĩ khác nhau trong top 10 2,00 → 3,59, nghệ sĩ chưa nghe 0,3% → 54%); Bcold 0,2165 → 0,2211
+  (KTC 0,0005–0,0088, có ý nghĩa). File: `md/results/v2_val_{A,B,Acold,Bcold}.json`.
+- Tham số: A, B tắt nghệ sĩ tương tự và thể loại (= v1). Acold β 4 (biên lưới), gen_w 0,5 fine, art_eps 1e-3,
+  w_song 1. Bcold β 0,25, gen_w 0,5 coarse, knn_w 2, art_prefix 10, w_song 3.
+- Độ vững (12 cách chọn seed, `robustness` + `robustness_extra` trong file val): Bcold v2 thắng 12/12. Acold thắng
+  khi seed là nghệ sĩ nghe nhiều; seed ngẫu nhiên thì trung bình bằng nhau (6 lần gieo, 3 thắng 3 thua, dao động
+  0,0016–0,0094) → Acold: độ chính xác không kém, đa dạng tốt hơn rõ.
+- Đường cong người mới (`md/results/session_curve_cold.json`, 516 truy vấn chung): v2 0,005 / 0,182 / 0,209 / 0,219 /
+  0,225 / 0,230 cho 0–5 bài; người có lịch sử 0,022 / 0,178 / …; sau 1 bài người mới ngang người có lịch sử.
+- Sự cố: Acold chạy lại 2 lần do hết bộ nhớ commit (lần đầu do chạy thử song song); đã tắt SQL Server.
+- Đề xuất chờ duyệt: khóa v2 cho cả 4 kịch bản (A, B thực chất = v1), không mở rộng lưới Acold (nhiễu), rồi
+  `v2_experiments lock` → `test A B Acold Bcold` (một lần) → dựng lại `app_model.pkl` → `check_equivalence`.
+- Kho mới lúc 16:22: 126,3k bài (A 30,3k, US-UK ~77k, K-pop ~15k, V-pop 1,3k). Lượt V-pop bổ sung đã sửa 3 lỗi (Deezer
+  gộp người trùng tên → ngày ra mắt ảo; single 1 bài → lấy tới 12 album; đ/ẹ/ọ không riêng tiếng Việt). Nghệ sĩ bị
+  loại ghi `cache/deezer/new_catalog_rejected.txt` để chạy tiếp không gọi lại.
+- 16:59: lượt V-pop bổ sung tự dừng (hết ứng viên đạt ngưỡng) — V-pop cả kho chỉ 1.290 bài (nổi tiếng 261, tầm trung
+  408, ít phổ biến 621). Deezer quá mỏng với V-pop ở ngưỡng đã duyệt. Kho mới 151,7k bài (A 30,3k, US-UK 100k, K-pop
+  20,1k). Lượt chính chạy lại ở 9,5 lượt/giây.
+
+**07/12/2026 17:08 — Duyệt và khóa v2, chấm test một lần**
+- Nhóm duyệt khóa v2 cả 4 kịch bản theo đúng kết quả giai đoạn 2 (A, B: tín hiệu mới tắt, chỉ cân lại trọng số cũ).
+  Khóa `md/results/v2_params.json` lúc 17:08:13; test chấm 17:08:53 (A), 17:09:22 (B), 17:09:49 (Acold), 17:10:18 (Bcold),
+  `md/results/v2_test_*.json`, script từ chối chấm lại.
+- NDCG@10 test v1 → v2 (646 truy vấn mỗi kịch bản; v1 khớp số chấm 19/11: A 0,0200, B 0,2174):
+  A 0,0200 → 0,0198 (−0,7%, KTC chênh lệch −0,0008…0,0005, không khác); B 0,2174 → **0,2238** (+2,9%, KTC 0,0027…0,0104,
+  có ý nghĩa — chỉ do Markov 1 → 0,5); Acold 0,0035 → 0,0049 (+42%, KTC −0,0016…0,0057, không chắc; nghệ sĩ khác nhau
+  1,95 → 3,66, nghệ sĩ chưa nghe 0,4% → 55,6%); Bcold 0,2169 → **0,2223** (+2,5%, KTC 0,0014…0,0096, có ý nghĩa).
+- Test khớp validation về chiều và độ lớn ở Acold, Bcold; B có ý nghĩa trên test dù validation chưa (KTC validation chứa 0).
+- App: dựng lại `cache/app_model.pkl` với tham số đã khóa (app giờ dùng v2 và tham số người mới). `check_equivalence`:
+  A/B × v1/v2/người mới, 40/40 top-10 trùng, |Δ| ≤ 7,6·10⁻⁶. 41/41 test tự động qua.
+- V-pop: nhóm duyệt hạ ngưỡng fan V-pop từ 150 xuống 20 (Deezer quá nhỏ ở VN); lượt V-pop chạy lại với ngưỡng mới.
+
+**07/12/2026 17:35 — Kiểm tra nghe thử và phát hiện lỗi phân vùng kho mới**
+- Nghe thử: lấy mẫu 60 bài (6 bài mỗi vùng/tầng), xin link mới theo mã bài và tải thử: 57/60 ra âm thanh (audio/mpeg).
+  3 bài K-pop (iKON, WOODZ, lIlBOI) có `readable=false` — Deezer chặn theo vùng → app phải kiểm tra khi phát và lùi về
+  link YouTube.
+- Lỗi phân vùng: trong mẫu, khoảng một nửa nhãn "K-pop" là nghệ sĩ phương Tây/Nhật/Brazil (lọt qua danh sách tương tự
+  vì ngưỡng fan K-pop thấp) và khoảng một nửa nhãn "US-UK" không phải tiếng Anh (rap Pháp, Đức, Latin, Brazil) vì quy tắc
+  cũ coi mọi tên không có chữ châu Á là US-UK. Ước lượng thô bằng heuristic: ~45k/107k bài US-UK nghi không phải tiếng
+  Anh. Đã dừng lượt thu chính để không tốn thêm lượt gọi; sửa và gán lại vùng tối 07/12 (todo 11e0).
+- Quyết định của nhóm (17:40): nhạc không phải tiếng Anh giữ thành nhóm **"Quốc tế"** tối đa 10% kho, chỉ tầng nổi
+  tiếng; **hạ ngưỡng fan K-pop** để thu thêm (đi kèm điều kiện nhận diện K-pop chặt: Hangul / album Asian Music / nguồn
+  playlist K-pop).
+- Nhúng vào app: link nghe thử Deezer trả `206 audio/mpeg`, có `Access-Control-Allow-Origin: *`, không chặn khi gọi từ
+  trang localhost → phát được bằng thẻ `<audio>`. Link hết hạn sau **15 phút** → server phải xin link mới theo mã bài
+  ngay lúc bấm ▶ (`/api/preview`), lỗi thì xin lại một lần, bài `readable=false` thì chỉ hiện nút YouTube.
+- Sửa phân vùng (`deezer_fetch.py`, 17:50): ngôn ngữ nghệ sĩ từ tên bài (từ thông dụng Anh/Tây Ban Nha/Bồ Đào Nha/Pháp/
+  Đức/Ý + chữ có dấu) và thể loại album (Latin, Brazil, châu Phi, Ấn Độ); không cài được thư viện nhận diện ngôn ngữ
+  nên dùng quy tắc tự viết — thử 39 nghệ sĩ mẫu đều đúng hướng (sai số: vài nghệ sĩ Hàn tên bài tiếng Anh → US-UK).
+  K-pop cần Hangul / ≥30% album Asian Music / nguồn playlist K-pop; ngưỡng fan K-pop 500 → 100. Vùng "intl" chỉ tầng
+  nổi tiếng, tối đa 20k bài.
+- `relabel` (bản sao lưu `new_catalog_before_relabel.jsonl`, bản ghi bị loại `new_catalog_dropped.jsonl`): giữ 121.521
+  bài (A 30.320, US-UK 67.618, K-pop 5.363, V-pop 1.388, Quốc tế 16.832), loại 39.061 bài (nhạc ngoài tiếng Anh không
+  thuộc tầng nổi tiếng, nghệ sĩ phương Tây nhỏ từng bị gắn K-pop). Lượt thu chính chạy tiếp theo quy tắc mới.
+- Quyết định của nhóm (18:00): **kho mới dừng ở khoảng 150k bài**, phần còn lại chỉ bổ sung K-pop và V-pop cho đa
+  dạng. US-UK, Quốc tế, nhóm A giữ nguyên mức hiện có. Lượt chính: `newcat --only kpop --total 150000`; V-pop do lượt
+  `vpop` (ngưỡng 20 fan) đảm nhận; thiếu thì không dồn sang US-UK.
+- 17:55: lượt K-pop (ngưỡng 100) hết ứng viên — K-pop 9.656 bài. 18:01: kho 126.581 bài (A 30.320, US-UK 67.618,
+  Quốc tế 16.807, K-pop 9.656, V-pop 2.180).
+- Quyết định của nhóm (18:05): dừng V-pop (2.180 bài), **hạ ngưỡng K-pop xuống 10 fan**, chạy một lượt vét hết K-pop
+  (thử lại cả nghệ sĩ K-pop từng bị loại vì dưới ngưỡng cũ) rồi **dừng thu**. Không thu thêm US-UK.
+- 18:16: lượt vét K-pop hết ứng viên (+1.101 bài). **Kho mới chốt 127.687 bài** (bỏ trùng giữa 2 file): A 30.320,
+  US-UK 67.618, Quốc tế 16.807, K-pop 10.757, V-pop 2.185. Đã dừng thu. Còn lại: gộp `new_catalog.jsonl` +
+  `new_catalog_vpop.jsonl` khi nạp vào recommender (thứ Ba).
+
 ---
 
 ## Việc tiếp theo

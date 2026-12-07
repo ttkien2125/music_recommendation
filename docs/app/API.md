@@ -90,12 +90,16 @@ Endpoint chính. Gửi **đúng một** trong hai: `user_id` (user mẫu) hoặc
 |---|---|---|---|
 | `user_id` | string | một trong hai | User mẫu, lấy từ `/api/users` |
 | `seeds` | object | một trong hai | `{ "artist_ids": [int], "song_ids": [int] }`, ít nhất 1 phần tử. Khuyến nghị 3 trở lên |
-| `session` | int[] | không | Các `song_id` đã nghe **trong phiên hiện tại**, theo thứ tự nghe, 0–9 bài. Mặc định `[]` |
+| `session` | int[] | không | Các `song_id` đã nghe **trong phiên hiện tại**, theo thứ tự nghe, **bao nhiêu bài cũng được** (từ 08/12). Mô hình dùng 9 bài gần nhất làm phiên; bài cũ hơn vẫn tính vào độ thích nghệ sĩ và thể loại. Mặc định `[]` |
+| `disliked` | int[] | không | Các `song_id` người dùng đã bấm 👎 trong phiên. Không gợi ý lại các bài này. Mặc định `[]` |
 | `mode` | string | không | `"accurate"` (mặc định), `"explore"` (ưu tiên nghệ sĩ mới) hoặc `"interleave"` (trộn hai danh sách, dùng cho thử nghiệm online, xem cuối tài liệu) |
 | `k` | int | không | Số bài trả về, 1–50, mặc định 10 |
 
 **`session` là cách gợi ý thay đổi theo phiên:** mỗi lần người dùng "nghe" thêm một bài, app thêm `song_id`
 vào cuối `session` rồi gọi lại endpoint này. `session` rỗng nghĩa là đầu phiên.
+
+**👍 / 👎 trong phiên (từ 08/12):** bấm 👍 một bài chưa nghe thì app thêm bài đó vào `session` như đã nghe; bấm 👎
+thì thêm vào `disliked`. Cả hai vẫn gọi `/api/feedback` để ghi log như trước.
 
 Ở API thật: phiên rỗng thì gợi ý theo toàn bộ lịch sử (lượt cũ có trọng số giảm dần) và phiên gần nhất (10 bài);
 phiên có từ 1 bài thì các bài trong phiên được ưu tiên (cùng nghệ sĩ, hay nghe cùng phiên, hay nghe ngay sau).
@@ -131,7 +135,7 @@ Chế độ `explore`: tối đa 2 bài của nghệ sĩ quen, mỗi nghệ sĩ 
 |---|---|
 | `source` | `"user"` hoặc `"cold_start"` |
 | `items[].known_artist` | `true` nếu nghệ sĩ đã có trong lịch sử hoặc lựa chọn của người dùng. Dùng để tô màu hoặc gắn nhãn "Nghệ sĩ mới" |
-| `items[].reasons` | 1–3 lý do, cái quan trọng nhất đứng đầu. Hiện `text`; `type` ∈ `artist`, `session`, `next`, `similar_users`, `time`, `popular`, dùng để chọn icon |
+| `items[].reasons` | 1–3 lý do, cái quan trọng nhất đứng đầu. Hiện `text`; `type` ∈ `artist`, `session`, `next`, `similar_users`, `similar_artist`, `genre`, `time`, `popular`, dùng để chọn icon |
 | `items[].score` | Chỉ để tham khảo, **không** cần hiển thị |
 | `request_id` | Gửi kèm khi gọi `/api/feedback` |
 | `items[].list` | Chỉ có khi `mode = "interleave"`: `"accurate"` hoặc `"explore"`, danh sách đã đóng góp bài này. **Không hiển thị** cho người thử; chỉ gửi lại trong `/api/feedback` |
@@ -157,6 +161,24 @@ Ghi một lần bấm 👍 / 👎 của người dùng trên một bài gợi ý
 
 Phản hồi: `{ "ok": true }`. Server ghi mỗi lần bấm thành một dòng JSON vào file log để nhóm phân tích sau
 (API thật: `md/results/online_feedback.jsonl`).
+
+## `POST /api/listen` (từ 08/12)
+Ghi sự kiện nghe, để nhóm biết bài nào được nghe bao lâu (lượt nghe tích cực: ≥15 giây hoặc 👍) và để hệ thống học
+dần giữa các người thử.
+
+```json
+{ "song_id": 257808, "event": "end", "seconds": 24.5, "tester": "nguoi-thu-03", "request_id": "772ae373679a" }
+```
+
+| Trường | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `song_id` | có | Bài đang phát |
+| `event` | có | `"play"` (bấm ▶), `"progress"` (tùy chọn, mỗi 5 giây), `"end"` (dừng, hết đoạn hoặc chuyển bài) |
+| `seconds` | với `end` | Số giây đã nghe |
+| `tester` | nên có | Mã người thử |
+| `request_id` | không | Nếu bài được bấm từ một danh sách gợi ý |
+
+Phản hồi: `{ "ok": true }`. API thật ghi vào `md/results/online_listen.jsonl`.
 
 ## Thử nghiệm online: trộn danh sách (interleaving)
 

@@ -139,7 +139,8 @@ class _AB:
         hp = {k: v for k, v in p.items() if k not in ("tau", "w_artist", "factors")}
         model = self.model(tau, w, p.get("factors", BASE_ALS["factors"]))
         h = Hybrid(self.ds, model, ctx, self.features(p.get("N", 1)), hp)
-        recs = recommend(lambda idx: h.score(self.v, idx), self.q)
+        recs = recommend(lambda idx: h.score(self.v, idx), self.q, max_per_artist=p.get("max_per_artist", 0),
+                         item_artist=self.ds.item_artist)
         base = self.context(None)       # buckets/popularity always from raw learning data
         return evaluate(recs, self.q, base.support, h.scorable, base.pop, base.n_items)
 

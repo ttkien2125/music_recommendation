@@ -6,6 +6,12 @@ score(u, i) is exactly scripts/bench/hybrid.Hybrid.score (checked by scripts/app
     u_t = (1-λ)(1-γ)… as in Hybrid.user_vectors; aff = hist + art_recent·recent sessions + art_prefix·current session
 Session length 0 uses the parameters of scenario A, 1–9 those of scenario B (decision 05/12/2026).
 
+v2 (07/12/2026): + Deezer similar artists (beta, art_eps) + genre profile (gen_w) + at most max_per_artist songs per
+artist; cold-start users (form) get their own parameters (Acold/Bcold, md/results/v2_params.json). Sessions have no
+length limit: the last MAX_SESSION songs are the current session, older songs of the session join the history.
+Form answers: a chosen artist = its SEED_TRACKS_PER_ARTIST top songs heard once, a chosen song = heard w_song times;
+the seeds are the history and the last session (scripts/bench/cold.py). Needs cache/v2_signals.npz.
+
 The app model learns on the WHOLE log (train + val + test) with the locked hyper-parameters: it is the deployed
 model, not the benchmark one; benchmark numbers come from scripts/run_experiments.py only.
 
@@ -27,11 +33,12 @@ import pandas as pd
 import scipy.sparse as sp
 
 from scripts.bench.data import CACHE_DIR, N_SLOTS, ROOT, estimate_utc_offset, load_dataset
-from scripts.bench.hybrid import DEFAULTS, _z, session_structures
+from scripts.bench.hybrid import DEFAULTS, _z, artist_terms, session_structures, signals
 from scripts.bench.models import ALS, make_context
 
 MODEL_FILE = CACHE_DIR / "app_model.pkl"
 PARAMS_FILE = ROOT / "md" / "results" / "step7_params.json"
+V2_PARAMS_FILE = ROOT / "md" / "results" / "v2_params.json"
 BASE_ALS = dict(factors=64, reg=0.01, alpha=10)
 SEED_TRACKS_PER_ARTIST = 5     # cold start: a chosen artist counts as having heard its top tracks
 EXPLORE_MAX_KNOWN = 2          # explore mode: at most this many songs of known artists in the top-k (chosen on validation,
@@ -53,6 +60,8 @@ class Request:
     query_slot: int = None                 # slot×weekend code of the prediction time, None = no D5
     exclude: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
     session_slots: np.ndarray = None       # slot code per session song (default: query_slot)
+    markov_from_history: bool = True       # empty session: Markov from the last history song (False for form users)
+    seed_items: np.ndarray = None          # form users: weighted seed songs (fold-in, history, last session)
 
 
 class Recommender:
@@ -94,13 +103,18 @@ class Recommender:
             a[:, ~self.has] = a[:, self.has].min(axis=1, keepdims=True)
             parts["als"] = p["als_w"] * a[0]
             s += p["als_w"] * a
-        if p["art_w"]:
+        if p["art_w"] or p["gen_w"]:
             hist_a = np.concatenate([r.hist_artists, r.session_artists]).astype(np.int64)
             aff = (_dist(hist_a, NA) + p["art_recent"] * _dist(r.recent_artists, NA)
                    + p["art_prefix"] * _dist(r.session_artists, NA))
-            t = p["art_w"] * np.log(aff + 1e-5)[self.item_artist]
-            parts["art"] = t - p["art_w"] * np.log(1e-5)      # gain over an artist never heard
-            s += t
+            t_art = artist_terms(aff[None, :], {**p, "gen_w": 0.0})[0]
+            t_gen = artist_terms(aff[None, :], {**p, "art_w": 0.0})[0]
+            s += (t_art + t_gen)[self.item_artist]
+            if p["art_w"]:
+                parts["art"] = (t_art - p["art_w"] * np.log(p["art_eps"]))[self.item_artist]   # gain over never heard
+            if p["gen_w"]:
+                parts["gen"] = t_gen[self.item_artist]
+            parts["aff"] = aff
         if p["knn_w"]:
             b = ctx.copy()
             b.data[:] = 1
@@ -108,49 +122,55 @@ class Recommender:
             parts["knn"] = p["knn_w"] * k[0]
             s += p["knn_w"] * k
         last = (r.session_items[-1] if len(r.session_items) else
-                (r.hist_items[-1] if len(r.hist_items) else -1))
+                (r.hist_items[-1] if len(r.hist_items) and r.markov_from_history else -1))
         if p["mk_w"] and last >= 0:
             m = self.TR.getrow(int(last)).toarray()
             parts["mk"] = p["mk_w"] * np.log1p(m[0])
             s += p["mk_w"] * np.log1p(m)
-        artist_terms = p["delta"] > 0 or p["art_w"] > 0 or p["cfart_w"] > 0
-        scorable = self.has | (artist_terms & self.art_has[self.item_artist])
+        uses_artist = p["delta"] > 0 or p["art_w"] > 0 or p["cfart_w"] > 0 or p["gen_w"] > 0
+        scorable = self.has | (uses_artist & self.art_has[self.item_artist])
         s[:, ~scorable] = -np.inf
         return s[0], parts, int(last)
 
     # ------------------------------------------------------------------ requests
 
-    def params_for(self, session_len):
-        return self.params["A"] if session_len == 0 else self.params["B"]
+    def params_for(self, session_len, cold=False):
+        key = ("A" if session_len == 0 else "B") + ("cold" if cold else "")
+        return self.params.get(key) or self.params["A" if session_len == 0 else "B"]
 
     def user_request(self, user_id, session, now=None):
         u = self.user_code[user_id]
         lo, hi = self.user_start[u], self.user_start[u + 1]
         items, artists, sess = self.ev_item[lo:hi], self.ev_artist[lo:hi], self.ev_sess[lo:hi]
-        p = self.params_for(len(session))
+        all_sess = np.asarray(session, np.int64)
+        older, sess_items = all_sess[:-MAX_SESSION], all_sess[-MAX_SESSION:]
+        p = self.params_for(len(all_sess))
         rec = _last_sessions(sess, p.get("N", 1))
-        sess_items = np.asarray(session, np.int64)
         now = pd.Timestamp.utcnow().tz_localize(None) if now is None else pd.Timestamp(now)
         q_slot = _slot_code(np.array([now.to_datetime64()]), self.offset[u])[0]
-        return Request(items, artists, self.ev_slot[lo:hi], items[rec], artists[rec], sess_items,
+        h_items = np.concatenate([items, older])
+        h_slots = np.concatenate([self.ev_slot[lo:hi], np.full(len(older), q_slot, np.int8)])
+        return Request(h_items, self.item_artist[h_items], h_slots, items[rec], artists[rec], sess_items,
                        self.item_artist[sess_items], self.als.U[u], int(q_slot),
-                       exclude=np.unique(np.concatenate([items, sess_items]))), p
+                       exclude=np.unique(np.concatenate([items, all_sess]))), p
 
     def cold_request(self, artist_ids, song_ids, session):
-        seed_items = list(song_ids)
-        for a in artist_ids:
-            seed_items += self.top_tracks(a, SEED_TRACKS_PER_ARTIST).tolist()
-        seed_items = np.asarray(seed_items, np.int64)
-        counts = sp.csr_matrix((np.ones(len(seed_items), np.float32),
-                                (np.zeros(len(seed_items), int), seed_items)), shape=(1, self.n_items))
+        all_sess = np.asarray(session, np.int64)
+        older, sess_items = all_sess[:-MAX_SESSION], all_sess[-MAX_SESSION:]
+        p = self.params_for(len(all_sess), cold=True)
+        w_song = int(round(p.get("w_song", 1)))
+        seed = [t for a in artist_ids for t in self.top_tracks(a, SEED_TRACKS_PER_ARTIST).tolist()]
+        seed += [s for s in song_ids for _ in range(w_song)]
+        seed = np.asarray(seed, np.int64)
+        counts = sp.csr_matrix((np.ones(len(seed), np.float32), (np.zeros(len(seed), int), seed)),
+                               shape=(1, self.n_items))
         counts.sum_duplicates()
         user_vec = self.als.fold_in(counts)[0]
-        sess_items = np.asarray(session, np.int64)
-        p = self.params_for(len(session))
-        empty = np.zeros(0, np.int64)
-        return Request(seed_items, self.item_artist[seed_items], None, empty, empty, sess_items,
+        h_items = np.concatenate([seed, older])
+        return Request(h_items, self.item_artist[h_items], None, seed, self.item_artist[seed], sess_items,
                        self.item_artist[sess_items], user_vec, None,
-                       exclude=np.unique(np.concatenate([np.asarray(song_ids, np.int64), sess_items]))), p
+                       exclude=np.unique(np.concatenate([np.asarray(song_ids, np.int64), all_sess])),
+                       markov_from_history=False, seed_items=seed), p
 
     def recommend(self, r: Request, p, k=10, mode="accurate", seed_artists=()):
         s, parts, last = self.score(r, p)
@@ -171,6 +191,10 @@ class Recommender:
                 top_known = more
             top = np.concatenate([top_known, top_new]).astype(np.int64)
             top = top[np.argsort(-s[top], kind="stable")][:k]
+        elif p.get("max_per_artist"):
+            from scripts.bench.evaluate import cap_per_artist
+            top = cap_per_artist(_top(s, 50 * k), self.item_artist, k, int(p["max_per_artist"]))
+            top = top[top >= 0]
         else:
             top = _top(s, k)
         ctx_items = np.concatenate([r.session_items, r.recent_items]).astype(np.int64)
@@ -197,7 +221,8 @@ class Recommender:
             cand.append((parts["knn"][i], "session",
                          f"Hay được nghe cùng phiên với “{self.track_name[j]}” ({self.artist_name[self.item_artist[j]]}), "
                          f"bài bạn nghe {where}"))
-        if parts.get("art") is not None and parts["art"][i] > 1e-6:
+        heard = parts.get("aff") is None or parts["aff"][a] > 0
+        if parts.get("art") is not None and parts["art"][i] > 1e-6 and heard:
             if a in set(r.session_artists.tolist()):
                 text = f"Cùng nghệ sĩ với bài bạn vừa nghe trong phiên: {art}"
             elif a in set(seed_artists):
@@ -208,6 +233,20 @@ class Recommender:
                 n = int((r.hist_artists == a).sum())
                 text = f"Bạn đã nghe {n} lượt của {art}" if r.hist_slots is not None else f"Gần với nghệ sĩ bạn đã chọn: {art}"
             cand.append((parts["art"][i], "artist", text))
+        aff = parts.get("aff")
+        if aff is not None and aff[a] == 0 and parts.get("art") is not None and parts["art"][i] > 1e-6:
+            S = signals()["S"]                           # unheard artist lifted by a similar artist you listen to
+            row = S.getrow(int(a))
+            if row.nnz:
+                j = row.indices[int(np.argmax(row.data * aff[row.indices]))]
+                if aff[j] > 0:
+                    cand.append((parts["art"][i], "similar_artist",
+                                 f"{art} giống {self.artist_name[j]}, nghệ sĩ bạn đang nghe"))
+        if parts.get("gen") is not None and parts["gen"][i] > 0:
+            names = signals()["coarse_names"]
+            g = int(np.argmax(signals()["G"]["coarse"][a])) if signals()["G"]["coarse"][a].any() else None
+            if g is not None:
+                cand.append((parts["gen"][i] * 0.5, "genre", f"Cùng dòng nhạc {names[g]} với các bài bạn nghe"))
         if parts.get("als") is not None and parts["als"][i] > 0:
             cand.append((parts["als"][i], "similar_users", "Người có gu nghe giống bạn hay nghe bài này"))
         cand.sort(key=lambda x: -x[0])
@@ -298,6 +337,9 @@ def build(learn=None, t_cut=None, als=None):
     t_cut = ev["ts"].max() if t_cut is None else t_cut
     locked = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
     params = {sc: locked[sc]["params"] for sc in ("A", "B")}
+    if V2_PARAMS_FILE.exists():                 # v2 replaces v1 (v2 contains v1; decision 07/12/2026)
+        v2 = json.loads(V2_PARAMS_FILE.read_text(encoding="utf-8"))
+        params.update({sc: v2[sc]["params"] for sc in ("A", "B", "Acold", "Bcold") if sc in v2})
     assert params["A"]["tau"] == params["B"]["tau"] and params["A"]["w_artist"] == params["B"]["w_artist"] == 0
     ctx = make_context(ds, "final", mask=learn, t_cut=t_cut, tau_days=params["A"]["tau"])
     if als is None:
@@ -312,8 +354,9 @@ def build(learn=None, t_cut=None, als=None):
     art_name, trk_name = display_names(ds)
     track_name = np.array([trk_name.get(k, k.split("||", 1)[1]) for k in ds.items], dtype=object)
     artist_name = np.array([art_name.get(a, a) for a in ds.artists], dtype=object)
-    plays = np.bincount(ev["item"].values, minlength=ds.n_items)
-    order = np.lexsort((-plays, ds.item_artist))
+    plays = np.bincount(ev["item"].values[learn], minlength=ds.n_items)
+    played = np.flatnonzero(plays > 0)          # form seeds use an artist's most played songs in the learning data
+    order = played[np.lexsort((-plays[played], ds.item_artist[played]))]
     ptr = np.searchsorted(ds.item_artist[order], np.arange(ds.n_artists + 1))
     ua = ev[["user", "artist"]].drop_duplicates()
     artist_listeners = np.bincount(ua["artist"].values, minlength=ds.n_artists)

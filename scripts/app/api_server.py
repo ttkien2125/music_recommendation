@@ -20,11 +20,12 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 from scripts.app.mock_server import ApiError, DualStackServer, int_arg, team_draft
-from scripts.app.recommender import MAX_SESSION, load
+from scripts.app.recommender import load
 from scripts.bench.data import ROOT
 
 SAMPLE_USERS_FILE = ROOT / "docs" / "app" / "mock" / "users.json"
 FEEDBACK_LOG = ROOT / "md" / "results" / "online_feedback.jsonl"
+LISTEN_LOG = ROOT / "md" / "results" / "online_listen.jsonl"      # play / progress / end events (tester, seconds)
 
 REC = None
 SAMPLE_USERS = []
@@ -58,9 +59,9 @@ def recommend(body):
         raise ApiError(400, "INVALID_INPUT", "'mode' phải là 'accurate', 'explore' hoặc 'interleave'")
     if not isinstance(k, int) or not 1 <= k <= 50:
         raise ApiError(400, "INVALID_INPUT", "'k' phải là số nguyên 1–50")
-    check_song_ids(session, "session")
-    if len(session) > MAX_SESSION:
-        raise ApiError(400, "INVALID_INPUT", "'session' phải là danh sách 0–9 song_id (số nguyên)")
+    check_song_ids(session, "session")          # any length: the model uses the last MAX_SESSION songs
+    disliked = body.get("disliked", [])
+    check_song_ids(disliked, "disliked")
     user_id, seeds = body.get("user_id"), body.get("seeds")
     if bool(user_id) == bool(seeds):
         raise ApiError(400, "INVALID_INPUT", "Gửi đúng một trong hai: 'user_id' hoặc 'seeds'")
@@ -80,6 +81,7 @@ def recommend(body):
         req, p = REC.cold_request(a_ids, s_ids, session)
         seed_artists = tuple(a_ids) + tuple(int(REC.item_artist[s]) for s in s_ids)
         source = "cold_start"
+    req.exclude = np.unique(np.concatenate([req.exclude, np.asarray(disliked, np.int64)]))
     request_id = uuid.uuid4().hex[:12]
     if mode == "interleave":
         a = REC.recommend(req, p, k, "accurate", seed_artists)
@@ -131,6 +133,20 @@ class Handler(BaseHTTPRequestHandler):
             if method == "GET" and p == ["songs"]:
                 return self._send(200, {"songs": REC.search_songs(qs.get("q", [""])[0],
                                                                   int_arg(qs, "limit", 20, 1, 100))})
+            if method == "POST" and p == ["listen"]:
+                n = int(self.headers.get("Content-Length", 0))
+                try:
+                    body = json.loads(self.rfile.read(n) or b"{}")
+                except json.JSONDecodeError:
+                    raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+                if not isinstance(body.get("song_id"), int) or not 0 <= body["song_id"] < REC.n_items:
+                    raise ApiError(400, "INVALID_INPUT", "'song_id' không hợp lệ")
+                if body.get("event") not in ("play", "progress", "end"):
+                    raise ApiError(400, "INVALID_INPUT", "'event' phải là 'play', 'progress' hoặc 'end'")
+                body["received_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+                with LOCK, LISTEN_LOG.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(body, ensure_ascii=False) + "\n")
+                return self._send(200, {"ok": True})
             if method == "POST" and p in (["recommend"], ["feedback"]):
                 n = int(self.headers.get("Content-Length", 0))
                 try:
