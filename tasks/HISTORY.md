@@ -715,6 +715,7 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   viền (ngón cái trông xấu); **bỏ nhãn "mới" và số fan** ở form và ô tìm (nghệ sĩ kho mới chỉ có fan Deezer, không
   so được với số người nghe LastFM). Hỏi "chọn bài thì thêm nghệ sĩ vào ưa thích": API đã làm sẵn (nghệ sĩ của
   `seeds.song_ids` vào hồ sơ nghệ sĩ, `known_artist`, lý do, kệ), nên không đổi.
+- Thẻ nghệ sĩ trong form chỉ còn tên (bỏ cả số người nghe).
 
 ---
 
