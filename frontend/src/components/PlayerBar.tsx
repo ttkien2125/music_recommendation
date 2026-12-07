@@ -51,7 +51,7 @@ export default function PlayerBar({ screen }: { screen: string }) {
 
   const load = (k: string, songId: number, retried: boolean) => {
     setPreview({ key: k, status: 'loading', data: null, retried })
-    api.preview(songId).then(
+    api.preview(songId, retried).then(
       (data) => setPreview((p) => (p?.key === k ? { key: k, status: data.preview_url ? 'ready' : 'none', data, retried } : p)),
       () => setPreview((p) => (p?.key === k ? { key: k, status: 'none', data: null, retried } : p)),
     )
@@ -136,8 +136,7 @@ export default function PlayerBar({ screen }: { screen: string }) {
   const ready = preview?.status === 'ready' && preview.key === key
   const effVolume = muted ? 0 : volume
   const pct = ready && time.dur ? (time.cur / time.dur) * 100 : 0
-  // Buổi thử ẩn ảnh bìa (chỉ bài kho mới có, lộ nguồn bài), kể cả ảnh Deezer trả kèm nghe thử.
-  const cover = test.enabled ? undefined : song?.cover ?? preview?.data?.cover
+  const cover = song?.cover ?? preview?.data?.cover
 
   return (
     <footer className="player" aria-label="Thanh phát nhạc">

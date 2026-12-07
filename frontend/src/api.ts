@@ -153,6 +153,9 @@ const qs = (params: Record<string, string | number>) => new URLSearchParams(
 const clean = <T extends object>(o: T) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as Partial<T>
 
+const PREVIEW_TTL_MS = 10 * 60 * 1000
+const previewCache = new Map<number, { at: number; p: Promise<Preview> }>()
+
 export const api = {
   health: () => request<{ status: string; backend: 'mock' | 'model'; testers?: number }>('/health'),
 
@@ -176,7 +179,15 @@ export const api = {
   /** Mã người thử ẩn danh (tester_07). Server gán nhóm A/B cùng lúc, không trả về app. */
   register: () => post<{ tester: string; created: boolean }>('/register', {}),
 
-  preview: (songId: number) => request<Preview>(`/preview/${songId}`),
+  /** Đoạn nghe thử + ảnh bìa. Nhớ 10 phút (link Deezer hết hạn sau ~15 phút); `fresh` để xin lại khi link hỏng. */
+  preview: (songId: number, fresh = false) => {
+    const hit = previewCache.get(songId)
+    if (!fresh && hit && Date.now() - hit.at < PREVIEW_TTL_MS) return hit.p
+    const p = request<Preview>(`/preview/${songId}`)
+    previewCache.set(songId, { at: Date.now(), p })
+    p.catch(() => previewCache.delete(songId))
+    return p
+  },
 
   listen: (ev: ListenEvent) => post<{ ok: true }>('/listen', clean(ev)),
 

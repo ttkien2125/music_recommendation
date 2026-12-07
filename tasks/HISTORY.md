@@ -790,6 +790,16 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   nào quá 2 bài, luôn đủ 5 + 2 + 3, không lặp bài.
 - Hỏi ảnh bìa: buổi thử ẩn ảnh bìa vì chỉ bài kho mới có (lộ nguồn bài).
 
+
+**08/12/2026 — Ảnh bìa cho cả 10 bài; server nhận nhiều kết nối cùng lúc**
+- Nhóm muốn có ảnh bìa. Kho chỉ có ảnh của bài kho mới (lộ nguồn bài), nên app lấy ảnh của mọi bài từ
+  `GET /api/preview` (Deezer, như nhau cho hai kho) ngay khi danh sách hiện ra; kết quả nhớ 10 phút ở app nên bấm ▶
+  không gọi lại. Server lấy ảnh từ kết quả Deezer đầu tiên cả khi bài không có đoạn nghe thử, và không nhớ kết quả
+  khi Deezer lỗi mạng.
+- Khi thử 10 yêu cầu ảnh cùng lúc thì proxy trả 502: hàng đợi kết nối mặc định của Python chỉ 5. Tăng lên 128
+  (`DualStackServer.request_queue_size`), luồng xử lý là daemon. Thử 3 người × 10 bài = 30 yêu cầu cùng lúc: 1,5 giây,
+  cả 30 bài có ảnh và có đoạn nghe thử.
+
 ---
 
 ## Việc tiếp theo

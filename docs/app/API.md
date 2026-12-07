@@ -239,7 +239,7 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`. Ở buổi thử **không có `shelf`** trong phản hồi.
 2. Để người thử không nhận ra bài đến từ đâu, mỗi bài chỉ có `rank`, `song_id`, `track`, `artist`. Server **không
    trả** `reasons`, `known_artist`, `discover`, `score`, `list`, `slot`, `catalog`, `cover`, `release_date`,
-   `region`, `cold`, `artist_id` (ảnh bìa chỉ bài kho mới có, nên cũng ẩn). Server vẫn ghi đủ vào log hiển thị
+   `region`, `cold`, `artist_id` (ảnh bìa trong kho chỉ bài kho mới có, nên ẩn; app lấy ảnh của cả 10 bài từ `GET /api/preview`, ảnh Deezer cho mọi bài như nhau). Server vẫn ghi đủ vào log hiển thị
    (`online_impressions.jsonl`, mỗi bài có `slot`, `list`, `catalog`, `known_artist`).
 3. App gửi `/api/feedback` **không kèm `list`**; phân tích lấy nguồn bài từ log hiển thị theo `request_id`.
    Ở buổi thử `k` bị bỏ qua (luôn 10 bài). Danh sách `session` trả về cũng bị bỏ các trường lộ nguồn bài như trên.

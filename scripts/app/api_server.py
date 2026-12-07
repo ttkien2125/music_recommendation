@@ -323,8 +323,10 @@ def preview(song_id):
                 out.update(preview_url=t["preview"], deezer_url=t.get("link"), source="deezer",
                            cover=out["cover"] or (t.get("album") or {}).get("cover_medium"))
                 break
-    except Exception:                             # network error / timeout: the YouTube link still works
-        pass
+        if not out["cover"] and cands:            # cover for every song the app lists, even without a preview
+            out["cover"] = (cands[0].get("album") or {}).get("cover_medium")
+    except Exception:                             # network error / timeout: the YouTube link still works; retry later
+        return out
     PREVIEW_CACHE[song_id] = (now, out)
     return out
 

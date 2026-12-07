@@ -40,6 +40,9 @@ export default function SessionRecommender({ target }: { target: Target }) {
   const disliked = useRef(new Set<number>(loadPilot(test.tester)?.disliked ?? []))
   const persist = () => savePilot(test.tester, { chosen, disliked: [...disliked.current] })
   const [retry, setRetry] = useState(0)
+  // Ảnh bìa cho mọi bài (cả kho cũ): lấy từ Deezer qua /api/preview khi danh sách hiện ra; nghe thử dùng lại kết quả.
+  const [covers, setCovers] = useState<Record<number, string | null>>({})
+  const coverOf = (s: Song) => s.cover ?? covers[s.song_id] ?? undefined
   const mode: Mode = test.enabled ? test.override ?? 'pilot' : chosenMode
   // Bộ chọn ẩn đang bật: nhóm tự xem một chế độ, không ghi gì vào dữ liệu buổi thử.
   const logging = !(test.enabled && test.override)
@@ -61,6 +64,15 @@ export default function SessionRecommender({ target }: { target: Target }) {
     }
   }, [JSON.stringify(target), ids.join(','), mode, done, retry])
   useEffect(persist, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const want = [...(recs.data?.items ?? []), ...chosen].filter((s) => !s.cover && !(s.song_id in covers))
+    for (const s of want) {
+      api.preview(s.song_id).then(
+        (d) => setCovers((c) => ({ ...c, [s.song_id]: d.cover ?? null })),
+        () => {},                                 // server giả không có /api/preview: giữ ảnh chữ cái
+      )
+    }
+  }, [recs.data, chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const data = recs.data
   const items = data?.items ?? []
@@ -200,7 +212,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
               return (
                 <li key={it.song_id} className={`rec ${isPlaying ? 'playing' : ''}`} onDoubleClick={() => play(it, requestId)}>
                   <span className="rank">{isPlaying ? <WaveIcon size={14} /> : i + 1}</span>
-                  <Cover seed={it.artist} src={it.cover} size={44} />
+                  <Cover seed={it.artist} src={coverOf(it)} size={44} />
                   <div className="rec-body">
                     <div className="rec-title">
                       <SongLabel
@@ -256,7 +268,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
         {playing
           ? (
             <div className="now-playing">
-              <Cover seed={playing.song.artist} src={playing.song.cover} size={64} />
+              <Cover seed={playing.song.artist} src={coverOf(playing.song)} size={64} />
               <div className="np-text">
                 <span className="eyebrow accent"><WaveIcon size={12} /> Đang nghe thử</span>
                 <SongLabel song={playing.song} />
@@ -270,7 +282,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
             <ol className="session-list played">
               {[...chosen].reverse().map((s) => (
                 <li key={s.song_id}>
-                  <Cover seed={s.artist} src={s.cover} size={32} />
+                  <Cover seed={s.artist} src={coverOf(s)} size={32} />
                   <SongLabel song={s} />
                 </li>
               ))}

@@ -47,6 +47,10 @@ class DualStackServer(ThreadingHTTPServer):
     """Listens on IPv6 and IPv4. On Windows, 'localhost' tries IPv6 first: an IPv4-only server
     makes every request from a browser wait ~2 s before falling back."""
     address_family = socket.AF_INET6
+    # Python's default backlog is 5: with ~30 testers, and the app asking 10 covers at once, connections beyond it are
+    # refused (the vite proxy answers 502).
+    request_queue_size = 128
+    daemon_threads = True
 
     def server_bind(self):
         with contextlib.suppress(Exception):

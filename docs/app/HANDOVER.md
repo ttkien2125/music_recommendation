@@ -104,7 +104,7 @@ Chi tiết kỹ thuật ở cuối [API.md](API.md).
     (khi đó gọi lại `register`);
   - hiển thị danh sách như bình thường. **Không** hiện trường `list`, **không** hiện nhãn "Nghệ sĩ mới",
     **không** hiện lý do, và ẩn công tắc chế độ, để người thử không biết bài nào đến từ đâu. Ở chế độ này
-    mỗi bài chỉ có `rank`, `song_id`, `track`, `artist` (không lý do, không ảnh bìa, không `list`; phản hồi ghi
+    mỗi bài chỉ có `rank`, `song_id`, `track`, `artist` (không lý do, không `list`, không `cover`: app lấy ảnh bìa của cả 10 bài từ `GET /api/preview` như nhau; phản hồi ghi
     `"mode": "pilot"` và **không có kệ**), nên app chỉ cần chịu được các trường bị thiếu. `feedback` không kèm
     `list` (server biết nguồn bài từ log);
 - Kịch bản và các nút cụ thể của buổi thử: Mức 4.
