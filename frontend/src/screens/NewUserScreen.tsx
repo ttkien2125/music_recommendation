@@ -83,6 +83,11 @@ export default function NewUserScreen() {
           <span className="eyebrow">Bước 1/2</span>
           <h1 className="page-title">Bạn thích nghe ai?</h1>
           <p className="muted section-sub">Chọn ít nhất {MIN_RECOMMENDED} nghệ sĩ để gợi ý chính xác hơn.</p>
+          {/* Buổi thử: kho cũ 2005–2009 không có phần lớn nghệ sĩ V-pop/K-pop hiện nay; ít nhất 1 nghệ sĩ có ở đó thì
+              7/10 gợi ý bám gu thật thay vì bám nghệ sĩ "dịch" sang (phân tích tách nhóm theo số nghệ sĩ này). */}
+          {test.enabled && (
+            <p className="muted section-sub">Nếu có, nên có ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà bạn thật sự thích.</p>
+          )}
         </section>
 
         <ArtistPicker selected={artists} onToggle={toggleArtist} />

@@ -119,7 +119,9 @@ cùng, không kịp thì bỏ.
 2. **Form người mới:** người thử chọn **3 nghệ sĩ và 3 bài** (đủ mới bấm "Bắt đầu"). Ô tìm tìm được cả hai kho,
    không cần gõ dấu; **không** gắn nhãn kho cũ / kho mới, không hiện số fan hay số người nghe, chỉ tên nghệ sĩ (nhóm chốt 08/12). Nếu phản hồi có `translated_seeds`, hiện một dòng
    "Kho 2005–2009 chưa có X, gợi ý dựa trên: …". Pilot **chỉ dùng màn User mới** (lịch sử user mẫu không phải gu
-   của người thử).
+   của người thử). Lời chào và bước chọn nghệ sĩ nhắc: nếu có, nên chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010
+   mà mình thật sự thích (kho cũ gần như không có V-pop và rất ít K-pop hiện nay; phân tích tách người thử theo số
+   nghệ sĩ kho cũ đã chọn).
 3. **Ba nút trên mỗi bài gợi ý:**
 
    | Nút | Làm gì | API |

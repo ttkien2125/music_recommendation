@@ -64,12 +64,14 @@ def test_tester_anonymous_ids(tmp_path):
 
 def test_mode_metrics_and_groups():
     from scripts.app.interleave_report import MAIN_MODES, mode_metrics, tester_groups
-    imps = [{"request_id": "r1", "tester": "t1", "translated_seeds": None, "main": [
+    imps = [{"request_id": "r1", "tester": "t1", "translated_seeds": None, "old_seed_artists": 3, "main": [
                 {"song_id": 1, "list": "accurate", "known_artist": True},
                 {"song_id": 2, "list": "explore", "known_artist": False},
                 {"song_id": 3, "list": "balanced", "known_artist": False}]},
-            {"request_id": "r2", "tester": "t2", "translated_seeds": {"Sơn Tùng": ["x"]}, "main": [
-                {"song_id": 4, "list": "explore", "known_artist": False}]}]
+            {"request_id": "r2", "tester": "t2", "translated_seeds": {"Sơn Tùng": ["x"]}, "old_seed_artists": 0,
+             "main": [{"song_id": 4, "list": "explore", "known_artist": False}]},
+            {"request_id": "r3", "tester": "t3", "old_seed_artists": 1, "main": []},
+            {"request_id": "r4", "tester": "t4", "main": []}]          # logged before the field existed
     fb = [{"request_id": "r1", "song_id": 2, "action": "dislike"}, {"request_id": "r1", "song_id": 2, "action": "like"},
           {"request_id": "r1", "song_id": 1, "action": "dislike"}]
     listens = [{"request_id": "r1", "song_id": 3, "event": "end", "seconds": 20},
@@ -79,7 +81,8 @@ def test_mode_metrics_and_groups():
     assert m["explore"]["new_artist_liked"] == 1 and m["explore"]["new_artist_like_rate"] == 0.5
     assert m["accurate"]["dislike_rate"] == 1.0
     assert m["balanced"]["listen_rate"] == 1.0 and m["explore"]["listen_rate"] == 0.0   # 20 s counts, 19 s does not
-    assert tester_groups(imps) == {"t1": "old_catalogue", "t2": "new_catalogue"}
+    assert tester_groups(imps) == {"t1": "old_artists_2_plus", "t2": "old_artists_0", "t3": "old_artists_1",
+                                   "t4": "unknown"}
     assert mode_metrics(imps, fb, listens, "main", MAIN_MODES, {"t2"})["explore"]["shown"] == 1
 
 
@@ -207,6 +210,33 @@ def test_pilot_never_repeats_songs_shown_to_the_tester(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "IMPRESSION_LOG", log)
     assert api.shown_before("tester_01") == [1, 2, 5]
     assert api.shown_before("tester_03") == [] and api.shown_before(None) == []
+
+
+def test_session_song_of_new_only_artist_is_translated_for_the_old_model(monkeypatch):
+    """A + on a new song whose artist is not in the old catalogue must reach the old model (closest old artists);
+    a new song of an old artist goes through its real artist instead (new_song_old_artists)."""
+    import numpy as np
+    import scripts.app.api_server as api
+
+    class NC:
+        item_artist = np.array([0, 0, 1])          # songs 0, 1: new-only artist 0; song 2: artist 1, old code 7
+        art_code = np.array([-1, 7])
+        calls = []
+
+        def translate(self, a, n, usable, listeners):
+            self.calls.append(a)
+            return [3, 4, 5][:n]
+
+    class REC:
+        n_artists = 10
+        art_has = np.ones(10, bool)
+        artist_listeners = np.full(10, 100)
+
+    monkeypatch.setattr(api, "NC", NC())
+    monkeypatch.setattr(api, "REC", REC())
+    assert api.session_translations([0, 1, 2]) == {0: [3, 4, 5]}
+    assert NC.calls == [0]                          # one translation per artist, not per song
+    assert api.new_song_old_artists([0, 1, 2]).tolist() == [7]
 
 
 def test_paired_sign_flip_is_exact_for_few_testers():

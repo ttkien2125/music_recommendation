@@ -247,6 +247,16 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    `tester`, giữ được khi khởi động lại API), nên app không cần gửi gì thêm. Server giả không làm việc này.
 4. Mọi người thử đều nhận 5 + 2 + 3, kể cả mã đăng ký từ thời A/B (server bỏ qua nhóm cũ đã lưu). Ở buổi thử app
    không hiện dòng `translated_seeds` (lộ cách gợi ý).
+   **Bấm + bài kho mới** (mọi chế độ, không riêng buổi thử). Bài kho mới không có lượt nghe nào nên mô hình chính chỉ
+   đọc được nghệ sĩ của nó; bài vẫn tính là phiên đã bắt đầu, nên mô hình dùng bộ tham số "giữa phiên" (B / Bcold)
+   thay vì "đầu phiên":
+   - **Nghệ sĩ có trong kho cũ:** chính nghệ sĩ đó vào hồ sơ nghệ sĩ của phiên.
+   - **Nghệ sĩ chỉ có ở kho mới:** chỉ khi lựa chọn ở form (nghệ sĩ và nghệ sĩ của bài) **không có nghệ sĩ nào trong
+     kho cũ**, 3 nghệ sĩ kho cũ gần nhất (cùng cách dịch như ở form) vào hồ sơ phiên. Người có ít nhất 1 nghệ sĩ kho cũ
+     thì không: bản dịch gần như luôn theo thể loại (mọi nghệ sĩ K-pop thành cùng 浜崎あゆみ / Pizzicato Five) và sẽ lấn
+     át nghệ sĩ thật (nhóm chốt 08/12).
+   Log hiển thị ghi thêm `translated_session` (bản dịch đã dùng) và `old_seed_artists` (số nghệ sĩ kho cũ trong lựa
+   chọn ở form; không trả cho app).
 5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`, phần
    `mix`:
    - `totals`: theo loại bài (`main`, `discover`, `new`, `new_model`, `new_popular`) số bài hiển thị, ♥, ⊘, nghe
@@ -255,7 +265,9 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
      `new_model_vs_new_popular` **trong từng người thử**: trung bình hiệu, kiểm định hoán vị dấu, khoảng tin cậy
      bootstrap theo người thử, số người cao hơn / thấp hơn / bằng;
    - `rounds_completed`: số vòng mỗi người làm, trung bình, số người đủ 5 và đủ 10 vòng.
-   Phần `metrics`, `by_round`, `groups` như trước (theo vòng, theo kho cũ / kho mới).
+   Phần `metrics`, `by_round` như trước (theo vòng). `groups` chia người thử theo `old_seed_artists`:
+   `old_artists_0`, `old_artists_1`, `old_artists_2_plus`, và `old_artists_1_plus` (từ 1 nghệ sĩ: nhóm dùng để đánh
+   giá mô hình chính); `unknown` = danh sách ghi trước khi có trường này.
 
 `mode = "interleave"` (trộn ba chế độ, thiết kế cũ 07/12) vẫn chạy được nhưng **không dùng** trong buổi thử.
 

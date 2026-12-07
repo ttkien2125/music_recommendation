@@ -125,6 +125,26 @@ def new_song_old_artists(new_local):
     return codes[codes >= 0].astype(np.int64)
 
 
+def translatable():
+    """Old artists a new-only artist may be translated to: scorable by the old model, enough listeners."""
+    return REC.art_has & (REC.artist_listeners >= MIN_TRANSLATE_LISTENERS)
+
+
+def session_translations(new_local):
+    """{new-only artist index: up to 3 old artist codes} for the session's new songs whose artist is not in the old
+    catalogue. Without it a "+" on such a song changes only the 3 new-catalogue places: the 7 old-catalogue songs
+    would stay the same round after round. Same translation as a picked artist of the form (3 old artists each, Q9),
+    so a new-only song weighs 3 entries of the session artist profile, as a picked new-only artist weighs 3 seed
+    artists. Only the old model gets them (the new-catalogue shelf reads the real artist), and only for form users
+    with no old-catalogue artist among their picks (recommend())."""
+    out = {}
+    for j in new_local:
+        a = int(NC.item_artist[j])
+        if NC.art_code[a] < 0 and a not in out:
+            out[a] = NC.translate(a, 3, translatable(), REC.artist_listeners)
+    return out
+
+
 def recommend(body):
     mode = body.get("mode", "accurate")
     k = body.get("k", 10)
@@ -152,10 +172,13 @@ def recommend(body):
     dis_old, dis_new = split_ids(disliked)
     seen_old, seen_new = split_ids(shown_before(body.get("tester"))) if pilot else ([], [])
     seed_artists, translated, new_seed_arts, real_seed_art, s_new = (), {}, [], None, []
+    extra = new_song_old_artists(sess_new)        # new songs of old artists count in the artist profile
+    sess_tr, n_old_seed = {}, None
     if user_id:
         if user_id not in REC.user_code:
             raise ApiError(404, "USER_NOT_FOUND", f"Không có user '{user_id}'")
-        req, p = REC.user_request(user_id, sess_old)
+        # a + on a new song of an old artist starts the session too (session parameters B, not A)
+        req, p = REC.user_request(user_id, sess_old, n_session=len(sess_old) + len(extra))
         source = "user"
     else:
         a_ids, s_ids = seeds.get("artist_ids", []), seeds.get("song_ids", [])
@@ -171,20 +194,27 @@ def recommend(body):
         new_seed_arts = [NC.api_to_art[a] for a in a_ids if a >= REC.n_artists and a in NC.api_to_art]
         new_seed_arts += [int(NC.item_artist[j]) for j in s_new if NC.art_code[NC.item_artist[j]] < 0]
         real_seed_art = np.asarray(a_old + [int(REC.item_artist[x]) for x in s_old], np.int64)   # shelf profile
+        n_old_seed = len(np.unique(real_seed_art))   # old-catalogue artists among the form's picks (logged)
+        if n_old_seed == 0:
+            # nothing picked is in the old catalogue: the 7 old songs already follow translated artists, so new songs
+            # of new-only artists in the session steer them the same way. Not with >= 1 real old artist: the genre
+            # translation (all K-pop -> the same J-pop artists) would override it (team's choice, 08/12)
+            sess_tr = session_translations(sess_new)
         for k_art in new_seed_arts:              # Q9: artists only in the new catalogue -> similar old artists
-            tr = NC.translate(k_art, 3, REC.art_has & (REC.artist_listeners >= MIN_TRANSLATE_LISTENERS),
-                              REC.artist_listeners)
+            tr = NC.translate(k_art, 3, translatable(), REC.artist_listeners)
             translated[NC.art_name[k_art]] = [str(REC.artist_name[c]) for c in tr]
             a_old += [c for c in tr if c not in a_old]
         if not a_old and not s_old:                # nothing usable: most listened artists of the old catalogue
             a_old = [int(a) for a in REC.artists_by_listeners[:3]]
             translated["(không có nghệ sĩ tương tự)"] = [str(REC.artist_name[c]) for c in a_old]
-        req, p = REC.cold_request(a_old, s_old, sess_old)
+        # songs the old model hears of: a + on a new song starts the session too (session parameters B, not A)
+        n_sess = len(sess_old) + len(extra) + sum(bool(sess_tr.get(int(NC.item_artist[j]))) for j in sess_new)
+        req, p = REC.cold_request(a_old, s_old, sess_old, n_session=n_sess)
         seed_artists = tuple(a_old) + tuple(int(REC.item_artist[s]) for s in s_old)
         source = "cold_start"
-    extra = new_song_old_artists(sess_new)        # new songs of old artists count in the artist profile
-    if len(extra):
-        req.session_artists = np.concatenate([req.session_artists, extra])
+    tr_codes = np.asarray([c for j in sess_new for c in sess_tr.get(int(NC.item_artist[j]), [])], np.int64)
+    if len(extra) or len(tr_codes):
+        req.session_artists = np.concatenate([req.session_artists, extra, tr_codes])
     req.exclude = np.unique(np.concatenate([req.exclude, np.asarray(dis_old + seen_old, np.int64)]))
     request_id = uuid.uuid4().hex[:12]
     if mode == "interleave":
@@ -202,10 +232,17 @@ def recommend(body):
             for it in items:
                 it["list"] = mode                # the arm, logged; blind() drops it from the response
     via = {name: orig for orig, names in translated.items() for name in names}
+    sess_via = {str(REC.artist_name[c]): NC.art_name[a] for a, cs in sess_tr.items() for c in cs}
+    real_sess = {str(REC.artist_name[c]) for c in np.concatenate([REC.item_artist[np.asarray(sess_old, np.int64)],
+                                                                   extra]).tolist()} if len(sess_old) or len(extra) else set()
     for it in items:
         it["catalog"] = "old"
         for r in it["reasons"]:                  # a translated seed is not an artist the tester chose
-            if r["type"] == "artist" and it["artist"] in via:
+            if r["type"] != "artist":
+                continue
+            if it["artist"] in sess_via and it["artist"] not in real_sess and r["text"].startswith("Cùng nghệ sĩ"):
+                r["text"] = f"{it['artist']} gần với {sess_via[it['artist']]}, nghệ sĩ của bài bạn vừa thêm"
+            elif it["artist"] in via:
                 r["text"] = f"{it['artist']} gần với {via[it['artist']]}, nghệ sĩ bạn đã chọn"
     shelf = []
     if NC is not None and (body.get("shelf", True) or mix):
@@ -246,9 +283,15 @@ def recommend(body):
            "session": [song_any(i) for i in session], "items": items}
     if translated:
         out["translated_seeds"] = translated
+    if sess_tr:
+        out["translated_session"] = {NC.art_name[a]: [str(REC.artist_name[c]) for c in cs] for a, cs in sess_tr.items()}
+    out["old_seed_artists"] = n_old_seed
     if NC is not None and body.get("shelf", True) and not mix:
         out["shelf"] = shelf
     log_impression(body, out)
+    out.pop("old_seed_artists", None)            # logged only
+    if pilot:
+        out.pop("translated_session", None)      # logged only: the pilot hides how the list was made
     return out
 
 
@@ -281,6 +324,7 @@ def log_impression(body, out):
            "model": MODEL_VERSION,
            "session": body.get("session", []), "disliked": body.get("disliked", []),
            "seeds": body.get("seeds"), "translated_seeds": out.get("translated_seeds"),
+           "translated_session": out.get("translated_session"), "old_seed_artists": out.get("old_seed_artists"),
            "main": [{"song_id": it["song_id"], "rank": it["rank"], "list": it.get("list"), "slot": it.get("slot"),
                      "catalog": it.get("catalog"), "known_artist": it.get("known_artist"),
                      "discover": it.get("discover", False)}

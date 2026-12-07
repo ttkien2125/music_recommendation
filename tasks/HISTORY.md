@@ -800,6 +800,32 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   (`DualStackServer.request_queue_size`), luồng xử lý là daemon. Thử 3 người × 10 bài = 30 yêu cầu cùng lúc: 1,5 giây,
   cả 30 bài có ảnh và có đoạn nghe thử.
 
+
+**08/12/2026 ~07:00 — Bấm + bài kho mới lái được phần kho cũ; câu gợi ý ở lời chào; tách phân tích theo số nghệ sĩ kho cũ**
+- **Lỗi:** bấm + bài kho mới chỉ đổi 3 bài kho mới, 7 bài kho cũ đứng yên. Nguyên nhân: bộ tham số chọn theo số bài
+  *kho cũ* trong phiên, nên phiên chỉ có bài kho mới bị coi là trống (bộ đầu phiên, trọng số nghệ sĩ của phiên = 0).
+  Bài của nghệ sĩ chỉ có ở kho mới còn không vào hồ sơ phiên chút nào. Sửa (`api_server.recommend`,
+  `recommender.user_request/cold_request(n_session=…)`):
+  - bài kho mới nào mô hình đọc được nghệ sĩ cũng tính vào độ dài phiên (dùng bộ B / Bcold);
+  - bài kho mới của nghệ sĩ kho cũ: đưa chính nghệ sĩ đó vào hồ sơ phiên;
+  - bài của nghệ sĩ chỉ có ở kho mới: đưa 3 nghệ sĩ kho cũ gần nhất (cùng cách dịch như form), **chỉ với người mà
+    lựa chọn ở form không có nghệ sĩ kho cũ nào**.
+- **Vì sao giới hạn:** gần như mọi bản dịch đến từ thể loại, không từ đồ thị nghệ sĩ tương tự của Deezer (aespa,
+  NewJeans, BTS, IU, TWICE, BLACKPINK đều thành 浜崎あゆみ / Pizzicato Five; V-pop thành Nelly Furtado / Kylie Minogue
+  / Maroon 5). Thử với người chọn Radiohead + aespa + Sơn Tùng: một lần + bài K-pop làm cả 7 bài kho cũ thành J-pop,
+  mất Radiohead, làm bẩn đúng nhóm dùng để đánh giá mô hình chính. Nhóm chọn: chỉ lái bằng bản dịch khi người thử
+  không có nghệ sĩ kho cũ nào (phần cũ của họ vốn đã theo nghệ sĩ dịch).
+- **Lời chào và bước 1** (chỉ chế độ thử): "Nếu có, nên chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà bạn thật sự
+  thích". Lý do: kho cũ có V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24 nghệ sĩ (đo trên 60 nghệ sĩ).
+- **Phân tích:** log ghi `old_seed_artists` (số nghệ sĩ kho cũ trong lựa chọn ở form, tính cả nghệ sĩ của bài) và
+  `translated_session`; `interleave_report.tester_groups` chia 0 / 1 / 2+ và nhóm "từ 1"; kết luận về mô hình chính
+  lấy từ nhóm "từ 1". Báo cáo 5.13 có bảng theo nhóm.
+- **Kiểm tra:**
+  - giả lập 3 người × 4 vòng, lần nào cũng + bài kho mới: người 0 nghệ sĩ kho cũ có phần cũ đổi theo phiên; người
+    1–2 nghệ sĩ giữ nghệ sĩ thật; không lặp bài; không quá 2 bài một nghệ sĩ;
+  - log và báo cáo chia nhóm đúng;
+  - 55 test qua.
+
 ---
 
 ## Việc tiếp theo

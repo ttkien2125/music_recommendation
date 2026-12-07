@@ -147,13 +147,15 @@ class Recommender:
         key = ("A" if session_len == 0 else "B") + ("cold" if cold else "")
         return self.params.get(key) or self.params["A" if session_len == 0 else "B"]
 
-    def user_request(self, user_id, session, now=None):
+    def user_request(self, user_id, session, now=None, n_session=None):
+        """n_session: songs in the session counting those the model cannot score (new catalogue), which still say
+        the session has started; their artists are added to session_artists by the caller. Default len(session)."""
         u = self.user_code[user_id]
         lo, hi = self.user_start[u], self.user_start[u + 1]
         items, artists, sess = self.ev_item[lo:hi], self.ev_artist[lo:hi], self.ev_sess[lo:hi]
         all_sess = np.asarray(session, np.int64)
         older, sess_items = all_sess[:-MAX_SESSION], all_sess[-MAX_SESSION:]
-        p = self.params_for(len(all_sess))
+        p = self.params_for(len(all_sess) if n_session is None else n_session)
         rec = _last_sessions(sess, p.get("N", 1))
         now = pd.Timestamp.utcnow().tz_localize(None) if now is None else pd.Timestamp(now)
         q_slot = _slot_code(np.array([now.to_datetime64()]), self.offset[u])[0]
@@ -163,10 +165,10 @@ class Recommender:
                        self.item_artist[sess_items], self.als.U[u], int(q_slot),
                        exclude=np.unique(np.concatenate([items, all_sess]))), p
 
-    def cold_request(self, artist_ids, song_ids, session):
+    def cold_request(self, artist_ids, song_ids, session, n_session=None):
         all_sess = np.asarray(session, np.int64)
         older, sess_items = all_sess[:-MAX_SESSION], all_sess[-MAX_SESSION:]
-        p = self.params_for(len(all_sess), cold=True)
+        p = self.params_for(len(all_sess) if n_session is None else n_session, cold=True)
         w_song = int(round(p.get("w_song", 1)))
         seed = [t for a in artist_ids for t in self.top_tracks(a, SEED_TRACKS_PER_ARTIST).tolist()]
         seed += [s for s in song_ids for _ in range(w_song)]

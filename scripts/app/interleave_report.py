@@ -31,8 +31,9 @@ list of each shown song read from md/results/online_impressions.jsonl.
 
 Per mode (L8 tr.16: several metrics, by sub-population), over the songs each mode contributed to the shown lists:
 like rate and dislike rate (per shown song), rate of songs listened >= 20 s, and songs of artists new to the tester
-(known_artist = false) shown and liked. Testers are split by their picks: "new_catalogue" when some picked artist is
-only in the new catalogue (the API translated it, translated_seeds), "old_catalogue" otherwise.
+(known_artist = false) shown and liked. Testers are split by how many old-catalogue artists their form picks hold
+(artists and artists of songs; old_seed_artists in the impression log: 0 / 1 / 2+, tester_groups); the main model is
+judged on the testers with at least 1, since with 0 its 7 songs follow artists translated from the new catalogue.
 
 Input: md/results/online_feedback.jsonl (one JSON per like/dislike, written by scripts/app/api_server.py).
 Run:
@@ -274,15 +275,23 @@ def mix_analysis(impressions, feedback, listens):
             "per_tester": per}
 
 
+GROUPS = ("old_artists_0", "old_artists_1", "old_artists_2_plus", "unknown")
+
+
 def tester_groups(impressions):
-    """tester -> "new_catalogue" if any of their lists needed translated seeds, else "old_catalogue"."""
+    """tester -> group by the number of old-catalogue artists among the form's picks (picked artists and artists of
+    picked songs), logged by the API as old_seed_artists: "old_artists_0" (the 7 old-catalogue songs follow only
+    artists translated from the new catalogue, also those of new-only songs picked with +, so they tell little about
+    the main model), "old_artists_1", "old_artists_2_plus"; "unknown" for lists
+    logged before the field existed (team tests before 08/12 ~07:00). Conclusions about the main model are drawn
+    from the testers with at least 1 such artist."""
     group = {}
     for imp in impressions:
-        t = imp.get("tester") or "?"
-        if imp.get("translated_seeds"):
-            group[t] = "new_catalogue"
+        t, n = imp.get("tester") or "?", imp.get("old_seed_artists")
+        if isinstance(n, int):
+            group[t] = "old_artists_0" if n == 0 else "old_artists_1" if n == 1 else "old_artists_2_plus"
         else:
-            group.setdefault(t, "old_catalogue")
+            group.setdefault(t, "unknown")
     return group
 
 
@@ -396,8 +405,12 @@ def main():
     res["metrics"] = {part: mode_metrics(imps, fb[part], listens, part, modes[part]) for part in modes}
     res["by_round"] = {part: by_round(imps, fb[part], listens, part, modes[part]) for part in modes}
     res["groups"] = {}
-    for g in sorted(set(groups.values())):
-        ts = {t for t, x in groups.items() if x == g}
+    sets = {g: {t for t, x in groups.items() if x == g} for g in GROUPS}
+    # the testers the main model is judged on: at least 1 picked artist in the old catalogue
+    sets["old_artists_1_plus"] = sets["old_artists_1"] | sets["old_artists_2_plus"]
+    for g, ts in sets.items():
+        if not ts:
+            continue
         res["groups"][g] = {
             "testers": len(ts),
             "metrics": {part: mode_metrics(imps, fb[part], listens, part, modes[part], ts) for part in modes},

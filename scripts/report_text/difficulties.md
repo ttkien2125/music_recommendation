@@ -2,7 +2,7 @@
 | --- | --- | --- |
 | Không có dữ liệu để làm lọc cộng tác | Tự thu thập bảng xếp hạng (`music_scraper.py`) không có lịch sử nghe theo user | Chuyển sang bộ MMMR-Data-LLM (log LastFM-1K), kiểm tra MD5 với Zenodo |
 | ALS gốc điểm rất thấp (NDCG@10 validation 0,0065) | Bài toán khó: chỉ bài mới, chia theo thời gian, 383 nghìn bài, 18% đáp án chưa ai nghe | Kiểm tra code bằng cách chia ngẫu nhiên kiểu thông thường (Recall@10 0,21, đúng mức quen thuộc) → code đúng; mở rộng lưới ALS lên 35 cấu hình (tốt nhất 0,0068 → ALS đã chạm trần); chuyển hướng sang khai thác dữ liệu phiên và nghệ sĩ |
-| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 53 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
+| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 55 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
 | Bài báo gốc không ghi rõ protocol | Không nói vị trí cần đoán và tập ứng viên | Chạy cả hai phương án (lượt cuối / mọi vị trí × Top-50K / toàn kho), báo cáo đủ 4 cách |
 | Số C bản thử đầu bị phồng | Đáp án ngoài Top-50K bị bỏ nhầm thay vì tính là trượt | Đính chính trước khi chấm test; ghi trong lịch sử |
 | Lỗi mặc định ngữ cảnh ở đường tính nhanh của C | Mặc định N = 1 thay vì N = 0 | Phát hiện nhờ đối chiếu với kết quả Bước 6; sửa trước khi chấm test |

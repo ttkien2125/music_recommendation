@@ -179,9 +179,10 @@ def parts():
       "bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người.")
     w("- **Theo vòng:** tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được "
       "đến 5 bài).")
-    w("- **Theo nhóm người thử, không chỉ số tổng** (L8 tr.16): nhóm *kho cũ* (mọi nghệ sĩ đã chọn đều có trong kho "
-      "2005–2009) và nhóm *kho mới* (có nghệ sĩ chỉ có trong kho Deezer mới, API phải dịch sang nghệ sĩ gần nhất "
-      "của kho cũ).\n")
+    w("- **Theo nhóm người thử, không chỉ số tổng** (L8 tr.16): theo số nghệ sĩ có trong kho 2005–2009 trong lựa "
+      "chọn ở form (0 / 1 / từ 2). Với 0 nghệ sĩ, 7 bài kho cũ chỉ bám nghệ sĩ được API dịch sang (gần như luôn theo "
+      "thể loại), nên kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ. Lời chào nhắc người thử, nếu có, "
+      "chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà họ thật sự thích.\n")
     w("**Mô tả nghiên cứu** (L8, \"Nghiên cứu thực nghiệm\"):\n")
     w("| Đặc trưng | Pilot của nhóm |")
     w("| --- | --- |")

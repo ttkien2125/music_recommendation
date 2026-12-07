@@ -1314,7 +1314,7 @@ từ dữ liệu học của chế độ tương ứng.</li>
 <li><strong>Nhiều metric, không chỉ một</strong> (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm (mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với <strong>serendipity</strong> của L8 (tr.12).</li>
 <li><strong>Phép so chính:</strong> với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Hai cặp: mô hình chính với nghệ sĩ mới, mô hình chính với kho mới (<code>scripts/app/interleave_report.py</code>, phần <code>mix</code>). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài đã được chấm (app bắt chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm là danh sách bỏ dở); người chưa chấm bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người.</li>
 <li><strong>Theo vòng:</strong> tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được đến 5 bài).</li>
-<li><strong>Theo nhóm người thử, không chỉ số tổng</strong> (L8 tr.16): nhóm <em>kho cũ</em> (mọi nghệ sĩ đã chọn đều có trong kho 2005–2009) và nhóm <em>kho mới</em> (có nghệ sĩ chỉ có trong kho Deezer mới, API phải dịch sang nghệ sĩ gần nhất của kho cũ).</li>
+<li><strong>Theo nhóm người thử, không chỉ số tổng</strong> (L8 tr.16): theo số nghệ sĩ có trong kho 2005–2009 trong lựa chọn ở form (0 / 1 / từ 2). Với 0 nghệ sĩ, 7 bài kho cũ chỉ bám nghệ sĩ được API dịch sang (gần như luôn theo thể loại), nên kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ. Lời chào nhắc người thử, nếu có, chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà họ thật sự thích.</li>
 </ul>
 <p><strong>Mô tả nghiên cứu</strong> (L8, &quot;Nghiên cứu thực nghiệm&quot;):</p>
 <table>
@@ -1373,7 +1373,7 @@ từ dữ liệu học của chế độ tương ứng.</li>
 <p><strong>Kết quả buổi thử.</strong> <em>Chưa chạy; tự điền từ <code>md/results/online_interleave.json</code> sau buổi thử.</em></p>
 <h3>5.14 Kiểm soát chất lượng</h3>
 <ul>
-<li>53 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
+<li>55 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
 <li>Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.</li>
 <li>Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.</li>
 <li>Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.</li>
@@ -3197,7 +3197,7 @@ Computer</em>: hệ thống học được thói quen nghe theo album (mục 2.4
 <tr>
 <td>pytest</td>
 <td>9.2.0</td>
-<td>53 test tự động</td>
+<td>55 test tự động</td>
 </tr>
 <tr>
 <td>Thư viện chuẩn Python (<code>http.server</code>)</td>
@@ -3298,7 +3298,7 @@ không sao chép mã của dự án khác.</p>
 <tr>
 <td>Dễ rò rỉ tương lai</td>
 <td>Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý</td>
-<td>Chốt protocol trước khi chạy mô hình; 53 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
+<td>Chốt protocol trước khi chạy mô hình; 55 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
 </tr>
 <tr>
 <td>Bài báo gốc không ghi rõ protocol</td>

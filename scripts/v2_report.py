@@ -388,15 +388,31 @@ def parts():
                 w(f"| {k} | " + " | ".join(pct(m[x]["like_rate"], 0) if m.get(x, {}).get("shown") else "—"
                                           for x in names) + f" | {num(shown)} |")
         w("")
-    group_names = {"old_catalogue": "Nhóm kho cũ", "new_catalogue": "Nhóm kho mới"}
-    if mix:
-        for g, gr in oi.get("groups", {}).items():
-            gm = gr.get("mix")
-            if not gm or not gm["testers"]:
+    group_names = {"old_artists_0": "0 nghệ sĩ có trong kho cũ", "old_artists_1": "1 nghệ sĩ có trong kho cũ",
+                   "old_artists_2_plus": "Từ 2 nghệ sĩ có trong kho cũ",
+                   "old_artists_1_plus": "Từ 1 nghệ sĩ có trong kho cũ (nhóm dùng để đánh giá mô hình chính)",
+                   "unknown": "Chưa ghi số nghệ sĩ (danh sách thử trước 08/12)"}
+    groups = {g: gr for g, gr in oi.get("groups", {}).items() if (gr.get("mix") or {}).get("testers")} if mix else {}
+    if groups:
+        w("**Tách theo số nghệ sĩ kho cũ trong lựa chọn ở form** (nghệ sĩ đã chọn và nghệ sĩ của bài đã chọn). Kho cũ "
+          "2005–2009 gần như không có V-pop và có rất ít K-pop hiện nay (đo trên 60 nghệ sĩ: V-pop 0/20, K-pop 2/16, "
+          "Âu Mỹ 11/24). Người thử không có nghệ sĩ nào trong kho cũ thì 7 bài kho cũ chỉ bám nghệ sĩ được \"dịch\" "
+          "sang (gần như luôn theo thể loại: mọi nghệ sĩ K-pop dịch thành cùng vài nghệ sĩ J-pop), kể cả khi bấm + bài "
+          "kho mới; với người có ít nhất 1 nghệ sĩ, bài kho mới của nghệ sĩ chỉ có ở kho mới không lái 7 bài này, để "
+          "phần dịch không lấn át nghệ sĩ thật. Vì vậy kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ.\n")
+        w("| Nhóm | Người thử | ♥ mô hình chính | ♥ nghệ sĩ mới | ♥ kho mới | Hiệu kho mới − mô hình chính (p) |")
+        w("| --- | --- | --- | --- | --- | --- |")
+        for g in ("old_artists_0", "old_artists_1", "old_artists_2_plus", "old_artists_1_plus", "unknown"):
+            gm = (groups.get(g) or {}).get("mix")
+            if not gm:
                 continue
-            w(f"**{group_names.get(g, g)}** ({gm['testers']} người thử): tỷ lệ ♥ " + "; ".join(
-                f"{names[k]} {pct(gm['totals'][k]['like_rate'], 0)}"
-                for k in ("main", "discover", "new") if gm["totals"][k]["shown"]) + ".\n")
+            c = gm["comparisons"]["like_rate"]["main_vs_new"]
+            diff = (f"{f(c['diff_b_minus_a'] * 100, 1)} điểm %".replace("-", "−")
+                    + (f" (p = {f(c['permutation_p'], 3)})" if "permutation_p" in c else "")) if c["testers"] else "—"
+            w(f"| {group_names.get(g, g)} | {gm['testers']} | " + " | ".join(
+                pct(gm["totals"][k]["like_rate"], 0) if gm["totals"][k]["shown"] else "—"
+                for k in ("main", "discover", "new")) + f" | {diff} |")
+        w("")
     out["online_shelf"] = "\n".join(L) + "\n"
 
     # ------------------------------------------------------------------ catalogue (chapter 7)

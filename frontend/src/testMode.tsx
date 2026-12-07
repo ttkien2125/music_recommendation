@@ -155,7 +155,9 @@ function TesterWelcome({ code, error, busy, onStart }: {
         )}
         {error && <p className="error">{error} — bấm "Bắt đầu" để thử lại.</p>}
         <ol className="steps">
-          <li>Chọn <strong>3 nghệ sĩ</strong> và <strong>3 bài hát</strong> bạn thích.</li>
+          <li>Chọn <strong>3 nghệ sĩ</strong> và <strong>3 bài hát</strong> bạn thích. Nếu có, nên chọn ít nhất
+            <strong> 1 nghệ sĩ đã nổi tiếng trước 2010</strong> mà bạn thật sự thích: một phần gợi ý lấy từ kho nhạc
+            2005–2009.</li>
           <li>Mỗi vòng có 10 gợi ý: bấm ♥ (thích) hoặc ⊘ (không thích) cho <strong>đủ 10 bài</strong>. Bài chưa biết thì bấm ▶ nghe thử.</li>
           <li>Bấm <strong>+</strong> ở một bài bạn muốn nghe tiếp: bài vào phiên và bạn nhận 10 gợi ý mới.</li>
           <li>Cố gắng làm <strong>{ROUNDS} vòng</strong>, ít nhất {MIN_ROUNDS}.</li>
