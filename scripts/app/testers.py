@@ -6,10 +6,12 @@ No password and nothing else is stored. Two names are the same tester when they 
 extra spaces ("Minh Anh" = "minh  ánh"). The real API keeps the names in a JSON-lines file so they survive a
 restart; the mock server keeps them in memory.
 
-Pilot (A/B, decided 08/12): each tester is given one arm, "balanced" (7 + 3) or "explore" (2 + 8), and sees only that
-mode for the whole pilot (mode = "pilot" in /api/recommend). Arms are drawn in blocks of two (block randomisation):
-of every two testers who register one after the other, one gets each arm, in random order, so the arms stay close
-to half and half. The arm is kept on the server only: register and login do not return it.
+Pilot design (08/12, later the same day): every tester gets the same design "mix", one list of 10 = 5 songs of the
+main model + 2 of artists the tester does not know + 3 new-catalogue songs, shuffled (scripts/app/api_server.py, MIX).
+It replaced the first plan, an A/B test of "balanced" (7 + 3) vs "explore" (2 + 8): with about 30 testers, 15 per
+arm only detect very large differences, while comparisons inside each tester's own lists are paired. The A/B code
+is kept: Testers(arms=("balanced", "explore")) draws arms in blocks of two (block randomisation), and rows written
+with an arm keep it. The design is kept on the server only: register and login do not return it.
 """
 
 import json
@@ -23,7 +25,8 @@ from scripts.app.new_catalog import fold
 
 NAME = re.compile(r"[\w .\-]{2,30}")
 AUTO = re.compile(r"tester_(\d+)")      # anonymous ids given by the server
-ARMS = ("balanced", "explore")
+ARMS = ("mix",)                         # every tester: the 5 + 2 + 3 design
+AB_ARMS = ("balanced", "explore")       # the earlier A/B plan
 
 
 def key(name):
@@ -36,9 +39,9 @@ def _name(body):
 
 
 class Testers:
-    def __init__(self, path=None, rng=None):
+    def __init__(self, path=None, rng=None, arms=ARMS):
         self.path, self.names, self.arms = path, {}, {}     # folded name -> name as registered / arm
-        self.rng, self.block = rng or random.SystemRandom(), []
+        self.rng, self.block, self.arm_set = rng or random.SystemRandom(), [], tuple(arms)
         if path is not None and path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
                 if line.strip():
@@ -46,7 +49,7 @@ class Testers:
                     k = key(row["tester"])
                     self.names[k] = row["tester"]
                     # rows written before arms existed get a fixed arm from the name
-                    self.arms[k] = row.get("arm") or ARMS[zlib.crc32(k.encode("utf-8")) % len(ARMS)]
+                    self.arms[k] = row.get("arm") or self.arm_set[zlib.crc32(k.encode("utf-8")) % len(self.arm_set)]
 
     def __len__(self):
         return len(self.names)
@@ -57,7 +60,7 @@ class Testers:
 
     def _draw_arm(self):
         if not self.block:
-            self.block = list(ARMS)
+            self.block = list(self.arm_set)
             self.rng.shuffle(self.block)
         return self.block.pop()
 

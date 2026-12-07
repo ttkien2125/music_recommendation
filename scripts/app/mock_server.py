@@ -131,16 +131,20 @@ def _artists_of(song_ids):
     return out
 
 
-BLIND_FIELDS = ("reasons", "known_artist", "discover", "score")
+# cover / release_date / region / cold: only new-catalogue songs have them, so in the pilot's mixed list (5 + 2 + 3)
+# they would single out the new songs (and a cover draws likes by itself); so would artist_id and catalog;
+# slot: the kind of place.
+BLIND_FIELDS = ("reasons", "known_artist", "discover", "score", "slot", "cover", "release_date", "region", "cold",
+                "artist_id", "catalog")
 
 
 def blind(out):
-    """Pilot (mode = pilot or interleave): drop every per-song field that could tell a tester which mode or list a
-    song came from (reasons such as "X giống Y", the new-artist flag, scores), and the tester's arm. The server logs
-    them before this."""
+    """Pilot (mode = pilot or interleave): drop every per-song field that could tell a tester which mode, list or
+    kind of place a song came from (reasons such as "X giống Y", the new-artist flag, scores, covers), and the
+    tester's design. The server logs them before this."""
     if out.pop("pilot", False):
         out["mode"] = "pilot"
-        for it in out.get("items", []):          # list = the arm; the analysis reads it from the impression log
+        for it in out.get("items", []):          # list = arm / slot / model-popular; the analysis reads the log
             it.pop("list", None)
     elif out.get("mode") != "interleave":
         return out
@@ -189,13 +193,26 @@ def _testers():
 
 def recommend(body):
     mode = body.get("mode", "accurate")
-    if mode == "pilot":                         # as the real API: the tester's arm (balanced or explore)
+    if mode == "pilot":                         # as the real API: the tester's design ("mix", or an older A/B arm)
         with TESTER_LOCK:
             arm = _testers().arm(body.get("tester"))
-        out = recommend({**body, "mode": arm})
+        if arm == "mix":                        # 5 + 2 + 3; the mock has no new catalogue: the 3 "new" are stand-ins
+            a = recommend({**body, "mode": "accurate"})
+            b = recommend({**body, "mode": "explore"})
+            items = [{**x, "slot": "main", "list": "main"} for x in a["items"][:5]]
+            taken = {x["song_id"] for x in items}
+            rest = [x for x in b["items"] if x["song_id"] not in taken]
+            items += [{**x, "slot": "discover", "list": "discover", "discover": True} for x in rest[:2]]
+            items += [{**x, "slot": "new", "list": ("model", "popular")[i % 2], "catalog": "new"}
+                      for i, x in enumerate(rest[2:5])]
+            out = {**a, "mode": "mix", "items": items}
+        else:
+            out = recommend({**body, "mode": arm})
+            for it in out["items"]:
+                it["list"] = arm
         random.Random(out["request_id"] + "p").shuffle(out["items"])     # as the real API: random order
         for rank, it in enumerate(out["items"], 1):
-            it["list"], it["rank"] = arm, rank
+            it["rank"] = rank
         return {**out, "pilot": True}
     if mode == "interleave":
         k = body.get("k", 10)

@@ -6,7 +6,15 @@ items. The list with more credit wins the impression; impressions with equal cre
 a winner, H0 "both lists equally good" means wins ~ Binomial(n, 0.5) (two-sided sign test).
 Testers are the independent units: the result is also given per tester and with a bootstrap over testers.
 
-Pilot design (chốt 08/12, A/B): each tester is given one arm, balanced (7 + 3) or explore (2 + 8), in blocks of
+Pilot design (final, 08/12): "mix". Every tester sees one list of 10 per round = 5 songs of the main model ("main")
++ 2 of artists the tester does not know ("discover", old catalogue) + 3 new-catalogue songs (team-draft of the
+shelf's "model" and "popular" lists), shuffled, without reasons or covers. The unit is the tester; each kind of place
+is compared inside the tester's own lists (paired: mean of per-tester differences, sign-flip permutation test,
+bootstrap over testers): main vs discover, main vs new, new "model" vs new "popular". Metrics per kind: like and
+dislike rate, rate of songs listened >= 20 s, rate of songs picked with + (the next list's last session song), by
+round; engagement = rounds completed per tester (mix_analysis).
+
+Earlier pilot plan (08/12, replaced the same day, kept for reference): A/B, each tester is given one arm, balanced (7 + 3) or explore (2 + 8), in blocks of
 two (scripts/app/testers.py), and sees only that mode. Interleaving 7 + 3 with 2 + 8 would show about 6 + 4 to
 everyone and so could not compare the two proportions, which are a property of the whole list. The unit is the
 tester: primary metric = the tester's like rate on the main list (likes / songs shown); arms are compared with a
@@ -47,6 +55,7 @@ IMPRESSIONS = ROOT / "md" / "results" / "online_impressions.jsonl"
 POSITIVE_SECONDS = 20
 MAIN_MODES = ("accurate", "balanced", "explore")       # 10 + 0, 7 + 3, 2 + 8 (multileaved from 08/12)
 ARMS = ("balanced", "explore")                          # pilot arms (A/B, one per tester)
+MIX_LISTS = ("main", "discover", "model", "popular")    # design "mix": `list` of each place in the impression log
 EXPERIMENTS = {"shelf": ("model", "popular")}           # interleaved experiments
 OUT = ROOT / "md" / "results" / "online_interleave.json"
 LISTS = ("accurate", "explore")
@@ -156,6 +165,89 @@ def ab_analysis(impressions, feedback, listens, n_perm=10000, n_boot=2000, seed=
     out["slots"] = slots
     out["per_tester"] = per
     return out
+
+
+KINDS = ("main", "discover", "new", "new_model", "new_popular", "new_known_artist", "new_unknown_artist")
+PAIRS = (("main", "discover"), ("main", "new"), ("new_model", "new_popular"))
+
+
+def _kinds(it):
+    """Kinds a place of a "mix" list counts for: main / discover, or new + new_model / new_popular + whether the
+    tester already knew the artist (the taste list often offers new songs of artists the tester picked)."""
+    if it.get("slot") == "new":
+        return ("new", f"new_{it.get('list')}", "new_known_artist" if it.get("known_artist") else "new_unknown_artist")
+    return (it.get("slot") or it.get("list"),)
+
+
+def paired(a, b, n_perm=10000, n_boot=2000, seed=42):
+    """Per-tester paired comparison of two rates (dicts tester -> rate): mean of b − a over testers who have both,
+    sign-flip permutation test (H0: the difference is symmetric around 0) and bootstrap 95% CI over testers."""
+    ts = sorted(t for t in a if t in b and a[t] is not None and b[t] is not None)
+    d = np.array([b[t] - a[t] for t in ts], float)
+    out = {"testers": len(ts), "mean_a": float(np.mean([a[t] for t in ts])) if ts else None,
+           "mean_b": float(np.mean([b[t] for t in ts])) if ts else None,
+           "diff_b_minus_a": float(d.mean()) if len(d) else None,
+           "b_higher": int((d > 0).sum()), "a_higher": int((d < 0).sum()), "equal": int((d == 0).sum())}
+    if len(d) >= 2:
+        rng = np.random.default_rng(seed)
+        obs = abs(d.mean())
+        signs = rng.choice([-1.0, 1.0], size=(n_perm, len(d)))
+        out["permutation_p"] = float(((np.abs((signs * d).mean(axis=1)) >= obs - 1e-12).sum() + 1) / (n_perm + 1))
+        boots = rng.choice(d, size=(n_boot, len(d))).mean(axis=1)
+        out["diff_ci95_bootstrap_testers"] = [float(np.quantile(boots, 0.025)), float(np.quantile(boots, 0.975))]
+    return out
+
+
+def mix_analysis(impressions, feedback, listens):
+    """Design "mix" (5 + 2 + 3): per kind of place and per tester, then paired comparisons inside testers."""
+    last = {(r["request_id"], r["song_id"]): r["action"] for r in feedback}
+    heard = defaultdict(float)
+    for e in listens:
+        if e.get("event") == "end":
+            k = (e.get("request_id"), e.get("song_id"))
+            heard[k] = max(heard[k], e.get("seconds") or 0)
+    by_tester = defaultdict(list)
+    for imp in impressions:
+        if imp.get("mode") == "mix":
+            by_tester[imp.get("tester") or "?"].append(imp)
+    zero = lambda: {"shown": 0, "like": 0, "dislike": 0, "listened": 0, "chosen": 0}
+    per = {t: {k: zero() for k in KINDS} for t in by_tester}
+    total = {k: zero() for k in KINDS}
+    rounds = {}
+    for t, imps in by_tester.items():
+        for i, imp in enumerate(imps):
+            nxt = imps[i + 1] if i + 1 < len(imps) else None
+            chosen = None
+            if nxt is not None and len(nxt.get("session") or []) > len(imp.get("session") or []):
+                chosen = nxt["session"][-1]          # the song picked with + on this list
+            for it in imp.get("main", []):
+                key_ = (imp["request_id"], it["song_id"])
+                act = last.get(key_)
+                for kind in _kinds(it):
+                    for c in (per[t][kind], total[kind]):
+                        c["shown"] += 1
+                        c["like"] += act == "like"
+                        c["dislike"] += act == "dislike"
+                        c["listened"] += heard.get(key_, 0) >= POSITIVE_SECONDS
+                        c["chosen"] += it["song_id"] == chosen
+        rounds[t] = max(len(imp.get("session") or []) for imp in imps)   # lists completed with +
+    def rates(c):
+        n = c["shown"]
+        return {**c, **({f"{m}_rate": c[m] / n for m in ("like", "dislike", "listened", "chosen")} if n else {})}
+    total = {k: rates(c) for k, c in total.items()}
+    per = {t: {k: rates(c) for k, c in v.items()} for t, v in per.items()}
+    comparisons = {}
+    for metric in ("like_rate", "listened_rate", "dislike_rate"):
+        comparisons[metric] = {
+            f"{a}_vs_{b}": paired({t: v[a].get(metric) for t, v in per.items() if v[a]["shown"]},
+                                  {t: v[b].get(metric) for t, v in per.items() if v[b]["shown"]})
+            for a, b in PAIRS}
+    r = list(rounds.values())
+    return {"testers": len(per), "lists": sum(len(v) for v in by_tester.values()), "totals": total,
+            "comparisons": comparisons,
+            "rounds_completed": {"mean": float(np.mean(r)) if r else None, "at_least_5": sum(x >= 5 for x in r),
+                                 "at_least_10": sum(x >= 10 for x in r), "per_tester": rounds},
+            "per_tester": per}
 
 
 def tester_groups(impressions):
@@ -270,8 +362,12 @@ def main():
     if any(i.get("pilot") for i in imps):
         imps = [i for i in imps if i.get("pilot")]    # only the pilot's lists (not demo use of the app)
     fb = {"main": load_any(path), "shelf": load(path, EXPERIMENTS["shelf"])}
-    modes = {"main": ARMS, "shelf": EXPERIMENTS["shelf"]}
-    res["ab"] = ab_analysis(imps, fb["main"], listens)
+    mix = any(i.get("mode") == "mix" for i in imps)
+    modes = {"main": MIX_LISTS if mix else ARMS, "shelf": EXPERIMENTS["shelf"]}
+    if mix:
+        res["mix"] = mix_analysis(imps, fb["main"], listens)
+    if any(i.get("mode") in ARMS for i in imps):
+        res["ab"] = ab_analysis(imps, fb["main"], listens)
     groups = tester_groups(imps)
     res["metrics"] = {part: mode_metrics(imps, fb[part], listens, part, modes[part]) for part in modes}
     res["by_round"] = {part: by_round(imps, fb[part], listens, part, modes[part]) for part in modes}
@@ -281,7 +377,8 @@ def main():
         res["groups"][g] = {
             "testers": len(ts),
             "metrics": {part: mode_metrics(imps, fb[part], listens, part, modes[part], ts) for part in modes},
-            "ab": ab_analysis([i for i in imps if (i.get("tester") or "?") in ts], fb["main"], listens),
+            **({"mix": mix_analysis([i for i in imps if (i.get("tester") or "?") in ts], fb["main"], listens)}
+               if mix else {"ab": ab_analysis([i for i in imps if (i.get("tester") or "?") in ts], fb["main"], listens)}),
             "pairs": {name: analyse([r for r in load(path, lists) if (r.get("tester") or "?") in ts], lists)
                       for name, lists in EXPERIMENTS.items()}}
     res["source"] = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)

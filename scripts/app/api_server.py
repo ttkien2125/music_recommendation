@@ -41,6 +41,10 @@ PREVIEW_TTL = 600            # seconds a Deezer preview link is reused (links ex
 DEEZER = "https://api.deezer.com"
 MODEL_VERSION = "v2"
 MODES = ("accurate", "balanced", "explore")   # 10 + 0, 7 + 3, 2 + 8 (places for artists the user does not know)
+# Pilot design "mix" (08/12, replaces the A/B of balanced vs explore): one list of 10 for every tester =
+# 5 songs of the main model + 2 of artists the tester does not know (old catalogue) + 3 new-catalogue songs
+# (team-draft of the shelf's "model" and "popular" lists), shuffled; each item is logged with its `slot`.
+MIX = {"main": 5, "discover": 2, "new": 3}
 MIN_TRANSLATE_LISTENERS = 30   # a form artist only in the new catalogue maps to old artists with this many listeners
 
 REC = None
@@ -99,10 +103,11 @@ def recommend(body):
     mode = body.get("mode", "accurate")
     k = body.get("k", 10)
     session = body.get("session", [])
-    pilot = mode == "pilot"                     # A/B pilot: the tester's arm, kept on the server (scripts/app/testers.py)
+    pilot = mode == "pilot"                     # pilot: the tester's design, kept on the server (scripts/app/testers.py)
     if pilot:
-        mode = TESTERS.arm(body.get("tester"))
-    if mode not in MODES + ("explore_popular", "interleave"):
+        mode = TESTERS.arm(body.get("tester"))  # "mix" (5 + 2 + 3); older testers may have "balanced" / "explore"
+    mix = pilot and mode == "mix"
+    if mode not in MODES + ("explore_popular", "interleave") and not mix:
         raise ApiError(400, "INVALID_INPUT",
                        "'mode' phải là 'accurate', 'balanced', 'explore', 'interleave' hoặc 'pilot'")
     if not isinstance(k, int) or not 1 <= k <= 50:
@@ -157,25 +162,24 @@ def recommend(body):
     if mode == "interleave":
         lists = {m: REC.recommend(req, p, k, m, seed_artists) for m in MODES}
         items = multileave(lists, k, random.Random(request_id))
+    elif mix:
+        # 5 + 2: the main model's best 5 and 2 songs of artists the tester does not know (as the balanced mode)
+        items = REC.recommend(req, p, MIX["main"] + MIX["discover"], "balanced", seed_artists, discover=MIX["discover"])
+        for it in items:
+            it["slot"] = it["list"] = "discover" if it.get("discover") else "main"
     else:
         items = REC.recommend(req, p, k, mode, seed_artists, discover=discover)
         if pilot:
-            # pilot only: random order, so the songs of new artists are not always last (L8 position bias); the
-            # main model's songs and the places for new artists are then compared at the same positions on average
-            random.Random(request_id + "p").shuffle(items)
-            for rank, it in enumerate(items, 1):
-                it["list"], it["rank"] = mode, rank   # list: the arm, logged; blind() drops it from the response
+            for it in items:
+                it["list"] = mode                # the arm, logged; blind() drops it from the response
     via = {name: orig for orig, names in translated.items() for name in names}
     for it in items:
         it["catalog"] = "old"
         for r in it["reasons"]:                  # a translated seed is not an artist the tester chose
             if r["type"] == "artist" and it["artist"] in via:
                 r["text"] = f"{it['artist']} gần với {via[it['artist']]}, nghệ sĩ bạn đã chọn"
-    out = {"request_id": request_id, "source": source, "user_id": user_id or None, "mode": mode, "pilot": pilot,
-           "session": [song_any(i) for i in session], "items": items}
-    if translated:
-        out["translated_seeds"] = translated
-    if NC is not None and body.get("shelf", True):
+    shelf = []
+    if NC is not None and (body.get("shelf", True) or mix):
         hist_art = (np.concatenate([req.hist_artists, req.recent_artists]).astype(np.int64) if real_seed_art is None
                     else real_seed_art)
         sess_art = REC.item_artist[np.asarray(sess_old, np.int64)] if sess_old else np.zeros(0, np.int64)
@@ -183,10 +187,26 @@ def recommend(body):
         sp_ = REC.params.get("Acold", p)
         sp_ = {"art_w": sp_.get("art_w", 1.0) or 1.0, "beta": sp_.get("beta", 1.0), "gen_w": sp_.get("gen_w", 0.5),
                "art_eps": sp_.get("art_eps", 1e-3)}
-        out["shelf"] = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new), SHELF_K, random.Random(request_id + "s"),
-                                REC.artist_name)
-        for it in out["shelf"]:                  # artist among the tester's picks or session (as items[].known_artist)
+        shelf = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new), MIX["new"] if mix else SHELF_K,
+                         random.Random(request_id + "s"), REC.artist_name)
+        for it in shelf:                         # artist among the tester's picks or session (as items[].known_artist)
             it["known_artist"] = bool(P[NC.item_artist[it["song_id"] - NC.base_item]] > 0)
+    if mix:                                      # the 3 new-catalogue songs join the list; `list` stays model / popular
+        for it in shelf:
+            it["slot"] = "new"
+        items, shelf = items + shelf, []
+    if pilot:
+        # random order, so the places of new artists / new songs are not always last (L8 position bias): every kind
+        # of place is then compared at the same positions on average
+        random.Random(request_id + "p").shuffle(items)
+        for rank, it in enumerate(items, 1):
+            it["rank"] = rank
+    out = {"request_id": request_id, "source": source, "user_id": user_id or None, "mode": mode, "pilot": pilot,
+           "session": [song_any(i) for i in session], "items": items}
+    if translated:
+        out["translated_seeds"] = translated
+    if NC is not None and body.get("shelf", True) and not mix:
+        out["shelf"] = shelf
     log_impression(body, out)
     return out
 
@@ -220,8 +240,9 @@ def log_impression(body, out):
            "model": MODEL_VERSION,
            "session": body.get("session", []), "disliked": body.get("disliked", []),
            "seeds": body.get("seeds"), "translated_seeds": out.get("translated_seeds"),
-           "main": [{"song_id": it["song_id"], "rank": it["rank"], "list": it.get("list"),
-                     "known_artist": it.get("known_artist"), "discover": it.get("discover", False)}
+           "main": [{"song_id": it["song_id"], "rank": it["rank"], "list": it.get("list"), "slot": it.get("slot"),
+                     "catalog": it.get("catalog"), "known_artist": it.get("known_artist"),
+                     "discover": it.get("discover", False)}
                     for it in out["items"]],
            "shelf": [{"song_id": it["song_id"], "rank": it["rank"], "list": it["list"], "score": it["score"],
                       "cold": it["cold"], "known_artist": it.get("known_artist")} for it in out.get("shelf", [])]}

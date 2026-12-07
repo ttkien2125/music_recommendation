@@ -722,11 +722,25 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   chọn tay app không gửi `tester`, đánh giá, sự kiện nghe nên không lẫn vào dữ liệu buổi thử. Chọn lại "Tự động"
   trước khi đưa máy cho người thử (lựa chọn lưu trong trình duyệt).
 
+
+**08/12/2026 ~03:00 — Pilot đổi từ A/B sang một danh sách 5 + 2 + 3**
+- Vì sao: ~30 người chia hai nhóm thì mỗi nhóm ~15, chỉ thấy chênh lệch rất lớn; nhóm muốn đánh giá **một** thiết kế
+  qua tương tác thật (♥, ⊘, nghe ≥ 20 giây, bấm +, số vòng). Nhóm cũng thấy kệ kho mới hợp gu hơn vì kho chính là
+  nhạc 2005–2009, nên kho mới vào thẳng danh sách.
+- Thiết kế: 10 bài = 5 mô hình chính + 2 nghệ sĩ chưa biết (kho cũ) + 3 kho mới (team-draft theo gu / phổ biến như
+  kệ), trộn thứ tự; mọi người thử cùng thiết kế; buổi thử không có kệ; ẩn ảnh bìa, `catalog`, `artist_id` cùng các
+  trường cũ (ảnh bìa chỉ bài kho mới có). Dùng bình thường vẫn ba chế độ và kệ 5 bài.
+- Phân tích `mix` trong `scripts/app/interleave_report.py`: so trong từng người thử các cặp chính / khám phá,
+  chính / kho mới, kho mới theo gu / phổ biến (trung bình hiệu, hoán vị dấu, bootstrap theo người); tỷ lệ ♥, ⊘, nghe,
+  được chọn bằng +; số vòng làm. Người thử đã gán A/B trước đó giữ nhóm cũ.
+- Đã thử với API thật (log nhóm `cache/logs/thu`): danh sách 5/2/3 trộn, chỉ còn `rank`, `song_id`, `track`,
+  `artist`; log có `slot`; phân tích ra phần `mix`. 52 test qua. API.md, HANDOVER, lời dặn trong app sửa theo.
+
 ---
 
 ## Việc tiếp theo
-- Rà code frontend đã push (nhánh `frontend-demo`) với HANDOVER Mức 3/4; demo; buổi thử A/B nếu kịp.
-- Sản phẩm nộp (sáng 09/12): báo cáo PDF, README, zip mã nguồn; demo ba chế độ (buổi thử A/B ẩn lý do);
+- Rà code frontend đã push (nhánh `frontend-demo`) với HANDOVER Mức 3/4; demo; buổi thử 5 + 2 + 3 tối 08/12.
+- Sản phẩm nộp (sáng 09/12): báo cáo PDF, README, zip mã nguồn; demo ba chế độ (buổi thử 5 + 2 + 3 ẩn lý do);
   thuyết trình ~15 phút chiều 10/12; slide khi nội dung được duyệt.
 - Giai đoạn 2: SASRec/GRU4Rec làm thêm một thành phần điểm (B, C); nội dung đa phương thức; LightGCN.
 

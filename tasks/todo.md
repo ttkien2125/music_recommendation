@@ -61,8 +61,9 @@ báo cáo sáng thứ Tư 09/12, trình bày chiều thứ Năm 10/12. Slide: ch
   (`scripts/explore_curve.py`, chốt m = 2), phân tích interleaving (`scripts/app/interleave_report.py`).
   Đã ghép vào REPORT (06/12). Chi tiết: HISTORY 05/12.
 - [x] 11a. Trọng số riêng theo độ dài phiên: **không làm** (nhóm chốt 06/12), giữ một bộ B cho mọi độ dài ≥ 1.
-- [ ] 11b. Pilot online: chốt 08/12 là **A/B** cân bằng (7 + 3) với khám phá (2 + 8), mỗi người thử một nhóm;
-  kệ bài mới vẫn interleaving (mô hình / phổ biến). Chạy hay chỉ thiết kế tuỳ frontend xong kịp.
+- [ ] 11b. Pilot online (đổi 08/12 ~03:00, thay A/B): mọi người thử cùng một danh sách 10 bài = 5 mô hình chính +
+  2 nghệ sĩ chưa biết + 3 kho mới (theo gu / phổ biến), trộn thứ tự, không kệ; so trong từng người thử (phần `mix`
+  của `interleave_report`). Code xong; chạy buổi thử tối 08/12 rồi điền mục 5.13 báo cáo.
 - [x] 11c. Kế hoạch kho bài mới và đánh giá online đã duyệt (`tasks/plan_new_songs_online.md` bản 2, Deezer).
 - [x] 11d. v2 khóa và chấm test 07/12 17:08–17:10; app dựng lại, tương đương benchmark (HISTORY 07/12 17:08).
 - [x] 11d2. **(Xong: khóa 21:58, test 22:07 — HISTORY 07/12 tối)** **v2 cho kịch bản C (nhóm yêu cầu 07/12 17:25, "khách quan vì sản phẩm dùng v2"):** cách (2) — từ C v1
@@ -85,7 +86,7 @@ báo cáo sáng thứ Tư 09/12, trình bày chiều thứ Năm 10/12. Slide: ch
   (`scripts/v2_report.py`: 1.2, 4.5, 4.6, 5.13, 5.15, 6.2, 6.11, 7.5; chương 7–10). **Cắt:** học dần vector bài mới
   và số đếm online (H2) — không làm, ghi hướng phát triển.
 - [x] 11g. (Xong 21:55: v1 0, v2 Acold 8/624) Đo thêm Acold "trúng bài của nghệ sĩ mới" v1/v2 trên test (tham số đã chốt, chỉ đo) — chạy sau lưới C.
-- [x] 11h. (Xong 07/12 khuya) Ba chế độ app: accurate 10 + 0, balanced 7 + 3, explore 2 + 8; interleave trộn cả ba (thiết kế cũ, không dùng; pilot là A/B, xem 11b).
+- [x] 11h. (Xong 07/12 khuya) Ba chế độ app: accurate 10 + 0, balanced 7 + 3, explore 2 + 8; interleave trộn cả ba (thiết kế cũ, không dùng; pilot xem 11b).
 - [ ] 12. Tích hợp app của thành viên (`frontend/`) với API thật trên máy demo (07–08/12).
 - [x] 13a. Tái cấu trúc REPORT theo dàn ý L0 (10 chương + 2 phụ lục), ghép phần L8 (06/12).
 - [ ] 13b. Ảnh chụp app + thư viện giao diện vào chương 7–8; PDF; README cuối; zip mã nguồn.

@@ -104,8 +104,8 @@ def test_blind_hides_source_clues_only_in_pilot_mode():
 
 def test_pilot_arms_are_balanced_in_blocks_and_kept(tmp_path):
     import random
-    from scripts.app.testers import ARMS, Testers
-    t = Testers(tmp_path / "testers.jsonl", rng=random.Random(0))
+    from scripts.app.testers import AB_ARMS as ARMS, Testers
+    t = Testers(tmp_path / "testers.jsonl", rng=random.Random(0), arms=ARMS)
     names = [t.register({})["tester"] for _ in range(10)]
     arms = [t.arm(n) for n in names]
     for i in range(0, 10, 2):
@@ -132,16 +132,51 @@ def test_ab_analysis_compares_testers_and_slots():
 
 
 def test_pilot_lists_are_shuffled_and_blinded():
+    """Design "mix" (default): 5 main + 2 discover + 3 new, shuffled; blind() hides slot, list, flags and covers."""
+    from collections import Counter
     from scripts.app import mock_server as m
     t = m._testers().register({})["tester"]
-    arm = m._testers().arm(t)
-    last_three_all_new = []
+    assert m._testers().arm(t) == "mix"
+    last_three_new = []
     for _ in range(8):
         out = m.recommend({"seeds": {"artist_ids": [29553]}, "mode": "pilot", "tester": t})
         assert [it["rank"] for it in out["items"]] == list(range(1, len(out["items"]) + 1))
-        assert {it["list"] for it in out["items"]} == {arm}
-        last_three_all_new.append(all(it.get("discover") for it in out["items"][-3:]))
+        assert Counter(it["slot"] for it in out["items"]) == {"main": 5, "discover": 2, "new": 3}
+        assert {it["list"] for it in out["items"] if it["slot"] == "new"} <= {"model", "popular"}
+        last_three_new.append(all(it["slot"] == "new" for it in out["items"][-3:]))
         shown = m.blind(out)
-        assert shown["mode"] == "pilot" and "discover" not in shown["items"][0]
-        assert not any("list" in it for it in shown["items"])   # the arm is not leaked through list
-    assert not all(last_three_all_new)                          # new-artist songs are not always at the end
+        assert shown["mode"] == "pilot"
+        for f in ("discover", "slot", "list", "cover", "reasons", "known_artist"):
+            assert not any(f in it for it in shown["items"]), f    # nothing tells the kind of place
+    assert not all(last_three_new)                                 # new songs are not always at the end
+
+
+def test_mix_analysis_pairs_places_inside_testers():
+    """Design "mix": per-tester rates per kind of place, paired comparisons, songs picked with +, rounds."""
+    from scripts.app.interleave_report import mix_analysis
+    imps, fb, listens = [], [], []
+    for t in range(4):
+        session = []
+        for rnd in range(2):
+            rid = f"r{t}{rnd}"
+            main = ([{"song_id": 100 * t + 10 * rnd + j, "slot": "main", "list": "main"} for j in range(5)]
+                    + [{"song_id": 100 * t + 10 * rnd + 5 + j, "slot": "discover", "list": "discover"} for j in range(2)]
+                    + [{"song_id": 100 * t + 10 * rnd + 7 + j, "slot": "new", "list": ("model", "popular", "model")[j]}
+                       for j in range(3)])
+            imps.append({"request_id": rid, "tester": f"t{t}", "mode": "mix", "pilot": True,
+                         "session": list(session), "main": main})
+            for it in main:                       # new songs liked, main songs half liked, discover disliked
+                like = it["slot"] == "new" or (it["slot"] == "main" and it["song_id"] % 2 == 0)
+                fb.append({"request_id": rid, "song_id": it["song_id"], "action": "like" if like else "dislike"})
+            listens.append({"request_id": rid, "song_id": main[7]["song_id"], "event": "end", "seconds": 25})
+            session.append(main[7]["song_id"])    # + on the first new song
+    r = mix_analysis(imps, fb, listens)
+    assert r["testers"] == 4 and r["lists"] == 8
+    assert r["totals"]["new"]["shown"] == 24 and r["totals"]["new"]["like_rate"] == 1.0
+    assert r["totals"]["discover"]["like_rate"] == 0.0
+    assert r["totals"]["new_model"]["chosen"] == 4                 # the first list of each tester led to round 2
+    assert r["totals"]["new_model"]["listened"] == 8
+    cmp_ = r["comparisons"]["like_rate"]
+    assert cmp_["main_vs_new"]["testers"] == 4 and cmp_["main_vs_new"]["diff_b_minus_a"] > 0
+    assert cmp_["main_vs_discover"]["diff_b_minus_a"] < 0 and cmp_["main_vs_discover"]["a_higher"] == 4
+    assert r["rounds_completed"]["per_tester"]["t0"] == 1

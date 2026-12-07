@@ -16,7 +16,7 @@
 | pandas | 2.3.3 | Đọc và xử lý log |
 | matplotlib | 3.10.9 | Biểu đồ |
 | markdown-it-py | 4.3.0 | Xuất báo cáo HTML |
-| pytest | 9.2.0 | 51 test tự động |
+| pytest | 9.2.0 | 52 test tự động |
 | Thư viện chuẩn Python (`http.server`) | 3.10 | API cho app |
 | *Thư viện giao diện* | | *(bổ sung theo danh sách của thành viên làm giao diện)* |
 

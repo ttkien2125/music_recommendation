@@ -87,9 +87,10 @@ Công nghệ tùy bạn (React, Vue, ...). Không cần đăng nhập, không c�
 
 ### Mức 3 — thử nghiệm online (nên làm ngay sau Mức 1, trước thứ 3)
 
-Nhóm dùng phần này để cho khoảng 30 bạn thử thật, so sánh hai chế độ **Cân bằng (7 + 3)** và **Khám phá (2 + 8)**
-bằng **A/B** (slide L8 tr.14, chốt 08/12): mỗi người thử được server gán **một** chế độ và thấy chế độ đó suốt buổi.
-Mô hình chính không tham gia buổi thử (đã so offline); dùng bình thường app vẫn có đủ ba chế độ.
+Nhóm dùng phần này để cho khoảng 30 bạn thử thật. Thiết kế chốt 08/12 (thay A/B hai chế độ): mọi người thử thấy
+cùng một kiểu danh sách 10 bài = **5 bài mô hình chính + 2 bài nghệ sĩ chưa biết + 3 bài kho mới**, server trộn
+thứ tự. Nhóm đánh giá thiết kế này qua ♥ / ⊘, thời gian nghe, bài được chọn bằng +, số vòng, và so ba loại bài
+**trong từng người thử**. Dùng bình thường app vẫn có đủ ba chế độ và kệ.
 Chi tiết kỹ thuật ở cuối [API.md](API.md).
 
 - **Nút 👍 / 👎** trên mỗi bài gợi ý. Bấm thì gọi `POST /api/feedback` với `request_id`, `song_id`,
@@ -98,15 +99,14 @@ Chi tiết kỹ thuật ở cuối [API.md](API.md).
   - **không hỏi mã người thử nữa**: mọi người mở cùng một link; lần đầu bấm "Bắt đầu" (không phải lúc mở link) app gọi `POST /api/register` với `{}`,
     nhận mã ẩn danh (`tester_07`), lưu vào `localStorage` (thay cho `sessionStorage`), lần sau mở không gọi lại.
     Gửi `tester` kèm mọi `feedback` (xem [API.md](API.md));
-  - gọi `/api/recommend` với `mode = "pilot"` và `tester`. **Server tự chọn chế độ** của người thử (gán lúc
-    `register`, không trả về app) và **tự xáo thứ tự** 10 bài; app hiển thị đúng thứ tự server trả, không cần
-    biết người thử ở nhóm nào. Thiếu `tester` hoặc `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`
+  - gọi `/api/recommend` với `mode = "pilot"` và `tester`. **Server tự ghép 5 + 2 + 3** và **tự xáo thứ tự**
+    10 bài; app hiển thị đúng thứ tự server trả. Thiếu `tester` hoặc `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`
     (khi đó gọi lại `register`);
   - hiển thị danh sách như bình thường. **Không** hiện trường `list`, **không** hiện nhãn "Nghệ sĩ mới",
-    **không** hiện lý do, và ẩn công tắc chế độ, để người thử không biết mình ở nhóm nào và bài nào của nghệ sĩ
-    mới. Server cũng không trả `reasons`, `known_artist`, `discover`, `score` ở chế độ này (phản hồi ghi
-    `"mode": "pilot"`), nên app chỉ cần chịu được các trường bị thiếu. Bài của danh sách chính cũng **không có**
-    `list` (server tự biết nhóm từ log); bài trên kệ vẫn có `shelf[].list`, gửi lại trong `feedback`;
+    **không** hiện lý do, và ẩn công tắc chế độ, để người thử không biết bài nào đến từ đâu. Ở chế độ này
+    mỗi bài chỉ có `rank`, `song_id`, `track`, `artist` (không lý do, không ảnh bìa, không `list`; phản hồi ghi
+    `"mode": "pilot"` và **không có kệ**), nên app chỉ cần chịu được các trường bị thiếu. `feedback` không kèm
+    `list` (server biết nguồn bài từ log);
 - Kịch bản và các nút cụ thể của buổi thử: Mức 4.
 
 ### Mức 4 — buổi thử (8/12; chi tiết cuối [API.md](API.md), mục "Kho mới")
@@ -115,7 +115,7 @@ Chỉ làm với **API thật** (server giả không có kho mới, kệ, nghe t
 cùng, không kịp thì bỏ.
 
 1. **Mã người thử tự cấp** (đã tả ở Mức 3): `POST /api/register` với `{}`, lưu `tester` vào `localStorage`.
-   Server gán nhóm A/B cùng lúc; mọi `/api/recommend` của buổi thử dùng `mode = "pilot"` kèm `tester`.
+   Mọi `/api/recommend` của buổi thử dùng `mode = "pilot"` kèm `tester`.
 2. **Form người mới:** người thử chọn **3 nghệ sĩ và 3 bài** (đủ mới bấm "Bắt đầu"). Ô tìm tìm được cả hai kho,
    không cần gõ dấu; **không** gắn nhãn kho cũ / kho mới, không hiện số fan hay số người nghe, chỉ tên nghệ sĩ (nhóm chốt 08/12). Nếu phản hồi có `translated_seeds`, hiện một dòng
    "Kho 2005–2009 chưa có X, gợi ý dựa trên: …". Pilot **chỉ dùng màn User mới** (lịch sử user mẫu không phải gu
@@ -133,24 +133,24 @@ cùng, không kịp thì bỏ.
 4. **Chấm đủ 10/10:** nút **+** của danh sách chính chỉ bấm được khi cả 10 bài đã có 👍 hoặc 👎. Không có nút
    "bỏ qua". Hiện tiến độ: "Đã chấm 7/10".
 5. **Đếm vòng:** "Vòng 3/10". Sau vòng 5 hiện nút "Kết thúc" (được dừng); sau vòng 10 hiện lời cảm ơn.
-6. **Kệ "Bài mới phát hành" (phụ):** 5 bài từ `shelf` dưới danh sách chính, thẻ nhỏ hơn (ảnh bìa `cover`, tên,
-   nghệ sĩ, ▶, 👍/👎, +). **Không bắt buộc chấm**, không chặn nút + của danh sách chính. Không hiển thị `list`.
-   Không kịp làm: gửi `"shelf": false` trong `/api/recommend`.
+6. **Kệ "Bài mới phát hành"** (chỉ khi dùng bình thường): 5 bài từ `shelf` dưới danh sách chính, thẻ nhỏ hơn
+   (ảnh bìa `cover`, tên, nghệ sĩ, ▶, ♥/⊘, +). Buổi thử **không có kệ** (3 bài kho mới đã nằm trong 10 bài), app
+   chỉ hiện kệ khi phản hồi có `shelf`.
 7. **Gửi `tester`** trong mọi `/api/recommend`, `/api/feedback`, `/api/listen`.
 
 **Kịch bản mỗi người thử** (mục tiêu 10 vòng, ít nhất 5; khoảng 2 phút mỗi vòng):
 
 ```
-Mở link chung (app tự cấp mã, server gán nhóm) → chọn 3 nghệ sĩ + 3 bài
-┌─► 10 gợi ý (+ kệ 5 bài mới)
-│   ▶ nghe thử bài chưa biết (hoặc chấm theo tên) → 👍/👎 đủ 10 bài   [kệ: chấm nếu muốn]
+Mở link chung, bấm "Bắt đầu" (app tự cấp mã) → chọn 3 nghệ sĩ + 3 bài
+┌─► 10 gợi ý (5 mô hình + 2 nghệ sĩ mới + 3 kho mới, trộn thứ tự)
+│   ▶ nghe thử bài chưa biết (hoặc chấm theo tên) → ♥/⊘ đủ 10 bài
 │   bấm + một bài muốn nghe tiếp → bài vào phiên → danh sách mới
 └── vòng sau (10 vòng; mệt thì dừng sau vòng 5)
 ```
 
-**Lời dặn gửi kèm link:** mở trên **một** máy, không dùng tab ẩn danh (trình duyệt khác là mã mới, có thể sang
-nhóm khác); chấm đủ 10 bài mỗi vòng (bài chưa biết
-thì bấm ▶ nghe thử); cố gắng 10 vòng, ít nhất 5; kệ "Bài mới" chấm nếu muốn. App không thu thông tin cá nhân.
+**Lời dặn gửi kèm link:** mở trên **một** máy, không dùng tab ẩn danh (trình duyệt khác là mã mới, thành
+người thử khác); chấm đủ 10 bài mỗi vòng (bài chưa biết
+thì bấm ▶ nghe thử); cố gắng 10 vòng, ít nhất 5. App không thu thông tin cá nhân.
 **Thành viên nhóm không làm người thử.**
 
 **Chạy buổi thử** (một laptop, 3 cửa sổ cmd; trước đó thêm `allowedHosts: ['.trycloudflare.com']` vào mục

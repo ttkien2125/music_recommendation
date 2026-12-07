@@ -127,9 +127,9 @@ function TesterWelcome({ code, error, busy, onStart }: {
         {error && <p className="error">{error} — bấm "Bắt đầu" để thử lại.</p>}
         <ol className="steps">
           <li>Chọn <strong>3 nghệ sĩ</strong> và <strong>3 bài hát</strong> bạn thích.</li>
-          <li>Mỗi vòng có 10 gợi ý: bấm 👍 hoặc 👎 cho <strong>đủ 10 bài</strong>. Bài chưa biết thì bấm ▶ nghe thử.</li>
+          <li>Mỗi vòng có 10 gợi ý: bấm ♥ (thích) hoặc ⊘ (không thích) cho <strong>đủ 10 bài</strong>. Bài chưa biết thì bấm ▶ nghe thử.</li>
           <li>Bấm <strong>+</strong> ở một bài bạn muốn nghe tiếp: bài vào phiên và bạn nhận 10 gợi ý mới.</li>
-          <li>Cố gắng làm <strong>{ROUNDS} vòng</strong>, ít nhất {MIN_ROUNDS}. Kệ "Bài mới phát hành" chấm nếu muốn.</li>
+          <li>Cố gắng làm <strong>{ROUNDS} vòng</strong>, ít nhất {MIN_ROUNDS}.</li>
         </ol>
         <p className="muted small-text">Dùng một trình duyệt, không mở tab ẩn danh (trình duyệt khác là người thử mới).</p>
         <button className="pill primary" autoFocus disabled={busy} onClick={onStart}>{busy ? "Đang bắt đầu…" : "Bắt đầu"}</button>

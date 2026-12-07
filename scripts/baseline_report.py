@@ -296,10 +296,10 @@ def parts():
       "test nằm ngoài Top-50K.\n")
 
     start("qc")
-    w("- 51 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án "
+    w("- 52 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án "
       "B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, "
       "cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; "
-      "phân tích interleaving của kệ.")
+      "phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).")
     w(f"- Tham số chốt trước khi chấm test: A {prm['A']['locked_at']}, B {prm['B']['locked_at']}, "
       f"C {prm['C']['locked_at']}; test chấm {t['A']['scored_at']}, {t['B']['scored_at']}, "
       f"{t['C']['scored_at']}. Script chấm test từ chối chạy lại khi đã có kết quả.")

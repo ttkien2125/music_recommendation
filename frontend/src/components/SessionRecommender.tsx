@@ -22,7 +22,7 @@ type RatingState = { action?: Rating; sending?: boolean; error?: string | null }
 const rkey = (requestId: string, songId: number) => `${requestId}:${songId}`
 
 /**
- * Mỗi lượt có 10 gợi ý (+ kệ 5 bài mới ở API thật). ▶ chỉ nghe thử, 👍/👎 chỉ chấm: danh sách giữ nguyên.
+ * Mỗi lượt có 10 gợi ý (chế độ thường: + kệ 5 bài mới ở API thật; pilot: 5 chính + 2 khám phá + 3 kho mới trộn lẫn, không kệ). ▶ chỉ nghe thử, 👍/👎 chỉ chấm: danh sách giữ nguyên.
  * + đưa bài vào phiên (kèm 👍 nếu chưa chấm) và lấy 10 gợi ý mới; bài bị 👎 gửi trong `disliked` ở lần gọi sau.
  * Chế độ thử nghiệm (HANDOVER Mức 4): `mode = "pilot"` + `tester`, không hiện lý do / nhãn / công tắc; nút + chỉ
  * bấm được khi đã chấm đủ 10/10; đếm vòng, sau vòng 5 được kết thúc, xong vòng 10 thì cảm ơn.
@@ -116,7 +116,7 @@ export default function SessionRecommender({ target }: { target: Target }) {
   })
 
   const lockedTitle = test.enabled && !allRated
-    ? `Chấm 👍/👎 đủ ${items.length} bài trước (đã chấm ${rated}/${items.length})`
+    ? `Chấm ♥/⊘ đủ ${items.length} bài trước (đã chấm ${rated}/${items.length})`
     : 'Chọn bài này và nhận 10 gợi ý mới'
   const addButton = (song: Song, fromList?: RecItem) => (
     <button

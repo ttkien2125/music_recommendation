@@ -92,7 +92,7 @@ Endpoint chính. Gửi **đúng một** trong hai: `user_id` (user mẫu) hoặc
 | `seeds` | object | một trong hai | `{ "artist_ids": [int], "song_ids": [int] }`, ít nhất 1 phần tử. Khuyến nghị 3 trở lên |
 | `session` | int[] | không | Các `song_id` đã nghe **trong phiên hiện tại**, theo thứ tự nghe, **bao nhiêu bài cũng được** (từ 08/12). Mô hình dùng 9 bài gần nhất làm phiên; bài cũ hơn vẫn tính vào độ thích nghệ sĩ và thể loại. Mặc định `[]` |
 | `disliked` | int[] | không | Các `song_id` người dùng đã bấm 👎 trong phiên. Không gợi ý lại các bài này. Mặc định `[]` |
-| `mode` | string | không | `"accurate"` (mặc định, mô hình chính: 10 bài theo điểm), `"balanced"` (7 + 3: 7 bài của mô hình chính rồi 3 bài nghệ sĩ người dùng chưa biết), `"explore"` (2 + 8), `"pilot"` (buổi thử: chế độ server đã gán cho người thử, cần `tester`, xem mục "Thử nghiệm online") hoặc `"interleave"` (trộn cả ba; thiết kế cũ, không dùng) |
+| `mode` | string | không | `"accurate"` (mặc định, mô hình chính: 10 bài theo điểm), `"balanced"` (7 + 3: 7 bài của mô hình chính rồi 3 bài nghệ sĩ người dùng chưa biết), `"explore"` (2 + 8), `"pilot"` (buổi thử: danh sách 5 + 2 + 3 trộn lẫn, cần `tester`, xem mục "Thử nghiệm online") hoặc `"interleave"` (trộn cả ba; thiết kế cũ, không dùng) |
 | `discover` | int | không | Ghi đè số chỗ cuối danh sách dành cho nghệ sĩ chưa biết (0 đến `k`). Chỉ dùng khi thử; app không cần gửi |
 | `k` | int | không | Số bài trả về, 1–50, mặc định 10 |
 
@@ -145,7 +145,7 @@ Trên validation, 7 + 3 giảm NDCG@10 khoảng 6–7% và đưa tỉ lệ ngh�
 | `items[].score` | Chỉ để tham khảo, **không** cần hiển thị |
 | `request_id` | Gửi kèm khi gọi `/api/feedback` |
 | `items[].discover` | `true` nếu bài nằm ở chỗ dành cho nghệ sĩ chưa biết (chế độ `balanced`, `explore`) |
-| `items[].list` | Chỉ có khi `mode = "interleave"` (thiết kế cũ): danh sách góp bài. **Không hiển thị**; gửi lại trong `/api/feedback`. Ở `mode = "pilot"` server bỏ trường này để không lộ nhóm |
+| `items[].list` | Chỉ có khi `mode = "interleave"` (thiết kế cũ): danh sách góp bài. **Không hiển thị**; gửi lại trong `/api/feedback`. Ở `mode = "pilot"` server bỏ trường này để không lộ bài đến từ đâu |
 | `mock` | Chỉ có ở server giả |
 
 Gợi ý không bao giờ chứa bài đã có trong `session` hoặc `seeds.song_ids`. Với user mẫu, API thật còn loại mọi bài
@@ -163,7 +163,7 @@ Ghi một lần bấm 👍 / 👎 của người dùng trên một bài gợi ý
 | `request_id` | có | Lấy từ phản hồi `/api/recommend` chứa bài đó |
 | `song_id` | có | Bài được bấm |
 | `action` | có | `"like"` hoặc `"dislike"` |
-| `list` | với bài trên kệ | Giá trị `shelf[].list` của bài (`model` / `popular`); bài của danh sách chính ở buổi thử không cần |
+| `list` | với bài trên kệ | Giá trị `shelf[].list` của bài (`model` / `popular`). Buổi thử không có kệ và danh sách không có `list`: không gửi |
 | `tester` | không | Tên người thử, lấy từ `/api/register` hoặc `/api/login` (giá trị `tester` trong phản hồi). Dùng để đếm theo từng người |
 
 Phản hồi: `{ "ok": true }`. Server ghi mỗi lần bấm thành một dòng JSON vào file log để nhóm phân tích sau
@@ -194,7 +194,7 @@ gì khác, không mật khẩu, không giới hạn số người.
 
 **Cách dùng chính — mã ẩn danh tự cấp, người thử không phải gõ gì:**
 1. Mở app ở chế độ thử nghiệm: đọc `localStorage`; đã có `tester` thì dùng luôn.
-2. Chưa có: khi người thử bấm "Bắt đầu" (không gọi lúc vừa mở link, để người mở rồi bỏ đi không chiếm suất A/B) mới gọi `POST /api/register` với body `{}` → `201 { "tester": "tester_07", "created": true }`. Lưu vào
+2. Chưa có: khi người thử bấm "Bắt đầu" (không gọi lúc vừa mở link, để người mở rồi bỏ đi không thành người thử rỗng trong log) mới gọi `POST /api/register` với body `{}` → `201 { "tester": "tester_07", "created": true }`. Lưu vào
    `localStorage`. Server cấp số tăng dần `tester_01`, `tester_02`, … và nhớ cả khi khởi động lại.
 3. Có thể hiện nhỏ ở góc "Mã của bạn: tester_07" để người thử nhắc lại nếu cần.
 
@@ -217,32 +217,42 @@ Mỗi trình duyệt là một người thử: mở bằng trình duyệt khác 
 - API thật ghi tên vào `md/results/online_testers.jsonl` (giữ được khi khởi động lại); server giả giữ trong bộ nhớ.
   `GET /api/health` có thêm `testers` = số người đã đăng ký.
 
-## Thử nghiệm online: A/B hai chế độ (chốt 08/12)
+## Thử nghiệm online: một danh sách 5 + 2 + 3 (chốt 08/12, thay A/B)
 
-Mục đích (slide L8, tr.14): so sánh **Cân bằng (7 + 3)** với **Khám phá (2 + 8)**. Mô hình chính (`accurate`) không
-tham gia buổi thử; khi dùng bình thường app vẫn có đủ ba chế độ.
+Mục đích: đánh giá **một** thiết kế xem có hiệu quả không, qua tương tác thật (♥, ⊘, nghe ≥ 20 giây, bấm +, số
+vòng làm), và so các phần trong cùng danh sách với nhau. Mọi người thử thấy cùng một thiết kế (không chia nhóm).
+Dùng bình thường app vẫn có đủ ba chế độ và kệ 5 bài mới.
 
-**Vì sao A/B, không trộn:** trộn 7 + 3 với 2 + 8 thì danh sách nào cũng ra khoảng 6 bài quen + 4 bài nghệ sĩ mới,
-nên không so được hai *tỷ lệ*. Tỷ lệ là tính chất của cả danh sách, nên mỗi người phải thấy trọn một chế độ.
+**Mỗi danh sách 10 bài gồm** (server trộn ngẫu nhiên thứ tự, app hiển thị đúng `rank`):
 
-1. Lúc `POST /api/register`, server **gán ngẫu nhiên** cho người thử một chế độ, theo cặp: cứ hai người đăng ký liên
-   tiếp thì một người `balanced`, một người `explore`, nên hai bên luôn gần bằng nhau. Chế độ **chỉ lưu ở server**,
-   không trả về app.
-2. App gọi `/api/recommend` với `mode = "pilot"` và `tester`. Server tự dùng chế độ của người đó; phản hồi ghi
-   `"mode": "pilot"`, không lộ chế độ. Thiếu `tester` hoặc `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`.
-   Server **xáo ngẫu nhiên thứ tự** 10 bài (dùng bình thường thì bài nghệ sĩ mới đứng cuối), để bài của mô hình
-   chính và bài của nghệ sĩ mới so được với nhau không bị lẫn vị trí; app hiển thị đúng thứ tự `rank`.
-3. Ở `mode = "pilot"` server **không trả** `reasons`, `known_artist`, `discover`, `score` (cả danh sách chính lẫn
-   kệ): lý do kiểu "X giống Y" làm người thử nhận ra bài của nghệ sĩ mới. App không hiện lý do trong buổi thử;
-   server vẫn ghi đủ vào log.
-4. Danh sách chính ở `mode = "pilot"` **không có** `items[].list` (giá trị đó là chế độ của người thử; server ghi
-   nó vào log hiển thị và phân tích đọc từ đó). App gửi `/api/feedback` không kèm `list` cho bài của danh sách
-   chính; với kệ vẫn gửi `list` = `shelf[].list` (`model` / `popular`).
-5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`.
-   Phần `ab`: tỷ lệ 👍 của **từng người thử** trên danh sách chính, so giữa hai nhóm (kiểm định hoán vị, bootstrap
-   theo người thử); trong mỗi nhóm, so bài ở chỗ dành cho nghệ sĩ mới với bài của mô hình chính. Phần `metrics`,
-   `by_round`, `groups`: tỷ lệ 👍, 👎, nghe ≥ 20 giây, bài nghệ sĩ mới được 👍, theo vòng, theo nhóm kho cũ / kho
-   mới. Kệ vẫn trộn team-draft theo gu / phổ biến (`shelf`, `shelf_with_listens`).
+| Chỗ | Số bài | Nguồn |
+|---|---|---|
+| `main` | 5 | Mô hình chính (kho cũ), như 5 bài đầu của `balanced` |
+| `discover` | 2 | Nghệ sĩ người thử chưa biết (kho cũ), chọn theo nghệ sĩ tương tự và thể loại |
+| `new` | 3 | Kho mới, team-draft của danh sách theo gu (`model`) và danh sách phổ biến (`popular`), như kệ |
+
+**Vì sao không A/B nữa:** 30 người chia hai nhóm thì mỗi nhóm khoảng 15, chỉ thấy được chênh lệch rất lớn. So
+**trong từng người** (cùng người chấm cả ba loại bài trong cùng danh sách) loại được khác biệt giữa người với
+người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nhạc 2005–2009.
+
+1. App gọi `/api/recommend` với `mode = "pilot"` và `tester`. Phản hồi ghi `"mode": "pilot"`. Thiếu `tester` hoặc
+   `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`. Ở buổi thử **không có `shelf`** trong phản hồi.
+2. Để người thử không nhận ra bài đến từ đâu, mỗi bài chỉ có `rank`, `song_id`, `track`, `artist`. Server **không
+   trả** `reasons`, `known_artist`, `discover`, `score`, `list`, `slot`, `catalog`, `cover`, `release_date`,
+   `region`, `cold`, `artist_id` (ảnh bìa chỉ bài kho mới có, nên cũng ẩn). Server vẫn ghi đủ vào log hiển thị
+   (`online_impressions.jsonl`, mỗi bài có `slot`, `list`, `catalog`, `known_artist`).
+3. App gửi `/api/feedback` **không kèm `list`**; phân tích lấy nguồn bài từ log hiển thị theo `request_id`.
+4. Người thử được gán nhóm `balanced` / `explore` (A/B) trước khi đổi thiết kế vẫn giữ nhóm đó; người đăng ký mới đều
+   là `mix`.
+5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`, phần
+   `mix`:
+   - `totals`: theo loại bài (`main`, `discover`, `new`, `new_model`, `new_popular`) số bài hiển thị, ♥, ⊘, nghe
+     ≥ 20 giây, được chọn bằng + (bài cuối của `session` ở danh sách kế tiếp), và các tỷ lệ;
+   - `comparisons`: với `like_rate`, `listened_rate`, `dislike_rate`, so từng cặp `main_vs_discover`, `main_vs_new`,
+     `new_model_vs_new_popular` **trong từng người thử**: trung bình hiệu, kiểm định hoán vị dấu, khoảng tin cậy
+     bootstrap theo người thử, số người cao hơn / thấp hơn / bằng;
+   - `rounds_completed`: số vòng mỗi người làm, trung bình, số người đủ 5 và đủ 10 vòng.
+   Phần `metrics`, `by_round`, `groups` như trước (theo vòng, theo kho cũ / kho mới).
 
 `mode = "interleave"` (trộn ba chế độ, thiết kế cũ 07/12) vẫn chạy được nhưng **không dùng** trong buổi thử.
 
@@ -296,8 +306,9 @@ Phản hồi thêm:
 | `shelf[].known_artist` | `true` nếu nghệ sĩ có trong lựa chọn hoặc phiên của người thử (như `items[].known_artist`) |
 | `translated_seeds` | Chỉ có khi người thử chọn nghệ sĩ/bài **chỉ có ở kho mới**: 10 gợi ý chính (kho cũ) dùng các nghệ sĩ kho cũ gần nhất thay thế. Nên hiện một dòng nhỏ: "Kho nhạc 2005–2009 chưa có BLACKPINK, gợi ý dựa trên: …" |
 
-**Kệ luôn là thử nghiệm trộn** (không phụ thuộc `mode`): server trộn team-draft danh sách theo gu với danh sách
-phổ biến. Đây là câu hỏi chính của buổi thử (H1): gợi ý theo gu có tốt hơn gợi ý chung không.
+**Kệ là thử nghiệm trộn** (không phụ thuộc `mode`): server trộn team-draft danh sách theo gu với danh sách
+phổ biến. Ở `mode = "pilot"` **không có kệ**: 3 bài kho mới chọn theo cùng cách nằm ngay trong 10 bài (mục
+"Thử nghiệm online").
 
 **Bài trên kệ cũng đưa vào phiên được:** bấm **+** một bài kệ thì thêm `song_id` của nó vào `session` như bài kho cũ
 (▶ và 👍/👎 không đổi danh sách). Kệ và 10 gợi ý chính đều cập nhật theo phiên.

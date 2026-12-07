@@ -1,5 +1,5 @@
 """Report sections of v2 (07–08/12/2026): Deezer similar artists + genres, cold-start users, scenario C with v2,
-the new catalogue and the "Bài mới" shelf of the online pilot. Every number is read from md/results/*.json:
+the new catalogue and the online pilot (one 5 + 2 + 3 list). Every number is read from md/results/*.json:
 v2_params.json, v2_val_*.json, v2_test_*.json, session_curve_cold.json, new_catalog_stats.json,
 online_interleave.json (when the pilot has run). Used by scripts/build_report.py.
 """
@@ -72,8 +72,8 @@ def parts():
           f"{f(test_c['v2']['ndcg@10_full'], 3)} (bài báo 0,158; biến thể đoán bài cuối phiên, dùng để so v1 với v2). Mục 6.2.")
     if cat:
         w(f"- **Kho bài mới cho thử nghiệm online:** {num(cat['songs'])} bài phát hành từ 2010 của {num(cat['artists'])} "
-          f"nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; kệ 5 bài \"Bài mới phát hành\" dưới 10 gợi ý chính, so "
-          f"sánh gợi ý theo gu với bài mới phổ biến bằng interleaving (mục 5.13).")
+          f"nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; trong buổi thử 3 trên 10 bài mỗi danh sách lấy từ kho "
+          f"mới, so gợi ý theo gu với bài mới phổ biến bằng interleaving (mục 5.13); dùng bình thường là kệ 5 bài.")
     out["summary"] = "\n".join(L) + "\n" if L else ""
 
     # ------------------------------------------------------------------ 4.5 method
@@ -124,8 +124,8 @@ def parts():
       "user thích, tín hiệu Deezer không thêm được gì đo được. Nghệ sĩ tương tự và thể loại chỉ được chọn khi "
       "thiếu lịch sử (Acold, Bcold).\n")
     w("### 4.6 Kệ \"Bài mới phát hành\" trong hệ thống thử nghiệm\n")
-    w("Người thử năm 2026 ít nghe nhạc 2005–2009 của bộ dữ liệu, nên app có thêm **kho bài mới** (mục 7) và một "
-      "kệ 5 bài dưới 10 gợi ý chính. Bài mới **không có lượt nghe nào** trong dữ liệu (cold-start phía bài), nên "
+    w("Người thử năm 2026 ít nghe nhạc 2005–2009 của bộ dữ liệu, nên app có thêm **kho bài mới** (mục 7): kệ 5 "
+      "bài dưới 10 gợi ý chính khi dùng bình thường, và 3 trên 10 bài của mỗi danh sách trong buổi thử (mục 5.13). Bài mới **không có lượt nghe nào** trong dữ liệu (cold-start phía bài), nên "
       "kệ chấm điểm bằng chính thành phần nghệ sĩ và thể loại của v2, áp lên nghệ sĩ Deezer:\n")
     w("`điểm(bài) = art_w · log(P[X] + β · Σ_Y S[X, Y]·P[Y] + art_eps) + gen_w · cos(hồ sơ thể loại, G[X]) + "
       "0,1 · log(1 + rank Deezer)`\n")
@@ -316,98 +316,82 @@ def parts():
         w(f"Validation: NDCG@10 {f(val_c['v1']['ndcg@10'], 3)} → {f(val_c['v2']['ndcg@10'], 3)}; test chưa chấm.\n")
     out["c"] = "\n".join(L) + "\n" if L else ""
 
-    # ------------------------------------------------------------------ 5.13 online: shelf
+    # ------------------------------------------------------------------ 5.13 online: the 5 + 2 + 3 pilot
     L = []
     w = L.append
-    w("**Kệ \"Bài mới phát hành\" (H1, cùng buổi thử).** Câu hỏi: gợi ý bài mới **theo gu** (công thức mục 4.6) "
-      "có tốt hơn **bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) không?\n")
-    w("- Kệ dùng **interleaving** (L8 tr.15), khác danh sách chính: 5 bài trộn team-draft (Radlinski et al. 2008) "
-      "hai danh sách, theo gu và phổ biến, cho mọi người thử ở cả hai nhóm; người thử không biết bài nào từ đâu.")
+    w("**3 bài kho mới trong danh sách (H1).** Câu hỏi: gợi ý bài mới **theo gu** (công thức mục 4.6) có tốt hơn "
+      "**bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) không?\n")
+    w("- 3 chỗ kho mới của mỗi danh sách trộn **team-draft** (Radlinski et al. 2008; interleaving, L8 tr.15) hai danh "
+      "sách, theo gu và phổ biến; người thử không biết bài nào từ đâu. Dùng bình thường, kệ 5 bài trộn cùng cách.")
     w("- Danh sách phổ biến lấy lần lượt bài nổi bật nhất của nghệ sĩ nhiều fan Deezer nhất ở từng vùng (Âu Mỹ, "
       "V-pop, K-pop, nghệ sĩ kho cũ, quốc tế). Thứ hạng bài của Deezer lệch về người nghe Pháp; xếp toàn cục thì "
       "đối chứng gần như toàn rap Pháp và quá dễ thắng.")
     w("- Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ"
       + (f" ({num(cat['shelf_candidates'])} bài)" if cat else "")
       + ", để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.")
-    w("- Tín hiệu: 👍/👎; phân tích thêm một biến thể tính **nghe ≥ 20 giây** của đoạn 30 giây là tích cực.")
-    w("- Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn, "
-      "điểm, nghệ sĩ quen hay mới, phiên bản mô hình.\n")
-    w("**Kịch bản mỗi người thử:** mở link chung (app tự cấp mã ẩn danh) → chọn 3 nghệ sĩ và 3 bài mình thích (tìm "
-      "được cả hai kho) → mỗi vòng: chấm 👍/👎 các bài gợi ý (bài chưa biết thì bấm ▶ nghe thử), bấm **+** một bài để "
-      "đưa vào phiên → danh sách và kệ đổi theo. Mỗi vòng phải chấm **đủ 10/10** bài của danh sách chính; không có nút "
-      "bỏ qua (bài không nghe thử được thì chấm theo tên bài và nghệ sĩ, như thói quen với app gợi ý thật). Mục tiêu "
-      "10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5. Kệ là phụ: chấm tùy chọn.\n")
-    from scripts.l8_report import power      # exact two-sided sign test
-    w(f"**Cỡ mẫu của kệ.** Kệ trộn trong cùng danh sách nên mỗi lượt là một phép so. 30 người × khoảng 8 lượt có "
-      f"phản hồi ≈ 240 lượt: kiểm định dấu (α = 0,05) phát hiện chênh 65/35 với xác suất {f(power(240, 0.65), 2)} "
-      f"và chênh 60/40 với xác suất {f(power(240, 0.6), 2)}, trước khi tính đến việc các lượt của cùng một người "
-      "không độc lập.\n")
-    oi = _j("online_interleave.json")
-    if oi and "shelf" in oi:
-        for key, lab in (("shelf", "chỉ 👍/👎"), ("shelf_with_listens", "👍 hoặc nghe ≥ 20 giây")):
-            r = oi[key]
-            if not r["impressions_with_feedback"]:
-                continue
-            wins, tp = r["wins"], r["testers_preferring"]
-            lo, hi = r["delta_ci95_bootstrap_testers"]
-            w(f"**Kết quả kệ ({lab}).** {r['testers']} người thử, {r['impressions_with_feedback']} lượt có phản hồi: "
-              f"theo gu thắng {wins['model']}, phổ biến thắng {wins['popular']}, hòa {wins['tie']} (kiểm định dấu "
-              f"p = {f(r['sign_test_p'], 3)}); Δ(phổ biến − theo gu) = {f(r['delta_popular_minus_model'], 3)} "
-              f"(KTC 95% theo người thử {f(lo, 3)} … {f(hi, 3)}); {tp['model']} người nghiêng về theo gu, "
-              f"{tp['popular']} về phổ biến. Tỷ lệ like: theo gu {pct(r['like_rate']['model'] or 0, 0)}, phổ biến "
-              f"{pct(r['like_rate']['popular'] or 0, 0)}.\n".replace("-", "−"))
+    w("- Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn "
+      "bài, điểm, nghệ sĩ quen hay mới, phiên bản mô hình.\n")
+    oi = _j("online_interleave.json") or {}
+    mix = oi.get("mix")
+    kind_names = {"main": "Mô hình chính (5 chỗ)", "discover": "Nghệ sĩ mới, kho cũ (2 chỗ)",
+                  "new": "Kho mới (3 chỗ)", "new_model": "· kho mới theo gu", "new_popular": "· kho mới phổ biến",
+                  "new_known_artist": "· kho mới, nghệ sĩ đã biết", "new_unknown_artist": "· kho mới, nghệ sĩ chưa biết"}
+    pair_names = {"main_vs_discover": "Nghệ sĩ mới − mô hình chính", "main_vs_new": "Kho mới − mô hình chính",
+                  "new_model_vs_new_popular": "Phổ biến − theo gu (kho mới)"}
+    metric_labels = {"like_rate": "tỷ lệ ♥", "listened_rate": "nghe ≥ 20 giây", "dislike_rate": "tỷ lệ ⊘"}
+    if mix and mix["testers"]:
+        rc = mix["rounds_completed"]
+        w(f"**Kết quả buổi thử.** {mix['testers']} người thử, {num(mix['lists'])} danh sách đã hiển thị; trung bình "
+          f"{f(rc['mean'], 1)} vòng mỗi người, {rc['at_least_5']} người đủ 5 vòng, {rc['at_least_10']} người đủ 10 "
+          "vòng.\n")
+        w("| Nguồn bài | Bài đã hiển thị | Tỷ lệ ♥ | Tỷ lệ ⊘ | Nghe ≥ 20 giây | Được chọn bằng + |")
+        w("| --- | --- | --- | --- | --- | --- |")
+        for k, lab in kind_names.items():
+            c = mix["totals"].get(k)
+            if c and c["shown"]:
+                w(f"| {lab} | {num(c['shown'])} | {pct(c['like_rate'], 0)} | {pct(c['dislike_rate'], 0)} | "
+                  f"{pct(c['listened_rate'], 0)} | {pct(c['chosen_rate'], 0)} |")
+        w("")
+        w("**So trong từng người thử** (hiệu tỷ lệ của mỗi người, trung bình qua người thử; KTC 95% bootstrap theo "
+          "người thử; p của kiểm định hoán vị dấu; số người có vế đầu cao hơn / thấp hơn).\n")
+        w("| Cặp | Metric | Số người | Hiệu (điểm %) | KTC 95% | p | Cao hơn / thấp hơn |")
+        w("| --- | --- | --- | --- | --- | --- | --- |")
+        for metric, lab in metric_labels.items():
+            for key, pn in pair_names.items():
+                c = mix["comparisons"][metric][key]
+                if not c["testers"]:
+                    continue
+                band = c.get("diff_ci95_bootstrap_testers")
+                w((f"| {pn} | {lab} | {c['testers']} | {f(c['diff_b_minus_a'] * 100, 1)} | "
+                   + (f"{f(band[0] * 100, 1)} … {f(band[1] * 100, 1)}" if band else "—") + " | "
+                   + (f(c["permutation_p"], 3) if "permutation_p" in c else "—")
+                   + f" | {c['b_higher']} / {c['a_higher']} |").replace("-", "−"))
+        w("")
     else:
-        w("**Kết quả kệ.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
-    names = {"balanced": "cân bằng (7 + 3)", "explore": "khám phá (2 + 8)"}     # the two pilot arms (A/B)
-    ab = (oi or {}).get("ab", {})
-    if all(ab.get("testers", {}).get(a) for a in names):
-        lo, hi = ab["diff_ci95_bootstrap_testers"]
-        mr = ab["mean_tester_like_rate"]
-        w("**Kết quả danh sách chính (A/B).**\n")
-        w("| | Cân bằng (7 + 3) | Khám phá (2 + 8) |")
-        w("| --- | --- | --- |")
-        w(f"| Số người thử | {ab['testers']['balanced']} | {ab['testers']['explore']} |")
-        w(f"| Tỷ lệ 👍 trung bình của một người thử | {pct(mr['balanced'], 0)} | {pct(mr['explore'], 0)} |")
-        for slot, lab in (("main_model", "Tỷ lệ 👍, bài của mô hình chính"), ("discover", "Tỷ lệ 👍, bài của nghệ sĩ mới")):
-            w(f"| {lab} | " + " | ".join(
-                pct(ab["slots"][a][slot]["like_rate"], 0) if ab["slots"][a][slot]["shown"] else "—" for a in names) + " |")
+        w("**Kết quả buổi thử.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
+    names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "model": "kho mới theo gu",
+             "popular": "kho mới phổ biến"}
+    rounds = oi.get("by_round", {}).get("main", {})
+    if mix and rounds:
+        w("**Tỷ lệ ♥ theo số bài đã có trong phiên** (bản online của mục 6.4; 0 = danh sách đầu, chỉ dựa trên "
+          "nghệ sĩ và bài đã chọn; offline chỉ đo được đến 5 bài).\n")
+        w("| Số bài trong phiên | " + " | ".join(names.values()) + " | Bài đã hiển thị |")
+        w("| --- |" + " --- |" * (len(names) + 1))
+        for k, m in rounds.items():
+            shown = sum(m[x]["shown"] for x in names if x in m)
+            if shown:
+                w(f"| {k} | " + " | ".join(pct(m[x]["like_rate"], 0) if m.get(x, {}).get("shown") else "—"
+                                          for x in names) + f" | {num(shown)} |")
         w("")
-        d_ = ab["diff_explore_minus_balanced"]
-        w(f"Chênh lệch (khám phá − cân bằng) của tỷ lệ 👍 trung bình: {f(d_ * 100, 1)} điểm phần trăm, KTC 95% "
-          f"bootstrap theo người thử {f(lo * 100, 1)} … {f(hi * 100, 1)}; kiểm định hoán vị p = "
-          f"{f(ab['permutation_p'], 3)}.\n".replace("-", "−"))
-    metric_names = {**names, "model": "kệ: theo gu", "popular": "kệ: phổ biến"}
-    def metric_rows(m):
-        for part in ("main", "shelf"):
-            for mode, c in m.get(part, {}).items():
-                if c["shown"]:
-                    w(f"| {metric_names[mode]} | {num(c['shown'])} | {pct(c['like_rate'], 0)} | {pct(c['dislike_rate'], 0)} "
-                      f"| {pct(c['listen_rate'], 0)} | {c['new_artist_liked']} / {c['new_artist_shown']} |")
-    head = ("| Chế độ | Bài đã hiển thị | Tỷ lệ 👍 | Tỷ lệ 👎 | Nghe ≥ 20 giây | Bài nghệ sĩ mới được 👍 / đã hiển thị |\n"
-            "| --- | --- | --- | --- | --- | --- |")
-    if any(c["shown"] for part in (oi or {}).get("metrics", {}).values() for c in part.values()):
-        w("**Các metric theo chế độ** (trên các bài mỗi chế độ đóng góp vào danh sách đã hiển thị).\n")
-        w(head)
-        metric_rows(oi["metrics"])
-        w("")
-        rounds = oi.get("by_round", {}).get("main", {})
-        if rounds:
-            w("**Tỷ lệ 👍 theo số bài đã có trong phiên** (bản online của mục 6.4; 0 = danh sách đầu, chỉ dựa trên "
-              "nghệ sĩ và bài đã chọn; offline chỉ đo được đến 5 bài).\n")
-            w("| Số bài trong phiên | " + " | ".join(names[m] for m in names) + " | Bài đã hiển thị |")
-            w("| --- |" + " --- |" * (len(names) + 1))
-            for k, m in rounds.items():
-                shown = sum(m[x]["shown"] for x in names if x in m)
-                if shown:
-                    w(f"| {k} | " + " | ".join(pct(m[x]["like_rate"], 0) if m.get(x, {}).get("shown") else "—"
-                                              for x in names) + f" | {num(shown)} |")
-            w("")
-        group_names = {"old_catalogue": "Nhóm kho cũ", "new_catalogue": "Nhóm kho mới"}
+    group_names = {"old_catalogue": "Nhóm kho cũ", "new_catalogue": "Nhóm kho mới"}
+    if mix:
         for g, gr in oi.get("groups", {}).items():
-            w(f"**{group_names.get(g, g)}** ({gr['testers']} người thử).\n")
-            w(head)
-            metric_rows(gr["metrics"])
-            w("")
+            gm = gr.get("mix")
+            if not gm or not gm["testers"]:
+                continue
+            w(f"**{group_names.get(g, g)}** ({gm['testers']} người thử): tỷ lệ ♥ " + "; ".join(
+                f"{names[k.replace('new_', '')]} {pct(gm['totals'][k]['like_rate'], 0)}"
+                for k in ("main", "discover", "new_model", "new_popular") if gm["totals"][k]["shown"]) + ".\n")
     out["online_shelf"] = "\n".join(L) + "\n"
 
     # ------------------------------------------------------------------ catalogue (chapter 7)
