@@ -2,7 +2,7 @@
 
 1. **Khai thác đầy đủ dữ liệu quan trọng hơn dùng mô hình phức tạp.** Mô hình lai kết hợp ưa thích nghệ sĩ,
    phiên, độ mới và giờ nghe đạt NDCG@10 trên tập kiểm tra gấp khoảng 6 lần ALS gốc ở đầu phiên (A) và khoảng
-   120 lần ở giữa phiên (B). So với baseline mạnh nhất, mô hình lai vượt rõ ở B, gấp 2,3 lần, còn ở A mức tăng
+   120 lần ở giữa phiên (B). So với baseline mạnh nhất, mô hình lai vượt rõ ở B, gấp 2,4 lần, còn ở A mức tăng
    so với ItemKNN theo phiên chưa được khẳng định. Theo protocol của bài báo (C), mô hình đếm đơn giản vượt mô
    hình LLM đa phương thức về NDCG@10 ở cả Top-50K lẫn toàn kho, và về Recall@10 chỉ khi xếp hạng trên toàn kho;
    riêng xích Markov đã vượt bài báo, nên lợi thế này chủ yếu đến từ tín hiệu tuần tự của dữ liệu.
@@ -14,7 +14,7 @@
 4. **Bias có tác động hai mặt.** Mô hình học được quy luật nghe theo album, một ưu điểm thực sự, nhưng tối ưu
    offline đẩy mô hình vào bong bóng nghệ sĩ quen. Nhóm đo hiện tượng này, đưa ra chế độ khám phá với mức đánh
    đổi đo được và thiết kế đánh giá online cho phần offline không đo được.
-5. **Tri thức nội dung giúp ở nơi thiếu dữ liệu.** Nghệ sĩ tương tự và thể loại (v2) không giúp người dùng có
+5. **Tri thức nội dung giúp ở nơi thiếu dữ liệu.** Nghệ sĩ tương tự và thể loại không giúp người dùng có
    lịch sử dài, nhưng giúp người dùng mới: chính xác hơn ở giữa phiên và đa dạng nghệ sĩ hơn nhiều ở đầu phiên.
 6. **Thử nghiệm với người dùng xác nhận giới hạn về độ cũ của dữ liệu, nhưng chưa phân định được mô hình chính
    và nghệ sĩ mới.** Trong 43 người thử (mục 4.7), ở 18 người có sở thích nằm trong kho cũ, bài của mô hình
@@ -35,8 +35,9 @@
   18 người cho H1, không có nhóm đối chứng dùng riêng từng chế độ, chỉ một lần thử.
 - Bài nghệ sĩ mới chọn theo nghệ sĩ tương tự và thể loại Deezer gần như không trúng đáp án offline (mục 4.6);
   giá trị thật của chúng chỉ đo được online.
-- v2 được xây dựng sau khi v1 đã được chấm trên tập kiểm tra; tham số v2 chỉ chọn trên validation và chấm một
-  lần, nhưng đây vẫn là lần chấm thứ hai trên cùng tập kiểm tra.
+- Nghệ sĩ tương tự và thể loại được thêm sau khi mô hình chưa có hai thành phần này đã được chấm trên tập kiểm
+  tra; tham số cuối chỉ chọn trên validation và chấm một lần, nhưng đây vẫn là lần chấm thứ hai trên cùng tập
+  kiểm tra.
 - Danh sách tương tự và thể loại của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009; rò rỉ này
   nhỏ vì không chứa lượt nghe của 1.000 người dùng Last.fm.
 - Người dùng mới chỉ là mô phỏng với seed lấy từ lịch sử bị giấu; người thật có thể chọn khác.

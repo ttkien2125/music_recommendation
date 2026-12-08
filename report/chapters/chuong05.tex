@@ -54,7 +54,7 @@ dùng được mô tả ở mục 4.7.
   \textbf{Không huấn luyện lại:} mô hình được học một lần trên toàn bộ nhật ký, khoảng 30 giây; khi người dùng nghe
   thêm bài, chỉ vector người dùng được cập nhật bằng fold-in. Thời gian trả lời 0,03--0,08 giây.
 \item
-  \textbf{Kiểm tra tương đương:} trên 40 truy vấn validation cho mỗi trường hợp A, B, Acold, Bcold của cả v1 và v2,
+  \textbf{Kiểm tra tương đương:} trên 40 truy vấn validation cho mỗi trường hợp A, B, Acold, Bcold, có và không có nghệ sĩ tương tự và thể loại,
   top-10 của API trùng hoàn toàn với bộ đánh giá offline; chênh lệch điểm ≤ 7,6·10⁻⁶.
 \item
   \textbf{Tham số:} bộ A khi phiên rỗng, bộ B từ bài đầu tiên, Acold / Bcold cho người dùng mới; phiên là 9 bài gần
@@ -157,7 +157,7 @@ Quốc tế (không tiếng Anh) & 16.815 & 789 & 16.807 & 0 & 8 \\
   \textbf{Lệch của kho:} độ nổi tiếng trên Deezer lệch về nhạc Pháp, V-pop ít bài do nghệ sĩ Việt ít dùng Deezer. Kho mới không vào số liệu offline.
 \end{itemize}
 
-Bài kho mới chưa có lượt nghe nào, tức cold-start phía bài, nên được chấm điểm bằng thành phần nghệ sĩ và thể loại của v2 trên nghệ sĩ Deezer, với bộ tham số Acold vì với kho mới mọi người dùng đều là người mới:
+Bài kho mới chưa có lượt nghe nào, tức cold-start phía bài, nên được chấm điểm bằng thành phần nghệ sĩ, nghệ sĩ tương tự và thể loại (mục 3.7) trên nghệ sĩ Deezer, với bộ tham số Acold vì với kho mới mọi người dùng đều là người mới:
 
 \texttt{điểm(bài)\ =\ art\_\allowbreak{}w\ ·\ log(P{[}X{]}\ +\ β\ ·\ Σ\_\allowbreak{}Y\ S{[}X,\ Y{]}·P{[}Y{]}\ +\ art\_\allowbreak{}eps)\ +\ gen\_\allowbreak{}w\ ·\ cos(hồ\ sơ\ thể\ loại,\ G{[}X{]})\ +\ 0,1\ ·\ log(1\ +\ rank\ Deezer)}
 

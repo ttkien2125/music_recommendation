@@ -244,7 +244,9 @@ def section_factors(w, sens):
 
 
 def section_final(w, prm):
-    w("## Bộ tham số cuối cùng\n")
+    w("## Bộ tham số sau vòng 3\n")
+    w("Bước cuối thêm nghệ sĩ tương tự, thể loại và chọn lại một số trọng số (mục 4.1, 4.3); bộ tham số cuối "
+      "cùng của mô hình ở Phụ lục B.\n")
     keys = sorted({k for sc in "ABC" for k in prm[sc]["params"]}, key=lambda k: list(NAMES).index(k) if k in NAMES else 99)
     w("| Tham số | Ý nghĩa | A | B | C |\n| --- | --- | --- | --- | --- |")
     w("| factors / reg / α | ALS gốc (vòng 1) | 64 / 0,01 / 10 | 64 / 0,01 / 10 | 64 / 0,01 / 10 (trọng số 0) |")

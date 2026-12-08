@@ -201,9 +201,13 @@ def cold_figure(out):
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     styles = {COLD_APP_V2: (BLUE, "-", 2.4), COLD_APP_V1: (ORANGE, "--", 1.4),
               COLD_ALWAYS_A: ("#6c4cc2", ":", 1.6), WARM_APP: (GRAY, "-", 1.2)}
+    # Display labels (the JSON keys above stay as stored).
+    labels = {COLD_APP_V2: "Người mới, mô hình chính (Acold khi 0 bài, Bcold từ 1 bài)",
+              COLD_APP_V1: "Người mới, trước bước cuối (tham số A / B)",
+              COLD_ALWAYS_A: COLD_ALWAYS_A, WARM_APP: "Có lịch sử (mục 4.4)"}
     for name, (col, ls, lw) in styles.items():
         ys = [out["by_k"][str(k)]["models"][name]["ndcg@10_common"] for k in ks]
-        ax.plot(ks, ys, color=col, linestyle=ls, linewidth=lw, marker="o", markersize=4, label=name)
+        ax.plot(ks, ys, color=col, linestyle=ls, linewidth=lw, marker="o", markersize=4, label=labels[name])
         if name == COLD_APP_V2:
             for x, y in zip(ks, ys):
                 ax.annotate(f(y, 3), (x, y), textcoords="offset points", xytext=(0, 7), ha="center",

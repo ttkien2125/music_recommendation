@@ -461,14 +461,14 @@ def parts():
     w = L.append
     w("Thành phần nghệ sĩ ở mục 3.3 có dạng `art_w · log(aff(a) + 10⁻⁵)`, nên nghệ sĩ người dùng chưa nghe bị phạt "
       "rất nặng: top-10 gần như chỉ gồm nghệ sĩ quen, còn người dùng mới chỉ nhận bài của đúng 2–3 nghệ sĩ đã chọn. "
-      "v2 thêm hai nguồn tri thức nội dung (L4) lấy từ Deezer API vào tổng có trọng số:\n")
+      "Hai nguồn tri thức nội dung (L4) lấy từ Deezer API được thêm vào tổng có trọng số:\n")
     w("- **Nghệ sĩ tương tự (β):** `aff′ = aff + β · aff·S`, với `S[a, b] = 1 − (hạng − 1)/20` theo 20 nghệ sĩ "
       "\"related\" của Deezer, đối xứng hóa bằng max; nghệ sĩ chưa nghe nhưng giống nghệ sĩ người dùng nghe nhiều "
       "được nâng điểm. `art_eps` thay hằng số 10⁻⁵ và quy định mức phạt nghệ sĩ hoàn toàn lạ.")
     w("- **Hồ sơ thể loại (gen_w):** `gen_w · cos(aff·G, G[a])`, với G là 20 thể loại gốc của Deezer theo album "
       "(biến thể *coarse*) hoặc ghép thêm genre/tag trong metadata của bộ dữ liệu (*fine*).")
     w("- **Trọng số bài được chọn (w_song)** so với bài nổi bật của nghệ sĩ được chọn, chỉ dùng cho người mới.\n")
-    w("Khi β = gen_w = 0 và `art_eps` = 10⁻⁵, điểm số trùng với v1. Chỉ tên nghệ sĩ được gửi tới Deezer; 95,9% "
+    w("Khi β = gen_w = 0 và `art_eps` = 10⁻⁵, hai thành phần này không tác động. Chỉ tên nghệ sĩ được gửi tới Deezer; 95,9% "
       "trong 16.145 nghệ sĩ nhiều người nghe của kho khớp được với Deezer. Mỗi tình huống có một bộ tham số riêng, "
       "chọn trên validation (mục 4.1):\n")
     w("| Tình huống | β | gen_w | art_eps |")
@@ -480,14 +480,15 @@ def parts():
         w(_param_row("C — bài kế tiếp", params["C"]["params"]))
     w("")
     w("Với người dùng có lịch sử, validation chọn β = 0: lịch sử và phiên đã đủ xác định nghệ sĩ ưa thích. Các "
-      "trọng số của v1 được chọn lại đồng thời với tham số mới.\n")
+      "trọng số của những thành phần ở mục 3.2–3.5 được chọn lại đồng thời với tham số mới.\n")
     out["method"] = "\n".join(L) + "\n"
 
     # ------------------------------------------------------------------ 5.5 shelf (after the catalogue)
     L = []
     w = L.append
-    w("Bài kho mới chưa có lượt nghe nào, tức cold-start phía bài, nên được chấm điểm bằng thành phần nghệ sĩ và thể "
-      "loại của v2 trên nghệ sĩ Deezer, với bộ tham số Acold vì với kho mới mọi người dùng đều là người mới:\n")
+    w("Bài kho mới chưa có lượt nghe nào, tức cold-start phía bài, nên được chấm điểm bằng thành phần nghệ sĩ, nghệ "
+      "sĩ tương tự và thể loại (mục 3.7) trên nghệ sĩ Deezer, với bộ tham số Acold vì với kho mới mọi người dùng "
+      "đều là người mới:\n")
     w("`điểm(bài) = art_w · log(P[X] + β · Σ_Y S[X, Y]·P[Y] + art_eps) + gen_w · cos(hồ sơ thể loại, G[X]) + "
       "0,1 · log(1 + rank Deezer)`\n")
     w("X là nghệ sĩ của bài; P là hồ sơ nghệ sĩ của người dùng từ lịch sử hoặc biểu mẫu, cộng 2 lần các nghệ sĩ "
@@ -501,12 +502,12 @@ def parts():
     # ------------------------------------------------------------------ 4.1 protocol (v2, cold start)
     L = []
     w = L.append
-    w("**v2 và người dùng mới.** v2 được xây dựng sau khi đã có kết quả v1 trên tập kiểm tra; mọi lựa chọn chỉ dựa "
-      "trên validation và tập kiểm tra được đánh giá một lần cho mỗi tình huống. Acold và Bcold dùng đúng truy vấn và "
-      "đáp án của A và B nhưng ẩn toàn bộ lịch sử, thay bằng biểu mẫu của người mới: 3 nghệ sĩ và 3 bài nghe nhiều "
-      "nhất trong lịch sử đã ẩn; vector ALS được fold-in từ các lựa chọn này như trong ứng dụng. Tham số được chọn "
-      "theo hai giai đoạn: lưới β × gen_w × biến thể thể loại, rồi art_eps × art_w × w_song; sau đó nhân ×{0,5; 1; 2} "
-      "các trọng số cũ quanh điểm tốt nhất.")
+    w("**Người dùng mới và bước chọn tham số cuối.** Acold và Bcold dùng đúng truy vấn và đáp án của A và B nhưng ẩn "
+      "toàn bộ lịch sử, thay bằng biểu mẫu của người mới: 3 nghệ sĩ và 3 bài nghe nhiều nhất trong lịch sử đã ẩn; "
+      "vector ALS được fold-in từ các lựa chọn này như trong ứng dụng. Bước cuối chọn tham số của nghệ sĩ tương tự và "
+      "thể loại cùng các trọng số khác cho mỗi tình huống, chỉ trên validation, theo hai giai đoạn: lưới β × gen_w × "
+      "biến thể thể loại, rồi art_eps × art_w × w_song; sau đó nhân ×{0,5; 1; 2} các trọng số còn lại quanh điểm "
+      "tốt nhất.")
     n_tried = {sc: vals[sc]["settings_tried"] for sc in SC_NAME if vals[sc]}
     if val_c:
         n_tried["C"] = val_c["settings_tried"]
@@ -534,9 +535,11 @@ def parts():
     w = L.append
     if all(tests.values()):
         q = tests["Acold"]["queries"]
-        w(f"NDCG@10 trên tập kiểm tra ({q} truy vấn mỗi tình huống); chênh lệch v2 − v1 trên cùng truy vấn, KTC 95% "
-          "bootstrap theo truy vấn:\n")
-        w("| Tình huống | v1 | v2 | v2 − v1 [KTC 95%] | Nghệ sĩ khác nhau trong top-10 | Bài của nghệ sĩ chưa biết |")
+        w(f"Người dùng mới chỉ có biểu mẫu nên nghệ sĩ tương tự và thể loại có vai trò lớn nhất ở đây. Bảng so mô hình "
+          "chính với mô hình trước bước chọn tham số cuối, khi chưa có hai thành phần này (mục 4.3), NDCG@10 trên "
+          f"tập kiểm tra, {q} truy vấn mỗi tình huống; hiệu tính trên cùng truy vấn, KTC 95% bootstrap theo truy "
+          "vấn. Hai cột cuối ghi giá trị trước → sau bước cuối.\n")
+        w("| Tình huống | Trước bước cuối | Mô hình chính | Hiệu [KTC 95%] | Nghệ sĩ khác nhau trong top-10 | Bài của nghệ sĩ chưa biết |")
         w("| --- | --- | --- | --- | --- | --- |")
         for sc in ("Acold", "Bcold"):
             t = tests[sc]
@@ -549,25 +552,21 @@ def parts():
                for sc in ("Acold", "Bcold") if vals[sc] and vals[sc].get("robustness")}
         wins = {sc: (sum(r["v2"]["ndcg@10"] > r["v1"]["ndcg@10"] for r in v.values()), len(v)) for sc, v in rob.items()}
         na = (_j("v2_test_newartist.json") or {}).get("Acold")
-        tb, ta = tests["B"], tests["A"]
         w(f"- *Bcold:* mức tăng nhỏ nhưng có ý nghĩa ở cả validation và tập kiểm tra"
-          + (f"; v2 thắng v1 ở {wins['Bcold'][0]}/{wins['Bcold'][1]} cách điền biểu mẫu trên validation"
+          + (f"; mô hình chính cao hơn ở {wins['Bcold'][0]}/{wins['Bcold'][1]} cách điền biểu mẫu trên validation"
              if "Bcold" in wins else "") + ".")
         w("- *Acold:* độ chính xác tăng không có ý nghĩa vì chỉ khoảng 1% truy vấn có bài trúng, nhưng khoảng một nửa "
           "số bài gợi ý thuộc nghệ sĩ người dùng chưa chọn"
-          + (f", và v2 trúng bài của nghệ sĩ mới ở {na['v2']['new_artist_hits']} truy vấn so với "
-             f"{na['v1']['new_artist_hits']} của v1 (kiểm định dấu, p ≈ 0,008): bằng chứng offline trực tiếp rằng "
-             "nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu" if na else "")
-          + (f". v2 thắng ở {wins['Acold'][0]}/{wins['Acold'][1]} cách điền biểu mẫu: thắng khi biểu mẫu chứa nghệ sĩ "
-             "nghe nhiều nhất như người dùng thực, ngang nhau khi chọn ngẫu nhiên" if "Acold" in wins else "") + ".")
-        w(f"- *Người dùng có lịch sử:* validation chọn β = gen_w = 0; NDCG@10 của B tăng "
-          f"{f(tb['diff_ndcg@10'])} {ci(tb['diff_ndcg@10_ci95'])} nhờ hạ trọng số Markov mk_w từ 1 xuống 0,5 khi chọn "
-          f"lại đồng thời, không nhờ Deezer; A không đổi ({f(ta['diff_ndcg@10']).replace('-', '−')} "
-          f"{ci(ta['diff_ndcg@10_ci95'])}).\n")
+          + (f", và mô hình chính trúng bài của nghệ sĩ mới ở {na['v2']['new_artist_hits']} truy vấn so với "
+             f"{na['v1']['new_artist_hits']} trước bước cuối (kiểm định dấu, p ≈ 0,008): bằng chứng offline "
+             "trực tiếp rằng nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu" if na else "")
+          + (f". Mô hình chính cao hơn ở {wins['Acold'][0]}/{wins['Acold'][1]} cách điền biểu mẫu: cao hơn khi biểu "
+             "mẫu chứa nghệ sĩ nghe nhiều nhất như người dùng thực, ngang nhau khi chọn ngẫu nhiên"
+             if "Acold" in wins else "") + ".\n")
     if _j("session_curve_cold.json"):
         w("Theo số bài đã nghe trong phiên, chỉ sau một bài gợi ý cho người mới đã gần bằng người có lịch sử: dữ liệu "
-          "phiên quan trọng hơn lịch sử dài. Khó khăn thực sự nằm ở lúc chưa nghe bài nào, là trường hợp biểu mẫu và "
-          "v2 nhắm tới.\n")
+          "phiên quan trọng hơn lịch sử dài. Khó khăn thực sự nằm ở lúc chưa nghe bài nào, là trường hợp biểu mẫu, "
+          "nghệ sĩ tương tự và thể loại nhắm tới.\n")
         w("![Người mới theo số bài đã nghe](results/figures/session_curve_cold.png)\n")
     out["results"] = "\n".join(L) + "\n" if L else ""
 

@@ -5,7 +5,7 @@
 | MMMR-Data-LLM (nhật ký LastFM-1K đã được làm giàu, tệp `user_sessions_with_completion.csv`) | Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) | Toàn bộ huấn luyện và đánh giá |
 | LastFM-1K gốc | Celma (2010), *Music Recommendation and Discovery*, Springer | Nguồn nhật ký gốc của bộ trên |
 | Bảng kết quả của bài báo | arXiv:2606.00125, Bảng 5 | Đối chiếu ở kịch bản C |
-| Deezer API công khai (`api.deezer.com`, không cần khóa) | Deezer; dùng phi thương mại, ghi nguồn trên giao diện | Nghệ sĩ tương tự và thể loại (v2, mục 3.7); kho bài mới 127 nghìn bài; đường dẫn nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu tệp nhạc |
+| Deezer API công khai (`api.deezer.com`, không cần khóa) | Deezer; dùng phi thương mại, ghi nguồn trên giao diện | Nghệ sĩ tương tự và thể loại (mục 3.7); kho bài mới 127 nghìn bài; đường dẫn nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu tệp nhạc |
 
 ## Gói phần mềm
 
@@ -31,7 +31,7 @@ Danh sách đầy đủ phiên bản nằm trong `requirements-benchmark.txt`. T
 | Markov chuyển tiếp | Bài giảng L6 (xác suất có điều kiện); Rendle et al. (2010) | Thành phần phiên |
 | Team-draft interleaving | Radlinski, Kurup & Joachims (2008) | Thử nghiệm online |
 | Δ interleaving, phân tích theo người dùng | Chapelle et al. (2012) | Phân tích online |
-| Tri thức nội dung (nghệ sĩ tương tự, thể loại) bổ sung cho CF | Bài giảng L4, L7 (lai ghép có trọng số) | v2, mục 3.7 |
+| Tri thức nội dung (nghệ sĩ tương tự, thể loại) bổ sung cho CF | Bài giảng L4, L7 (lai ghép có trọng số) | Mục 3.7 |
 | Recall hiệu chỉnh IPS | Yang et al. (2018), *Unbiased offline recommender evaluation for missing-not-at-random implicit feedback* | Mục 6.6 |
 | Độ bất ngờ so với bộ gợi ý nguyên thủy | Ge, Delgado-Battenfeld & Jannach (2010) | Mục 6.5 |
 | So sánh baseline đơn giản với mạng nơ-ron | Ferrari Dacrema et al. (2019) | Thảo luận mục 4.2 |

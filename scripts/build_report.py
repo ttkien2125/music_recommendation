@@ -92,11 +92,11 @@ def build():
 
     w(f"## {next(ch)}\n")
     w(chapter(3, shift(text("method.md")),
-              h("v2: nghệ sĩ tương tự và thể loại"), v["method"]))
+              h("Nghệ sĩ tương tự và thể loại"), v["method"]))
 
     w(f"## {next(ch)}\n")
     w(chapter(4, h("Thiết lập thực nghiệm"), b["setup"], text("protocol.md"), v["protocol"],
-              h("So sánh với baseline"), b["baselines"], v["c"],
+              h("So sánh với baseline"), b["baselines"],
               h("Đóng góp của từng thành phần"), b["ablation"],
               h("Cập nhật gợi ý trong phiên"), e["session"],
               h("Long tail và popularity bias"), b["longtail"], e["ips"],

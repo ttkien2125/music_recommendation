@@ -36,7 +36,7 @@ dùng được mô tả ở mục 4.7.
 
 - **Không huấn luyện lại:** mô hình được học một lần trên toàn bộ nhật ký, khoảng 30 giây; khi người dùng nghe
   thêm bài, chỉ vector người dùng được cập nhật bằng fold-in. Thời gian trả lời 0,03–0,08 giây.
-- **Kiểm tra tương đương:** trên 40 truy vấn validation cho mỗi trường hợp A, B, Acold, Bcold của cả v1 và v2,
+- **Kiểm tra tương đương:** trên 40 truy vấn validation cho mỗi trường hợp A, B, Acold, Bcold, có và không có nghệ sĩ tương tự và thể loại,
   top-10 của API trùng hoàn toàn với bộ đánh giá offline; chênh lệch điểm ≤ 7,6·10⁻⁶.
 - **Tham số:** bộ A khi phiên rỗng, bộ B từ bài đầu tiên, Acold / Bcold cho người dùng mới; phiên là 9 bài gần
   nhất.

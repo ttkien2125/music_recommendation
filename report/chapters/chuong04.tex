@@ -60,7 +60,7 @@ lượt cuối phiên trên Top-50K bài nhiều lượt nghe nhất, kèm phư�
 Top-50K được tính từ dữ liệu học thay vì toàn bộ nhật ký để tránh rò rỉ; cùng với khác biệt nhỏ về số người
 dùng, so sánh với Bảng 5 vì vậy là gần đúng chứ không phải tái hiện chính xác.
 
-\textbf{v2 và người dùng mới.} v2 được xây dựng sau khi đã có kết quả v1 trên tập kiểm tra; mọi lựa chọn chỉ dựa trên validation và tập kiểm tra được đánh giá một lần cho mỗi tình huống. Acold và Bcold dùng đúng truy vấn và đáp án của A và B nhưng ẩn toàn bộ lịch sử, thay bằng biểu mẫu của người mới: 3 nghệ sĩ và 3 bài nghe nhiều nhất trong lịch sử đã ẩn; vector ALS được fold-in từ các lựa chọn này như trong ứng dụng. Tham số được chọn theo hai giai đoạn: lưới β × gen\_w × biến thể thể loại, rồi art\_eps × art\_w × w\_song; sau đó nhân ×\{0,5; 1; 2\} các trọng số cũ quanh điểm tốt nhất. Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887, C 171. Độ vững của mô phỏng người mới được kiểm tra với 12 cách điền biểu mẫu khác trên validation.
+\textbf{Người dùng mới và bước chọn tham số cuối.} Acold và Bcold dùng đúng truy vấn và đáp án của A và B nhưng ẩn toàn bộ lịch sử, thay bằng biểu mẫu của người mới: 3 nghệ sĩ và 3 bài nghe nhiều nhất trong lịch sử đã ẩn; vector ALS được fold-in từ các lựa chọn này như trong ứng dụng. Bước cuối chọn tham số của nghệ sĩ tương tự và thể loại cùng các trọng số khác cho mỗi tình huống, chỉ trên validation, theo hai giai đoạn: lưới β × gen\_w × biến thể thể loại, rồi art\_eps × art\_w × w\_song; sau đó nhân ×\{0,5; 1; 2\} các trọng số còn lại quanh điểm tốt nhất. Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887, C 171. Độ vững của mô phỏng người mới được kiểm tra với 12 cách điền biểu mẫu khác trên validation.
 
 \subsection{4.2 So sánh với baseline}\label{so-suxe1nh-vux1edbi-baseline}
 
@@ -70,13 +70,12 @@ Mô hình lai được so với năm baseline học trên cùng dữ liệu: Mos
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1304}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1826}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1391}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1130}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1217}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1765}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1471}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2059}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1569}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1765}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1373}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Mô hình
@@ -89,20 +88,18 @@ Recall@10
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 HitRate@10
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MRR@10
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Coverage
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-MostPop & 0,0008 & --- & 0,0013 & 0,6\% & 0,0016 & 0,02\% \\
-BPR & 0,0020 & --- & 0,0031 & 0,6\% & --- & 1,25\% \\
-ALS gốc & 0,0036 & 0,0011--0,0070 & 0,0058 & 1,2\% & 0,0037 & 0,88\% \\
-Markov & 0,0056 & 0,0015--0,0106 & 0,0060 & 1,2\% & 0,0084 & 0,89\% \\
-ItemKNN theo phiên & 0,0176 & 0,0094--0,0269 & 0,0201 & 3,7\% & 0,0195 & 1,56\% \\
-\textbf{Mô hình lai của nhóm} & \textbf{0,0200} & 0,0111--0,0304 & 0,0225 & 4,2\% & 0,0234 & 1,49\% \\
+MostPop & 0,0008 & --- & 0,0013 & 0,6\% & 0,02\% \\
+BPR & 0,0020 & --- & 0,0031 & 0,6\% & 1,25\% \\
+ALS gốc & 0,0036 & 0,0011--0,0070 & 0,0058 & 1,2\% & 0,88\% \\
+Markov & 0,0056 & 0,0015--0,0106 & 0,0060 & 1,2\% & 0,89\% \\
+ItemKNN theo phiên & 0,0176 & 0,0094--0,0269 & 0,0201 & 3,7\% & 1,56\% \\
+\textbf{Mô hình lai của nhóm} & \textbf{0,0198} & 0,0112--0,0301 & 0,0223 & 4,2\% & 1,47\% \\
 \end{longtable}
 }
 
@@ -110,13 +107,12 @@ ItemKNN theo phiên & 0,0176 & 0,0094--0,0269 & 0,0201 & 3,7\% & 0,0195 & 1,56\%
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1304}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1826}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1391}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1130}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1217}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1765}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1471}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2059}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1569}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1765}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1373}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Mô hình
@@ -129,26 +125,24 @@ Recall@10
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 HitRate@10
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-MRR@10
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Coverage
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-MostPop & 0,0002 & --- & 0,0003 & 0,2\% & 0,0004 & 0,02\% \\
-BPR & 0,0009 & --- & 0,0008 & 0,2\% & --- & 1,43\% \\
-ALS gốc & 0,0018 & 0,0003--0,0037 & 0,0036 & 0,8\% & 0,0013 & 0,88\% \\
-Markov & 0,0937 & 0,0793--0,1082 & 0,0799 & 23,5\% & 0,1954 & 0,93\% \\
-ItemKNN theo phiên & 0,0923 & 0,0754--0,1094 & 0,1217 & 20,4\% & 0,0875 & 1,55\% \\
-\textbf{Mô hình lai của nhóm} & \textbf{0,2174} & 0,1905--0,2443 & 0,2454 & 34,5\% & 0,2543 & 1,57\% \\
+MostPop & 0,0002 & --- & 0,0003 & 0,2\% & 0,02\% \\
+BPR & 0,0009 & --- & 0,0008 & 0,2\% & 1,43\% \\
+ALS gốc & 0,0018 & 0,0003--0,0037 & 0,0036 & 0,8\% & 0,88\% \\
+Markov & 0,0937 & 0,0793--0,1082 & 0,0799 & 23,5\% & 0,93\% \\
+ItemKNN theo phiên & 0,0923 & 0,0754--0,1094 & 0,1217 & 20,4\% & 1,55\% \\
+\textbf{Mô hình lai của nhóm} & \textbf{0,2238} & 0,1957--0,2511 & 0,2486 & 35,0\% & 1,56\% \\
 \end{longtable}
 }
 
-\textbf{Kịch bản B.} NDCG@10 của mô hình lai gấp 2,3 lần baseline mạnh nhất và KTC 95\% của nó không chồng lên KTC của baseline nào: kết hợp ưa thích nghệ sĩ theo ngữ cảnh với ItemKNN theo phiên và xích Markov cải thiện rõ so với hai phương pháp này dùng riêng. Xích Markov có MRR@10 cao nhưng Recall@10 thấp: nó đoán đúng bài kế tiếp, thường là bài tiếp theo của album, nhưng không phủ được các bài xa hơn trong phiên.
+\textbf{Kịch bản B.} NDCG@10 của mô hình lai gấp 2,4 lần baseline mạnh nhất và KTC 95\% của nó không chồng lên KTC của baseline nào: kết hợp ưa thích nghệ sĩ với ItemKNN theo phiên và xích Markov cải thiện rõ so với hai phương pháp này dùng riêng.
 
-\textbf{Kịch bản A.} Mô hình lai đứng đầu theo NDCG@10, Recall@10, HitRate@10 và MRR@10 nhưng chỉ hơn ItemKNN theo phiên 0,0023 NDCG@10, và hai KTC 95\% chồng lên nhau. Kết quả theo từng truy vấn không được lưu nên không có kiểm định cặp; mức tăng so với baseline mạnh nhất ở A vì vậy chưa được khẳng định. So với ALS gốc, KTC của mô hình lai tách hẳn ở cả A và B.
+\textbf{Kịch bản A.} Mô hình lai đứng đầu theo NDCG@10, Recall@10 và HitRate@10 nhưng chỉ hơn ItemKNN theo phiên 0,0022 NDCG@10, và hai KTC 95\% chồng lên nhau. Kết quả theo từng truy vấn không được lưu nên không có kiểm định cặp; mức tăng so với baseline mạnh nhất ở A vì vậy chưa được khẳng định. So với ALS gốc, KTC của mô hình lai tách hẳn ở cả A và B.
 
 \textbf{ALS gốc yếu} vì Implicit ALS mô hình hóa sở thích dài hạn và ưu tiên bài gần với lịch sử nghe, trong khi đáp án ở A và B là bài người dùng chưa từng nghe, phải tìm trong toàn kho. Tín hiệu ngắn hạn của phiên dự đoán bài kế tiếp tốt hơn; ItemKNN theo phiên vượt phân rã ma trận phù hợp với Ludewig và Jannach (2018), nơi các phương pháp láng giềng đơn giản thường ngang hoặc hơn mô hình phức tạp trong gợi ý theo phiên.
 
@@ -162,9 +156,7 @@ Hình dưới so kết quả trên tập kiểm tra ở phương án chính, đo
 \caption{Kịch bản C so với bài báo}
 \end{figure}
 
-Trên Top-50K, mô hình lai cao hơn bài báo theo NDCG@10 nhưng thấp hơn theo Recall@10, một phần vì đáp án nằm ngoài Top-50K luôn bị tính là trượt; trên toàn kho, mô hình lai cao hơn ở cả hai độ đo. Riêng xích Markov bậc 1 đã đạt NDCG@10 0,174 trên Top-50K, cao hơn 0,158 của bài báo: lợi thế ở C phần lớn đến từ tín hiệu tuần tự trong dữ liệu, khi người dùng Last.fm thường nghe album hoặc playlist theo thứ tự. Audio và lời bài hát mô tả độ giống nhau giữa các bài chứ không mô tả thứ tự; chính bài báo ghi nhận nội dung chỉ nâng NDCG@10 fine-tune từ 0,155 lên 0,158, và bài báo không so với baseline tuần tự đơn giản. Phương án đoán mọi vị trí trong phiên cho kết quả gần như trùng: NDCG@10 của mô hình lai 0,189 trên Top-50K và 0,301 trên toàn kho.
-
-Thêm nghệ sĩ tương tự và thể loại của v2, với tham số chọn trên validation (β = 0), nâng NDCG@10 đoán bài cuối phiên lên 0,186 trên Top-50K và 0,306 trên toàn kho, Recall@10 lên 0,217 và 0,361; mức tăng nhỏ nhưng có ý nghĩa (KTC 95\% Top-50K {[}0,0021; 0,0031{]}, toàn kho {[}0,0069; 0,0085{]}, lấy mẫu theo truy vấn nên có thể hẹp hơn thực tế).
+Trên Top-50K, mô hình lai cao hơn bài báo theo NDCG@10 nhưng thấp hơn theo Recall@10, một phần vì đáp án nằm ngoài Top-50K luôn bị tính là trượt; trên toàn kho, mô hình lai cao hơn ở cả hai độ đo. Riêng xích Markov bậc 1 đã đạt NDCG@10 0,174 trên Top-50K, cao hơn 0,158 của bài báo: lợi thế ở C phần lớn đến từ tín hiệu tuần tự trong dữ liệu, khi người dùng Last.fm thường nghe album hoặc playlist theo thứ tự. Audio và lời bài hát mô tả độ giống nhau giữa các bài chứ không mô tả thứ tự; chính bài báo ghi nhận nội dung chỉ nâng NDCG@10 fine-tune từ 0,155 lên 0,158, và bài báo không so với baseline tuần tự đơn giản.
 
 \subsection{4.3 Đóng góp của từng thành phần}\label{ux111uxf3ng-guxf3p-cux1ee7a-tux1eebng-thuxe0nh-phux1ea7n}
 
@@ -176,9 +168,11 @@ Các thành phần được thêm lần lượt vào Implicit ALS; mỗi bước
 \caption{Đóng góp của từng thành phần}
 \end{figure}
 
-Ở A và B, ưa thích nghệ sĩ theo ngữ cảnh cho bước tăng lớn nhất, tiếp theo là ItemKNN theo phiên; time-decay và vector phiên gần nhất giúp vừa phải, khung giờ gần như không thay đổi kết quả; ghép nghệ sĩ trực tiếp vào ALS, CF nghệ sĩ và trừ điểm phổ biến đều bị tắt. Ở C, xích Markov bậc 1 là thành phần chính, còn ALS và ưa thích nghệ sĩ không có trong bộ tham số cuối.
+Ở A và B, ưa thích nghệ sĩ cho bước tăng lớn nhất, tiếp theo là ItemKNN theo phiên; time-decay và vector phiên gần nhất giúp vừa phải, khung giờ gần như không thay đổi kết quả; ghép nghệ sĩ trực tiếp vào ALS, CF nghệ sĩ và trừ điểm phổ biến đều bị tắt. Ở C, xích Markov bậc 1 là thành phần chính, còn ALS và ưa thích nghệ sĩ không có trong bộ tham số cuối.
 
-Học lại trên train + validation với cùng tham số nâng NDCG@10 trên tập kiểm tra từ 0,0166 lên 0,0200 ở A và từ 0,1699 lên 0,2174 ở B; một phần mức tăng đến từ 66 người dùng có thêm dữ liệu học, làm số truy vấn tăng từ 580 lên 646.
+\textbf{Nghệ sĩ tương tự và thể loại} được thêm ở bước cuối, khi chọn lại đồng thời mọi trọng số trên validation (mục 4.1). So với bộ trọng số trước bước này, trên tập kiểm tra: ở A và B validation chọn trọng số của hai thành phần bằng 0; NDCG@10 ở A gần như không đổi, −0,0001 {[}−0,0008; 0,0005{]}, còn ở B tăng +0,0064 {[}0,0027; 0,0104{]} nhờ hạ trọng số xích Markov từ 1 xuống 0,5. Ở C, thể loại được chọn với trọng số 4 và NDCG@10 tăng +0,0026 {[}0,0021; 0,0031{]} trên Top-50K, +0,0077 {[}0,0069; 0,0085{]} trên toàn kho; KTC lấy mẫu theo truy vấn nên có thể hẹp hơn thực tế. Hai thành phần này có ích chủ yếu cho người dùng mới (mục 4.6).
+
+Học lại trên train + validation, với bộ trọng số trước bước cuối, nâng NDCG@10 trên tập kiểm tra từ 0,0166 lên 0,0200 ở A và từ 0,1699 lên 0,2174 ở B; một phần mức tăng đến từ 66 người dùng có thêm dữ liệu học, làm số truy vấn tăng từ 580 lên 646.
 
 \subsection{4.4 Cập nhật gợi ý trong phiên}\label{cux1eadp-nhux1eadt-gux1ee3i-uxfd-trong-phiuxean}
 
@@ -196,7 +190,7 @@ Tinh chỉnh tham số riêng cho k = 1, 2, 5 chỉ tăng NDCG@10 tối đa 1,5\
 
 \subsection{4.5 Long tail và popularity bias}\label{long-tail-vuxe0-popularity-bias}
 
-Ở B, 20,4\% đáp án là bài có không quá 1 người nghe trong dữ liệu học.
+Ở B, 20,4\% đáp án là bài có không quá 1 người nghe trong dữ liệu học. Hình dưới đo trên tập kiểm tra với bộ trọng số trước bước cuối của mục 4.3.
 
 \begin{figure}
 \centering
@@ -231,25 +225,25 @@ Thứ hạng các mô hình không đổi khi γ tăng, nên vị trí dẫn đ�
 
 \subsection{4.6 Người dùng mới}\label{ngux1b0ux1eddi-duxf9ng-mux1edbi}
 
-NDCG@10 trên tập kiểm tra (646 truy vấn mỗi tình huống); chênh lệch v2 − v1 trên cùng truy vấn, KTC 95\% bootstrap theo truy vấn:
+Người dùng mới chỉ có biểu mẫu nên nghệ sĩ tương tự và thể loại có vai trò lớn nhất ở đây. Bảng so mô hình chính với mô hình trước bước chọn tham số cuối, khi chưa có hai thành phần này (mục 4.3), NDCG@10 trên tập kiểm tra, 646 truy vấn mỗi tình huống; hiệu tính trên cùng truy vấn, KTC 95\% bootstrap theo truy vấn. Hai cột cuối ghi giá trị trước → sau bước cuối.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2115}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0962}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0962}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1923}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2115}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1923}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1947}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1327}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1239}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1770}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1947}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1770}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Tình huống
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-v1
+Trước bước cuối
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-v2
+Mô hình chính
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-v2 − v1 {[}KTC 95\%{]}
+Hiệu {[}KTC 95\%{]}
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Nghệ sĩ khác nhau trong top-10
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -267,14 +261,12 @@ Bcold --- người mới, giữa phiên & 0,2169 & 0,2223 & 0,0055 {[}0,0014; 0,
 \begin{itemize}
 \tightlist
 \item
-  \emph{Bcold:} mức tăng nhỏ nhưng có ý nghĩa ở cả validation và tập kiểm tra; v2 thắng v1 ở 12/12 cách điền biểu mẫu trên validation.
+  \emph{Bcold:} mức tăng nhỏ nhưng có ý nghĩa ở cả validation và tập kiểm tra; mô hình chính cao hơn ở 12/12 cách điền biểu mẫu trên validation.
 \item
-  \emph{Acold:} độ chính xác tăng không có ý nghĩa vì chỉ khoảng 1\% truy vấn có bài trúng, nhưng khoảng một nửa số bài gợi ý thuộc nghệ sĩ người dùng chưa chọn, và v2 trúng bài của nghệ sĩ mới ở 8 truy vấn so với 0 của v1 (kiểm định dấu, p ≈ 0,008): bằng chứng offline trực tiếp rằng nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu. v2 thắng ở 8/12 cách điền biểu mẫu: thắng khi biểu mẫu chứa nghệ sĩ nghe nhiều nhất như người dùng thực, ngang nhau khi chọn ngẫu nhiên.
-\item
-  \emph{Người dùng có lịch sử:} validation chọn β = gen\_w = 0; NDCG@10 của B tăng 0,0064 {[}0,0027; 0,0104{]} nhờ hạ trọng số Markov mk\_w từ 1 xuống 0,5 khi chọn lại đồng thời, không nhờ Deezer; A không đổi (−0,0001 {[}−0,0008; 0,0005{]}).
+  \emph{Acold:} độ chính xác tăng không có ý nghĩa vì chỉ khoảng 1\% truy vấn có bài trúng, nhưng khoảng một nửa số bài gợi ý thuộc nghệ sĩ người dùng chưa chọn, và mô hình chính trúng bài của nghệ sĩ mới ở 8 truy vấn so với 0 trước bước cuối (kiểm định dấu, p ≈ 0,008): bằng chứng offline trực tiếp rằng nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu. Mô hình chính cao hơn ở 8/12 cách điền biểu mẫu: cao hơn khi biểu mẫu chứa nghệ sĩ nghe nhiều nhất như người dùng thực, ngang nhau khi chọn ngẫu nhiên.
 \end{itemize}
 
-Theo số bài đã nghe trong phiên, chỉ sau một bài gợi ý cho người mới đã gần bằng người có lịch sử: dữ liệu phiên quan trọng hơn lịch sử dài. Khó khăn thực sự nằm ở lúc chưa nghe bài nào, là trường hợp biểu mẫu và v2 nhắm tới.
+Theo số bài đã nghe trong phiên, chỉ sau một bài gợi ý cho người mới đã gần bằng người có lịch sử: dữ liệu phiên quan trọng hơn lịch sử dài. Khó khăn thực sự nằm ở lúc chưa nghe bài nào, là trường hợp biểu mẫu, nghệ sĩ tương tự và thể loại nhắm tới.
 
 \begin{figure}
 \centering
@@ -286,7 +278,7 @@ Theo số bài đã nghe trong phiên, chỉ sau một bài gợi ý cho ngườ
 
 \textbf{Người thử và quy trình.} Sinh viên 18--30 tuổi, không gồm thành viên nhóm, chọn 3 nghệ sĩ và 3 bài yêu thích ở biểu mẫu. Mỗi vòng, người thử chấm đủ 10 bài bằng thích (♥) hoặc không thích (⊘), nghe thử 30 giây bài chưa biết, rồi bấm \textbf{+} đưa một bài vào phiên để nhận danh sách mới; mục tiêu 10 vòng, tối thiểu 5, cuối cùng là phiếu hài lòng 4 câu.
 
-\textbf{Danh sách trộn 5 + 2 + 3}, xáo ngẫu nhiên, không lộ nguồn, không lặp bài: 5 bài đầu của mô hình chính v2 từ kho 2005--2009; 2 bài kho cũ của nghệ sĩ người thử chưa biết, chọn theo nghệ sĩ tương tự và thể loại (mục 3.7); 3 bài kho mới phát hành từ 2010 (mục 5.5). Ba nguồn được so sánh trong cùng người thử vì A/B testing hai nhóm thiếu lực với mẫu nhỏ (Phụ lục E).
+\textbf{Danh sách trộn 5 + 2 + 3}, xáo ngẫu nhiên, không lộ nguồn, không lặp bài: 5 bài đầu của mô hình chính từ kho 2005--2009; 2 bài kho cũ của nghệ sĩ người thử chưa biết, chọn theo nghệ sĩ tương tự và thể loại (mục 3.7); 3 bài kho mới phát hành từ 2010 (mục 5.5). Ba nguồn được so sánh trong cùng người thử vì A/B testing hai nhóm thiếu lực với mẫu nhỏ (Phụ lục E).
 
 \textbf{Giả thuyết H1}, chốt trước khi thu dữ liệu: ở những người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở biểu mẫu, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới; kiểm định hai phía, α = 0,05.
 

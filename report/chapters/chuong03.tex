@@ -103,9 +103,9 @@ Theo bài giảng L7 (Burke, 2002), mô hình dùng ba kiểu lai:
   \textbf{Lai kết hợp ở giao diện:} chế độ cân bằng và khám phá dành chỗ cuối danh sách cho nghệ sĩ mới (mục 5.4).
 \end{enumerate}
 
-\subsection{3.7 v2: nghệ sĩ tương tự và thể loại}\label{v2-nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1-vuxe0-thux1ec3-loux1ea1i}
+\subsection{3.7 Nghệ sĩ tương tự và thể loại}\label{nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1-vuxe0-thux1ec3-loux1ea1i}
 
-Thành phần nghệ sĩ ở mục 3.3 có dạng \texttt{art\_\allowbreak{}w\ ·\ log(aff(a)\ +\ 10⁻⁵)}, nên nghệ sĩ người dùng chưa nghe bị phạt rất nặng: top-10 gần như chỉ gồm nghệ sĩ quen, còn người dùng mới chỉ nhận bài của đúng 2--3 nghệ sĩ đã chọn. v2 thêm hai nguồn tri thức nội dung (L4) lấy từ Deezer API vào tổng có trọng số:
+Thành phần nghệ sĩ ở mục 3.3 có dạng \texttt{art\_\allowbreak{}w\ ·\ log(aff(a)\ +\ 10⁻⁵)}, nên nghệ sĩ người dùng chưa nghe bị phạt rất nặng: top-10 gần như chỉ gồm nghệ sĩ quen, còn người dùng mới chỉ nhận bài của đúng 2--3 nghệ sĩ đã chọn. Hai nguồn tri thức nội dung (L4) lấy từ Deezer API được thêm vào tổng có trọng số:
 
 \begin{itemize}
 \tightlist
@@ -117,7 +117,7 @@ Thành phần nghệ sĩ ở mục 3.3 có dạng \texttt{art\_\allowbreak{}w\ �
   \textbf{Trọng số bài được chọn (w\_song)} so với bài nổi bật của nghệ sĩ được chọn, chỉ dùng cho người mới.
 \end{itemize}
 
-Khi β = gen\_w = 0 và \texttt{art\_\allowbreak{}eps} = 10⁻⁵, điểm số trùng với v1. Chỉ tên nghệ sĩ được gửi tới Deezer; 95,9\% trong 16.145 nghệ sĩ nhiều người nghe của kho khớp được với Deezer. Mỗi tình huống có một bộ tham số riêng, chọn trên validation (mục 4.1):
+Khi β = gen\_w = 0 và \texttt{art\_\allowbreak{}eps} = 10⁻⁵, hai thành phần này không tác động. Chỉ tên nghệ sĩ được gửi tới Deezer; 95,9\% trong 16.145 nghệ sĩ nhiều người nghe của kho khớp được với Deezer. Mỗi tình huống có một bộ tham số riêng, chọn trên validation (mục 4.1):
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llll@{}}
@@ -135,4 +135,4 @@ C --- bài kế tiếp & 0 & 4 (coarse) & 10⁻⁵ \\
 \end{longtable}
 }
 
-Với người dùng có lịch sử, validation chọn β = 0: lịch sử và phiên đã đủ xác định nghệ sĩ ưa thích. Các trọng số của v1 được chọn lại đồng thời với tham số mới.
+Với người dùng có lịch sử, validation chọn β = 0: lịch sử và phiên đã đủ xác định nghệ sĩ ưa thích. Các trọng số của những thành phần ở mục 3.2--3.5 được chọn lại đồng thời với tham số mới.

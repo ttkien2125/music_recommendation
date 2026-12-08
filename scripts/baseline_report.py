@@ -37,7 +37,7 @@ NAMES = {MAIN: HYBRID, MAIN_C: HYBRID, "ItemKNN-phiên": "ItemKNN theo phiên"}
 STAGES = {"ALS gốc": "Implicit ALS", "+D4 độ mới (tau)": "+ time-decay",
           "+D2 nghệ sĩ (w, delta)": "+ ghép nghệ sĩ vào ALS",
           "+D3a phiên gần nhất (N, lam)": "+ vector phiên gần nhất",
-          "+ưa thích nghệ sĩ": "+ ưa thích nghệ sĩ theo ngữ cảnh", "+D2 CF nghệ sĩ (cfart)": "+ CF nghệ sĩ",
+          "+ưa thích nghệ sĩ": "+ ưa thích nghệ sĩ", "+D2 CF nghệ sĩ (cfart)": "+ CF nghệ sĩ",
           "+D3b ItemKNN-phiên": "+ ItemKNN theo phiên", "+D3c Markov": "+ xích Markov bậc 1",
           "+D5 khung giờ (gamma)": "+ khung giờ", "+phổ biến / beta": "+ trừ điểm phổ biến",
           "+nghe lại": "+ nghe lại", "trọng số ALS": "+ trọng số ALS", "+phổ biến": "+ trừ điểm phổ biến",
@@ -163,17 +163,16 @@ def fig_longtail(t):
 
 # ---------------------------------------------------------------- report
 
-def ab_table(rows, l8):
-    """One A/B comparison table: step7 test results + MRR@10 from l8_eval_ab.json (same test run)."""
-    out = ["| Mô hình | NDCG@10 | KTC 95% | Recall@10 | HitRate@10 | MRR@10 | Coverage |",
-           "| --- | --- | --- | --- | --- | --- | --- |"]
+def ab_table(rows):
+    """One A/B comparison table: baselines from step7_test, the final model from v2_test (same queries)."""
+    out = ["| Mô hình | NDCG@10 | KTC 95% | Recall@10 | HitRate@10 | Coverage |",
+           "| --- | --- | --- | --- | --- | --- |"]
     for key in ("MostPop", "BPR", "ALS gốc", "Markov", "ItemKNN-phiên", MAIN):
         r = rows[key]
         b = "**" if key == MAIN else ""
-        mrr = f(l8[key]["mrr@10"]) if key in l8 else "—"
         out.append(f"| {b}{name(key)}{b} | {b}{f(r['ndcg@10'])}{b} | "
                    f"{ci(r['ndcg@10_ci95']) if 'ndcg@10_ci95' in r else '—'} | {f(r['recall@10'])} | "
-                   f"{pct(r['hit@10'])} | {mrr} | {pct(r['catalog_coverage'], 2)} |")
+                   f"{pct(r['hit@10'])} | {pct(r['catalog_coverage'], 2)} |")
     return "\n".join(out) + "\n"
 
 
@@ -186,8 +185,13 @@ def parts():
     s6 = {sc: load(f"step6_val_{sc}.json") for sc in "ABC"}
     prm = load("step7_params.json")
     t = {sc: load(f"step7_test_{sc}.json") for sc in "ABC"}
-    l8 = load("l8_eval_ab.json")["scenarios"]
-    c_last, c_all = t["C"]["variants"]["last"], t["C"]["variants"]["all"]
+    # The final model is the one with similar artists and genres (v2_test_*.json, same test queries); step7 holds
+    # the baselines and the model before those two components were added.
+    fin = {sc: load(f"v2_test_{sc}.json") for sc in "ABC"}
+    fprm = load("v2_params.json")
+    c_last = dict(t["C"]["variants"]["last"])
+    c_pre = c_last[MAIN_C]
+    c_last[MAIN_C] = fin["C"]["v2"]
     fig_ablation(s6, prm)
     fig_paper(c_last)
     fig_longtail(t)
@@ -201,7 +205,9 @@ def parts():
     def w(s):
         L.append(s)
 
-    A, B = t["A"]["final"], t["B"]["final"]
+    A1, B1 = t["A"]["final"], t["B"]["final"]
+    A, B = ({**t[sc]["final"], MAIN: {**fin[sc]["v2"], "ndcg@10_ci95": fin[sc]["v2_ndcg@10_ci95"]}}
+            for sc in "AB")
     nA, nB = A[MAIN], B[MAIN]
     baselines = ("MostPop", "BPR", "ALS gốc", "Markov", "ItemKNN-phiên")
 
@@ -226,16 +232,14 @@ def parts():
       f"biết 3 lượt đầu phiên. Mỗi kịch bản có {A['queries']} truy vấn.\n")
     for sc, rows in (("A", A), ("B", B)):
         w(f"#### Kịch bản {sc}\n")
-        w(ab_table(rows, l8[sc]["models"]))
+        w(ab_table(rows))
 
     # Kịch bản B: hybrid interval above every baseline interval.
     best_b = max(baselines, key=lambda k: B[k]["ndcg@10"])
     assert all(nB["ndcg@10_ci95"][0] > B[k]["ndcg@10_ci95"][1] for k in baselines if "ndcg@10_ci95" in B[k])
     w(f"**Kịch bản B.** NDCG@10 của mô hình lai gấp {f(nB['ndcg@10'] / B[best_b]['ndcg@10'], 1)} lần baseline "
-      "mạnh nhất và KTC 95% của nó không chồng lên KTC của baseline nào: kết hợp ưa thích nghệ sĩ theo ngữ cảnh "
-      "với ItemKNN theo phiên và xích Markov cải thiện rõ so với hai phương pháp này dùng riêng. Xích Markov có MRR@10 "
-      "cao nhưng Recall@10 thấp: nó đoán đúng bài kế tiếp, thường là bài tiếp theo của album, nhưng không phủ "
-      "được các bài xa hơn trong phiên.\n")
+      "mạnh nhất và KTC 95% của nó không chồng lên KTC của baseline nào: kết hợp ưa thích nghệ sĩ với ItemKNN "
+      "theo phiên và xích Markov cải thiện rõ so với hai phương pháp này dùng riêng.\n")
 
     # Kịch bản A: strongest baseline, overlapping intervals; no per-query results stored → no paired test.
     best_a = max(baselines, key=lambda k: A[k]["ndcg@10"])
@@ -244,8 +248,7 @@ def parts():
     assert nA["ndcg@10_ci95"][0] > A["ALS gốc"]["ndcg@10_ci95"][1] and \
         nB["ndcg@10_ci95"][0] > B["ALS gốc"]["ndcg@10_ci95"][1]
     assert all(nA[m] > A[k][m] for k in baselines for m in ("ndcg@10", "recall@10", "hit@10"))
-    assert all(l8["A"]["models"][MAIN]["mrr@10"] > r["mrr@10"] for k, r in l8["A"]["models"].items() if k != MAIN)
-    w(f"**Kịch bản A.** Mô hình lai đứng đầu theo NDCG@10, Recall@10, HitRate@10 và MRR@10 nhưng chỉ hơn "
+    w(f"**Kịch bản A.** Mô hình lai đứng đầu theo NDCG@10, Recall@10 và HitRate@10 nhưng chỉ hơn "
       f"{name(best_a)} {f(nA['ndcg@10'] - ka['ndcg@10'])} NDCG@10, và hai KTC 95% chồng lên nhau. Kết quả "
       "theo từng truy vấn không được lưu nên không có kiểm định cặp; mức tăng so với baseline mạnh nhất ở A vì "
       "vậy chưa được khẳng định. So với ALS gốc, KTC của mô hình lai tách hẳn ở cả A và B.\n")
@@ -268,9 +271,7 @@ def parts():
       "của bài báo: lợi thế ở C phần lớn đến từ tín hiệu tuần tự trong dữ liệu, khi người dùng Last.fm thường "
       "nghe album hoặc playlist theo thứ tự. Audio và lời bài hát mô tả độ giống nhau giữa các bài chứ không mô "
       "tả thứ tự; chính bài báo ghi nhận nội dung chỉ nâng NDCG@10 fine-tune từ 0,155 lên 0,158, và bài báo "
-      "không so với baseline tuần tự đơn giản. Phương án đoán mọi vị trí trong phiên cho kết quả gần như trùng: "
-      f"NDCG@10 của mô hình lai {f(c_all[MAIN_C]['ndcg@10'], 3)} trên Top-50K và "
-      f"{f(c_all[MAIN_C]['ndcg@10_full'], 3)} trên toàn kho.\n")
+      "không so với baseline tuần tự đơn giản.\n")
 
     # ------------------------------------------------------------ 4.3 ablation
     start("ablation")
@@ -278,20 +279,39 @@ def parts():
       "và vì giá trị 0 đứng đầu lưới, thành phần không có ích tự tắt. Bước cuối tinh chỉnh đồng thời các trọng "
       "số chính (Phụ lục A.4).\n")
     w("![Đóng góp của từng thành phần](results/figures/ablation_AB.png)\n")
-    w("Ở A và B, ưa thích nghệ sĩ theo ngữ cảnh cho bước tăng lớn nhất, tiếp theo là ItemKNN theo phiên; "
+    w("Ở A và B, ưa thích nghệ sĩ cho bước tăng lớn nhất, tiếp theo là ItemKNN theo phiên; "
       "time-decay và vector phiên gần nhất giúp vừa phải, khung giờ gần như không thay đổi kết quả; ghép nghệ sĩ "
       "trực tiếp vào ALS, CF nghệ sĩ và trừ điểm phổ biến đều bị tắt. Ở C, xích Markov bậc 1 là thành phần "
       "chính, còn ALS và ưa thích nghệ sĩ không có trong bộ tham số cuối.\n")
+
+    def d(x):
+        return ("+" if x > 0 else "") + f(x).replace("-", "−")
+
+    def dci(c):
+        return f"[{f(c[0])}; {f(c[1])}]".replace("-", "−")
+    fA, fB, fC = fin["A"], fin["B"], fin["C"]
+    assert fprm["A"]["params"]["beta"] == fprm["A"]["params"]["gen_w"] == 0 == \
+        fprm["B"]["params"]["beta"] == fprm["B"]["params"]["gen_w"]
+    w(f"**Nghệ sĩ tương tự và thể loại** được thêm ở bước cuối, khi chọn lại đồng thời mọi trọng số trên "
+      "validation (mục 4.1). So với bộ trọng số trước bước này, trên tập kiểm tra: ở A và B validation chọn trọng "
+      f"số của hai thành phần bằng 0; NDCG@10 ở A gần như không đổi, {d(fA['diff_ndcg@10'])} "
+      f"{dci(fA['diff_ndcg@10_ci95'])}, còn ở B tăng {d(fB['diff_ndcg@10'])} {dci(fB['diff_ndcg@10_ci95'])} nhờ "
+      f"hạ trọng số xích Markov từ {prm['B']['params']['mk_w']:g} xuống "
+      f"{f(fprm['B']['params']['mk_w'], 1)}. Ở C, thể loại được chọn với trọng số {fprm['C']['params']['gen_w']:g} "
+      f"và NDCG@10 tăng {d(fC['diff_ndcg@10'])} {dci(fC['diff_ndcg@10_ci95'])} trên Top-50K, "
+      f"{d(fC['diff_ndcg@10_full'])} {dci(fC['diff_ndcg@10_full_ci95'])} trên toàn kho; KTC lấy mẫu theo truy vấn "
+      "nên có thể hẹp hơn thực tế. Hai thành phần này có ích chủ yếu cho người dùng mới (mục 4.6).\n")
     a0, b0 = t["A"]["train_only_no_D1"], t["B"]["train_only_no_D1"]
-    w(f"Học lại trên train + validation với cùng tham số nâng NDCG@10 trên tập kiểm tra từ "
-      f"{f(a0[MAIN]['ndcg@10'])} lên {f(nA['ndcg@10'])} ở A và từ {f(b0[MAIN]['ndcg@10'])} lên "
-      f"{f(nB['ndcg@10'])} ở B; một phần mức tăng đến từ {A['queries'] - a0['queries']} người dùng có thêm dữ "
+    w(f"Học lại trên train + validation, với bộ trọng số trước bước cuối, nâng NDCG@10 trên tập kiểm tra từ "
+      f"{f(a0[MAIN]['ndcg@10'])} lên {f(A1[MAIN]['ndcg@10'])} ở A và từ {f(b0[MAIN]['ndcg@10'])} lên "
+      f"{f(B1[MAIN]['ndcg@10'])} ở B; một phần mức tăng đến từ {A['queries'] - a0['queries']} người dùng có thêm dữ "
       f"liệu học, làm số truy vấn tăng từ {a0['queries']} lên {A['queries']}.\n")
 
     # ------------------------------------------------------------ 4.5 long tail (first part)
     start("longtail")
-    sh = nB["target_share_by_bucket"]
-    w(f"Ở B, {pct(sh['0'] + sh['1'])} đáp án là bài có không quá 1 người nghe trong dữ liệu học.\n")
+    sh = B1[MAIN]["target_share_by_bucket"]
+    w(f"Ở B, {pct(sh['0'] + sh['1'])} đáp án là bài có không quá 1 người nghe trong dữ liệu học. Hình dưới đo "
+      "trên tập kiểm tra với bộ trọng số trước bước cuối của mục 4.3.\n")
     w("![Long tail](results/figures/longtail_AB.png)\n")
     w("ALS gốc chỉ trúng bài có từ 10 người nghe trở lên. Mô hình lai trúng cả bài có 1–9 người nghe và một phần "
       "bài chưa ai nghe nhờ chấm điểm qua nghệ sĩ, với catalog coverage gần gấp đôi ALS gốc (mục 4.2). Trừ điểm "
@@ -299,24 +319,30 @@ def parts():
 
     # ------------------------------------------------------------ Phụ lục B (+ quality control)
     start("appendix")
-    for sc in "ABC":
-        w(f"- **{sc}:** `{json.dumps(prm[sc]['params'], ensure_ascii=False)}`")
+    w("Bộ tham số của mô hình cho từng tình huống; Acold và Bcold là người dùng mới:\n")
+    for sc in ("A", "B", "Acold", "Bcold", "C"):
+        w(f"- **{sc}:** `{json.dumps(fprm[sc]['params'], ensure_ascii=False)}`")
     w("\nALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ lục A.2) với "
       f"NDCG@10 trên validation A {f(s5['best']['A']['ALS']['ndcg@10'])}, B {f(s5['best']['B']['ALS']['ndcg@10'])}.\n")
     w("```\n.venv\\Scripts\\python -m pytest scripts/tests -q\n"
       ".venv\\Scripts\\python -m scripts.run_experiments step5\n"
       ".venv\\Scripts\\python -m scripts.run_experiments step6 A B C\n"
       ".venv\\Scripts\\python -m scripts.run_experiments step7_tune A B C\n"
-      ".venv\\Scripts\\python -m scripts.run_experiments step7_test A B C   # chỉ chạy một lần\n"
+      ".venv\\Scripts\\python -m scripts.run_experiments step7_test A B C   # baseline, chỉ chạy một lần\n"
+      ".venv\\Scripts\\python -m scripts.v2_experiments tune A            # lần lượt A B Acold Bcold\n"
+      ".venv\\Scripts\\python -m scripts.v2_experiments test A B Acold Bcold\n"
+      ".venv\\Scripts\\python -m scripts.v2_c tune\n"
+      ".venv\\Scripts\\python -m scripts.v2_c lock\n"
+      ".venv\\Scripts\\python -m scripts.v2_c test\n"
       ".venv\\Scripts\\python -m scripts.build_report\n```\n")
     w("**Kiểm soát chất lượng.**\n")
     w("- 68 kiểm thử tự động xác nhận: lịch sử truy vấn chỉ gồm lượt trước thời điểm gợi ý và dữ liệu học chỉ "
       "gồm lượt trước mốc; đáp án B không chứa 3 bài đầu phiên; ngữ cảnh không đọc lượt cần đoán; mọi trọng số "
-      "phụ bằng 0 cho đúng ALS gốc; cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 với "
-      "β = gen_w = 0 cho đúng v1.")
-    w(f"- Tham số được cố định trước khi chấm tập kiểm tra: A {prm['A']['locked_at']}, B {prm['B']['locked_at']}, "
-      f"C {prm['C']['locked_at']}; tập kiểm tra được chấm lúc {t['A']['scored_at']}, {t['B']['scored_at']}, "
-      f"{t['C']['scored_at']}. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.")
+      "phụ bằng 0 cho đúng ALS gốc; cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; với "
+      "β = gen_w = 0, điểm số trùng với mô hình không có nghệ sĩ tương tự và thể loại.")
+    w(f"- Tham số được cố định trước khi chấm tập kiểm tra: A, B, Acold, Bcold lúc {fprm['locked_at']}, C lúc "
+      f"{fprm['C']['locked_at']}; tập kiểm tra được chấm lúc {fA['scored_at']}, {fB['scored_at']}, "
+      f"{fC.get('scored_at', '')}. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.")
     w("- Lỗi đã sửa trước khi chấm tập kiểm tra: phiên bản đầu của kịch bản C bỏ nhầm các đáp án ngoài Top-50K "
       "thay vì tính là trượt, làm kết quả bị đẩy cao; giá trị mặc định của ngữ cảnh N trong cách tính nhanh "
       "của C bị sai.\n")

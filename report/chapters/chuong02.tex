@@ -114,10 +114,10 @@ Mỗi nguồn dữ liệu được kiểm tra bằng một số đo cho biết n
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2157}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3725}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1961}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2157}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2136}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3689}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1942}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2233}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Nguồn
@@ -139,7 +139,7 @@ D3c thứ tự & 22,5\% bài kế tiếp là bài hay đi sau nhất trong train
 D4 độ mới & 32,1\% đáp án A thuộc nghệ sĩ nghe trong 90 ngày gần nhất, 59,3\% trong toàn bộ lịch sử & Vừa & Time-decay (3.2) \\
 D5 giờ nghe & Cosine phân bố nghệ sĩ cùng khung giờ 0,590, khác khung 0,545 & Yếu & Lọc trước theo khung giờ (3.2) \\
 D6 nội dung & Phủ 13,0\% số bài, 21,1\% đáp án B chưa có dữ liệu học & Hẹp, rủi ro rò rỉ & Không dùng \\
-D7 thể loại, nghệ sĩ tương tự & 95,9\% trong 16.145 nghệ sĩ khớp Deezer; phủ cả bài ít người nghe & Có ích khi thiếu lịch sử & v2 (3.7) \\
+D7 thể loại, nghệ sĩ tương tự & 95,9\% trong 16.145 nghệ sĩ khớp Deezer; phủ cả bài ít người nghe & Có ích khi thiếu lịch sử & Nghệ sĩ tương tự, thể loại (3.7) \\
 \end{longtable}
 }
 

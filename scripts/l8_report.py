@@ -213,7 +213,7 @@ def parts():
       "thích ở biểu mẫu. Mỗi vòng, người thử chấm đủ 10 bài bằng thích (♥) hoặc không thích "
       "(⊘), nghe thử 30 giây bài chưa biết, rồi bấm **+** đưa một bài vào phiên để nhận danh sách mới; mục tiêu 10 "
       "vòng, tối thiểu 5, cuối cùng là phiếu hài lòng 4 câu.\n")
-    w("**Danh sách trộn 5 + 2 + 3**, xáo ngẫu nhiên, không lộ nguồn, không lặp bài: 5 bài đầu của mô hình chính v2 "
+    w("**Danh sách trộn 5 + 2 + 3**, xáo ngẫu nhiên, không lộ nguồn, không lặp bài: 5 bài đầu của mô hình chính "
       "từ kho 2005–2009; 2 bài kho cũ của nghệ sĩ người thử chưa biết, chọn theo nghệ sĩ tương tự và thể loại (mục "
       "3.7); 3 bài kho mới phát hành từ 2010 (mục 5.5). Ba nguồn được so sánh trong cùng người thử vì A/B testing hai "
       "nhóm thiếu lực với mẫu nhỏ (Phụ lục E).\n")
@@ -256,7 +256,7 @@ def parts():
       "cho từng bài, cùng nguồn bài và việc nghệ sĩ đã biết hay chưa.")
     w("- Xáo thứ tự để ba nguồn có cùng vị trí trung bình, tránh position bias (L8 tr.7); giới hạn 2 bài mỗi nghệ sĩ ở "
       "phần mô hình chính để hạn chế bias nghe liền nhau cùng nghệ sĩ (mục 2.4), giới hạn không có trong đánh giá "
-      "offline của v2.")
+      "offline.")
     w("- Không có nút bỏ qua; bài được chọn bằng + tính là ♥. Metric theo từng nguồn (L8 tr.16): tỷ lệ ♥, tỷ lệ ⊘, tỷ "
       "lệ nghe ≥ 20 giây trên đoạn nghe thử 30 giây, tỷ lệ được chọn bằng + và số vòng mỗi người hoàn thành. Bài của "
       "nghệ sĩ mới được ♥ gần với khái niệm serendipity (L8 tr.12).")

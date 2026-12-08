@@ -1025,6 +1025,20 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - **Kết quả:** REPORT.md 29.506 → khoảng 20.700 từ; PDF 67 → 50 trang, thân bài khoảng 25 trang. LaTeX: thêm ε, cột
   bảng không hẹp hơn token dài nhất. Kiểm tra: số mới đều tính từ file kết quả; 68 test qua. Ảnh chụp web làm sau.
 
+**09/12/2026 (~03:30) — Báo cáo chỉ còn một mô hình, bỏ cách gọi v1/v2**
+- **Yêu cầu:** không chia v1/v2; mô hình có nghệ sĩ tương tự và thể loại từ Deezer là mô hình chính.
+- **Đã sửa:** bảng so sánh baseline ở 4.2 và hình kịch bản C dùng kết quả của mô hình chính trên tập kiểm tra
+  (`v2_test_*.json`, cùng truy vấn với baseline): A 0,0198, B 0,2238 (gấp 2,4 lần baseline mạnh nhất), C đoán bài
+  cuối 0,186 / 0,306. Bỏ cột MRR@10 vì mô hình chính không có số MRR; bỏ phương án C "mọi vị trí" vì chỉ có cho mô
+  hình trước bước cuối. Phần "v1 so với v2" viết thành bước chọn tham số cuối, thêm nghệ sĩ tương tự và thể loại:
+  4.3 nêu hiệu ở A, B, C; 4.6 so mô hình chính với mô hình trước bước cuối cho người dùng mới. Mục 3.7 đổi tên
+  "Nghệ sĩ tương tự và thể loại"; Phụ lục A.5 đổi thành "Bộ tham số sau vòng 3"; Phụ lục B in bộ tham số cuối cho
+  A, B, Acold, Bcold, C và lệnh chạy lại. Nhãn hình người dùng mới vẽ lại từ JSON đã lưu.
+- **Giữ cho trung thực:** 8.2 vẫn nêu hai thành phần Deezer được thêm sau khi mô hình chưa có chúng đã được chấm
+  trên tập kiểm tra, tức tập kiểm tra được chấm lần thứ hai. Hình long tail và phần tỷ lệ theo độ phổ biến dùng bộ
+  trọng số trước bước cuối, ghi rõ ở 4.5.
+- **Kết quả:** PDF 51 trang; 68 test qua.
+
 ---
 
 ## Việc tiếp theo

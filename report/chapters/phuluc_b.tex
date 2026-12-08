@@ -2,14 +2,20 @@
 
 \section{Phụ lục B. Tham số đã chốt và cách chạy lại}\label{phux1ee5-lux1ee5c-b.-tham-sux1ed1-ux111uxe3-chux1ed1t-vuxe0-cuxe1ch-chux1ea1y-lux1ea1i}
 
+Bộ tham số của mô hình cho từng tình huống; Acold và Bcold là người dùng mới:
+
 \begin{itemize}
 \tightlist
 \item
-  \textbf{A:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 1,\ "lam":\ 0.\allowbreak{}5,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 2,\ "art\_\allowbreak{}prefix":\ 0,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}4,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 3,\ "mk\_\allowbreak{}w":\ 0,\ "gamma":\ 0.\allowbreak{}2,\ "pop\_\allowbreak{}w":\ 0\}}
+  \textbf{A:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 1,\ "lam":\ 0.\allowbreak{}5,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 4,\ "art\_\allowbreak{}prefix":\ 0,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}8,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 6,\ "mk\_\allowbreak{}w":\ 0,\ "gamma":\ 0.\allowbreak{}2,\ "pop\_\allowbreak{}w":\ 0,\ "beta":\ 0,\ "gen\_\allowbreak{}w":\ 0,\ "gen\_\allowbreak{}var":\ "coarse",\ "art\_\allowbreak{}eps":\ 1e-05,\ "max\_\allowbreak{}per\_\allowbreak{}artist":\ 0\}}
 \item
-  \textbf{B:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 3,\ "lam":\ 0.\allowbreak{}7,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 1,\ "art\_\allowbreak{}prefix":\ 5,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}1,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 1,\ "mk\_\allowbreak{}w":\ 1,\ "gamma":\ 0.\allowbreak{}1,\ "pop\_\allowbreak{}w":\ 0\}}
+  \textbf{B:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 3,\ "lam":\ 0.\allowbreak{}7,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 1,\ "art\_\allowbreak{}prefix":\ 5,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}1,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 1,\ "mk\_\allowbreak{}w":\ 0.\allowbreak{}5,\ "gamma":\ 0.\allowbreak{}1,\ "pop\_\allowbreak{}w":\ 0,\ "beta":\ 0,\ "gen\_\allowbreak{}w":\ 0,\ "gen\_\allowbreak{}var":\ "coarse",\ "art\_\allowbreak{}eps":\ 1e-05,\ "max\_\allowbreak{}per\_\allowbreak{}artist":\ 0\}}
 \item
-  \textbf{C:} \texttt{\{"N":\ 0,\ "knn\_\allowbreak{}w":\ 3,\ "mk\_\allowbreak{}w":\ 10,\ "rep\_\allowbreak{}w":\ 0.\allowbreak{}1,\ "art\_\allowbreak{}w":\ 0,\ "art\_\allowbreak{}prefix":\ 0,\ "als\_\allowbreak{}w":\ 0,\ "pop\_\allowbreak{}w":\ 0\}}
+  \textbf{Acold:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 1,\ "lam":\ 0.\allowbreak{}5,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 1.\allowbreak{}0,\ "art\_\allowbreak{}prefix":\ 0,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}8,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 6,\ "mk\_\allowbreak{}w":\ 0,\ "gamma":\ 0.\allowbreak{}2,\ "pop\_\allowbreak{}w":\ 0,\ "beta":\ 4,\ "gen\_\allowbreak{}w":\ 0.\allowbreak{}5,\ "gen\_\allowbreak{}var":\ "fine",\ "art\_\allowbreak{}eps":\ 0.\allowbreak{}001,\ "max\_\allowbreak{}per\_\allowbreak{}artist":\ 0,\ "w\_\allowbreak{}song":\ 1\}}
+\item
+  \textbf{Bcold:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 3,\ "lam":\ 0.\allowbreak{}7,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 1,\ "art\_\allowbreak{}prefix":\ 10,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}1,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 2,\ "mk\_\allowbreak{}w":\ 1,\ "gamma":\ 0.\allowbreak{}1,\ "pop\_\allowbreak{}w":\ 0,\ "beta":\ 0.\allowbreak{}25,\ "gen\_\allowbreak{}w":\ 0.\allowbreak{}5,\ "gen\_\allowbreak{}var":\ "coarse",\ "art\_\allowbreak{}eps":\ 1e-05,\ "max\_\allowbreak{}per\_\allowbreak{}artist":\ 0,\ "w\_\allowbreak{}song":\ 3\}}
+\item
+  \textbf{C:} \texttt{\{"N":\ 0,\ "knn\_\allowbreak{}w":\ 1.\allowbreak{}5,\ "mk\_\allowbreak{}w":\ 10,\ "rep\_\allowbreak{}w":\ 0.\allowbreak{}2,\ "art\_\allowbreak{}w":\ 1.\allowbreak{}0,\ "art\_\allowbreak{}prefix":\ 5,\ "als\_\allowbreak{}w":\ 0,\ "pop\_\allowbreak{}w":\ 0,\ "beta":\ 0,\ "gen\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}eps":\ 1e-05,\ "gen\_\allowbreak{}var":\ "coarse"\}}
 \end{itemize}
 
 ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ lục A.2) với NDCG@10 trên validation A 0,0065, B 0,0039.
@@ -19,7 +25,12 @@ ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ l
 .venv\Scripts\python -m scripts.run_experiments step5
 .venv\Scripts\python -m scripts.run_experiments step6 A B C
 .venv\Scripts\python -m scripts.run_experiments step7_tune A B C
-.venv\Scripts\python -m scripts.run_experiments step7_test A B C   # chỉ chạy một lần
+.venv\Scripts\python -m scripts.run_experiments step7_test A B C   # baseline, chỉ chạy một lần
+.venv\Scripts\python -m scripts.v2_experiments tune A            # lần lượt A B Acold Bcold
+.venv\Scripts\python -m scripts.v2_experiments test A B Acold Bcold
+.venv\Scripts\python -m scripts.v2_c tune
+.venv\Scripts\python -m scripts.v2_c lock
+.venv\Scripts\python -m scripts.v2_c test
 .venv\Scripts\python -m scripts.build_report
 \end{Verbatim}
 
@@ -28,9 +39,9 @@ ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ l
 \begin{itemize}
 \tightlist
 \item
-  68 kiểm thử tự động xác nhận: lịch sử truy vấn chỉ gồm lượt trước thời điểm gợi ý và dữ liệu học chỉ gồm lượt trước mốc; đáp án B không chứa 3 bài đầu phiên; ngữ cảnh không đọc lượt cần đoán; mọi trọng số phụ bằng 0 cho đúng ALS gốc; cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 với β = gen\_w = 0 cho đúng v1.
+  68 kiểm thử tự động xác nhận: lịch sử truy vấn chỉ gồm lượt trước thời điểm gợi ý và dữ liệu học chỉ gồm lượt trước mốc; đáp án B không chứa 3 bài đầu phiên; ngữ cảnh không đọc lượt cần đoán; mọi trọng số phụ bằng 0 cho đúng ALS gốc; cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; với β = gen\_w = 0, điểm số trùng với mô hình không có nghệ sĩ tương tự và thể loại.
 \item
-  Tham số được cố định trước khi chấm tập kiểm tra: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; tập kiểm tra được chấm lúc 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.
+  Tham số được cố định trước khi chấm tập kiểm tra: A, B, Acold, Bcold lúc 2026-12-07 17:08:13, C lúc 2026-12-07 21:58:08; tập kiểm tra được chấm lúc 2026-12-07 17:08:53, 2026-12-07 17:09:22, 2026-12-07 22:07:37. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.
 \item
   Lỗi đã sửa trước khi chấm tập kiểm tra: phiên bản đầu của kịch bản C bỏ nhầm các đáp án ngoài Top-50K thay vì tính là trượt, làm kết quả bị đẩy cao; giá trị mặc định của ngữ cảnh N trong cách tính nhanh của C bị sai.
 \end{itemize}

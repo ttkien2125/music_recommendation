@@ -381,7 +381,7 @@ def d7_section():
     L = []
     w = L.append
     w("## D7: thể loại và nghệ sĩ tương tự\n")
-    w("Genre/tag chỉ có trong metadata, phủ khoảng 13% số bài. Phiên bản v2 lấy từ Deezer, theo tên nghệ sĩ, 20 thể "
+    w("Genre/tag chỉ có trong metadata, phủ khoảng 13% số bài. Mô hình lấy từ Deezer, theo tên nghệ sĩ, 20 thể "
       f"loại gốc và 20 nghệ sĩ \"related\" của mỗi nghệ sĩ; {DEEZER_MATCH} tên nghệ sĩ nhiều người nghe của kho cũ "
       "tra cứu khớp được. Ở mức nghệ sĩ, thông tin này phủ cả các bài ít người nghe, nơi D6 còn thiếu (mục 3.7).\n")
     w("Nguồn này không có số đo riêng; tín hiệu được đánh giá qua trọng số validation chọn cho từng kịch bản, giá trị "
@@ -401,9 +401,9 @@ def d7_section():
     if c.get("val_v1") is not None and c.get("val_diff_ci95"):
         lo, hi = c["val_diff_ci95"]
         w(f"- **C, bài kế tiếp:** thể loại là tín hiệu Deezer duy nhất được chọn, trọng số "
-          f"{_pv(v2['C'].get('gen_w', 0))}, β = 0; NDCG@10 validation của bộ v1 là {num(c['val_v1'])}, của bộ "
-          f"v2 là {num(c['val_v2'])} (KTC 95% của hiệu {num(lo, 4)} … {num(hi, 4)}). Bộ v2 còn chọn lại một số "
-          "trọng số khác nên hiệu này không chỉ đến từ thể loại; kết quả trên tập kiểm tra ở mục 4.2.")
+          f"{_pv(v2['C'].get('gen_w', 0))}, β = 0; NDCG@10 validation tăng từ {num(c['val_v1'])} lên "
+          f"{num(c['val_v2'])} (KTC 95% của hiệu {num(lo, 4)} … {num(hi, 4)}). Bước chọn này còn đổi một số "
+          "trọng số khác nên hiệu không chỉ đến từ thể loại; kết quả trên tập kiểm tra ở mục 4.3.")
     w("- **Rò rỉ nhỏ:** dữ liệu Deezer là dữ liệu hiện tại, chứa cả các quan hệ hình thành sau 2009 nhưng không "
       "chứa lượt nghe của người dùng Last.fm.\n")
     return "\n".join(L) + "\n"
@@ -442,7 +442,7 @@ def summary_section(S=None):
       "Không dùng |")
     if _v2_params():
         w(f"| D7 thể loại, nghệ sĩ tương tự | {DEEZER_MATCH} nghệ sĩ khớp Deezer; phủ cả bài ít người nghe | "
-          "Có ích khi thiếu lịch sử | v2 (3.7) |")
+          "Có ích khi thiếu lịch sử | Nghệ sĩ tương tự, thể loại (3.7) |")
     w("")
     w("Tín hiệu mạnh nhất là nghệ sĩ người dùng đã nghe và ngữ cảnh phiên hiện tại: phần lớn bài mới thuộc nghệ sĩ "
       "quen, và ba bài đầu phiên báo trước bài tiếp theo tốt hơn nhiều so với các phiên trước, nên kịch bản B dễ hơn "
