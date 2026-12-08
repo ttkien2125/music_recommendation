@@ -169,7 +169,8 @@ def parts():
       "nghệ sĩ đã biết hay chưa vào log hiển thị.")
     w("- **Kịch bản:** người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm **đủ "
       "10/10** bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm **+** đưa một bài vào "
-      "phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5.")
+      "phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5. "
+      "Khi bấm \"Kết thúc\" hoặc xong 10 vòng, người thử trả lời phiếu hài lòng 4 câu (có thể bỏ qua; M7).")
     w("- **Nhiều metric, không chỉ một** (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây "
       "(của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm "
       "(mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với **serendipity** của L8 (tr.12).")
@@ -225,6 +226,13 @@ def parts():
     w("  - *M5 — ♥ mà không nghe đủ 20 giây:* tỷ lệ thích bài đã biết sẵn; cho thấy độ chênh giữa phản hồi ngầm "
       "(offline chỉ có lượt nghe) và phản hồi trực tiếp (L8).")
     w("  - *M6 — số vòng mỗi người làm:* mức muốn dùng tiếp.")
+    w("  - *M7 — độ hài lòng tự đánh giá* (thêm 08/12, trước khi có dữ liệu): phiếu 4 câu ở cuối buổi, thang đồng ý "
+      "1–5, rút gọn từ ResQue (Pu, Chen & Hu 2011): hài lòng chung, hợp gu (độ chính xác cảm nhận), tìm được bài hay "
+      "nghệ sĩ mới mình thích (khám phá), muốn dùng tiếp. Báo trung bình, phân bố và tỷ lệ đồng ý (4–5) từng câu, "
+      "theo nhóm nghệ sĩ kho cũ, và tương quan Spearman giữa hài lòng chung với tỷ lệ ♥ của chính người đó. Đây là "
+      "đánh giá cả hệ thống (danh sách trộn), không tách được nguồn bài. Đọc: hài lòng cao mà tỷ lệ ♥ thấp (hay "
+      "ngược lại) cho thấy ♥ từng bài chưa nói hết trải nghiệm; câu khám phá thấp trong khi hợp gu cao là dấu hiệu "
+      "bong bóng nghệ sĩ quen (mục 6.10) ở người thật.")
     w("- **Quy tắc dữ liệu** (định trước): chỉ danh sách của chế độ thử; bỏ mã của thành viên nhóm thử trên link thật, "
       "ghi vào `md/results/online_exclude.txt` (kèm lý do) trước khi chạy phân tích; chỉ tính bài đã chấm; đơn vị là "
       "người thử.")

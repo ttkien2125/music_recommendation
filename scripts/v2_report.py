@@ -90,6 +90,49 @@ def _pt(x):
     return "0,0" if s in ("-0,0", "0,0") else s.replace("-", "−")
 
 
+SURVEY_TEXT = {"satisfaction": "Nhìn chung hài lòng với các bài được gợi ý",
+               "accuracy": "Các bài hợp với gu nhạc của tôi",
+               "discovery": "Tìm được bài hoặc nghệ sĩ mới mà tôi thích",
+               "intention": "Muốn dùng ứng dụng gợi ý như thế này để tìm nhạc"}
+
+
+def online_survey(sv):
+    """M7: the end-of-pilot questionnaire (4 items, 1–5 agreement, short ResQue)."""
+    if not sv or not sv.get("answered"):
+        return ("**M7 — độ hài lòng:** chưa có phiếu nào được trả lời"
+                + (f" ({sv['skipped']} người bỏ qua)" if sv and sv.get("skipped") else "") + ".\n")
+    L = []
+    w = L.append
+    w(f"**M7 — độ hài lòng tự đánh giá** (phiếu cuối buổi, thang 1 = hoàn toàn không đồng ý … 5 = hoàn toàn đồng ý; "
+      f"{sv['answered']} người trả lời, {sv['skipped']} người bỏ qua; đánh giá cả danh sách trộn, không tách nguồn "
+      "bài).\n")
+    w("| Câu | Số người | Trung bình (độ lệch chuẩn) | Đồng ý (4–5) | Phân bố 1 / 2 / 3 / 4 / 5 |")
+    w("| --- | --- | --- | --- | --- |")
+    for k, text in SURVEY_TEXT.items():
+        it = sv["items"].get(k) or {}
+        if not it.get("n"):
+            continue
+        sd = f" ({f(it['sd'], 2)})" if it.get("sd") is not None else ""
+        w(f"| {text} | {it['n']} | {f(it['mean'], 2)}{sd} | {pct(it['agree_share'], 0)} | "
+          + " / ".join(str(it["dist"][str(s)]) for s in range(1, 6)) + " |")
+    w("")
+    extra = []
+    bg = sv.get("by_group") or {}
+    if all((bg.get(g) or {}).get("n") for g in ("old_artists_0", "old_artists_1_plus")):
+        extra.append(f"hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ {f(bg['old_artists_1_plus']['satisfaction_mean'], 2)} "
+                     f"({bg['old_artists_1_plus']['n']} người), nhóm 0 nghệ sĩ {f(bg['old_artists_0']['satisfaction_mean'], 2)} "
+                     f"({bg['old_artists_0']['n']} người)")
+    cor = sv.get("satisfaction_vs_like_rate") or {}
+    if "spearman_rho" in cor:
+        extra.append(f"tương quan Spearman giữa hài lòng chung và tỷ lệ ♥ của từng người ρ = "
+                     f"{f(cor['spearman_rho'], 2)} (p = {f(cor['p'], 3)}, {cor['testers']} người)".replace("= -", "= −"))
+    if sv.get("comments"):
+        extra.append(f"{len(sv['comments'])} góp ý bằng chữ (đọc riêng, không chấm điểm)")
+    if extra:
+        w("Thêm: " + "; ".join(extra) + ".\n")
+    return "\n".join(L) + "\n"
+
+
 def online_h1(oi):
     """H1, its robustness and the descriptive M1 / M2 of the pilot, read with the rules fixed before the data."""
     p = oi.get("primary")
@@ -491,6 +534,7 @@ def parts():
                        f"{f(c['diff_b_minus_a'] * 100, 1)} | "
                        + (f(c["permutation_p"], 3) if "permutation_p" in c else "—") + " |").replace("-", "−"))
             w("")
+        w(online_survey(oi.get("survey")))
     else:
         w("**Kết quả buổi thử.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
     names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "new": "kho mới"}

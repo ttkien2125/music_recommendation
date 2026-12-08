@@ -1310,7 +1310,7 @@ từ dữ liệu học của chế độ tương ứng.</li>
 <li><strong>Mọi người thử cùng thiết kế</strong>, không chia nhóm. Dùng bình thường app vẫn có ba chế độ (10 + 0, 7 + 3, 2 + 8) và kệ 5 bài mới; so ba chế độ đã làm offline (mục 6.11).</li>
 <li><strong>Xáo thứ tự:</strong> 10 bài được xáo ngẫu nhiên, nên ba nguồn trung bình ở cùng vị trí, không bị lẫn position bias (L8 tr.7) khi so với nhau.</li>
 <li><strong>Không lộ nguồn bài:</strong> mỗi bài chỉ hiện tên bài, nghệ sĩ, nút nghe thử. Không lý do gợi ý (&quot;X giống Y&quot; làm lộ bài của nghệ sĩ mới), không nhãn kho; ảnh bìa không lấy từ kho (chỉ bài kho mới có) mà app lấy từ Deezer cho cả 10 bài theo cùng một cách. Bài kho cũ được tìm trên Deezer theo tên nên đôi khi không có đoạn nghe thử hay ảnh bìa; server ghi lại từng bài (<code>online_preview.jsonl</code>) để tách yếu tố này khi so sánh. Server vẫn ghi đủ nguồn bài, nghệ sĩ đã biết hay chưa vào log hiển thị.</li>
-<li><strong>Kịch bản:</strong> người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm <strong>đủ 10/10</strong> bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm <strong>+</strong> đưa một bài vào phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5.</li>
+<li><strong>Kịch bản:</strong> người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm <strong>đủ 10/10</strong> bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm <strong>+</strong> đưa một bài vào phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5. Khi bấm &quot;Kết thúc&quot; hoặc xong 10 vòng, người thử trả lời phiếu hài lòng 4 câu (có thể bỏ qua; M7).</li>
 <li><strong>Nhiều metric, không chỉ một</strong> (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm (mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với <strong>serendipity</strong> của L8 (tr.12).</li>
 <li><strong>Cách so:</strong> với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử (<code>scripts/app/interleave_report.py</code>). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài đã được chấm (app bắt chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm là danh sách bỏ dở); người chưa chấm bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người (cần ít nhất 6 người thì p mới có thể dưới 0,05).</li>
 <li><strong>Theo vòng:</strong> tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được đến 5 bài).</li>
@@ -1356,6 +1356,7 @@ từ dữ liệu học của chế độ tương ứng.</li>
 <li><em>M4 — theo nhóm 0 / 1 / từ 2 nghệ sĩ kho cũ:</em> giới hạn độ phủ của dữ liệu (cold-start do dữ liệu, không do mô hình).</li>
 <li><em>M5 — ♥ mà không nghe đủ 20 giây:</em> tỷ lệ thích bài đã biết sẵn; cho thấy độ chênh giữa phản hồi ngầm (offline chỉ có lượt nghe) và phản hồi trực tiếp (L8).</li>
 <li><em>M6 — số vòng mỗi người làm:</em> mức muốn dùng tiếp.</li>
+<li><em>M7 — độ hài lòng tự đánh giá</em> (thêm 08/12, trước khi có dữ liệu): phiếu 4 câu ở cuối buổi, thang đồng ý 1–5, rút gọn từ ResQue (Pu, Chen &amp; Hu 2011): hài lòng chung, hợp gu (độ chính xác cảm nhận), tìm được bài hay nghệ sĩ mới mình thích (khám phá), muốn dùng tiếp. Báo trung bình, phân bố và tỷ lệ đồng ý (4–5) từng câu, theo nhóm nghệ sĩ kho cũ, và tương quan Spearman giữa hài lòng chung với tỷ lệ ♥ của chính người đó. Đây là đánh giá cả hệ thống (danh sách trộn), không tách được nguồn bài. Đọc: hài lòng cao mà tỷ lệ ♥ thấp (hay ngược lại) cho thấy ♥ từng bài chưa nói hết trải nghiệm; câu khám phá thấp trong khi hợp gu cao là dấu hiệu bong bóng nghệ sĩ quen (mục 6.10) ở người thật.</li>
 </ul>
 </li>
 <li><strong>Quy tắc dữ liệu</strong> (định trước): chỉ danh sách của chế độ thử; bỏ mã của thành viên nhóm thử trên link thật, ghi vào <code>md/results/online_exclude.txt</code> (kèm lý do) trước khi chạy phân tích; chỉ tính bài đã chấm; đơn vị là người thử.</li>
@@ -1418,7 +1419,7 @@ từ dữ liệu học của chế độ tương ứng.</li>
 <p><strong>Kết quả buổi thử.</strong> <em>Chưa chạy; tự điền từ <code>md/results/online_interleave.json</code> sau buổi thử.</em></p>
 <h3>5.14 Kiểm soát chất lượng</h3>
 <ul>
-<li>60 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
+<li>63 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
 <li>Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.</li>
 <li>Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.</li>
 <li>Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.</li>
@@ -3242,7 +3243,7 @@ Computer</em>: hệ thống học được thói quen nghe theo album (mục 2.4
 <tr>
 <td>pytest</td>
 <td>9.2.0</td>
-<td>60 test tự động</td>
+<td>63 test tự động</td>
 </tr>
 <tr>
 <td>Thư viện chuẩn Python (<code>http.server</code>)</td>
@@ -3343,7 +3344,7 @@ không sao chép mã của dự án khác.</p>
 <tr>
 <td>Dễ rò rỉ tương lai</td>
 <td>Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý</td>
-<td>Chốt protocol trước khi chạy mô hình; 60 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
+<td>Chốt protocol trước khi chạy mô hình; 63 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
 </tr>
 <tr>
 <td>Bài báo gốc không ghi rõ protocol</td>

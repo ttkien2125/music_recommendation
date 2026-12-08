@@ -616,7 +616,7 @@ Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình
 - **Mọi người thử cùng thiết kế**, không chia nhóm. Dùng bình thường app vẫn có ba chế độ (10 + 0, 7 + 3, 2 + 8) và kệ 5 bài mới; so ba chế độ đã làm offline (mục 6.11).
 - **Xáo thứ tự:** 10 bài được xáo ngẫu nhiên, nên ba nguồn trung bình ở cùng vị trí, không bị lẫn position bias (L8 tr.7) khi so với nhau.
 - **Không lộ nguồn bài:** mỗi bài chỉ hiện tên bài, nghệ sĩ, nút nghe thử. Không lý do gợi ý ("X giống Y" làm lộ bài của nghệ sĩ mới), không nhãn kho; ảnh bìa không lấy từ kho (chỉ bài kho mới có) mà app lấy từ Deezer cho cả 10 bài theo cùng một cách. Bài kho cũ được tìm trên Deezer theo tên nên đôi khi không có đoạn nghe thử hay ảnh bìa; server ghi lại từng bài (`online_preview.jsonl`) để tách yếu tố này khi so sánh. Server vẫn ghi đủ nguồn bài, nghệ sĩ đã biết hay chưa vào log hiển thị.
-- **Kịch bản:** người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm **đủ 10/10** bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm **+** đưa một bài vào phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5.
+- **Kịch bản:** người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm **đủ 10/10** bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm **+** đưa một bài vào phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5. Khi bấm "Kết thúc" hoặc xong 10 vòng, người thử trả lời phiếu hài lòng 4 câu (có thể bỏ qua; M7).
 - **Nhiều metric, không chỉ một** (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm (mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với **serendipity** của L8 (tr.12).
 - **Cách so:** với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử (`scripts/app/interleave_report.py`). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài đã được chấm (app bắt chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm là danh sách bỏ dở); người chưa chấm bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người (cần ít nhất 6 người thì p mới có thể dưới 0,05).
 - **Theo vòng:** tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được đến 5 bài).
@@ -641,6 +641,7 @@ Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình
   - *M4 — theo nhóm 0 / 1 / từ 2 nghệ sĩ kho cũ:* giới hạn độ phủ của dữ liệu (cold-start do dữ liệu, không do mô hình).
   - *M5 — ♥ mà không nghe đủ 20 giây:* tỷ lệ thích bài đã biết sẵn; cho thấy độ chênh giữa phản hồi ngầm (offline chỉ có lượt nghe) và phản hồi trực tiếp (L8).
   - *M6 — số vòng mỗi người làm:* mức muốn dùng tiếp.
+  - *M7 — độ hài lòng tự đánh giá* (thêm 08/12, trước khi có dữ liệu): phiếu 4 câu ở cuối buổi, thang đồng ý 1–5, rút gọn từ ResQue (Pu, Chen & Hu 2011): hài lòng chung, hợp gu (độ chính xác cảm nhận), tìm được bài hay nghệ sĩ mới mình thích (khám phá), muốn dùng tiếp. Báo trung bình, phân bố và tỷ lệ đồng ý (4–5) từng câu, theo nhóm nghệ sĩ kho cũ, và tương quan Spearman giữa hài lòng chung với tỷ lệ ♥ của chính người đó. Đây là đánh giá cả hệ thống (danh sách trộn), không tách được nguồn bài. Đọc: hài lòng cao mà tỷ lệ ♥ thấp (hay ngược lại) cho thấy ♥ từng bài chưa nói hết trải nghiệm; câu khám phá thấp trong khi hợp gu cao là dấu hiệu bong bóng nghệ sĩ quen (mục 6.10) ở người thật.
 - **Quy tắc dữ liệu** (định trước): chỉ danh sách của chế độ thử; bỏ mã của thành viên nhóm thử trên link thật, ghi vào `md/results/online_exclude.txt` (kèm lý do) trước khi chạy phân tích; chỉ tính bài đã chấm; đơn vị là người thử.
 - **Buổi thử không trả lời:** mô hình nào chính xác hơn (kết quả offline A/B/C vẫn là bằng chứng về độ chính xác); giá trị của một chế độ khi dùng riêng; hiệu quả lâu dài.
 
@@ -676,7 +677,7 @@ Kết quả ở cuối mục này; tự điền từ `md/results/online_interlea
 
 ### 5.14 Kiểm soát chất lượng
 
-- 60 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).
+- 63 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).
 - Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.
 - Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.
 - Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.
@@ -1156,7 +1157,7 @@ Computer*: hệ thống học được thói quen nghe theo album (mục 2.4).
 | pandas | 2.3.3 | Đọc và xử lý log |
 | matplotlib | 3.10.9 | Biểu đồ |
 | markdown-it-py | 4.3.0 | Xuất báo cáo HTML |
-| pytest | 9.2.0 | 60 test tự động |
+| pytest | 9.2.0 | 63 test tự động |
 | Thư viện chuẩn Python (`http.server`) | 3.10 | API cho app |
 | *Thư viện giao diện* | | *(bổ sung theo danh sách của thành viên làm giao diện)* |
 
@@ -1185,7 +1186,7 @@ không sao chép mã của dự án khác.
 | --- | --- | --- |
 | Không có dữ liệu để làm lọc cộng tác | Tự thu thập bảng xếp hạng (`music_scraper.py`) không có lịch sử nghe theo user | Chuyển sang bộ MMMR-Data-LLM (log LastFM-1K), kiểm tra MD5 với Zenodo |
 | ALS gốc điểm rất thấp (NDCG@10 validation 0,0065) | Bài toán khó: chỉ bài mới, chia theo thời gian, 383 nghìn bài, 18% đáp án chưa ai nghe | Kiểm tra code bằng cách chia ngẫu nhiên kiểu thông thường (Recall@10 0,21, đúng mức quen thuộc) → code đúng; mở rộng lưới ALS lên 35 cấu hình (tốt nhất 0,0068 → ALS đã chạm trần); chuyển hướng sang khai thác dữ liệu phiên và nghệ sĩ |
-| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 60 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
+| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 63 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
 | Bài báo gốc không ghi rõ protocol | Không nói vị trí cần đoán và tập ứng viên | Chạy cả hai phương án (lượt cuối / mọi vị trí × Top-50K / toàn kho), báo cáo đủ 4 cách |
 | Số C bản thử đầu bị phồng | Đáp án ngoài Top-50K bị bỏ nhầm thay vì tính là trượt | Đính chính trước khi chấm test; ghi trong lịch sử |
 | Lỗi mặc định ngữ cảnh ở đường tính nhanh của C | Mặc định N = 1 thay vì N = 0 | Phát hiện nhờ đối chiếu với kết quả Bước 6; sửa trước khi chấm test |

@@ -338,6 +338,19 @@ class Handler(BaseHTTPRequestHandler):
                 with TESTER_LOCK:
                     out = _testers().register(body) if p == ["register"] else _testers().login(body)
                 return self._send(201 if out["created"] else 200, out)
+            if method == "POST" and p == ["survey"]:      # end-of-pilot questionnaire; kept in memory only
+                from scripts.app.testers import check_survey
+                n = int(self.headers.get("Content-Length", 0))
+                try:
+                    body = json.loads(self.rfile.read(n) or b"{}")
+                except json.JSONDecodeError:
+                    raise ApiError(400, "INVALID_JSON", "Body không phải JSON hợp lệ")
+                if not isinstance(body, dict):
+                    raise ApiError(400, "INVALID_JSON", "Body phải là một object JSON")
+                row = check_survey(body)
+                with TESTER_LOCK:
+                    _testers().arm(row["tester"])
+                return self._send(200, {"ok": True})
             if method == "POST" and p in (["recommend"], ["feedback"]):
                 n = int(self.headers.get("Content-Length", 0))
                 try:

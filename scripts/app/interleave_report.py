@@ -17,8 +17,9 @@ round; engagement = rounds completed per tester (mix_analysis).
 Pre-registered analyses (fixed 08/12 before the pilot data, report 5.13; preregistered()): H1 = main vs discover like
 rate on the testers with >= 1 old-catalogue artist, two-sided, alpha 0.05, read with fixed rules (reading()); its
 robustness on first lists only / songs with a preview only (online_preview.jsonl) / every tester (disagreeing());
-descriptive M1 main vs new, M2 new songs of known vs unknown artists, M3 first vs later lists. Team codes listed in
-online_exclude.txt next to the logs are left out of everything.
+descriptive M1 main vs new, M2 new songs of known vs unknown artists, M3 first vs later lists; M7 the end-of-pilot
+satisfaction questionnaire (online_survey.jsonl, survey_summary(), added 08/12 before the data, descriptive only).
+Team codes listed in online_exclude.txt next to the logs are left out of everything.
 
 Earlier pilot plan (08/12, replaced the same day, kept for reference): A/B, each tester is given one arm, balanced (7 + 3) or explore (2 + 8), in blocks of
 two (scripts/app/testers.py), and sees only that mode. Interleaving 7 + 3 with 2 + 8 would show about 6 + 4 to
@@ -61,6 +62,7 @@ LISTEN = ROOT / "md" / "results" / "online_listen.jsonl"
 IMPRESSIONS = ROOT / "md" / "results" / "online_impressions.jsonl"
 PREVIEW = ROOT / "md" / "results" / "online_preview.jsonl"     # per song: preview found or not (api_server)
 EXCLUDE = ROOT / "md" / "results" / "online_exclude.txt"       # team tester codes, one per line
+SURVEY = ROOT / "md" / "results" / "online_survey.jsonl"       # end-of-pilot questionnaire (api_server)
 POSITIVE_SECONDS = 20
 MAIN_MODES = ("accurate", "balanced", "explore")       # 10 + 0, 7 + 3, 2 + 8 (multileaved from 08/12)
 ARMS = ("balanced", "explore")                          # pilot arms (A/B, one per tester)
@@ -460,6 +462,48 @@ def analyse(rows, lists=LISTS, n_boot=2000, seed=42):
     }
 
 
+def survey_summary(rows, per_tester=None, groups=None):
+    """M7, the end-of-pilot questionnaire (testers.SURVEY_ITEMS, 1–5 agreement): per item n, mean, SD, distribution
+    and share of 4–5 ("agree"); skips; mean per tester group; Spearman correlation between a tester's overall
+    satisfaction and their like rate over the 10-song lists (does the stated satisfaction follow the ratings?).
+    The last row of a tester counts. Comments are kept for reading, not scored."""
+    from scripts.app.testers import SURVEY_ITEMS
+    last = {}
+    for r in rows:
+        if isinstance(r.get("tester"), str):
+            last[r["tester"]] = r
+    done = {t: r["answers"] for t, r in last.items() if not r.get("skipped") and isinstance(r.get("answers"), dict)}
+    out = {"testers": len(last), "answered": len(done), "skipped": len(last) - len(done), "items": {},
+           "comments": [r["comment"] for r in last.values() if r.get("comment")]}
+    for k in SURVEY_ITEMS:
+        v = np.array([a[k] for a in done.values() if isinstance(a.get(k), int)], float)
+        out["items"][k] = {"n": int(len(v)), "mean": float(v.mean()) if len(v) else None,
+                           "sd": float(v.std(ddof=1)) if len(v) > 1 else None,
+                           "dist": {str(s): int((v == s).sum()) for s in range(1, 6)},
+                           "agree_share": float((v >= 4).mean()) if len(v) else None}
+    if groups:
+        out["by_group"] = {}
+        for g, name in (("old_artists_0", "old_artists_0"), ("old_artists_1_plus", "old_artists_1_plus")):
+            v = [done[t]["satisfaction"] for t in done if groups.get(t) in
+                 (("old_artists_1", "old_artists_2_plus") if g == "old_artists_1_plus" else (g,))]
+            out["by_group"][name] = {"n": len(v), "satisfaction_mean": float(np.mean(v)) if v else None}
+    if per_tester:
+        like = {}
+        for t, kinds in per_tester.items():
+            shown = sum(kinds[k]["shown"] for k in ("main", "discover", "new") if k in kinds)
+            liked = sum(kinds[k]["like"] for k in ("main", "discover", "new") if k in kinds)
+            if shown:
+                like[t] = liked / shown
+        ts = sorted(t for t in done if t in like)
+        out["satisfaction_vs_like_rate"] = {"testers": len(ts)}
+        if len(ts) >= 5:
+            from scipy.stats import spearmanr
+            rho, p = spearmanr([done[t]["satisfaction"] for t in ts], [like[t] for t in ts])
+            if np.isfinite(rho):
+                out["satisfaction_vs_like_rate"].update(spearman_rho=float(rho), p=float(p))
+    return out
+
+
 PRIMARY = {"group": "old_artists_1_plus", "metric": "like_rate", "pair": "main_vs_discover",
            "text": "Ở người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở form, tỷ lệ ♥ của bài mô hình chính khác "
                    "tỷ lệ ♥ của bài nghệ sĩ mới (hai phía)"}
@@ -544,6 +588,9 @@ def main():
                       for name, lists in EXPERIMENTS.items()}}
     if mix:
         res.update(preregistered(imps, fb["main"], listens, sets, preview_ok(d / PREVIEW.name)))
+    survey = [r for r in _jsonl(d / SURVEY.name) if r.get("tester") not in excluded]
+    if survey:
+        res["survey"] = survey_summary(survey, (res.get("mix") or {}).get("per_tester"), groups)
     res["source"] = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
     out = d / OUT.name
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

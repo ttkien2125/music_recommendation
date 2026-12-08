@@ -876,6 +876,25 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   60 test qua. File: `scripts/app/interleave_report.py`, `scripts/l8_report.py`, `scripts/v2_report.py`,
   `docs/app/API.md`.
 
+
+**08/12/2026 ~15:20 — Phiếu hài lòng cuối buổi thử (M7)**
+- **Vì sao:** ♥/⊘ từng bài không cho biết người thử thấy cả hệ thống thế nào. Thêm đánh giá tự báo cáo, chuẩn của
+  đánh giá lấy người dùng làm trung tâm (ResQue, Pu, Chen & Hu 2011).
+- **Thiết kế:** phiếu hiện một lần khi bấm "Kết thúc" hoặc xong 10 vòng, trước màn cảm ơn; 4 câu thang đồng ý 1–5
+  (hài lòng chung, hợp gu, khám phá được bài / nghệ sĩ mới, muốn dùng tiếp), góp ý tuỳ chọn, có "Bỏ qua" (ghi lại).
+  Chỉ một phiếu cuối buổi, không hỏi sau mỗi vòng: thêm gánh nặng cho người thử, và danh sách trộn nên không gán
+  được cho nguồn bài nào.
+- **Phân tích:** M7, chỉ mô tả, thêm trước khi có dữ liệu (log thật lúc này 2 người thử, chưa ai xong buổi); H1 đã
+  chốt lúc 14:48 không đổi. Từng câu: số người, trung bình, độ lệch chuẩn, phân bố, tỷ lệ đồng ý (4–5); theo nhóm
+  nghệ sĩ kho cũ; tương quan Spearman giữa hài lòng chung và tỷ lệ ♥ của chính người đó. Mã bị loại trừ cũng bị bỏ ở
+  phiếu.
+- **Code:** `POST /api/survey` (`testers.check_survey`, API thật ghi `md/results/online_survey.jsonl`, server giả chỉ
+  kiểm tra); app `testMode.tsx` (màn `Survey`), `api.ts`, `styles.css`; `interleave_report.survey_summary`; báo cáo
+  5.13 (`l8_report`, `v2_report.online_survey`).
+- **Kiểm tra:** 63 test qua (kiểm tra phiếu; tóm tắt; gọi HTTP thật vào `/api/survey`: chỉ mã đã đăng ký được ghi);
+  build lại app; khởi động lại API; qua đường hầm: mã lạ → `TESTER_NOT_FOUND`, điểm ngoài 1–5 → `INVALID_INPUT`,
+  không ghi gì vào log thật; báo cáo M7 thử trên log giả lập (15 người, 1 bỏ qua, mã nhóm bị loại) đúng.
+
 ---
 
 ## Việc tiếp theo

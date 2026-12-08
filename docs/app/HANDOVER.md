@@ -134,7 +134,8 @@ cùng, không kịp thì bỏ.
    "Nghe thử: Deezer".
 4. **Chấm đủ 10/10:** nút **+** của danh sách chính chỉ bấm được khi cả 10 bài đã có 👍 hoặc 👎. Không có nút
    "bỏ qua". Hiện tiến độ: "Đã chấm 7/10".
-5. **Đếm vòng:** "Vòng 3/10". Sau vòng 5 hiện nút "Kết thúc" (được dừng); sau vòng 10 hiện lời cảm ơn. Tải lại trang giữa buổi vẫn giữ lựa chọn, các bài đã chọn bằng + và bài ⊘ (lưu trong trình duyệt); danh sách đang chấm dở được thay bằng danh sách mới (server không lặp bài đã hiện). Tải danh sách lỗi thì có nút "Thử lại" và + bị khóa đến khi tải được.
+5. **Đếm vòng:** "Vòng 3/10". Sau vòng 5 hiện nút "Kết thúc" (được dừng); khi bấm "Kết thúc" hoặc xong vòng 10,
+   app hiện **phiếu hài lòng 4 câu** (thang 1–5, góp ý tuỳ chọn, có nút "Bỏ qua"; `POST /api/survey`), rồi lời cảm ơn. Tải lại trang giữa buổi vẫn giữ lựa chọn, các bài đã chọn bằng + và bài ⊘ (lưu trong trình duyệt); danh sách đang chấm dở được thay bằng danh sách mới (server không lặp bài đã hiện). Tải danh sách lỗi thì có nút "Thử lại" và + bị khóa đến khi tải được.
 6. **Kệ "Bài mới phát hành"** (chỉ khi dùng bình thường): 5 bài từ `shelf` dưới danh sách chính, thẻ nhỏ hơn
    (ảnh bìa `cover`, tên, nghệ sĩ, ▶, ♥/⊘, +). Buổi thử **không có kệ** (3 bài kho mới đã nằm trong 10 bài), app
    chỉ hiện kệ khi phản hồi có `shelf`.

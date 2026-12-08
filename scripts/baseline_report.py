@@ -296,7 +296,7 @@ def parts():
       "test nằm ngoài Top-50K.\n")
 
     start("qc")
-    w("- 60 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án "
+    w("- 63 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án "
       "B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, "
       "cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; "
       "phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).")

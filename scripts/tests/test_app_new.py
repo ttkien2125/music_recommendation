@@ -360,3 +360,69 @@ def test_h1_robustness_asks_for_the_same_direction_not_significance():
     assert disagreeing(main, {"a": r(-0.1, "a_higher", 0)}) == ["a"]                             # no data
     assert disagreeing({"reading": "small"}, {"a": r(0.02, "inconclusive"), "b": r(0.3, "b_higher")}) == ["b"]
     assert disagreeing({"reading": "inconclusive"}, {"a": r(-0.2, "a_higher")}) is None
+
+
+def test_survey_body_is_checked():
+    import pytest
+    from scripts.app.mock_server import ApiError
+    from scripts.app.testers import check_survey
+    ok = {"tester": "tester_01", "answers": {"satisfaction": 4, "accuracy": 5, "discovery": 2, "intention": 3},
+          "comment": "  hay  " + "x" * 2000, "rounds": 7}
+    row = check_survey(ok)
+    assert row["answers"] == ok["answers"] and row["skipped"] is False and row["rounds"] == 7
+    assert row["comment"].startswith("hay") and len(row["comment"]) == 1000
+    assert check_survey({"tester": "tester_01", "skipped": True})["skipped"] is True
+    for bad in ({**ok, "answers": {**ok["answers"], "accuracy": 6}}, {**ok, "answers": {"satisfaction": 4}},
+                {**ok, "answers": {**ok["answers"], "intention": True}}, {**ok, "tester": ""}, {"answers": ok["answers"]}):
+        with pytest.raises(ApiError):
+            check_survey(bad)
+
+
+def test_survey_summary_items_groups_and_correlation():
+    from scripts.app.interleave_report import survey_summary
+    ans = lambda s: {"satisfaction": s, "accuracy": 4, "discovery": s, "intention": 5}
+    rows = [{"tester": "t1", "answers": ans(1)}, {"tester": "t1", "answers": ans(2)},     # the last row counts
+            {"tester": "t2", "answers": ans(3)}, {"tester": "t3", "answers": ans(4)},
+            {"tester": "t4", "answers": ans(5)}, {"tester": "t5", "answers": ans(5), "comment": "ok"},
+            {"tester": "t6", "skipped": True}]
+    per = {t: {"main": {"shown": 10, "like": n}, "discover": {"shown": 0, "like": 0}, "new": {"shown": 0, "like": 0}}
+           for t, n in (("t1", 1), ("t2", 3), ("t3", 5), ("t4", 7), ("t5", 9))}
+    groups = {"t1": "old_artists_0", "t2": "old_artists_1", "t3": "old_artists_2_plus", "t4": "old_artists_1",
+              "t5": "old_artists_0"}
+    s = survey_summary(rows, per, groups)
+    assert s["answered"] == 5 and s["skipped"] == 1 and s["comments"] == ["ok"]
+    sat = s["items"]["satisfaction"]
+    assert sat["dist"] == {"1": 0, "2": 1, "3": 1, "4": 1, "5": 2} and sat["mean"] == 3.8 and sat["agree_share"] == 0.6
+    assert s["by_group"]["old_artists_1_plus"] == {"n": 3, "satisfaction_mean": 4.0}
+    assert s["satisfaction_vs_like_rate"]["testers"] == 5 and s["satisfaction_vs_like_rate"]["spearman_rho"] > 0.9
+
+
+def test_survey_endpoint_logs_registered_testers_only(tmp_path, monkeypatch):
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    import scripts.app.api_server as api
+    from scripts.app.testers import Testers
+    monkeypatch.setattr(api, "TESTERS", Testers(tmp_path / "testers.jsonl"))
+    monkeypatch.setattr(api, "SURVEY_LOG", tmp_path / "online_survey.jsonl")
+    code = api.TESTERS.register({})["tester"]
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), api.Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    def post(body):
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/api/survey", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+    try:
+        good = {"tester": code, "answers": {"satisfaction": 4, "accuracy": 4, "discovery": 3, "intention": 5}}
+        assert post(good) == (200, {"ok": True})
+        assert post({**good, "tester": "tester_99"})[1]["error"]["code"] == "TESTER_NOT_FOUND"
+        assert post({**good, "answers": {"satisfaction": 9}})[0] == 400
+    finally:
+        srv.shutdown()
+    rows = [json.loads(l) for l in (tmp_path / "online_survey.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 1 and rows[0]["tester"] == code and rows[0]["answers"]["intention"] == 5

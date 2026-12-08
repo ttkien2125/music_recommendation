@@ -118,6 +118,15 @@ export interface ListenEvent {
   request_id?: string
 }
 
+export type SurveyItem = 'satisfaction' | 'accuracy' | 'discovery' | 'intention'
+
+export interface SurveyBody {
+  tester: string
+  answers?: Record<SurveyItem, number>
+  comment?: string
+  skipped?: boolean
+}
+
 export class ApiError extends Error {
   code: string
   constructor(code: string, message: string) {
@@ -193,6 +202,9 @@ export const api = {
   },
 
   listen: (ev: ListenEvent) => post<{ ok: true }>('/listen', clean(ev)),
+
+  /** Phiếu hài lòng cuối buổi thử (4 câu 1–5, góp ý tuỳ chọn) hoặc `skipped: true`. */
+  survey: (s: SurveyBody) => post<{ ok: true }>('/survey', clean(s)),
 
   /** Gửi khi đóng trang (fetch thường có thể bị huỷ). */
   listenBeacon: (ev: ListenEvent) => {

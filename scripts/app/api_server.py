@@ -30,7 +30,7 @@ import numpy as np
 
 from scripts.app.mock_server import ApiError, DualStackServer, blind, int_arg
 from scripts.app.new_catalog import fold
-from scripts.app.testers import Testers, key as tester_key
+from scripts.app.testers import Testers, check_survey, key as tester_key
 from scripts.app.recommender import load
 from scripts.bench.data import ROOT
 
@@ -40,6 +40,7 @@ LISTEN_LOG = ROOT / "md" / "results" / "online_listen.jsonl"      # play / progr
 IMPRESSION_LOG = ROOT / "md" / "results" / "online_impressions.jsonl"   # every list shown (main + shelf)
 TESTER_LOG = ROOT / "md" / "results" / "online_testers.jsonl"   # self-chosen tester names, only to tell testers apart
 PREVIEW_LOG = ROOT / "md" / "results" / "online_preview.jsonl"   # per song: preview / cover found or not
+SURVEY_LOG = ROOT / "md" / "results" / "online_survey.jsonl"     # end-of-pilot questionnaire, one row per tester
 SHELF_K = 5
 PREVIEW_TTL = 600            # seconds a Deezer preview link is reused (links expire after about 15 min)
 DEEZER = "https://api.deezer.com"
@@ -506,6 +507,14 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:
                     out = TESTERS.register(body) if p == ["register"] else TESTERS.login(body)
                 return self._send(201 if out["created"] else 200, out)
+            if method == "POST" and p == ["survey"]:      # end-of-pilot questionnaire (testers.check_survey)
+                body = self._body()
+                row = check_survey(body)
+                with LOCK:
+                    TESTERS.arm(row["tester"])            # registered tester only (TESTER_NOT_FOUND)
+                    with SURVEY_LOG.open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                return self._send(200, {"ok": True})
             if method == "POST" and p == ["listen"]:
                 body = self._body()
                 if not isinstance(body.get("song_id"), int) or not 0 <= body["song_id"] < n_songs():
@@ -562,12 +571,12 @@ def main():
     ap.add_argument("--logs", help="folder for the online logs (default md/results; use another one when testing)")
     args = ap.parse_args()
     if args.logs:
-        global FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG
+        global FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG, SURVEY_LOG
         from pathlib import Path
         d = Path(args.logs)
         d.mkdir(parents=True, exist_ok=True)
-        FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG = (
-            d / x.name for x in (FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG))
+        FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG, SURVEY_LOG = (
+            d / x.name for x in (FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG, SURVEY_LOG))
     TESTERS = Testers(TESTER_LOG)
     t0 = time.time()
     REC = load()

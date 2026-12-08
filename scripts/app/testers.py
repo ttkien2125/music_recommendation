@@ -97,3 +97,33 @@ class Testers:
         if k not in self.arms:
             raise ApiError(400, "TESTER_NOT_FOUND", "Chế độ 'pilot' cần 'tester' đã đăng ký (POST /api/register)")
         return self.arms[k]
+
+
+# End-of-pilot questionnaire (POST /api/survey): 4 items on a 1–5 agreement scale, short form of ResQue
+# (Pu, Chen & Hu 2011, a user-centric evaluation framework for recommenders): overall satisfaction, perceived
+# accuracy, discovery (novelty the tester liked) and intention to use. Shown once when the tester ends the pilot
+# ("Kết thúc" or 10 rounds); a skip is logged too. Descriptive measure M7 of the report (5.13).
+SURVEY_ITEMS = ("satisfaction", "accuracy", "discovery", "intention")
+MAX_COMMENT = 1000
+
+
+def check_survey(body):
+    """The row to log for a questionnaire body, or ApiError 400. `answers`: every item an integer 1–5, unless
+    `skipped` is true; `comment`: optional text (cut to MAX_COMMENT); `rounds`: optional rounds done."""
+    tester = body.get("tester")
+    if not isinstance(tester, str) or not tester.strip():
+        raise ApiError(400, "INVALID_INPUT", "Thiếu 'tester'")
+    row = {"tester": tester, "skipped": body.get("skipped") is True}
+    if not row["skipped"]:
+        ans = body.get("answers")
+        if not isinstance(ans, dict) or any(not isinstance(ans.get(k), int) or isinstance(ans.get(k), bool)
+                                            or not 1 <= ans[k] <= 5 for k in SURVEY_ITEMS):
+            raise ApiError(400, "INVALID_INPUT", "'answers' cần đủ " + ", ".join(SURVEY_ITEMS) + " (số nguyên 1–5)")
+        row["answers"] = {k: ans[k] for k in SURVEY_ITEMS}
+    comment = body.get("comment")
+    if isinstance(comment, str) and comment.strip():
+        row["comment"] = comment.strip()[:MAX_COMMENT]
+    if isinstance(body.get("rounds"), int) and not isinstance(body["rounds"], bool) and 0 <= body["rounds"] <= 100:
+        row["rounds"] = body["rounds"]
+    row["received_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    return row

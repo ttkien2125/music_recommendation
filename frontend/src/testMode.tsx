@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import { api, type Artist, type Mode, type Seeds, type Song } from './api'
+import { api, type Artist, type Mode, type Seeds, type Song, type SurveyItem } from './api'
 
 /**
  * Chế độ thử nghiệm online (HANDOVER Mức 3–4), bật bằng `?test=1`. Mọi người thử mở cùng một link.
@@ -39,6 +39,7 @@ export const MIN_ROUNDS = 5     // sau vòng này được bấm "Kết thúc"
 const CODE_KEY = 'recsys-tester'
 const STARTED_KEY = 'recsys-tester-started'
 const DONE_KEY = 'recsys-tester-done'
+const SURVEY_KEY = 'recsys-tester-survey'     // mã người thử đã gửi (hoặc bỏ qua) phiếu hài lòng
 const OVERRIDE_KEY = 'recsys-mode-override'
 const PILOT_KEY = 'recsys-pilot-state'
 
@@ -72,6 +73,7 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
   // Đã bấm "Bắt đầu" / đã xong với mã này chưa (tải lại trang thì không hiện lại màn chào).
   const [started, setStarted] = useState(() => tester !== null && localStorage.getItem(STARTED_KEY) === tester)
   const [finished, setFinished] = useState(() => tester !== null && localStorage.getItem(DONE_KEY) === tester)
+  const [surveyed, setSurveyed] = useState(() => tester !== null && localStorage.getItem(SURVEY_KEY) === tester)
   const pending = useRef<Promise<string> | null>(null)
   const [override, setOverrideState] = useState<TestMode['override']>(
     () => (localStorage.getItem(OVERRIDE_KEY) as TestMode['override']) || null)
@@ -121,13 +123,19 @@ export function TestModeProvider({ children }: { children: ReactNode }) {
     setFinished(true)
   }
   const newTester = () => {
-    for (const k of [CODE_KEY, STARTED_KEY, DONE_KEY, PILOT_KEY]) localStorage.removeItem(k)
+    for (const k of [CODE_KEY, STARTED_KEY, DONE_KEY, SURVEY_KEY, PILOT_KEY]) localStorage.removeItem(k)
     setOverride(null)            // máy dùng chung: người thử sau luôn được ghi
     setTester(null)
     setStarted(false)
     setFinished(false)
+    setSurveyed(false)
+  }
+  const surveyDone = () => {
+    if (tester) localStorage.setItem(SURVEY_KEY, tester)
+    setSurveyed(true)
   }
 
+  if (enabled && finished && tester && !surveyed) return <Survey code={tester} onDone={surveyDone} />
   if (enabled && finished) return <ThankYou code={tester} onNewTester={newTester} />
   if (enabled && (!tester || !started)) {
     return <TesterWelcome code={tester} error={error} busy={busy} onStart={start} />
@@ -164,6 +172,64 @@ function TesterWelcome({ code, error, busy, onStart }: {
         </ol>
         <p className="muted small-text">Dùng một trình duyệt, không mở tab ẩn danh (trình duyệt khác là người thử mới).</p>
         <button className="pill primary" autoFocus disabled={busy} onClick={onStart}>{busy ? "Đang bắt đầu…" : "Bắt đầu"}</button>
+      </div>
+    </div>
+  )
+}
+
+/** 4 câu ResQue rút gọn (Pu, Chen & Hu 2011), thang đồng ý 1–5; mục M7 của báo cáo 5.13. */
+const QUESTIONS: { key: SurveyItem; text: string }[] = [
+  { key: 'satisfaction', text: 'Nhìn chung, tôi hài lòng với các bài được gợi ý.' },
+  { key: 'accuracy', text: 'Các bài được gợi ý hợp với gu nhạc của tôi.' },
+  { key: 'discovery', text: 'Tôi tìm được bài hát hoặc nghệ sĩ mới mà tôi thích.' },
+  { key: 'intention', text: 'Tôi muốn dùng một ứng dụng gợi ý như thế này để tìm nhạc.' },
+]
+
+function Survey({ code, onDone }: { code: string; onDone: () => void }) {
+  const [answers, setAnswers] = useState<Partial<Record<SurveyItem, number>>>({})
+  const [comment, setComment] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const complete = QUESTIONS.every((q) => answers[q.key])
+  const send = async (skipped: boolean) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await api.survey(skipped ? { tester: code, skipped: true }
+        : { tester: code, answers: answers as Record<SurveyItem, number>, comment: comment.trim() || undefined })
+      onDone()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="tester-prompt">
+      <div className="panel survey">
+        <h2>Bạn thấy các gợi ý thế nào?</h2>
+        <p className="muted">4 câu, mất khoảng 30 giây. 1 = hoàn toàn không đồng ý, 5 = hoàn toàn đồng ý.</p>
+        {QUESTIONS.map((q, i) => (
+          <fieldset key={q.key} className="likert">
+            <legend>{i + 1}. {q.text}</legend>
+            <div className="likert-scale" role="radiogroup" aria-label={q.text}>
+              {[1, 2, 3, 4, 5].map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={answers[q.key] === v}
+                  className={answers[q.key] === v ? 'likert-btn on' : 'likert-btn'}
+                  onClick={() => setAnswers((a) => ({ ...a, [q.key]: v }))}>{v}</button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <label className="likert">
+          <span>Góp ý thêm (không bắt buộc)</span>
+          <textarea rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
+        </label>
+        {error && <p className="error">{error} — thử gửi lại.</p>}
+        <button className="pill primary" disabled={!complete || busy} onClick={() => send(false)}>
+          {busy ? 'Đang gửi…' : complete ? 'Gửi' : 'Trả lời đủ 4 câu để gửi'}
+        </button>
+        <button className="link-btn muted" disabled={busy} onClick={() => send(true)}>Bỏ qua</button>
       </div>
     </div>
   )

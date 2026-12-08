@@ -217,6 +217,31 @@ Mỗi trình duyệt là một người thử: mở bằng trình duyệt khác 
 - API thật ghi tên vào `md/results/online_testers.jsonl` (giữ được khi khởi động lại); server giả giữ trong bộ nhớ.
   `GET /api/health` có thêm `testers` = số người đã đăng ký.
 
+## `POST /api/survey` — phiếu hài lòng cuối buổi thử (từ 08/12)
+
+App hiện phiếu một lần khi người thử bấm "Kết thúc" hoặc xong 10 vòng, trước màn cảm ơn. 4 câu thang đồng ý 1–5
+(rút gọn ResQue, Pu, Chen & Hu 2011), góp ý tuỳ chọn:
+
+```json
+{ "tester": "tester_07",
+  "answers": { "satisfaction": 4, "accuracy": 4, "discovery": 3, "intention": 5 },
+  "comment": "Gợi ý hay nhưng nhiều nhạc cũ" }
+```
+
+| Khóa | Câu hỏi |
+| --- | --- |
+| `satisfaction` | Nhìn chung, tôi hài lòng với các bài được gợi ý. |
+| `accuracy` | Các bài được gợi ý hợp với gu nhạc của tôi. |
+| `discovery` | Tôi tìm được bài hát hoặc nghệ sĩ mới mà tôi thích. |
+| `intention` | Tôi muốn dùng một ứng dụng gợi ý như thế này để tìm nhạc. |
+
+- Bỏ qua: `{"tester": "tester_07", "skipped": true}` (vẫn ghi lại).
+- Thiếu câu hoặc giá trị ngoài 1–5: `400 INVALID_INPUT`; mã chưa đăng ký: `400 TESTER_NOT_FOUND`. Trả `{"ok": true}`.
+- API thật ghi vào `md/results/online_survey.jsonl` (dòng cuối của mỗi người được tính); server giả chỉ kiểm tra,
+  không ghi. Phân tích: phần `survey` của `online_interleave.json` (M7, báo cáo 5.13).
+
+---
+
 ## Thử nghiệm online: một danh sách 5 + 2 + 3 (chốt 08/12, thay A/B)
 
 Mục đích: đánh giá **một** thiết kế xem có hiệu quả không, qua tương tác thật (♥, ⊘, nghe ≥ 20 giây, bấm +, số
