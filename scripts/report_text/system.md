@@ -8,39 +8,48 @@
                                        └── Deezer API: đoạn nghe thử 30 giây khi bấm ▶
 ```
 
-Hệ thống chạy trên một máy tính, không triển khai lên máy chủ. Giao diện lập trình (API) được đặc tả cố định từ
-đầu; một máy chủ giả dùng dữ liệu thật và gợi ý bằng luật đơn giản cho phép phát triển giao diện song song với
-mô hình.
+Hệ thống chạy trên một máy tính. Ứng dụng web gửi các bài người dùng đã chọn và đã nghe, API trả về 10 bài kèm
+lý do. Ứng dụng không lưu tệp nhạc; đoạn nghe thử được phát trực tiếp từ máy chủ Deezer.
 
-## Chức năng
+## Chức năng và cách sử dụng
 
-| Chức năng | Cách dùng | API |
-| --- | --- | --- |
-| Chọn người dùng mẫu | Chọn 1 trong 8 người dùng (từ nghe ít đến nghe nhiều), xem số lượt nghe, nghệ sĩ hay nghe, lịch sử gần đây | `GET /users`, `GET /users/{id}/history` |
-| Gợi ý đầu phiên | Mở trang người dùng: 10 bài mới kèm lý do | `POST /recommend` với `session: []` |
-| Gợi ý theo phiên | Bấm "Nghe" một bài gợi ý hoặc tìm bài bất kỳ; danh sách đổi ngay sau mỗi bài (tối đa 9 bài); "Bắt đầu phiên mới" để xoá phiên | `POST /recommend` với `session` = các bài đã nghe; `GET /songs?q=` |
-| Người dùng mới | Chọn nghệ sĩ (tìm hoặc chọn từ lưới nghệ sĩ phổ biến) và bài yêu thích, nhận gợi ý, rồi nghe tiếp như trên | `GET /artists?q=`, `POST /recommend` với `seeds` |
-| Chính xác / Cân bằng / Khám phá | Công tắc ba nấc: 10 bài của mô hình chính, 7 + 3 hoặc 2 + 8 (chỗ cuối cho nghệ sĩ chưa biết, chọn theo nghệ sĩ tương tự) | `mode = accurate / balanced / explore` |
-| Thử nghiệm online | Đường dẫn có tham số `?test=1`: người thử mở đường dẫn chung, bấm "Bắt đầu" thì máy chủ cấp mã ẩn danh (tester_01, …) chỉ để phân biệt người thử; mỗi danh sách 10 bài gồm 5 bài mô hình chính + 2 bài nghệ sĩ mới + 3 bài kho mới, xáo thứ tự, ẩn nguồn bài và lý do; người thử chấm ♥/⊘ đủ 10 bài rồi bấm + để sang vòng mới (5–10 vòng) | `POST /register`, `mode = pilot`, `POST /feedback`, `POST /listen` |
-| Danh sách "Bài mới phát hành" | 5 bài phát hành gần đây từ kho mới, hiển thị dưới 10 gợi ý chính, cập nhật sau mỗi bài; trộn ẩn giữa xếp hạng theo sở thích và theo độ phổ biến. Chỉ có khi dùng bình thường (trong thử nghiệm với người dùng, mỗi danh sách đã có 3 bài kho mới) | trường `shelf` của `POST /recommend` |
-| Nghe thử | Nút ▶ trên mọi bài: đoạn 30 giây của Deezer, nếu không có thì mở đường dẫn YouTube | `GET /preview/{song_id}` |
-| Tìm cả hai kho | Ô tìm bài/nghệ sĩ tìm trong kho 2005–2009 và kho mới, không cần gõ dấu | `GET /songs?q=`, `GET /artists?q=` |
+**Cách sử dụng từ phía người dùng.**
 
-Phản hồi ♥/⊘, sự kiện nghe và mọi danh sách đã hiển thị được ghi vào nhật ký phản hồi, nhật ký nghe và nhật
-ký hiển thị để phân tích ở mục 5.13. Ứng dụng không lưu tệp nhạc; nhạc được phát trực tiếp từ máy chủ Deezer.
+1. **Mở ứng dụng và chọn gu:** chọn nghệ sĩ yêu thích bằng ô tìm, không cần gõ dấu, hoặc từ lưới nghệ sĩ phổ
+   biến; sau đó chọn bài yêu thích trong các bài nổi bật của nghệ sĩ đã chọn hoặc tìm bài bất kỳ.
+2. **Nhận gợi ý đầu phiên:** 10 bài người dùng chưa nghe, mỗi bài kèm lý do; bài của nghệ sĩ người dùng chưa
+   biết có nhãn "Nghệ sĩ mới".
+3. **Phản hồi trên từng bài:** ▶ nghe thử 30 giây, hoặc mở đường dẫn YouTube khi Deezer không có đoạn nghe thử;
+   ♥ / ⊘ để chấm bài, bài bị ⊘ không được gợi ý lại; **+** để đưa bài vào "Phiên đang nghe".
+4. **Gợi ý cập nhật theo phiên:** sau mỗi bài được đưa vào phiên, danh sách 10 bài được tính lại ngay và lý do
+   chuyển sang các bài vừa nghe trong phiên. Ô tìm bài đưa được bài bất kỳ vào phiên; nút "Bắt đầu phiên mới"
+   xoá phiên.
+5. **Đổi chế độ:** công tắc Chính xác / Cân bằng / Khám phá dành lần lượt 0, 3 và 8 chỗ cuối danh sách cho
+   nghệ sĩ người dùng chưa biết; mặc định là Cân bằng (mục 5.4).
+6. **Khối "Bài mới phát hành":** 5 bài phát hành gần đây từ kho mới, nằm dưới danh sách chính, cập nhật sau mỗi
+   bài, có cùng các nút ▶, ♥ / ⊘, + (mục 5.5).
+
+Phản hồi ♥ / ⊘, sự kiện nghe và mọi danh sách đã hiển thị được ghi vào nhật ký; chế độ thử nghiệm với người
+dùng được mô tả ở mục 4.7.
+
+**Gợi ý trực tuyến.** API dùng đúng công thức chấm điểm của mục 3.6.
+
+- **Không huấn luyện lại:** mô hình được học một lần trên toàn bộ nhật ký, khoảng 30 giây; khi người dùng nghe
+  thêm bài, chỉ vector người dùng được cập nhật bằng fold-in. Thời gian trả lời 0,03–0,08 giây.
+- **Kiểm tra tương đương:** trên 40 truy vấn validation cho mỗi trường hợp A, B, Acold, Bcold của cả v1 và v2,
+  top-10 của API trùng hoàn toàn với bộ đánh giá offline; chênh lệch điểm ≤ 7,6·10⁻⁶.
+- **Tham số:** bộ A khi phiên rỗng, bộ B từ bài đầu tiên, Acold / Bcold cho người dùng mới; phiên là 9 bài gần
+  nhất.
+- **Người dùng mới:** bài đã chọn lặp `w_song` lần cùng 5 bài nổi bật của mỗi nghệ sĩ đã chọn tạo thành lịch
+  sử giả, được fold-in vào ALS.
+- **Lý do gợi ý** lấy từ thành phần đóng góp nhiều điểm nhất, ví dụ Markov: "thường được nghe ngay sau *X*, n
+  lần"; nghệ sĩ: "bạn đã nghe n lượt của *X*"; ALS: "người có gu giống bạn hay nghe bài này".
 
 ## Cài đặt và chạy
 
 ```
 .venv\Scripts\python -m scripts.app.recommender         # học mô hình cho ứng dụng một lần (~30 giây, 444 MB)
-.venv\Scripts\python -m scripts.app.check_equivalence   # kiểm tra: điểm trùng bộ chấm benchmark
+.venv\Scripts\python -m scripts.app.check_equivalence   # kiểm tra: điểm trùng bộ chấm offline
 .venv\Scripts\python -m scripts.app.api_server          # API: http://localhost:8000/api/health
+cd frontend && npm install && npm run dev                 # ứng dụng web: http://localhost:5173
 ```
-
-Lệnh chạy giao diện web được mô tả trong `frontend/README`.
-
-## Minh họa
-
-Khi người dùng nghe *Karma Police* (Radiohead) trong phiên, gợi ý đứng đầu do API trả về là *Fitter Happier*
-với lý do "Thường được nghe ngay sau “Karma Police” (173 lần)", đúng bài kế tiếp trong album *OK Computer*:
-hệ thống học được thói quen nghe theo album (mục 2.4).

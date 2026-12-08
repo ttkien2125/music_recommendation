@@ -10,14 +10,14 @@
 | Số đo giờ nghe (D5) bị thổi phồng | Chia ngẫu nhiên theo lượt nên so một phiên với chính nó | Chia theo phiên |
 | Ablation tuần tự phụ thuộc thứ tự thêm thành phần | Ở C, ItemKNN được chốt trọng số lớn trước khi có Markov | Thêm vòng tinh chỉnh đồng thời (Phụ lục A.4) |
 | Không có múi giờ của người dùng | Nhật ký chỉ có giờ UTC | Ước lượng giờ địa phương từ giờ ít nghe nhất, giả định là 5 giờ sáng |
-| Dữ liệu có thể bị bias mạnh | Popularity bias, nghe theo album, nghe lại | Đo 5 loại bias của L8 trên dữ liệu và trên gợi ý; tách nguồn điểm (mục 6.2, 6.5–6.7, 6.10) |
+| Dữ liệu có thể bị bias mạnh | Popularity bias, nghe theo album, nghe lại | Đo 5 loại bias của L8 trên dữ liệu và trên gợi ý; tách nguồn điểm (mục 2.4, 4.5) |
 | Chỉ số bất ngờ không thêm thông tin | MostPop gần như không trúng nên "bất ngờ" trùng Precision | Thay bằng tỷ lệ trúng bài của nghệ sĩ mới |
 | Chế độ khám phá ban đầu chỉ ra 2 bài | 500 bài điểm cao nhất đều của nghệ sĩ quen do thành phần nghệ sĩ rất nặng | Xếp hạng riêng nhóm nghệ sĩ mới, mỗi nghệ sĩ một bài |
 | Điểm của ứng dụng lệch so với bộ chấm tới 10⁻³ | Nhân ma trận float32 theo lô và theo từng truy vấn cho kết quả khác nhau | So sánh theo từng truy vấn: lệch ≤ 3,8·10⁻⁶, top-10 trùng 40/40 |
 | API trả lời chậm 2 giây trên Windows | `localhost` thử IPv6 trước, máy chủ chỉ nghe IPv4 | Máy chủ nghe cả IPv4 và IPv6: 0,03–0,08 giây |
-| Người dùng mới chỉ nhận gợi ý của đúng 2–3 nghệ sĩ đã chọn | Thành phần nghệ sĩ phạt rất nặng nghệ sĩ chưa nghe | v2: nghệ sĩ tương tự và thể loại từ Deezer, tham số riêng cho người mới (mục 4.5, 6.11) |
+| Người dùng mới chỉ nhận gợi ý của đúng 2–3 nghệ sĩ đã chọn | Thành phần nghệ sĩ phạt rất nặng nghệ sĩ chưa nghe | v2: nghệ sĩ tương tự và thể loại từ Deezer, tham số riêng cho người mới (mục 3.7, 4.6) |
 | Kết quả v1 trên tập kiểm tra đã được biết trước khi xây dựng v2 | Chọn v2 theo tập kiểm tra sẽ làm sai lệch đánh giá | Chỉ chọn trên validation, mô phỏng người dùng mới trên chính truy vấn A/B, chấm trên tập kiểm tra một lần; báo cáo cả phần không cải thiện |
-| Người thử năm 2026 ít biết nhạc 2005–2009 | Dữ liệu là nhật ký Last.fm 2005–2009 | Kho bài mới từ Deezer: 3 trên 10 bài mỗi danh sách trong thử nghiệm với người dùng, danh sách bài mới phát hành khi dùng bình thường (mục 4.6, 5.13, 7.5) |
+| Người thử năm 2026 ít biết nhạc 2005–2009 | Dữ liệu là nhật ký Last.fm 2005–2009 | Kho bài mới từ Deezer: 3 trên 10 bài mỗi danh sách trong thử nghiệm với người dùng, danh sách bài mới phát hành khi dùng bình thường (mục 4.7, 5.5) |
 | Kho mới gán sai vùng, khoảng một nửa ở "K-pop" và "Âu Mỹ" | Phân vùng theo playlist nguồn và tên | Luật ngôn ngữ trên tên bài/album và thể loại Deezer; gán lại toàn kho, bỏ 39 nghìn bài |
 | Thứ hạng Deezer lệch về nhạc Pháp | Deezer phổ biến nhất ở Pháp | Danh sách đối chứng lấy theo số fan nghệ sĩ, lần lượt từng vùng |
 | Thiếu bộ nhớ khi chạy song song nhiều lưới | Giới hạn bộ nhớ ảo của Windows | Chạy lần lượt từng tình huống |

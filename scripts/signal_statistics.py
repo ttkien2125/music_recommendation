@@ -1,5 +1,5 @@
-"""Bước 3: does each data source carry a signal? → md/results/signals.json + figures; `section()` renders
-chapter 4 of md/REPORT.md (scripts/build_report.py).
+"""Bước 3: does each data source carry a signal? → md/results/signals.json + figures; `summary_section()` renders
+report section 2.5, `section()` renders Appendix C of md/REPORT.md (scripts/build_report.py).
 
 Uses only learning data (train, before T1) and validation queries (scenarios A and B). Test labels are
 never read; the test-query weekend share is quoted from Bước 2 (query times only, cache/queries_summary.json).
@@ -381,13 +381,11 @@ def d7_section():
     L = []
     w = L.append
     w("## D7: thể loại và nghệ sĩ tương tự\n")
-    w("Bộ dữ liệu gần như không có thể loại: genre/tag chỉ có trong metadata, phủ khoảng 13% số bài. Phiên bản v2 "
-      "bổ sung từ Deezer, theo tên nghệ sĩ, 20 thể loại gốc gán theo album và 20 nghệ sĩ \"related\" của mỗi nghệ "
-      f"sĩ; {DEEZER_MATCH} tên nghệ sĩ nhiều người nghe của kho cũ đã tra cứu khớp được. Ở mức nghệ sĩ, thông tin "
-      "này phủ cả các bài ít người nghe, nơi D6 còn thiếu. Biến thể *fine* ghép thêm genre/tag từ metadata, biến "
-      "thể *coarse* chỉ dùng 20 thể loại của Deezer (mục 4.5).\n")
-    w("Nguồn này không có số đo riêng như D1–D6; tín hiệu được đánh giá qua trọng số validation chọn cho từng kịch "
-      "bản, giá trị 0 nghĩa là không có cải thiện đo được.\n")
+    w("Genre/tag chỉ có trong metadata, phủ khoảng 13% số bài. Phiên bản v2 lấy từ Deezer, theo tên nghệ sĩ, 20 thể "
+      f"loại gốc và 20 nghệ sĩ \"related\" của mỗi nghệ sĩ; {DEEZER_MATCH} tên nghệ sĩ nhiều người nghe của kho cũ "
+      "tra cứu khớp được. Ở mức nghệ sĩ, thông tin này phủ cả các bài ít người nghe, nơi D6 còn thiếu (mục 3.7).\n")
+    w("Nguồn này không có số đo riêng; tín hiệu được đánh giá qua trọng số validation chọn cho từng kịch bản, giá trị "
+      "0 nghĩa là không có cải thiện đo được.\n")
     w("| Kịch bản | Nghệ sĩ tương tự (β) | Thể loại (gen_w) |")
     w("| --- | --- | --- |")
     for k, lab in V2_SC:
@@ -396,54 +394,76 @@ def d7_section():
         w(f"| {lab} | {_pv(p.get('beta', 0))} | {_pv(g)}" + (f" ({p.get('gen_var', '')})" if g else "") + " |")
     w("")
     c = v2["C"]["_val"]
-    w("- **A và B, người dùng có lịch sử:** validation chọn β = 0 và trọng số thể loại = 0; lịch sử nghệ sĩ dài "
-      "của D2 đã phản ánh sở thích của người dùng.")
+    w("- **A và B, người dùng có lịch sử:** validation chọn β = 0 và trọng số thể loại = 0; lịch sử nghệ sĩ của "
+      "D2 đã phản ánh sở thích của người dùng.")
     w("- **Acold và Bcold, người dùng mới:** cả hai tín hiệu đều được chọn, chủ yếu để mở rộng sang nghệ sĩ người "
-      "dùng chưa chọn: tăng đa dạng nghệ sĩ ở đầu phiên và độ chính xác ở giữa phiên (mục 6.11).")
+      "dùng chưa chọn (mục 4.6).")
     if c.get("val_v1") is not None and c.get("val_diff_ci95"):
         lo, hi = c["val_diff_ci95"]
         w(f"- **C, bài kế tiếp:** thể loại là tín hiệu Deezer duy nhất được chọn, trọng số "
           f"{_pv(v2['C'].get('gen_w', 0))}, β = 0; NDCG@10 validation của bộ v1 là {num(c['val_v1'])}, của bộ "
           f"v2 là {num(c['val_v2'])} (KTC 95% của hiệu {num(lo, 4)} … {num(hi, 4)}). Bộ v2 còn chọn lại một số "
-          "trọng số khác nên hiệu này không chỉ đến từ thể loại; kết quả trên tập kiểm tra ở mục 6.2.")
+          "trọng số khác nên hiệu này không chỉ đến từ thể loại; kết quả trên tập kiểm tra ở mục 4.2.")
     w("- **Rò rỉ nhỏ:** dữ liệu Deezer là dữ liệu hiện tại, chứa cả các quan hệ hình thành sau 2009 nhưng không "
-      "chứa lượt nghe của người dùng Last.fm; chỉ tên nghệ sĩ được gửi tới Deezer.\n")
+      "chứa lượt nghe của người dùng Last.fm.\n")
+    return "\n".join(L) + "\n"
+
+
+def _load(S):
+    S = S or json.loads(OUT.read_text(encoding="utf-8"))
+    return (S[k] for k in ("r12", "r3", "r3c", "r4", "r5", "wk", "r6"))
+
+
+def summary_section(S=None):
+    """Body of report section 2.5 (no heading): lead sentence, D1–D7 summary table, short reading."""
+    r12, r3, r3c, r4, r5, wk, r6 = _load(S)
+    L = []
+    w = L.append
+    w("Mỗi nguồn dữ liệu được kiểm tra bằng một số đo cho biết nguồn đó có mang tín hiệu hay không, chỉ dùng train "
+      "trước 08/06/2008 và truy vấn validation (A: 596, B: 595), không dùng đáp án của tập kiểm tra.\n")
+    w("| Nguồn | Số đo chính trên validation | Tín hiệu | Thành phần |")
+    w("| --- | --- | --- | --- |")
+    w(f"| D1 dữ liệu mới | {pct(r12['A']['no_learning_data'])} đáp án A chưa có trong dữ liệu học | Có | "
+      "Huấn luyện lại (3.5) |")
+    w(f"| D2 nghệ sĩ | {pct(r12['A']['artist_in_user_history'])} (A) / {pct(r12['B']['artist_in_user_history'])} (B) "
+      "đáp án thuộc nghệ sĩ người dùng đã nghe | **Mạnh** | Ưa thích nghệ sĩ (3.3) |")
+    w(f"| D3 phiên | {pct(r3['B']['cùng nghệ sĩ với 3 bài đầu phiên'])} đáp án B cùng nghệ sĩ với 3 bài đầu phiên; "
+      f"{pct(r3['A']['cùng nghệ sĩ với phiên trước (1)'])} đáp án A cùng nghệ sĩ với phiên trước | **Mạnh ở B** | "
+      "ItemKNN theo phiên (3.4) |")
+    w(f"| D3c thứ tự | {pct(r3c['next_is_top1_successor'])} bài kế tiếp là bài hay đi sau nhất trong train | "
+      "**Mạnh** | Xích Markov bậc 1 (3.4) |")
+    w(f"| D4 độ mới | {pct(r4['nghệ sĩ đáp án đã nghe trong 90 ngày trước'])} đáp án A thuộc nghệ sĩ nghe trong 90 "
+      f"ngày gần nhất, {pct(r4['nghệ sĩ đáp án đã nghe (bất kỳ lúc nào)'])} trong toàn bộ lịch sử | Vừa | "
+      "Time-decay (3.2) |")
+    w(f"| D5 giờ nghe | Cosine phân bố nghệ sĩ cùng khung giờ {num(r5['slot_same'])}, khác khung "
+      f"{num(r5['slot_diff'])} | Yếu | Lọc trước theo khung giờ (3.2) |")
+    w(f"| D6 nội dung | Phủ {pct(r6['audio']['bài'])} số bài, "
+      f"{pct(r6['audio']['đáp án val B chưa có dữ liệu học'])} đáp án B chưa có dữ liệu học | Hẹp, rủi ro rò rỉ | "
+      "Không dùng |")
+    if _v2_params():
+        w(f"| D7 thể loại, nghệ sĩ tương tự | {DEEZER_MATCH} nghệ sĩ khớp Deezer; phủ cả bài ít người nghe | "
+          "Có ích khi thiếu lịch sử | v2 (3.7) |")
+    w("")
+    w("Tín hiệu mạnh nhất là nghệ sĩ người dùng đã nghe và ngữ cảnh phiên hiện tại: phần lớn bài mới thuộc nghệ sĩ "
+      "quen, và ba bài đầu phiên báo trước bài tiếp theo tốt hơn nhiều so với các phiên trước, nên kịch bản B dễ hơn "
+      "A. Thứ tự nghe lặp lại theo album hoặc playlist làm xích Markov mạnh ở kịch bản C. Nội dung bài hát chủ yếu "
+      "phủ bài phổ biến, nơi CF đã đủ dữ liệu, và có rủi ro rò rỉ nên không được dùng. Mỗi nguồn có tín hiệu ứng với "
+      "một thành phần trong chương 3, đóng góp của từng thành phần ở mục 4.3; số đo chi tiết ở Phụ lục C.\n")
     return "\n".join(L) + "\n"
 
 
 def section(S=None):
-    """Markdown lines for REPORT.md chapter 4 (headings at ##; the caller shifts them)."""
-    S = S or json.loads(OUT.read_text(encoding="utf-8"))
-    r12, r3, r3c, r4, r5, wk, r6 = (S[k] for k in ("r12", "r3", "r3c", "r4", "r5", "wk", "r6"))
+    """Appendix C (headings at ##; the caller shifts and numbers them). Summary table: summary_section()."""
+    r12, r3, r3c, r4, r5, wk, r6 = _load(S)
     L = []
     w = L.append
-    w("Mỗi nguồn dữ liệu được kiểm tra bằng một số đo cho biết nguồn đó có mang tín hiệu hay không, chỉ dùng train "
-      "trước 08/06/2008 và truy vấn validation (A: 596, B: 595), không dùng đáp án của tập kiểm tra. Mức cải thiện "
-      "trong mô hình được trình bày ở mục 6.3.\n")
-
-    w("## Tóm tắt\n")
-    w("| Nguồn | Số đo chính (validation) | Tín hiệu | Kết quả trong mô hình |")
-    w("| --- | --- | --- | --- |")
-    w(f"| D1 dữ liệu mới | {pct(r12['A']['no_learning_data'])} đáp án A chưa có dữ liệu học; bài mới liên tục xuất hiện | Có | +20–28% NDCG trên tập kiểm tra |")
-    w(f"| D2 nghệ sĩ | {pct(r12['A']['artist_in_user_history'])} (A) / {pct(r12['B']['artist_in_user_history'])} (B) đáp án thuộc nghệ sĩ người dùng đã nghe | **Mạnh** | ưa thích nghệ sĩ: ×2,5 (A), ×17 (B) |")
-    w(f"| D3 phiên | {pct(r3['B']['cùng nghệ sĩ với 3 bài đầu phiên'])} đáp án B cùng nghệ sĩ với 3 bài đầu phiên, so với {pct(r3['A']['cùng nghệ sĩ với phiên trước (1)'])} (A, phiên trước) | **Mạnh ở B** | ItemKNN +45% (B), +7% (A) |")
-    w(f"| D3c thứ tự | {pct(r3c['next_is_top1_successor'])} bài kế tiếp đúng là “bài hay đi sau nhất” trong train | **Mạnh** | Markov là thành phần chính ở C |")
-    w(f"| D4 độ mới | {pct(r4['nghệ sĩ đáp án đã nghe trong 90 ngày trước'])} đáp án A thuộc nghệ sĩ nghe trong 90 ngày gần nhất / {pct(r4['nghệ sĩ đáp án đã nghe (bất kỳ lúc nào)'])} toàn bộ lịch sử | Vừa | +24% (A) |")
-    w(f"| D5 giờ nghe | cosine phân bố nghệ sĩ cùng khung giờ {num(r5['slot_same'])} so với khác khung {num(r5['slot_diff'])} | Yếu | +2% (A) |")
-    w(f"| D6 nội dung | phủ {pct(r6['audio']['bài'])} số bài, nhưng chỉ {pct(r6['audio']['đáp án val B chưa có dữ liệu học'])} đáp án B chưa có dữ liệu học | Hẹp, có rủi ro rò rỉ | Giai đoạn 2 |")
-    v2 = _v2_params()
-    if v2:
-        w(f"| D7 thể loại, nghệ sĩ tương tự | {DEEZER_MATCH} nghệ sĩ kho cũ đã tra khớp Deezer; ở mức nghệ sĩ "
-          "nên phủ cả bài ít người nghe | Yếu khi có lịch sử, có ích khi thiếu | β = thể loại = 0 ở A, B; dùng cho "
-          f"người dùng mới và ở C, trọng số thể loại {_pv(v2['C'].get('gen_w', 0))} |")
-    w("")
 
     w("## D1: dữ liệu mới\n")
     w("| | A | B |\n| --- | --- | --- |")
     w(f"| Đáp án validation chưa có trong dữ liệu học | {pct(r12['A']['no_learning_data'])} | {pct(r12['B']['no_learning_data'])} |")
     w(f"| …trong đó đã có người nghe sau T1, trước thời điểm gợi ý | {pct(r12['A']['no_data_but_heard_after_T1_before_t'])} | {pct(r12['B']['no_data_but_heard_after_T1_before_t'])} |")
-    w("\nBài mới liên tục xuất hiện; một phần đã có người nghe sau mốc học nhưng trước thời điểm gợi ý, và học lại "
-      "với dữ liệu mới nhất trước khi chấm tập kiểm tra nắm bắt được phần này.\n")
+    w("\nMột phần bài mới đã có người nghe sau mốc học nhưng trước thời điểm gợi ý; huấn luyện lại với dữ liệu mới "
+      "nhất nắm bắt được phần này.\n")
 
     w("## D2: nghệ sĩ\n")
     w("| | A | B |\n| --- | --- | --- |")
@@ -451,19 +471,17 @@ def section(S=None):
     w(f"| Đáp án chưa có dữ liệu học nhưng nghệ sĩ đã có | {pct(r12['A']['no_data_artist_known'])} | {pct(r12['B']['no_data_artist_known'])} |")
     w(f"| Trần độ phủ: chấm được theo bài | {pct(r12['A']['ceiling_items'])} | {pct(r12['B']['ceiling_items'])} |")
     w(f"| Trần độ phủ: theo bài hoặc nghệ sĩ | {pct(r12['A']['ceiling_items_or_artist'])} | {pct(r12['B']['ceiling_items_or_artist'])} |")
-    w("\nĐa số bài mới người dùng nghe thuộc nghệ sĩ họ đã biết, và thông tin nghệ sĩ cho phép chấm điểm phần lớn "
-      "các bài chưa ai nghe; vì vậy thành phần ưa thích nghệ sĩ đóng góp lớn nhất.\n")
+    w("\nThông tin nghệ sĩ cho phép chấm điểm phần lớn các bài chưa ai nghe.\n")
 
     w("## D3: phiên nghe\n")
+    w("![Tỷ lệ đáp án cùng nghệ sĩ với ngữ cảnh phiên](results/figures/signals_session.png)\n")
     w("| Đáp án validation … | A | B |\n| --- | --- | --- |")
     for k in r3["A"]:
-        w(f"| {k} | {pct(r3['A'][k])} | {pct(r3['B'][k])} |")
-    for k in ("cùng nghệ sĩ với 3 bài đầu phiên", "là láng giềng ItemKNN của 3 bài đầu phiên",
-              "cùng nghệ sĩ với 3 bài đầu hoặc phiên trước"):
+        if k.startswith("là láng giềng"):
+            w(f"| {k} | {pct(r3['A'][k])} | {pct(r3['B'][k])} |")
+    for k in ("là láng giềng ItemKNN của 3 bài đầu phiên", "cùng nghệ sĩ với 3 bài đầu hoặc phiên trước"):
         w(f"| {k} | — | {pct(r3['B'][k])} |")
-    w("\n![Phiên](results/figures/signals_session.png)\n")
-    w("Ba bài đầu phiên mang tín hiệu mạnh hơn nhiều so với các phiên trước, nên kịch bản B dễ hơn A và D3 cải "
-      "thiện B nhiều hơn hẳn.\n")
+    w("")
 
     w("## D3c: thứ tự nghe trong phiên\n")
     w(f"Trên {r3c['pairs']:,} cặp bài liền nhau trong các phiên validation:\n".replace(",", "."))
@@ -473,58 +491,52 @@ def section(S=None):
     w(f"| Bài sau đúng là bài hay đi sau nhất trong train (Markov top-1) | {pct(r3c['next_is_top1_successor'])} |")
     w(f"| Bài sau cùng nghệ sĩ với bài trước | {pct(r3c['same_artist_as_prev'])} |")
     w(f"| Bài sau là bài người dùng đã từng nghe | {pct(r3c['next_is_repeat_for_user'])} |")
-    w(f"\nMột nửa số cặp liền nhau có cùng nghệ sĩ; {pct(r3c['pair_seen_in_train'])} cặp từng xuất hiện đúng thứ "
-      f"tự trong train, và chỉ đoán bài hay đi sau nhất đã đúng {pct(r3c['next_is_top1_successor'])}, trong khi chọn "
-      "ngẫu nhiên từ hàng trăm nghìn bài cho tỷ lệ gần bằng 0. Đây là dấu hiệu người dùng nghe lại theo "
-      "album/playlist và là lý do Markov mạnh ở kịch bản C.\n")
+    w("\nChọn ngẫu nhiên trong hàng trăm nghìn bài cho tỷ lệ top-1 gần bằng 0; người dùng nghe lặp lại theo "
+      "album/playlist.\n")
 
     w("## D4: độ mới\n")
-    w("| Kịch bản A, đáp án validation | Tỷ lệ |\n| --- | --- |")
-    for k, v in r4.items():
-        w(f"| {k} | {pct(v)} |")
-    w("\n![Độ mới](results/figures/signals_recency.png)\n")
+    w("![Nghệ sĩ của đáp án trong lịch sử gần đây, kịch bản A](results/figures/signals_recency.png)\n")
     known = r4["nghệ sĩ đáp án đã nghe (bất kỳ lúc nào)"]
     w(f"Trong các đáp án thuộc nghệ sĩ người dùng đã biết, {pct(r4['nghệ sĩ đáp án đã nghe trong 365 ngày trước'] / known)} "
       f"là nghệ sĩ đã nghe trong năm gần nhất và {pct(r4['nghệ sĩ đáp án đã nghe trong 90 ngày trước'] / known)} trong "
-      "90 ngày gần nhất; lịch sử cũ hơn một năm đóng góp ít, nên giảm trọng số lượt nghe cũ với τ = 90 ngày có ích.\n")
+      f"90 ngày gần nhất; chỉ {pct(r4['chỉ nghe nghệ sĩ đó từ hơn 365 ngày trước'])} đáp án thuộc nghệ sĩ chỉ nghe từ hơn "
+      "365 ngày trước, nên giảm trọng số lượt nghe cũ với τ = 90 ngày.\n")
 
     w("## D5: giờ nghe\n")
-    w("| Khung giờ | 0–5h | 6–11h | 12–17h | 18–23h |\n| --- | --- | --- | --- | --- |")
-    w("| Tỷ lệ lượt nghe (train) | " + " | ".join(pct(x) for x in r5["slot_share"]) + " |")
-    w("\n| Cosine phân bố nghệ sĩ | Cùng nhóm | Khác nhóm | Số cặp cùng nhóm |")
+    w("| Cosine phân bố nghệ sĩ | Cùng nhóm | Khác nhóm | Số cặp cùng nhóm |")
     w("| --- | --- | --- | --- |")
-    w(f"| Theo khung giờ | {num(r5['slot_same'])} | {num(r5['slot_diff'])} | {r5['slot_pairs']} |")
-    w(f"| Ngày thường / cuối tuần | {num(r5['weekend_same'])} | {num(r5['weekend_diff'])} | {r5['weekend_pairs']} |")
-    w("\n| Tỷ lệ cuối tuần | |\n| --- | --- |")
-    for k, v in wk.items():
-        w(f"| {k} | {pct(v)} |")
-    gap = r5["slot_same"] - r5["slot_diff"]
-    w(f"\nLịch sử mỗi người dùng được chia đôi ngẫu nhiên theo phiên để tránh so sánh một phiên với chính nó. "
-      f"Chênh lệch giữa cùng khung và khác khung giờ là {num(gap)}: gu nghe thay đổi theo giờ nhưng phần lớn nghệ "
-      "sĩ vẫn giống nhau, nên vector khung giờ gần trùng vector dài hạn và D5 chỉ giúp +2% ở A. Do T1, T2 đều là "
-      "Chủ nhật, truy vấn validation lệch về cuối tuần, truy vấn kiểm tra lệch về ngày thường.\n")
+    def n(x):
+        return f"{x:,}".replace(",", ".")
+    w(f"| Theo khung giờ | {num(r5['slot_same'])} | {num(r5['slot_diff'])} | {n(r5['slot_pairs'])} |")
+    w(f"| Ngày thường / cuối tuần | {num(r5['weekend_same'])} | {num(r5['weekend_diff'])} | {n(r5['weekend_pairs'])} |")
+    w("\nGu nghe thay đổi theo giờ nhưng phần lớn nghệ sĩ vẫn giống nhau, nên vector khung giờ gần trùng vector dài "
+      f"hạn. Do T1, T2 đều là Chủ nhật, tỷ lệ cuối tuần của truy vấn validation A là {pct(wk['truy vấn validation A'])}"
+      f", so với {pct(wk['tất cả phiên (toàn log)'])} trên toàn bộ phiên"
+      + (f" và {pct(wk['truy vấn test A (Bước 2)'])} ở truy vấn kiểm tra A" if "truy vấn test A (Bước 2)" in wk else "")
+      + ".\n")
 
     w("## D6: nội dung bài hát\n")
-    cols = list(next(iter(r6.values())).keys())
-    w("| Nguồn | " + " | ".join(cols) + " |")
+    cols = ["bài", "lượt nghe", "đáp án val A", "đáp án val B", "đáp án val B chưa có dữ liệu học",
+            "đáp án val B, 1 người nghe"]
+    heads = ["Bài", "Lượt nghe", "Đáp án A", "Đáp án B", "B, chưa có dữ liệu học", "B, 1 người nghe"]
+    w("| Độ phủ | " + " | ".join(heads) + " |")
     w("| --- | " + " | ".join("---" for _ in cols) + " |")
     for name, row in r6.items():
         w(f"| {name} | " + " | ".join(pct(row[c]) for c in cols) + " |")
-    w("\n- Nội dung gồm audio, lời bài hát và metadata, phủ khoảng 13% số bài, chủ yếu là bài phổ biến chiếm phần "
-      "lớn lượt nghe. Ở bài ít người nghe, nơi CF yếu, độ phủ thấp, nên ở giai đoạn 1 thông tin nghệ sĩ hữu ích "
-      "hơn và nội dung chỉ được thống kê.")
-    w("- **Nguy cơ rò rỉ dữ liệu:** Top-50K được chọn theo lượt nghe trên toàn bộ nhật ký, kể cả giai đoạn kiểm "
-      "tra, nên việc bài có nội dung ngầm báo trước bài đó sẽ phổ biến: trong bảng, đáp án chưa ai nghe trong train "
-      "có nội dung nhiều hơn đáp án có 1 người nghe vì về sau trở nên phổ biến. Ở giai đoạn 2, chỉ được dùng giá "
-      "trị của nội dung, không dùng việc bài có nội dung hay không.\n")
+    w("\n- Nội dung phủ chủ yếu bài phổ biến; ở bài ít người nghe, nơi CF yếu, độ phủ thấp.")
+    w("- **Rủi ro rò rỉ:** Top-50K được chọn theo lượt nghe trên toàn bộ nhật ký, kể cả giai đoạn kiểm tra, nên "
+      "việc bài có nội dung báo trước bài đó sẽ phổ biến: đáp án chưa ai nghe trong train có nội dung nhiều hơn đáp "
+      "án có 1 người nghe. Nếu dùng, chỉ được dùng giá trị của nội dung, không dùng việc bài có nội dung hay không.\n")
 
     w(d7_section())
 
     w("## Cách tính\n")
+    w("- Chỉ dùng train trước 08/06/2008 và truy vấn validation (A: 596, B: 595); không dùng đáp án của tập kiểm tra.")
     w("- Đáp án là bài mới đối với người dùng trong phiên truy vấn validation ở A, hoặc ở lượt 4–10 ở B.")
     w("- “Chưa có dữ liệu học” = 0 người nghe trong train. ItemKNN: top-100 láng giềng mỗi bài, học trên train.")
     w("- D3c: cặp liền nhau trong cùng phiên validation; “bài hay đi sau nhất” = bài có số lần đi sau lớn nhất trong train.")
-    w("- D5: giờ địa phương ước lượng từ giờ ít nghe nhất ≈ 5h; cosine tính trên người dùng có ≥ 50 lượt nghe ở mỗi nửa của mỗi nhóm.\n")
+    w("- D5: giờ địa phương ước lượng từ giờ ít nghe nhất ≈ 5h; lịch sử mỗi người dùng chia đôi ngẫu nhiên theo "
+      "phiên; cosine tính trên người dùng có ≥ 50 lượt nghe ở mỗi nửa của mỗi nhóm.\n")
     return L
 
 

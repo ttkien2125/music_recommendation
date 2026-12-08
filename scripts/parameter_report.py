@@ -139,7 +139,7 @@ def section_step6(w, s6):
         for r in d["ablation"]:
             w(f"| {r['stage']} | {len(r['grid'])} | {f(r['ndcg@10'])} | {fmt_params(r['chosen'])} |")
         w("")
-    w("Biểu đồ NDCG@10 sau từng giai đoạn được trình bày ở mục 6.3.\n")
+    w("Biểu đồ NDCG@10 sau từng giai đoạn được trình bày ở mục 4.3.\n")
 
 
 def section_step7(w, prm, grids):
@@ -278,7 +278,7 @@ def section():
     w("| Quy tắc | |\n| --- | --- |")
     w("| Dữ liệu dùng để chọn | **Chỉ validation** (A/B: học trên train, chấm phiên 08/06–30/11/2008; C: 78 người dùng validation) |")
     w("| Tiêu chí | NDCG@10 (C: NDCG@10 trên Top-50K, đoán lượt cuối) |")
-    w("| Mỗi kịch bản | Một bộ tham số riêng (mục 5.8) |")
+    w("| Mỗi kịch bản | Một bộ tham số riêng |")
     w("| Khi hòa điểm | Giữ giá trị đứng trước trong lưới; 0 (tắt) luôn đứng đầu |")
     w(f"| Số lần chấm validation | vòng 1: {n5}; vòng 2: {n6}; vòng 3: {n7} → tổng {n5 + n6 + n7} |")
     w("| Tập kiểm tra | Không tham gia chọn tham số; chỉ chấm sau khi tham số đã được cố định |\n")

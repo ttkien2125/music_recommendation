@@ -22,3 +22,15 @@ ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ l
 .venv\Scripts\python -m scripts.run_experiments step7_test A B C   # chỉ chạy một lần
 .venv\Scripts\python -m scripts.build_report
 \end{Verbatim}
+
+\textbf{Kiểm soát chất lượng.}
+
+\begin{itemize}
+\tightlist
+\item
+  68 kiểm thử tự động xác nhận: lịch sử truy vấn chỉ gồm lượt trước thời điểm gợi ý và dữ liệu học chỉ gồm lượt trước mốc; đáp án B không chứa 3 bài đầu phiên; ngữ cảnh không đọc lượt cần đoán; mọi trọng số phụ bằng 0 cho đúng ALS gốc; cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 với β = gen\_w = 0 cho đúng v1.
+\item
+  Tham số được cố định trước khi chấm tập kiểm tra: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; tập kiểm tra được chấm lúc 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.
+\item
+  Lỗi đã sửa trước khi chấm tập kiểm tra: phiên bản đầu của kịch bản C bỏ nhầm các đáp án ngoài Top-50K thay vì tính là trượt, làm kết quả bị đẩy cao; giá trị mặc định của ngữ cảnh N trong cách tính nhanh của C bị sai.
+\end{itemize}

@@ -1,0 +1,378 @@
+% Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
+
+\section{Phụ lục E. Chi tiết thử nghiệm với người dùng}\label{phux1ee5-lux1ee5c-e.-chi-tiux1ebft-thux1eed-nghiux1ec7m-vux1edbi-ngux1b0ux1eddi-duxf9ng}
+
+\textbf{Mô tả nghiên cứu} theo khung ``Nghiên cứu thực nghiệm'' của bài giảng L8:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2281}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7719}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Đặc trưng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Thử nghiệm của nhóm
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Đối tượng & Sinh viên 18--30 tuổi, không gồm thành viên nhóm; mẫu thuận tiện gồm bạn bè, người quen của nhóm; 43 người thử \\
+Phương pháp & Thực nghiệm trong cùng người thử (within-subject): mỗi người thấy cả ba nguồn bài, trộn và xáo trong cùng danh sách \\
+Bối cảnh & Hướng dẫn ngắn, thực hiện trên máy của người thử; mỗi trình duyệt nhận một mã ẩn danh tự cấp, không thu thông tin cá nhân \\
+\end{longtable}
+}
+
+\textbf{Cỡ mẫu.} Hiệu ứng chuẩn hóa nhỏ nhất d của hiệu theo từng người mà phép t cặp phát hiện được với xác suất 80\% (α = 0,05):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Số người thử & 10 & 15 & 20 & 30 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+d nhỏ nhất & 1,00 & 0,78 & 0,67 & 0,53 \\
+\end{longtable}
+}
+
+Với A/B testing hai nhóm, mỗi nhóm 15 người cần d khoảng 1,06; so sánh cặp trên cả 30 người cần khoảng một nửa. Multi-armed bandit cần lưu lượng người dùng liên tục nên không áp dụng được. Mẫu vẫn nhỏ nên kết quả là chỉ dấu, nhất là các phân tích theo nhóm.
+
+\textbf{Chi tiết thiết kế.}
+
+\begin{itemize}
+\tightlist
+\item
+  Mỗi bài chỉ hiển thị tên bài, nghệ sĩ, nút nghe thử và ảnh bìa lấy từ Deezer theo cùng một cách cho cả 10 bài, không có lý do gợi ý hay nhãn kho. Bài kho cũ đôi khi thiếu đoạn nghe thử hoặc ảnh bìa; điều này được ghi cho từng bài, cùng nguồn bài và việc nghệ sĩ đã biết hay chưa.
+\item
+  Xáo thứ tự để ba nguồn có cùng vị trí trung bình, tránh position bias (L8 tr.7); giới hạn 2 bài mỗi nghệ sĩ ở phần mô hình chính để hạn chế bias nghe liền nhau cùng nghệ sĩ (mục 2.4), giới hạn không có trong đánh giá offline của v2.
+\item
+  Không có nút bỏ qua; bài được chọn bằng + tính là ♥. Metric theo từng nguồn (L8 tr.16): tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây trên đoạn nghe thử 30 giây, tỷ lệ được chọn bằng + và số vòng mỗi người hoàn thành. Bài của nghệ sĩ mới được ♥ gần với khái niệm serendipity (L8 tr.12).
+\item
+  Chỉ tính bài đã chấm, vì bài chưa chấm chỉ có ở danh sách bị bỏ dở; người chưa chấm bài nào bị loại. Với không quá 16 người, kiểm định hoán vị dấu được tính chính xác trên mọi cách đổi dấu; cần ít nhất 6 người thì p mới có thể nhỏ hơn 0,05.
+\item
+  Theo vòng: tỷ lệ ♥ theo số bài đã có trong phiên (0--9), bản online của mục 4.4.
+\item
+  Theo nhóm người thử (L8 tr.16): theo số nghệ sĩ thuộc kho 2005--2009 trong lựa chọn ở biểu mẫu, 0, 1 hoặc từ 2. Với nhóm 0 nghệ sĩ, 7 bài kho cũ chỉ dựa trên các nghệ sĩ được ánh xạ sang, gần như luôn theo thể loại, nên kết luận về mô hình chính được rút ra từ nhóm có ít nhất 1 nghệ sĩ; ứng dụng đề nghị người thử chọn ít nhất 1 nghệ sĩ nổi tiếng trước 2010 nếu có thể.
+\end{itemize}
+
+\textbf{Lý do chọn H1.} Offline, mô hình gợi ý 100\% nghệ sĩ quen và chế độ khám phá làm giảm NDCG (mục 5.4), nhưng metric offline thưởng cho việc lặp lại thói quen (mục 4.5). Đây là phép so sánh sạch nhất: cùng kho 2005--2009, cùng một mô hình, chỉ khác ở nghệ sĩ quen hay mới. Giả thuyết và quy tắc đọc kết quả được lưu trong lịch sử phiên bản của mã nguồn trước khi thu dữ liệu và áp dụng tự động khi phân tích.
+
+\textbf{Độ vững của H1:} cùng phép so trên ba tập con: (a) chỉ danh sách đầu, khi phiên còn trống và phần kho cũ chưa cạn dần; (b) chỉ bài nghe thử được; (c) mọi người thử, kể cả nhóm 0 nghệ sĩ kho cũ. Kết luận H1 chỉ vững khi cả ba tập con cho hiệu cùng chiều với kết quả chính và không tập con nào có ý nghĩa theo chiều ngược lại; các tập con ít dữ liệu hơn, nhất là (a), nên không cần có ý nghĩa riêng. Với kết luận ``khác biệt nhỏ'', không tập con nào được có ý nghĩa theo bất kỳ chiều nào.
+
+\textbf{Phân tích mô tả} trên nhóm có ít nhất 1 nghệ sĩ kho cũ, có báo cáo p nhưng không dùng làm kiểm định vì nhiều phép so sánh không hiệu chỉnh:
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{M1. Mô hình chính so với kho mới:} độ lệch thời đại của dữ liệu. Kho mới cao hơn phản ánh giới hạn của dữ liệu 2005--2009 cộng với lợi thế quen thuộc, nổi bật, luôn nghe thử được của bài mới, không phải mô hình chọn bài kho mới tốt hơn; gần bằng thì mô hình chính bù được độ cũ của kho; mô hình chính cao hơn thì cách chấm điểm bài mới theo nghệ sĩ và thể loại còn yếu.
+\item
+  \emph{M2. Kho mới, nghệ sĩ đã biết so với chưa biết:} mức độ nghệ sĩ quyết định sự yêu thích, vốn là thành phần đóng góp lớn nhất offline (mục 4.3).
+\item
+  \emph{M3. Danh sách đầu so với các danh sách sau, theo từng nguồn:} ♥ tăng khi đã có phiên cho thấy cập nhật theo phiên có ích; chỉ phần kho cũ giảm có thể do kho cũ cạn dần; cả ba nguồn cùng giảm có thể do người thử mệt mỏi.
+\item
+  \emph{M4. Theo nhóm 0, 1, từ 2 nghệ sĩ kho cũ:} giới hạn độ phủ của dữ liệu, tức cold-start do dữ liệu chứ không do mô hình.
+\item
+  \emph{M5. ♥ mà không nghe đủ 20 giây:} tỷ lệ thích bài đã biết sẵn, cho thấy độ chênh giữa phản hồi ngầm và phản hồi trực tiếp.
+\item
+  \emph{M6. Số vòng mỗi người hoàn thành:} mức độ muốn tiếp tục sử dụng.
+\item
+  \emph{M7. Độ hài lòng tự đánh giá:} phiếu 4 câu thang 1--5 rút gọn từ ResQue (Pu, Chen \& Hu, 2011): hài lòng chung, hợp gu, tìm được bài hoặc nghệ sĩ mới mình thích, muốn tiếp tục sử dụng. Báo cáo trung bình, phân bố, tỷ lệ đồng ý 4--5 theo nhóm nghệ sĩ kho cũ và tương quan Spearman giữa hài lòng chung với tỷ lệ ♥ của chính người đó; phiếu đánh giá cả danh sách trộn, không tách theo nguồn bài.
+\end{itemize}
+
+\textbf{Quy tắc dữ liệu định trước:} chỉ dùng danh sách của chế độ thử nghiệm; mã của thành viên nhóm đã thử trên đường dẫn thật được đưa vào danh sách loại trừ kèm lý do trước khi phân tích; chỉ tính bài đã chấm; đơn vị phân tích là người thử.
+
+\textbf{Giới hạn.} Danh sách 5 + 2 + 3 không phải chế độ nào của ứng dụng, nên phép so đo mức ưa thích tương đối giữa các nguồn chứ không đo giá trị của một chế độ khi dùng riêng, cũng không đo được mô hình nào chính xác hơn hay hiệu quả lâu dài. Phép so mô hình chính với kho mới gồm cả độ lệch thời đại của kho 2005--2009 và lợi thế quen thuộc của bài mới phát hành, và không hoàn toàn mù vì người thử nhận ra thời đại qua tên bài và nghệ sĩ. Danh sách kho mới chỉ dùng nghệ sĩ và thể loại, chưa được đánh giá offline và thường gợi ý bài của chính nghệ sĩ người thử đã chọn, nên kết quả được tách theo nghệ sĩ đã biết hay chưa. Tín hiệu chỉ là ngắn hạn (L8 tr.16); có hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (L8 tr.13); chỉ đo được tỷ lệ ♥, tương tự precision, không đo được recall (L8 tr.29). Ở người có ít nhất 1 nghệ sĩ kho cũ, bấm + cho bài của nghệ sĩ chỉ có ở kho mới không làm thay đổi 7 bài kho cũ, và vì không lặp bài, mỗi vòng lấy các bài xếp thấp hơn của cùng một bảng xếp hạng, nên phần kho cũ có thể kém dần theo vòng; đây là lý do có tập con (a) và M3.
+
+\textbf{Chọn bài kho mới trong danh sách.} 3 bài kho mới được chọn theo gu bằng công thức ở mục 5.5, mỗi nghệ sĩ 1 bài, trong 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài). Một chỗ dành cho nghệ sĩ người thử đã chọn ở biểu mẫu, với 5 bài ứng viên, vì nếu không, nghệ sĩ tương tự với β = 4 luôn xếp trên chính nghệ sĩ đó. Chỗ dành cho bài mới phổ biến ở phiên bản đầu bị loại vì khi thử với ba kiểu gu V-pop, K-pop, Âu Mỹ, bài này lặp lại ở mọi vòng và lệch gu.
+
+\textbf{Mức tham gia (M6).} Mỗi người thử hoàn thành trung bình 6,5 vòng; 34 người đủ 5 vòng, 18 người đủ 10 vòng. Chỉ tính bài đã được đánh giá. Thiết kế không đăng ký trước quy tắc dừng hay cỡ mẫu; việc thu thập dừng do hạn nộp báo cáo, và vì H1 chưa lần nào có ý nghĩa thống kê trong các lần xem kết quả tạm thời, việc dừng không làm tăng sai lầm loại I.
+
+\textbf{Theo nguồn bài}, gộp mọi người thử:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nguồn bài
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bài đã đánh giá
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tỷ lệ ♥
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nghe ≥ 20 giây
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Được chọn bằng +
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+♥ mà không nghe đủ 20 giây (M5)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Mô hình chính (5 chỗ) & 1.392 & 48\% & 3\% & 6\% & 96\% \\
+Nghệ sĩ mới, kho cũ (2 chỗ) & 572 & 48\% & 2\% & 5\% & 97\% \\
+Kho mới (3 chỗ) & 857 & 73\% & 2\% & 17\% & 97\% \\
+· kho mới, nghệ sĩ đã biết & 326 & 82\% & 1\% & 19\% & 99\% \\
+· kho mới, nghệ sĩ chưa biết & 531 & 67\% & 3\% & 15\% & 96\% \\
+\end{longtable}
+}
+
+\textbf{Theo số nghệ sĩ kho cũ trong biểu mẫu (M4).} Kho cũ gần như không có V-pop và rất ít K-pop hiện nay (trên 60 nghệ sĩ được đo: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24), nên với nhóm 0 nghệ sĩ, 7 bài kho cũ chỉ dựa trên nghệ sĩ được ánh xạ.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2100}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nhóm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Người thử
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+♥ mô hình chính
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+♥ nghệ sĩ mới
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+♥ kho mới
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kho mới − mô hình chính (p)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 nghệ sĩ có trong kho cũ & 25 & 44\% & 51\% & 79\% & 34,8 điểm \% (p \textless{} 0,001) \\
+1 nghệ sĩ có trong kho cũ & 14 & 47\% & 41\% & 65\% & 11,7 điểm \% (p = 0,156) \\
+Từ 2 nghệ sĩ có trong kho cũ & 4 & 67\% & 56\% & 60\% & −0,2 điểm \% (p = 1,000) \\
+Từ 1 nghệ sĩ, nhóm đánh giá mô hình chính & 18 & 52\% & 45\% & 64\% & 9,0 điểm \% (p = 0,193) \\
+\end{longtable}
+}
+
+\textbf{So sánh trong từng người thử}, mọi người thử. KTC 95\% bootstrap theo người thử, chỉ báo cáo khi có từ 8 người; p của kiểm định hoán vị dấu; cột cuối đếm số người có vế đầu cao hơn / thấp hơn. Vì mọi bài đều được đánh giá, tỷ lệ ⊘ là phần bù của tỷ lệ ♥.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2286}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1048}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1238}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1048}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1619}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cặp
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Metric
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số người
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hiệu (điểm \%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+KTC 95\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cao hơn / thấp hơn
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Nghệ sĩ mới − mô hình chính & tỷ lệ ♥ & 40 & −0,2 & −6,6 \ldots{} 5,6 & 0,958 & 19 / 14 \\
+Kho mới − mô hình chính & tỷ lệ ♥ & 40 & 23,2 & 13,0 \ldots{} 33,2 & \textless{} 0,001 & 25 / 9 \\
+Kho mới: nghệ sĩ đã biết − chưa biết & tỷ lệ ♥ & 39 & 8,8 & 0,7 \ldots{} 16,6 & 0,037 & 20 / 9 \\
+Nghệ sĩ mới − mô hình chính & nghe ≥ 20 giây & 40 & 0,9 & −2,7 \ldots{} 6,8 & 0,991 & 7 / 19 \\
+Kho mới − mô hình chính & nghe ≥ 20 giây & 40 & −0,5 & −1,7 \ldots{} 0,6 & 0,387 & 13 / 16 \\
+Kho mới: nghệ sĩ đã biết − chưa biết & nghe ≥ 20 giây & 39 & −1,8 & −4,2 \ldots{} 0,6 & 0,137 & 4 / 11 \\
+\end{longtable}
+}
+
+\textbf{Độ vững của H1} trên ba tập con; cột kho mới là M1, chỉ mang tính mô tả.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1417}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1417}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tập con
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Người thử
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nghệ sĩ mới − mô hình chính
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Diễn giải
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Kho mới − mô hình chính
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Diễn giải
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+(a) Chỉ danh sách đầu & 18 & 3,3 điểm \% (KTC 95\% −10,6 \ldots{} 17,2; p = 0,703) & chưa đủ bằng chứng & 16,3 điểm \% (KTC 95\% −0,2 \ldots{} 33,0; p = 0,081) & chưa đủ bằng chứng \\
+(b) Chỉ bài nghe thử được & 18 & −6,6 điểm \% (KTC 95\% −19,2 \ldots{} 5,8; p = 0,318) & chưa đủ bằng chứng & 8,8 điểm \% (KTC 95\% −4,2 \ldots{} 21,5; p = 0,204) & chưa đủ bằng chứng \\
+(c) Mọi người thử & 40 & −0,2 điểm \% (KTC 95\% −6,6 \ldots{} 5,6; p = 0,958) & khác biệt nhỏ & 23,2 điểm \% (KTC 95\% 13,0 \ldots{} 33,2; p \textless{} 0,001) & kho mới cao hơn \\
+\end{longtable}
+}
+
+\textbf{M1:} kho mới − mô hình chính = 9,0 điểm \% (KTC 95\% −3,9 \ldots{} 21,8; p = 0,193); chưa rõ chiều. \textbf{M2:} trong kho mới, nghệ sĩ đã biết − chưa biết = 15,7 điểm \% (KTC 95\% 2,6 \ldots{} 28,0; p = 0,040), nghệ sĩ đã biết cao hơn.
+
+\textbf{M3, danh sách đầu với các danh sách sau}, nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách sau − ♥ danh sách đầu của cùng người thử.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1750}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1375}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1875}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2125}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1750}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1125}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nguồn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số người
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+♥ danh sách đầu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+♥ các danh sách sau
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hiệu (điểm \%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Mô hình chính & 15 & 53\% & 58\% & 5,1 & 0,386 \\
+Nghệ sĩ mới & 15 & 57\% & 46\% & −10,2 & 0,240 \\
+Kho mới & 15 & 73\% & 68\% & −5,3 & 0,446 \\
+\end{longtable}
+}
+
+\textbf{Tỷ lệ ♥ theo số bài đã có trong phiên}, bản online của mục 4.4; dòng 0 là danh sách đầu chỉ dựa trên biểu mẫu.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1857}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1571}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2143}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Số bài trong phiên
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+mô hình chính
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+nghệ sĩ mới
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+kho mới
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bài đã đánh giá
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 54\% & 62\% & 82\% & 423 \\
+1 & 42\% & 41\% & 74\% & 341 \\
+2 & 49\% & 46\% & 74\% & 341 \\
+3 & 48\% & 50\% & 65\% & 337 \\
+4 & 46\% & 44\% & 73\% & 337 \\
+5 & 49\% & 44\% & 77\% & 261 \\
+6 & 50\% & 52\% & 72\% & 221 \\
+7 & 49\% & 42\% & 67\% & 200 \\
+8 & 43\% & 44\% & 72\% & 180 \\
+9 & 43\% & 50\% & 59\% & 180 \\
+\end{longtable}
+}
+
+\textbf{M7, độ hài lòng tự đánh giá:} phiếu khảo sát cuối thử nghiệm, thang đồng ý 1--5, đánh giá cả danh sách trộn; 32 người trả lời, 1 người bỏ qua.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3011}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1183}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2151}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1505}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2151}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Câu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số người
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Trung bình (độ lệch chuẩn)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đồng ý (4--5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Phân bố 1 / 2 / 3 / 4 / 5
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Nhìn chung hài lòng với các bài được gợi ý & 32 & 3,41 (0,95) & 41\% & 0 / 5 / 14 / 8 / 5 \\
+Các bài hợp với gu nhạc của tôi & 32 & 3,31 (0,93) & 38\% & 0 / 6 / 14 / 8 / 4 \\
+Tìm được bài hoặc nghệ sĩ mới mà tôi thích & 32 & 3,56 (1,16) & 56\% & 3 / 1 / 10 / 11 / 7 \\
+Muốn dùng ứng dụng gợi ý như thế này để tìm nhạc & 32 & 3,47 (0,95) & 50\% & 1 / 3 / 12 / 12 / 4 \\
+\end{longtable}
+}
+
+Ngoài ra: hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ 3,50 (14 người), nhóm 0 nghệ sĩ 3,33 (18 người); tương quan Spearman giữa hài lòng chung và tỷ lệ ♥ của từng người ρ = 0,52 (p = 0,002, 32 người); 4 góp ý dạng văn bản, không chấm điểm.
+
+\textbf{Phân tích khám phá}, đặt ra sau khi đã xem dữ liệu, chỉ mang tính mô tả; các giá trị p chỉ để tham khảo.
+
+\emph{Cách người thử nghe.} Trong 1.535 lượt bấm nghe có ghi thời lượng, 64\% dưới 5 giây và chỉ 4\% đủ 20 giây: người thử nghe vài giây để nhận ra bài rồi đánh giá. Vì vậy metric ``nghe ≥ 20 giây'', chốt trước theo ngưỡng của bài báo, rất thấp và không phân biệt được các nguồn; nghiên cứu sau nên chốt trước metric ``có bấm nghe''.
+
+\emph{Bài được tương tác đầu tiên.} Vị trí 1 chiếm 72\% tương tác đầu dù thứ tự đã xáo ngẫu nhiên, nên chỉ xét 84 danh sách mà tương tác đầu không ở vị trí 1 (31 người). Hiệu là tỷ lệ thực tế trừ tỷ lệ chỗ của nguồn, tính trong từng người thử:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2029}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2029}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2029}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3913}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nguồn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tỷ lệ thực tế
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tỷ lệ kỳ vọng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Hiệu trong từng người
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Mô hình chính & 26\% & 49\% & −25,3 điểm \% (KTC 95\% −36,4 \ldots{} −13,5; p \textless{} 0,001) \\
+Nghệ sĩ mới & 18\% & 20\% & 5,0 điểm \% (KTC 95\% −6,8 \ldots{} 17,2; p = 0,433) \\
+Kho mới & 56\% & 31\% & 20,3 điểm \% (KTC 95\% 5,8 \ldots{} 34,8; p = 0,012) \\
+\end{longtable}
+}
+
+Bài kho mới, thường đã quen thuộc, được tương tác đầu tiên nhiều hơn tỷ lệ chỗ, cùng chiều với M1.

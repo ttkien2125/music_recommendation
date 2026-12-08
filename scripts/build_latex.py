@@ -2,7 +2,7 @@
 report/image/), put together by report/main.tex.
 
 report/main.tex is the hand-kept template (preamble, cover page with the logo, table of contents) and \\input's
-each chapter file in order: chuong01.tex ... chuong10.tex, phuluc_a.tex, phuluc_b.tex. This script rewrites the
+each chapter file in order: chuong01.tex ... chuong08.tex, phuluc_a.tex ... phuluc_e.tex. This script rewrites the
 chapter files and copies the figures, so run it again after scripts/build_report.py whenever the report changes.
 Hand edits belong in md/REPORT.md's sources (scripts/*_report.py, scripts/report_text/) or in main.tex, not in the
 chapter files. The script warns when main.tex does not \\input exactly the chapter files it wrote.
@@ -41,12 +41,20 @@ def _cells(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
+def _width(token):
+    """Rough printed width of a token in average characters: capitals and @ % are about 1.5 wide."""
+    return sum(1.5 if ch.isupper() or ch in "@%" else 1.0 for ch in token)
+
+
 def _widths(block):
-    """Separator line whose dashes follow the cell lengths (square root, so one long cell does not take all)."""
-    rows = [_cells(r) for i, r in enumerate(block) if i != 1]
+    """Separator line whose dashes follow the cell lengths (square root, so one long cell does not take all), but
+    never narrower than the longest unbreakable token of the column (e.g. a confidence interval "0,0111–0,0304")."""
+    rows = [[c.replace("**", "") for c in _cells(r)] for i, r in enumerate(block) if i != 1]
     n = len(_cells(block[1]))
-    longest = [max((len(r[j]) if j < len(r) else 0) for r in rows) for j in range(n)]
-    dashes = [max(3, round(4 * (m ** 0.5))) for m in longest]
+    col = [[r[j] if j < len(r) else "" for r in rows] for j in range(n)]
+    longest = [max(len(c) for c in cs) for cs in col]
+    token = [max((_width(t) for c in cs for t in c.split()), default=0) for cs in col]
+    dashes = [max(3, round(4 * (m ** 0.5)), round(1.6 * t)) for m, t in zip(longest, token)]
     return "| " + " | ".join("-" * d for d in dashes) + " |"
 
 

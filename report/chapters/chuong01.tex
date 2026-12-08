@@ -1,35 +1,31 @@
 % Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
 
-\section{1. Giới thiệu bài toán}\label{giux1edbi-thiux1ec7u-buxe0i-touxe1n}
+\section{1. Giới thiệu}\label{giux1edbi-thiux1ec7u}
 
-\subsection{1.1 Bài toán thực tế}\label{buxe0i-touxe1n-thux1ef1c-tux1ebf}
+\subsection{1.1 Bối cảnh}\label{bux1ed1i-cux1ea3nh}
 
-Dịch vụ nghe nhạc có hàng trăm nghìn bài, nhưng mỗi người dùng chỉ nghe vài nghìn bài, phần lớn là nghe lại.
-Tìm bài mới phù hợp là việc khó và là nơi hệ gợi ý có giá trị nhất. Nhóm xây dựng hệ gợi ý \textbf{bài hát người
-dùng chưa từng nghe} từ lịch sử nghe nhạc thực tế.
+Các dịch vụ nghe nhạc trực tuyến có kho hàng trăm nghìn đến hàng chục triệu bài, nhưng mỗi người dùng chỉ nghe
+một phần rất nhỏ và phần lớn thời gian là nghe lại bài quen: trong bộ dữ liệu của nhóm, 59,56\% lượt nghe là nghe
+lại. Giá trị chính của hệ gợi ý vì vậy nằm ở việc giúp người dùng tìm được \textbf{bài chưa từng nghe} mà vẫn phù hợp
+với sở thích. Bài toán này khó vì ba lý do. Thứ nhất, dữ liệu chỉ có phản hồi ngầm là lượt nghe, không có đánh
+giá sao hay phản hồi âm. Thứ hai, lượt nghe tập trung vào số ít bài phổ biến trong khi phần lớn kho nằm ở đuôi
+dài, nên lọc cộng tác thiếu dữ liệu cho chính những bài người dùng chưa biết. Thứ ba, sở thích thay đổi theo
+thời gian và theo từng phiên nghe, nên gợi ý cần phản ánh cả lịch sử dài hạn lẫn ngữ cảnh hiện tại.
 
-\textbf{Kịch bản ứng dụng.}
+Nhóm sử dụng bộ dữ liệu LastFM-1K, phiên bản MMMR-Data-LLM, gồm lịch sử nghe của 814 người dùng trong giai đoạn
+2005--2009. Trên bộ dữ liệu này, một nghiên cứu gần đây dùng mô hình ngôn ngữ lớn đa phương thức để dự đoán bài
+nghe tiếp theo trong phiên (arXiv:2606.00125); kết quả của nghiên cứu đó được dùng làm một mốc so sánh.
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Đầu phiên:} gợi ý 10 bài mới từ toàn bộ lịch sử nghe (kịch bản A).
-\item
-  \textbf{Trong phiên:} danh sách cập nhật ngay sau mỗi bài người dùng nghe; kịch bản B, mở rộng cho 1, 2, 3\ldots{} bài.
-\item
-  \textbf{Người dùng mới:} chọn vài nghệ sĩ hoặc bài yêu thích để nhận gợi ý ban đầu.
-\item
-  Mỗi bài kèm lý do gợi ý. Ba chế độ: \emph{chính xác} gồm 10 bài của mô hình chính, \emph{cân bằng} là chế độ mặc
-  định gồm 7 + 3 với 3 chỗ cuối cho nghệ sĩ chưa biết, \emph{khám phá} gồm 2 + 8.
-\end{enumerate}
+\subsection{1.2 Bài toán}\label{buxe0i-touxe1n}
 
-\textbf{Đầu vào / đầu ra.}
+Cho một người dùng tại thời điểm bắt đầu hoặc giữa một phiên nghe, hệ thống trả về danh sách 10 bài người dùng
+chưa từng nghe, xếp theo khả năng người dùng sẽ nghe trong phiên đó. Danh sách được cập nhật sau mỗi bài người
+dùng nghe. Người dùng mới chưa có lịch sử được gợi ý từ vài nghệ sĩ hoặc bài họ tự chọn.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1692}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8308}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1897}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8103}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -39,84 +35,39 @@ Nội dung
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Đầu vào & Lịch sử nghe của người dùng (bài, nghệ sĩ, thời điểm); các bài đã nghe trong phiên hiện tại (0--9 bài); hoặc nghệ sĩ/bài do người dùng mới chọn; chế độ chính xác / cân bằng / khám phá \\
-Đầu ra & 10 bài người dùng chưa nghe, đã xếp hạng, mỗi bài kèm lý do và cờ ``nghệ sĩ mới'' \\
+Đầu vào & Lịch sử nghe của người dùng gồm bài, nghệ sĩ, thời điểm; các bài đã nghe trong phiên hiện tại; hoặc các nghệ sĩ, bài do người dùng mới chọn \\
+Đầu ra & 10 bài người dùng chưa nghe, đã xếp hạng, mỗi bài kèm lý do gợi ý \\
 \end{longtable}
 }
 
-\textbf{Yêu cầu và khó khăn.}
+\textbf{Ràng buộc.}
 
 \begin{itemize}
 \tightlist
 \item
-  Chỉ có phản hồi ngầm là lượt nghe, không có đánh giá sao hay phản hồi âm.
+  Chỉ dùng phản hồi ngầm.
 \item
-  Kho 382.727 bài có phân bố đuôi dài: 90\% số bài có dưới 10 người nghe; 18\% bài đáp án chưa ai nghe trong
-  dữ liệu học.
+  Chỉ dùng dữ liệu quá khứ để dự đoán tương lai; dữ liệu được chia theo thời gian.
 \item
-  Chỉ dùng quá khứ để dự đoán tương lai: dữ liệu được chia theo thời gian.
+  Ứng viên là toàn bộ kho 382.727 bài, trừ các bài người dùng đã nghe; không loại bài ít người nghe.
 \item
-  Mỗi yêu cầu gợi ý phải được trả lời dưới 0,1 giây để cập nhật sau từng bài.
-\item
-  Định hướng của giảng viên: chỉ gợi ý bài mới, chú ý long tail, tận dụng thời điểm, phiên và hồ sơ người dùng
-  cho lọc cộng tác, xem xét bias của dữ liệu, đánh giá offline và online, cập nhật gợi ý sau từng bài.
+  Mỗi yêu cầu gợi ý được trả lời dưới 0,1 giây để có thể cập nhật sau từng bài.
 \end{itemize}
 
-\subsection{1.2 Kết quả chính}\label{kux1ebft-quux1ea3-chuxednh}
+\subsection{1.3 Phạm vi và đóng góp}\label{phux1ea1m-vi-vuxe0-ux111uxf3ng-guxf3p}
 
 \begin{itemize}
+\tightlist
 \item
-  Implicit ALS được giữ làm nền, bổ sung các nguồn dữ liệu cho lọc cộng tác (CF) chưa được khai thác: D1 dữ liệu mới, D2 nghệ sĩ, D3 phiên gồm vector phiên, ItemKNN-phiên và Markov, D4 độ mới, D5 giờ nghe.
+  Phân tích dữ liệu, các hạn chế và bias của dữ liệu, và các nguồn tín hiệu có thể khai thác cho lọc cộng tác:
+  dữ liệu mới, nghệ sĩ, phiên, thứ tự nghe, độ mới, giờ nghe, nội dung, thể loại (chương 2).
 \item
-  \textbf{NDCG@10 trên tập kiểm tra, chấm một lần:} kịch bản A 0,0200 so với ALS gốc 0,0036 (×5,5); kịch bản B 0,2174 so với 0,0018 (×124); ở B, 34,5\% người dùng có ít nhất một bài mới trúng trong Top-10.
+  Một mô hình lai có trọng số gồm Implicit ALS, ưa thích nghệ sĩ theo ngữ cảnh, ItemKNN theo phiên, xích Markov
+  bậc 1 và huấn luyện lại với dữ liệu mới; phiên bản v2 bổ sung nghệ sĩ tương tự và thể loại từ Deezer
+  (chương 3).
 \item
-  \textbf{So với bài báo gốc} (arXiv:2606.00125), ở kịch bản C, biến thể đoán mọi vị trí trong phiên, NDCG@10 của nhóm đạt 0,189 trên Top-50K và 0,301 trên toàn kho so với 0,158 của mô hình LLM đa phương thức; Recall@10 đạt 0,219 / 0,349 so với 0,327. Biến thể đoán bài cuối phiên ở mục 6.2.
+  Đánh giá offline theo ba kịch bản, so sánh với các baseline và với kết quả của nghiên cứu nêu trên; đánh giá
+  online với người dùng thực (chương 4).
 \item
-  Ưa thích nghệ sĩ theo ngữ cảnh và dữ liệu phiên đóng góp lớn nhất; độ mới giúp vừa phải, giờ nghe giúp rất ít, ghép nghệ sĩ trực tiếp vào ALS không cải thiện kết quả.
-\item
-  \textbf{Long tail:} ALS gốc chỉ trúng bài có từ 10 người nghe trở lên; ở B, mô hình nhóm đạt Recall@10 0,127 với bài chưa ai nghe trong dữ liệu học và 0,150 với bài có 1 người nghe, độ phủ catalog gần gấp đôi. Trừ điểm bài phổ biến không cải thiện kết quả trên validation nên không được dùng (mục 6.6).
-\item
-  \textbf{Gợi ý cập nhật sau từng bài trong phiên:} chỉ một bài đầu phiên đã nâng NDCG@10 trên tập validation từ 0,022 lên 0,178; sau 5 bài đạt 0,234, không cần huấn luyện lại.
-\item
-  \textbf{Đánh giá theo bài giảng L8:} mô hình nhóm đứng đầu ở cả sáu metric độ chính xác Precision, Recall, MAP, NDCG, MRR, Hit và vẫn đứng đầu sau khi hiệu chỉnh popularity bias bằng IPS.
-\item
-  \textbf{Bias:} dữ liệu lệch mạnh về bài phổ biến, với 10\% số bài chiếm 54\% lượt nghe, và về thứ tự album, với 52\% bài nghe liền nhau cùng nghệ sĩ. Mô hình gợi ý 100\% bài của nghệ sĩ người dùng đã biết, trong khi 25\%--36\% đáp án là nghệ sĩ mới. Ứng dụng có ba chế độ dành 0, 3 hoặc 8 vị trí cho nghệ sĩ mới; thử nghiệm với người dùng đánh giá danh sách 5 + 2 + 3 gồm bài của mô hình chính, nghệ sĩ mới và kho bài mới (mục 5.13).
-\item
-  \textbf{v2 bổ sung nghệ sĩ tương tự và thể loại từ Deezer cùng bộ tham số riêng cho người dùng mới.} NDCG@10 của A không đổi (0,0200 → 0,0198); B tăng có ý nghĩa từ 0,2174 lên 0,2238 (+2,9\%) nhờ chọn lại trọng số Markov, không nhờ Deezer; Bcold tăng có ý nghĩa từ 0,2169 lên 0,2223; Acold không tăng độ chính xác có ý nghĩa nhưng số nghệ sĩ khác nhau trong top-10 tăng từ 1,95 lên 3,66 và 56\% bài thuộc nghệ sĩ người dùng chưa chọn.
-\item
-  \textbf{Kịch bản C với v2:} khi đoán bài cuối phiên, NDCG@10 tăng từ 0,184 lên 0,186 trên Top-50K và từ 0,298 lên 0,306 trên toàn kho, so với 0,158 của bài báo (mục 6.2).
-\item
-  \textbf{Kho bài mới:} 127.694 bài phát hành từ 2010 của 10.716 nghệ sĩ, thu thập từ Deezer, chiếm 3 trên 10 bài mỗi danh sách trong thử nghiệm với người dùng và tạo thành khối gợi ý bài mới phát hành khi dùng bình thường.
-\item
-  \textbf{Thử nghiệm với người dùng} (43 người, 318 danh sách; mục 5.13): ở 18 người có nghệ sĩ trong kho cũ, bài mô hình chính được ♥ 61\%, bài nghệ sĩ mới 54\%; chênh lệch nghiêng về mô hình chính nhưng H1 chưa đủ bằng chứng. Bài kho mới được ♥ nhiều hơn bài kho cũ chủ yếu ở người không có nghệ sĩ nào trong kho cũ (+34,8 điểm); giới hạn chính là độ cũ của dữ liệu 2005--2009.
+  Một ứng dụng web gợi ý theo thời gian thực với ba chế độ chính xác, cân bằng và khám phá (chương 5).
 \end{itemize}
-
-\subsection{1.3 Ba kịch bản đánh giá}\label{ba-kux1ecbch-bux1ea3n-ux111uxe1nh-giuxe1}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2041}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2857}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2653}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2449}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Kịch bản
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Câu hỏi
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Đáp án
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Danh sách xếp hạng
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{A --- đầu phiên} & Người dùng vừa mở phiên mới: gợi ý 10 bài & Bài mới đối với người dùng trong phiên đó & Toàn kho 382.727 bài, bỏ bài đã nghe \\
-\textbf{B --- giữa phiên} & Người dùng đã nghe 3 bài đầu phiên: gợi ý 10 bài & Bài mới ở lượt 4--10 & Như A \\
-\textbf{C --- protocol bài báo} & Đoán \textbf{bài kế tiếp} trong phiên & 1 bài, được phép là bài đã nghe & Top-50K hoặc toàn kho \\
-\end{longtable}
-}
-
-Dữ liệu chia theo thời gian. Ở A/B, mô hình học trên các phiên trước 08/06/2008, chọn tham số trên đoạn đến 30/11/2008 và được học lại trên train + validation trước khi chấm tập kiểm tra bắt đầu từ 30/11/2008. C dùng mốc phân vị 90\% là 26/01/2009 và tập validation 81 người dùng chọn ngẫu nhiên như bài báo. Độ đo: Recall@K, NDCG@K; ở A/B K = 10 và IDCG tính trên toàn bộ đáp án, ở C K ∈ \{5, 10, 20\}. \textbf{Tập kiểm tra chỉ được chấm một lần cho mỗi kịch bản}, sau khi tham số đã cố định (chương 5).

@@ -1,0 +1,221 @@
+% Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
+
+\section{Phụ lục C. Chi tiết phân tích tín hiệu}\label{phux1ee5-lux1ee5c-c.-chi-tiux1ebft-phuxe2n-tuxedch-tuxedn-hiux1ec7u}
+
+\subsection{C.1 D1: dữ liệu mới}\label{c.1-d1-dux1eef-liux1ec7u-mux1edbi}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1875}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1875}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+B
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Đáp án validation chưa có trong dữ liệu học & 17,8\% & 17,7\% \\
+\ldots trong đó đã có người nghe sau T1, trước thời điểm gợi ý & 20,7\% & 22,8\% \\
+\end{longtable}
+}
+
+Một phần bài mới đã có người nghe sau mốc học nhưng trước thời điểm gợi ý; huấn luyện lại với dữ liệu mới nhất nắm bắt được phần này.
+
+\subsection{C.2 D2: nghệ sĩ}\label{c.2-d2-nghux1ec7-sux129}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+& A & B \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Đáp án thuộc nghệ sĩ người dùng đã nghe trước đó & 59,3\% & 75,2\% \\
+Đáp án chưa có dữ liệu học nhưng nghệ sĩ đã có & 82,1\% & 83,3\% \\
+Trần độ phủ: chấm được theo bài & 82,2\% & 82,3\% \\
+Trần độ phủ: theo bài hoặc nghệ sĩ & 96,8\% & 97,1\% \\
+\end{longtable}
+}
+
+Thông tin nghệ sĩ cho phép chấm điểm phần lớn các bài chưa ai nghe.
+
+\subsection{C.3 D3: phiên nghe}\label{c.3-d3-phiuxean-nghe}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Tỷ lệ đáp án cùng nghệ sĩ với ngữ cảnh phiên}]{image/signals_session.png}}
+\caption{Tỷ lệ đáp án cùng nghệ sĩ với ngữ cảnh phiên}
+\end{figure}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Đáp án validation \ldots{} & A & B \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+là láng giềng ItemKNN của phiên trước (1) & 3,8\% & 3,7\% \\
+là láng giềng ItemKNN của 3 phiên trước & 6,4\% & 6,4\% \\
+là láng giềng ItemKNN của 5 phiên trước & 9,0\% & 8,9\% \\
+là láng giềng ItemKNN của 3 bài đầu phiên & --- & 31,0\% \\
+cùng nghệ sĩ với 3 bài đầu hoặc phiên trước & --- & 49,2\% \\
+\end{longtable}
+}
+
+\subsection{C.4 D3c: thứ tự nghe trong phiên}\label{c.4-d3c-thux1ee9-tux1ef1-nghe-trong-phiuxean}
+
+Trên 568.746 cặp bài liền nhau trong các phiên validation:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7750}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2250}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Số đo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tỷ lệ
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bài trước có ít nhất một ``bài đi sau'' trong train & 84,4\% \\
+Cặp (bài trước → bài sau) đã từng xuất hiện trong train & 29,6\% \\
+Bài sau đúng là bài hay đi sau nhất trong train (Markov top-1) & 22,5\% \\
+Bài sau cùng nghệ sĩ với bài trước & 50,1\% \\
+Bài sau là bài người dùng đã từng nghe & 62,6\% \\
+\end{longtable}
+}
+
+Chọn ngẫu nhiên trong hàng trăm nghìn bài cho tỷ lệ top-1 gần bằng 0; người dùng nghe lặp lại theo album/playlist.
+
+\subsection{C.5 D4: độ mới}\label{c.5-d4-ux111ux1ed9-mux1edbi}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Nghệ sĩ của đáp án trong lịch sử gần đây, kịch bản A}]{image/signals_recency.png}}
+\caption{Nghệ sĩ của đáp án trong lịch sử gần đây, kịch bản A}
+\end{figure}
+
+Trong các đáp án thuộc nghệ sĩ người dùng đã biết, 85,8\% là nghệ sĩ đã nghe trong năm gần nhất và 54,1\% trong 90 ngày gần nhất; chỉ 8,4\% đáp án thuộc nghệ sĩ chỉ nghe từ hơn 365 ngày trước, nên giảm trọng số lượt nghe cũ với τ = 90 ngày.
+
+\subsection{C.6 D5: giờ nghe}\label{c.6-d5-giux1edd-nghe}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Cosine phân bố nghệ sĩ & Cùng nhóm & Khác nhóm & Số cặp cùng nhóm \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Theo khung giờ & 0,590 & 0,545 & 2.324 \\
+Ngày thường / cuối tuần & 0,687 & 0,648 & 1.338 \\
+\end{longtable}
+}
+
+Gu nghe thay đổi theo giờ nhưng phần lớn nghệ sĩ vẫn giống nhau, nên vector khung giờ gần trùng vector dài hạn. Do T1, T2 đều là Chủ nhật, tỷ lệ cuối tuần của truy vấn validation A là 39,8\%, so với 27,3\% trên toàn bộ phiên và 18,7\% ở truy vấn kiểm tra A.
+
+\subsection{C.7 D6: nội dung bài hát}\label{c.7-d6-nux1ed9i-dung-buxe0i-huxe1t}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1809}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0957}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1277}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1170}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1170}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2021}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1596}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Độ phủ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bài
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lượt nghe
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đáp án A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đáp án B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+B, chưa có dữ liệu học
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+B, 1 người nghe
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+metadata (Top-50K) & 13,1\% & 59,0\% & 53,7\% & 53,3\% & 21,3\% & 4,6\% \\
+audio & 13,0\% & 58,7\% & 53,2\% & 52,7\% & 21,1\% & 4,6\% \\
+lời bài hát & 11,5\% & 54,0\% & 49,3\% & 48,6\% & 18,0\% & 4,6\% \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  Nội dung phủ chủ yếu bài phổ biến; ở bài ít người nghe, nơi CF yếu, độ phủ thấp.
+\item
+  \textbf{Rủi ro rò rỉ:} Top-50K được chọn theo lượt nghe trên toàn bộ nhật ký, kể cả giai đoạn kiểm tra, nên việc bài có nội dung báo trước bài đó sẽ phổ biến: đáp án chưa ai nghe trong train có nội dung nhiều hơn đáp án có 1 người nghe. Nếu dùng, chỉ được dùng giá trị của nội dung, không dùng việc bài có nội dung hay không.
+\end{itemize}
+
+\subsection{C.8 D7: thể loại và nghệ sĩ tương tự}\label{c.8-d7-thux1ec3-loux1ea1i-vuxe0-nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1}
+
+Genre/tag chỉ có trong metadata, phủ khoảng 13\% số bài. Phiên bản v2 lấy từ Deezer, theo tên nghệ sĩ, 20 thể loại gốc và 20 nghệ sĩ ``related'' của mỗi nghệ sĩ; 95,9\% trong 16.145 tên nghệ sĩ nhiều người nghe của kho cũ tra cứu khớp được. Ở mức nghệ sĩ, thông tin này phủ cả các bài ít người nghe, nơi D6 còn thiếu (mục 3.7).
+
+Nguồn này không có số đo riêng; tín hiệu được đánh giá qua trọng số validation chọn cho từng kịch bản, giá trị 0 nghĩa là không có cải thiện đo được.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Kịch bản & Nghệ sĩ tương tự (β) & Thể loại (gen\_w) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A --- đầu phiên, có lịch sử & 0 & 0 \\
+B --- giữa phiên, có lịch sử & 0 & 0 \\
+Acold --- người dùng mới, đầu phiên & 4 & 0,5 (fine) \\
+Bcold --- người dùng mới, giữa phiên & 0,25 & 0,5 (coarse) \\
+C --- bài kế tiếp & 0 & 4 (coarse) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{A và B, người dùng có lịch sử:} validation chọn β = 0 và trọng số thể loại = 0; lịch sử nghệ sĩ của D2 đã phản ánh sở thích của người dùng.
+\item
+  \textbf{Acold và Bcold, người dùng mới:} cả hai tín hiệu đều được chọn, chủ yếu để mở rộng sang nghệ sĩ người dùng chưa chọn (mục 4.6).
+\item
+  \textbf{C, bài kế tiếp:} thể loại là tín hiệu Deezer duy nhất được chọn, trọng số 4, β = 0; NDCG@10 validation của bộ v1 là 0,206, của bộ v2 là 0,209 (KTC 95\% của hiệu 0,0015 \ldots{} 0,0048). Bộ v2 còn chọn lại một số trọng số khác nên hiệu này không chỉ đến từ thể loại; kết quả trên tập kiểm tra ở mục 4.2.
+\item
+  \textbf{Rò rỉ nhỏ:} dữ liệu Deezer là dữ liệu hiện tại, chứa cả các quan hệ hình thành sau 2009 nhưng không chứa lượt nghe của người dùng Last.fm.
+\end{itemize}
+
+\subsection{C.9 Cách tính}\label{c.9-cuxe1ch-tuxednh}
+
+\begin{itemize}
+\tightlist
+\item
+  Chỉ dùng train trước 08/06/2008 và truy vấn validation (A: 596, B: 595); không dùng đáp án của tập kiểm tra.
+\item
+  Đáp án là bài mới đối với người dùng trong phiên truy vấn validation ở A, hoặc ở lượt 4--10 ở B.
+\item
+  ``Chưa có dữ liệu học'' = 0 người nghe trong train. ItemKNN: top-100 láng giềng mỗi bài, học trên train.
+\item
+  D3c: cặp liền nhau trong cùng phiên validation; ``bài hay đi sau nhất'' = bài có số lần đi sau lớn nhất trong train.
+\item
+  D5: giờ địa phương ước lượng từ giờ ít nghe nhất ≈ 5h; lịch sử mỗi người dùng chia đôi ngẫu nhiên theo phiên; cosine tính trên người dùng có ≥ 50 lượt nghe ở mỗi nửa của mỗi nhóm.
+\end{itemize}

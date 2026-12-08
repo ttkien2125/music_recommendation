@@ -1,201 +1,334 @@
 % Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
 
-\section{4. Phương pháp}\label{phux1b0ux1a1ng-phuxe1p}
+\section{4. Thực nghiệm}\label{thux1ef1c-nghiux1ec7m}
 
-\subsection{4.1 Đối chiếu với bài giảng}\label{ux111ux1ed1i-chiux1ebfu-vux1edbi-buxe0i-giux1ea3ng}
+\subsection{4.1 Thiết lập thực nghiệm}\label{thiux1ebft-lux1eadp-thux1ef1c-nghiux1ec7m}
+
+Ba kịch bản được báo cáo tách riêng; trong mỗi kịch bản, mọi mô hình dùng cùng truy vấn, đáp án và danh sách ứng viên.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2314}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2810}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4876}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1842}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2456}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2018}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Bài giảng
+Kịch bản
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Kỹ thuật
+Thời điểm gợi ý
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Trong hệ thống của nhóm
+Đáp án
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Danh sách ứng viên
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Độ đo
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-L2--L3 Lọc cộng tác & Phân tích ma trận cho phản hồi ngầm (Weighted ALS); fold-in người dùng mới & \textbf{Implicit ALS} (Hu, Koren \& Volinsky 2008) làm nền; fold-in để cập nhật vector người dùng theo phiên gần nhất, khung giờ, và cho người dùng mới \\
-L4 Gợi ý dựa trên nội dung & Hồ sơ người dùng theo thuộc tính của bài & \textbf{Ưa thích nghệ sĩ}: hồ sơ người dùng là phân bố nghệ sĩ trong lịch sử, phiên gần nhất và phiên hiện tại. Nội dung audio, lời bài hát (D6) chỉ được thống kê (chương 3): phủ 13\% số bài và có dấu hiệu rò rỉ, nên không dùng \\
-L5 Gợi ý dựa trên tri thức & Hỏi trực tiếp nhu cầu, sở thích & Biểu mẫu cho người dùng mới: chọn nghệ sĩ/bài yêu thích, chuyển thành lịch sử giả rồi fold-in (4.4) \\
-L6 Gợi ý dựa trên phiên & Item-to-item similarity trên phiên; xác suất có điều kiện theo thứ tự & \textbf{ItemKNN-phiên} (cosine đồng xuất hiện trong phiên, 100 láng giềng mỗi bài); \textbf{Markov chuyển tiếp} (đếm bài \emph{i} nghe ngay sau bài \emph{j}) \\
-L7 Kết hợp các kỹ thuật & Lai song song có trọng số; lai chuyển dịch; lai kết hợp ở giao diện & Tổng có trọng số các thành phần trên (4.2); đổi bộ trọng số theo số bài trong phiên (4.3); trộn danh sách chính xác/khám phá trên giao diện (4.3) \\
-L8 Đánh giá & Offline, online, bias & Chương 5 và 6 \\
-L6, L9--L10 Học sâu (RNN, SASRec, học tương phản) & Mô hình chuỗi nơ-ron & Chưa dùng; lý do và hướng tiếp ở chương 10 \\
+\textbf{A --- đầu phiên} & Khi người dùng mở phiên mới & Các bài trong phiên mà người dùng chưa từng nghe & Toàn kho 382.727 bài trừ bài đã nghe & Recall@10, NDCG@10 \\
+\textbf{B --- giữa phiên} & Sau 3 lượt đầu phiên & Các bài chưa từng nghe ở lượt 4--10 & Như A & Như A \\
+\textbf{C --- protocol bài báo} & Trước một lượt trong phiên & Bài kế tiếp, có thể là bài đã nghe & Top-50K bài phổ biến hoặc toàn kho & Recall@K, NDCG@K, K ∈ \{5, 10, 20\} \\
 \end{longtable}
 }
 
-Một thành phần chỉ được thêm khi số đo trên dữ liệu (chương 3) cho thấy có tín hiệu, và chỉ được giữ khi làm
-tăng NDCG@10 trên validation (Phụ lục A). Mỗi thành phần vì vậy đơn giản, giải thích được và dùng được làm lý
-do gợi ý.
+\textbf{Chia dữ liệu.} Các phiên được xếp theo thời điểm bắt đầu và gán trọn vào một phần theo hai mốc chung
+T1 = 08/06/2008 và T2 = 30/11/2008 (phân vị 70\% và 85\%): train gồm 294.971 phiên kết thúc trước T1, validation
+63.194 phiên giữa hai mốc, tập kiểm tra 63.210 phiên bắt đầu từ T2; 21 phiên vắt qua mốc bị loại. Tham số
+được chọn riêng cho từng kịch bản theo NDCG@10 trên validation, với mô hình học trên train (Phụ lục A). Sau khi
+cố định tham số, mô hình học lại trên train + validation và chấm tập kiểm tra đúng một lần.
 
-Nhóm chưa dùng học sâu vì ở giữa phiên, các thành phần đếm ItemKNN và Markov đã nắm được quy luật mạnh nhất là
-thứ tự album, và baseline đơn giản được tinh chỉnh tốt thường ngang bằng hoặc tốt hơn mạng nơ-ron trong gợi ý
-theo phiên (mục 6.9). Mô hình mới chỉ được thêm khi chỉ ra được lỗ hổng cụ thể mà nó lấp.
+\textbf{Truy vấn và ứng viên.} Mỗi người dùng có lịch sử cho một truy vấn ở A và một ở B: phiên đầu tiên của họ
+trong đoạn đánh giá có ít nhất một đáp án (Phụ lục D.1). Mọi mô hình xếp hạng toàn bộ 382.727 bài của kho trừ
+các bài người dùng đã nghe. Mỗi truy vấn chỉ có vài đáp án giữa hàng trăm nghìn ứng viên nên NDCG@10 có giá
+trị tuyệt đối nhỏ; các con số chỉ nên so sánh giữa các mô hình trong cùng kịch bản.
 
-\subsection{4.2 Các thành phần và công thức chấm điểm}\label{cuxe1c-thuxe0nh-phux1ea7n-vuxe0-cuxf4ng-thux1ee9c-chux1ea5m-ux111iux1ec3m}
+\textbf{Độ đo.} Recall@10 và NDCG@10 tính trên từng truy vấn rồi lấy trung bình, IDCG tính trên toàn bộ đáp án;
+HitRate@10, MRR@10 và catalog coverage là độ đo phụ. KTC 95\% được ước lượng bằng bootstrap theo người dùng.
 
-Ba kịch bản dùng chung một bộ chấm điểm; dữ liệu được đưa vào mô hình theo ba cách:
+\textbf{Chống rò rỉ dữ liệu.} Ma trận ALS, độ phổ biến, đồng xuất hiện, chuyển tiếp Markov và giờ địa phương chỉ
+tính từ dữ liệu học trước mốc của chế độ tương ứng, còn lịch sử của truy vấn chỉ gồm lượt nghe trước thời điểm
+gợi ý. Các quy tắc này được kiểm tra bằng kiểm thử tự động (Phụ lục B, D.2).
+
+\textbf{Kịch bản C} tái hiện protocol của Kandagatla et al.~(arXiv:2606.00125) để so sánh với Bảng 5 của bài báo
+trên cùng dữ liệu và cùng độ đo: mốc kiểm tra là phân vị 90\% thời điểm lượt nghe (26/01/2009), validation gồm
+81 người dùng chọn ngẫu nhiên. Bài báo không nêu vị trí cần đoán và tập ứng viên, nên phương án chính là đoán
+lượt cuối phiên trên Top-50K bài nhiều lượt nghe nhất, kèm phương án toàn kho và đoán mọi vị trí (Phụ lục D.3).
+Top-50K được tính từ dữ liệu học thay vì toàn bộ nhật ký để tránh rò rỉ; cùng với khác biệt nhỏ về số người
+dùng, so sánh với Bảng 5 vì vậy là gần đúng chứ không phải tái hiện chính xác.
+
+\textbf{v2 và người dùng mới.} v2 được xây dựng sau khi đã có kết quả v1 trên tập kiểm tra; mọi lựa chọn chỉ dựa trên validation và tập kiểm tra được đánh giá một lần cho mỗi tình huống. Acold và Bcold dùng đúng truy vấn và đáp án của A và B nhưng ẩn toàn bộ lịch sử, thay bằng biểu mẫu của người mới: 3 nghệ sĩ và 3 bài nghe nhiều nhất trong lịch sử đã ẩn; vector ALS được fold-in từ các lựa chọn này như trong ứng dụng. Tham số được chọn theo hai giai đoạn: lưới β × gen\_w × biến thể thể loại, rồi art\_eps × art\_w × w\_song; sau đó nhân ×\{0,5; 1; 2\} các trọng số cũ quanh điểm tốt nhất. Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887, C 171. Độ vững của mô phỏng người mới được kiểm tra với 12 cách điền biểu mẫu khác trên validation.
+
+\subsection{4.2 So sánh với baseline}\label{so-suxe1nh-vux1edbi-baseline}
+
+Mô hình lai được so với năm baseline học trên cùng dữ liệu: MostPop, BPR, Implicit ALS với tham số tốt nhất (ALS gốc), xích Markov bậc 1 và ItemKNN theo phiên. Mọi mô hình học trên train + validation và được chấm một lần trên tập kiểm tra. Điểm của A và B không so sánh trực tiếp với nhau vì ở B mô hình đã biết 3 lượt đầu phiên. Mỗi kịch bản có 646 truy vấn.
+
+\subsubsection{Kịch bản A}\label{kux1ecbch-bux1ea3n-a}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2716}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2346}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4938}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1826}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1391}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1130}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1217}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Cách
+Mô hình
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Nguồn dữ liệu
+NDCG@10
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Cách thực hiện
+KTC 95\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+HitRate@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+MRR@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Coverage
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Đổi dữ liệu học của ALS & D1, D4 & Học thêm nhật ký validation trước khi chấm tập kiểm tra; giảm trọng số lượt nghe cũ \texttt{exp(−tuổi/\allowbreak{}τ)} \\
-Đổi vector người dùng lúc gợi ý & D3a, D5 & \texttt{u\ =\ (1−λ−γ)·u\_\allowbreak{}dài\ hạn\ +\ λ·u\_\allowbreak{}phiên\ gần\ nhất\ +\ γ·u\_\allowbreak{}cùng\ khung\ giờ} (fold-in, không học lại) \\
-Cộng điểm có trọng số & Nghệ sĩ (D2), D3b, D3c & \texttt{+\ log(ưa\ thích\ nghệ\ sĩ)\ +\ ItemKNN-phiên\ +\ log(1\ +\ Markov)} \\
+MostPop & 0,0008 & --- & 0,0013 & 0,6\% & 0,0016 & 0,02\% \\
+BPR & 0,0020 & --- & 0,0031 & 0,6\% & --- & 1,25\% \\
+ALS gốc & 0,0036 & 0,0011--0,0070 & 0,0058 & 1,2\% & 0,0037 & 0,88\% \\
+Markov & 0,0056 & 0,0015--0,0106 & 0,0060 & 1,2\% & 0,0084 & 0,89\% \\
+ItemKNN theo phiên & 0,0176 & 0,0094--0,0269 & 0,0201 & 3,7\% & 0,0195 & 1,56\% \\
+\textbf{Mô hình lai của nhóm} & \textbf{0,0200} & 0,0111--0,0304 & 0,0225 & 4,2\% & 0,0234 & 1,49\% \\
 \end{longtable}
 }
 
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-điểm(u, i) = w_ALS·z(u·v_i) + w_ns·log(ưa thích nghệ sĩ(i)) + w_knn·Σ sim_phiên(j, i)
-           + w_mk·log(1 + số lần [bài vừa nghe → i]) + w_lặp·log(1 + số lần u đã nghe i) + w_pop·log(1 + pop(i))
-\end{Verbatim}
+\subsubsection{Kịch bản B}\label{kux1ecbch-bux1ea3n-b}
 
-\begin{itemize}
-\tightlist
-\item
-  \textbf{ItemKNN-phiên (D3b):} hai bài hay xuất hiện trong cùng một phiên được coi là giống nhau, đo bằng cosine, giữ 100 láng giềng mỗi bài.
-\item
-  \textbf{Markov (D3c):} đếm số lần bài \emph{i} được nghe ngay sau bài \emph{j} trong các phiên học.
-\item
-  \textbf{Ưa thích nghệ sĩ:} phân bố nghệ sĩ trong lịch sử, phiên gần nhất và, ở B, 3 bài đầu phiên.
-\item
-  Mọi cấu trúc chỉ học từ dữ liệu học của chế độ tương ứng; trọng số được chọn trên validation. Khi mọi trọng số phụ bằng 0, mô hình trùng với ALS gốc.
-\end{itemize}
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1826}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1391}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1565}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1130}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1217}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mô hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDCG@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+KTC 95\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+HitRate@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+MRR@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Coverage
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+MostPop & 0,0002 & --- & 0,0003 & 0,2\% & 0,0004 & 0,02\% \\
+BPR & 0,0009 & --- & 0,0008 & 0,2\% & --- & 1,43\% \\
+ALS gốc & 0,0018 & 0,0003--0,0037 & 0,0036 & 0,8\% & 0,0013 & 0,88\% \\
+Markov & 0,0937 & 0,0793--0,1082 & 0,0799 & 23,5\% & 0,1954 & 0,93\% \\
+ItemKNN theo phiên & 0,0923 & 0,0754--0,1094 & 0,1217 & 20,4\% & 0,0875 & 1,55\% \\
+\textbf{Mô hình lai của nhóm} & \textbf{0,2174} & 0,1905--0,2443 & 0,2454 & 34,5\% & 0,2543 & 1,57\% \\
+\end{longtable}
+}
 
-\subsection{4.3 Kiểu lai ghép}\label{kiux1ec3u-lai-ghuxe9p}
+\textbf{Kịch bản B.} NDCG@10 của mô hình lai gấp 2,3 lần baseline mạnh nhất và KTC 95\% của nó không chồng lên KTC của baseline nào: kết hợp ưa thích nghệ sĩ theo ngữ cảnh với ItemKNN theo phiên và xích Markov cải thiện rõ so với hai phương pháp này dùng riêng. Xích Markov có MRR@10 cao nhưng Recall@10 thấp: nó đoán đúng bài kế tiếp, thường là bài tiếp theo của album, nhưng không phủ được các bài xa hơn trong phiên.
+
+\textbf{Kịch bản A.} Mô hình lai đứng đầu theo NDCG@10, Recall@10, HitRate@10 và MRR@10 nhưng chỉ hơn ItemKNN theo phiên 0,0023 NDCG@10, và hai KTC 95\% chồng lên nhau. Kết quả theo từng truy vấn không được lưu nên không có kiểm định cặp; mức tăng so với baseline mạnh nhất ở A vì vậy chưa được khẳng định. So với ALS gốc, KTC của mô hình lai tách hẳn ở cả A và B.
+
+\textbf{ALS gốc yếu} vì Implicit ALS mô hình hóa sở thích dài hạn và ưu tiên bài gần với lịch sử nghe, trong khi đáp án ở A và B là bài người dùng chưa từng nghe, phải tìm trong toàn kho. Tín hiệu ngắn hạn của phiên dự đoán bài kế tiếp tốt hơn; ItemKNN theo phiên vượt phân rã ma trận phù hợp với Ludewig và Jannach (2018), nơi các phương pháp láng giềng đơn giản thường ngang hoặc hơn mô hình phức tạp trong gợi ý theo phiên.
+
+\subsubsection{Kịch bản C: so với bài báo}\label{kux1ecbch-bux1ea3n-c-so-vux1edbi-buxe0i-buxe1o}
+
+Hình dưới so kết quả trên tập kiểm tra ở phương án chính, đoán lượt cuối phiên (42.130 truy vấn), với kết quả fine-tune tốt nhất của bài báo (LLaMA-2-13B, Bảng 5).
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Kịch bản C so với bài báo}]{image/c_vs_paper.png}}
+\caption{Kịch bản C so với bài báo}
+\end{figure}
+
+Trên Top-50K, mô hình lai cao hơn bài báo theo NDCG@10 nhưng thấp hơn theo Recall@10, một phần vì đáp án nằm ngoài Top-50K luôn bị tính là trượt; trên toàn kho, mô hình lai cao hơn ở cả hai độ đo. Riêng xích Markov bậc 1 đã đạt NDCG@10 0,174 trên Top-50K, cao hơn 0,158 của bài báo: lợi thế ở C phần lớn đến từ tín hiệu tuần tự trong dữ liệu, khi người dùng Last.fm thường nghe album hoặc playlist theo thứ tự. Audio và lời bài hát mô tả độ giống nhau giữa các bài chứ không mô tả thứ tự; chính bài báo ghi nhận nội dung chỉ nâng NDCG@10 fine-tune từ 0,155 lên 0,158, và bài báo không so với baseline tuần tự đơn giản. Phương án đoán mọi vị trí trong phiên cho kết quả gần như trùng: NDCG@10 của mô hình lai 0,189 trên Top-50K và 0,301 trên toàn kho.
+
+Thêm nghệ sĩ tương tự và thể loại của v2, với tham số chọn trên validation (β = 0), nâng NDCG@10 đoán bài cuối phiên lên 0,186 trên Top-50K và 0,306 trên toàn kho, Recall@10 lên 0,217 và 0,361; mức tăng nhỏ nhưng có ý nghĩa (KTC 95\% Top-50K {[}0,0021; 0,0031{]}, toàn kho {[}0,0069; 0,0085{]}, lấy mẫu theo truy vấn nên có thể hẹp hơn thực tế).
+
+\subsection{4.3 Đóng góp của từng thành phần}\label{ux111uxf3ng-guxf3p-cux1ee7a-tux1eebng-thuxe0nh-phux1ea7n}
+
+Các thành phần được thêm lần lượt vào Implicit ALS; mỗi bước giữ trọng số có NDCG@10 validation cao nhất, và vì giá trị 0 đứng đầu lưới, thành phần không có ích tự tắt. Bước cuối tinh chỉnh đồng thời các trọng số chính (Phụ lục A.4).
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Đóng góp của từng thành phần}]{image/ablation_AB.png}}
+\caption{Đóng góp của từng thành phần}
+\end{figure}
+
+Ở A và B, ưa thích nghệ sĩ theo ngữ cảnh cho bước tăng lớn nhất, tiếp theo là ItemKNN theo phiên; time-decay và vector phiên gần nhất giúp vừa phải, khung giờ gần như không thay đổi kết quả; ghép nghệ sĩ trực tiếp vào ALS, CF nghệ sĩ và trừ điểm phổ biến đều bị tắt. Ở C, xích Markov bậc 1 là thành phần chính, còn ALS và ưa thích nghệ sĩ không có trong bộ tham số cuối.
+
+Học lại trên train + validation với cùng tham số nâng NDCG@10 trên tập kiểm tra từ 0,0166 lên 0,0200 ở A và từ 0,1699 lên 0,2174 ở B; một phần mức tăng đến từ 66 người dùng có thêm dữ liệu học, làm số truy vấn tăng từ 580 lên 646.
+
+\subsection{4.4 Cập nhật gợi ý trong phiên}\label{cux1eadp-nhux1eadt-gux1ee3i-uxfd-trong-phiuxean}
+
+Ứng dụng dùng tham số của kịch bản A khi phiên chưa có bài nào và tham số của B từ bài đầu tiên, không huấn luyện lại. Trên tập validation, với k = 0\ldots5 bài đã nghe, đáp án là các bài mới ở vị trí k+1\ldots10 (516 truy vấn chung cho mọi k).
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Gợi ý theo số bài đã nghe}]{image/session_curve.png}}
+\caption{Gợi ý theo số bài đã nghe}
+\end{figure}
+
+Chỉ một bài đầu phiên đã tăng NDCG@10 khoảng 8 lần; các bài sau cải thiện tiếp với mức tăng giảm dần, nên chờ đủ 3 bài mới cập nhật sẽ bỏ lỡ phần lớn cải thiện. Giữ tham số A giữa phiên gần như không tận dụng được phiên.
+
+Tinh chỉnh tham số riêng cho k = 1, 2, 5 chỉ tăng NDCG@10 tối đa 1,5\%, là cận trên lạc quan vì chọn trên chính các truy vấn này; KTC 95\% bootstrap cặp chỉ loại trừ 0 ở k = 2, và mỗi k ưu tiên một tham số khác nhau. Vì vậy ứng dụng giữ một bộ tham số B cho mọi k ≥ 1.
+
+\subsection{4.5 Long tail và popularity bias}\label{long-tail-vuxe0-popularity-bias}
+
+Ở B, 20,4\% đáp án là bài có không quá 1 người nghe trong dữ liệu học.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Long tail}]{image/longtail_AB.png}}
+\caption{Long tail}
+\end{figure}
+
+ALS gốc chỉ trúng bài có từ 10 người nghe trở lên. Mô hình lai trúng cả bài có 1--9 người nghe và một phần bài chưa ai nghe nhờ chấm điểm qua nghệ sĩ, với catalog coverage gần gấp đôi ALS gốc (mục 4.2). Trừ điểm bài phổ biến không cải thiện NDCG@10 validation ở A và B nên không được dùng.
+
+\textbf{Hiệu chỉnh popularity bias của metric.} Recall tự chuẩn hóa SNIPS (Yang et al., 2018) gán cho mỗi đáp án trọng số 1/pᵢ với pᵢ ∝ (số người nghe + 1)\^{}γ; γ = 0 là Recall thường, γ = 1 thưởng mạnh cho bài ít người nghe. Do dữ liệu không có nhật ký hiển thị, pᵢ chỉ được xấp xỉ theo độ phổ biến.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Recall@10 hiệu chỉnh IPS}]{image/l8_ips_bias.png}}
+\caption{Recall@10 hiệu chỉnh IPS}
+\end{figure}
+
+Thứ hạng các mô hình không đổi khi γ tăng, nên vị trí dẫn đầu của mô hình lai của nhóm không đến từ popularity bias của metric. ALS gốc giảm mạnh nhất (−28\% ở A, −45\% ở B) vì số ít bài nó trúng chủ yếu là bài phổ biến; mô hình lai của nhóm giảm −16\% và −9\%.
+
+\textbf{Hai mặt của bias.}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Lai song song có trọng số:} điểm cuối là tổng có trọng số của các thành phần (4.2), trọng số chọn bằng
-  tìm kiếm lưới trên validation (Phụ lục A), không học theo từng người dùng.
+  \textbf{Quy luật nghe thật nên được học.} Nghe theo album là hành vi thật; đoán đúng bài kế tiếp giữa phiên có ích cho người nghe và là nguồn chính của kết quả ở kịch bản B và C.
 \item
-  \textbf{Lai chuyển dịch:} bộ trọng số A, do ALS và nghệ sĩ chi phối, dùng khi phiên chưa có bài nào; bộ B, do
-  ItemKNN-phiên, Markov và nghệ sĩ trong phiên chi phối, dùng từ bài đầu tiên. Mục 6.4 kiểm tra quy tắc này
-  cho 0--5 bài.
+  \textbf{Metric offline thưởng cho việc tái hiện bias}, nên điểm cao chưa chắc là lợi ích tương ứng cho người dùng; vì vậy kết quả được tách theo độ phổ biến của bài và theo nghệ sĩ quen hay mới.
 \item
-  \textbf{Lai kết hợp ở giao diện:} chế độ \emph{khám phá} giữ tối đa m = 2 bài của nghệ sĩ quen, các chỗ còn lại là
-  bài tốt nhất của từng nghệ sĩ mới (mục 6.8). Trong thử nghiệm online, mỗi danh sách gồm 5 bài mô hình chính,
-  2 bài nghệ sĩ mới và 3 bài kho mới, xáo thứ tự (mục 5.13).
+  \textbf{Cái giá là bong bóng nghệ sĩ quen.} Trên tập kiểm tra, 100\% gợi ý của mô hình lai của nhóm thuộc nghệ sĩ người dùng đã nghe, trong khi 36\% (A) và 25\% (B) đáp án là nghệ sĩ mới; bài long tail chiếm 41\% và 47\% gợi ý, so với 58\% và 57\% đáp án. Nguyên nhân là thành phần ưa thích nghệ sĩ có trọng số lớn (art\_w = 4) trên log(aff + 10⁻⁵), trừ khoảng 46 điểm cho bài của nghệ sĩ chưa nghe. Mô hình chính được giữ nguyên; chế độ khám phá (mục 5.4) và thử nghiệm với người dùng (mục 4.7) xử lý cái giá này.
 \end{enumerate}
 
-\subsection{4.4 Gợi ý trực tuyến trong hệ thống thử nghiệm}\label{gux1ee3i-uxfd-trux1ef1c-tuyux1ebfn-trong-hux1ec7-thux1ed1ng-thux1eed-nghiux1ec7m}
+\subsection{4.6 Người dùng mới}\label{ngux1b0ux1eddi-duxf9ng-mux1edbi}
 
-Hệ thống thử nghiệm (chương 7) cài đặt lại đúng công thức chấm điểm của bộ đánh giá offline (benchmark) cho
-từng yêu cầu riêng lẻ:
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Không huấn luyện lại khi người dùng nghe thêm bài:} vector người dùng được cập nhật bằng fold-in; ItemKNN,
-  Markov và ưa thích nghệ sĩ là phép tra bảng. Thời gian trả lời 0,03--0,08 giây.
-\item
-  \textbf{Mô hình triển khai} được học một lần trên toàn bộ nhật ký với bộ siêu tham số đã chọn, khoảng 30 giây;
-  mọi số liệu đánh giá chỉ lấy từ benchmark.
-\item
-  \textbf{Kiểm tra tương đương:} trên 40 truy vấn validation cho mỗi trường hợp A, B, Acold, Bcold của cả v1 và v2,
-  top-10 của ứng dụng trùng hoàn toàn với benchmark; chênh lệch điểm ≤ 7,6·10⁻⁶.
-\item
-  \textbf{Tham số theo tình huống} (v2, mục 4.5): bộ A khi phiên rỗng, bộ B từ 1 bài, Acold / Bcold cho người dùng
-  mới. 9 bài gần nhất là phiên, các bài cũ hơn gộp vào lịch sử.
-\item
-  \textbf{Người dùng mới:} bài đã chọn lặp \texttt{w\_\allowbreak{}song} lần và 5 bài nổi bật của mỗi nghệ sĩ đã chọn tạo thành lịch sử
-  giả, được fold-in vào ALS như một người dùng bình thường.
-\item
-  \textbf{Lý do gợi ý} lấy từ thành phần đóng góp nhiều điểm nhất: Markov (``thường được nghe ngay sau \emph{X}, n lần''),
-  ItemKNN (``hay được nghe cùng phiên với \emph{X}''), nghệ sĩ (``bạn đã nghe n lượt của \emph{X}''), nghệ sĩ tương tự
-  (``\emph{Y} giống \emph{X}, nghệ sĩ bạn đang nghe''), thể loại, ALS (``người có gu giống bạn hay nghe bài này'').
-\end{itemize}
-
-\subsection{4.5 v2: nghệ sĩ tương tự và thể loại}\label{v2-nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1-vuxe0-thux1ec3-loux1ea1i}
-
-\textbf{Hạn chế của v1.} Thành phần nghệ sĩ của v1 là \texttt{art\_\allowbreak{}w\ ·\ log(aff(a)\ +\ 10⁻⁵)}: nghệ sĩ người dùng chưa nghe bị phạt rất nặng, nên top-10 gần như chỉ gồm nghệ sĩ quen (mục 6.5) và người dùng mới chỉ nhận gợi ý của đúng 2--3 nghệ sĩ đã chọn. v2 thêm hai nguồn tri thức nội dung (L4) vào tổng có trọng số, không thêm mô hình mới:
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Nghệ sĩ tương tự (β).} \texttt{aff′\ =\ aff\ +\ β\ ·\ aff·S}, với \texttt{S{[}a,\ b{]}\ =\ 1\ −\ (hạng\ −\ 1)/\allowbreak{}20} theo danh sách 20 nghệ sĩ ``related'' của Deezer, đối xứng hóa bằng max: nghệ sĩ chưa nghe nhưng tương tự nghệ sĩ người dùng nghe nhiều được nâng điểm. Tham số \texttt{art\_\allowbreak{}eps} thay hằng số 10⁻⁵, quy định mức phạt nghệ sĩ hoàn toàn lạ.
-\item
-  \textbf{Hồ sơ thể loại (gen\_w).} \texttt{gen\_\allowbreak{}w\ ·\ cos(aff·G,\ G{[}a{]})}, với G là 20 thể loại gốc của Deezer lấy theo album ở biến thể \emph{coarse}, hoặc ghép thêm genre/tag trong metadata của bộ dữ liệu ở biến thể \emph{fine}.
-\item
-  \textbf{Giới hạn số bài mỗi nghệ sĩ} trong top-10, \texttt{max\_\allowbreak{}per\_\allowbreak{}artist}; với người mới, thêm \texttt{w\_\allowbreak{}song} là trọng số của bài được chọn so với bài nổi bật của nghệ sĩ được chọn.
-\item
-  Khi β = gen\_w = 0, \texttt{art\_\allowbreak{}eps} = 10⁻⁵ và không giới hạn số bài, điểm số trùng với v1, đã kiểm thử tự động.
-\end{itemize}
-
-Dữ liệu lấy từ Deezer API công khai, chỉ gửi đi tên nghệ sĩ; 95,9\% trong 16.145 nghệ sĩ nhiều người nghe của kho cũ khớp được với một nghệ sĩ trên Deezer.
-
-\textbf{Bộ tham số theo tình huống}, chọn theo số bài trong phiên và việc người dùng có lịch sử hay không:
+NDCG@10 trên tập kiểm tra (646 truy vấn mỗi tình huống); chênh lệch v2 − v1 trên cùng truy vấn, KTC 95\% bootstrap theo truy vấn:
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2588}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0941}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1647}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1294}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3529}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2115}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0962}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0962}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1923}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2115}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1923}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Tình huống
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-β
+v1
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-gen\_w
+v2
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-art\_eps
+v2 − v1 {[}KTC 95\%{]}
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Thay đổi khác so với v1
+Nghệ sĩ khác nhau trong top-10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bài của nghệ sĩ chưa biết
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-A --- đầu phiên, có lịch sử & 0 & 0 & 10⁻⁵ & als\_w 0,4 → 0,8, knn\_w 3 → 6, art\_recent 2 → 4 \\
-B --- giữa phiên, có lịch sử & 0 & 0 & 10⁻⁵ & mk\_w 1 → 0,5 \\
-Acold --- người mới, đầu phiên & 4 & 0,5 (fine) & 10⁻³ & als\_w 0,4 → 0,8, knn\_w 3 → 6, art\_recent 2 → 1,0, w\_song 1 \\
-Bcold --- người mới, giữa phiên & 0,25 & 0,5 (coarse) & 10⁻⁵ & knn\_w 1 → 2, art\_prefix 5 → 10, w\_song 3 \\
-C --- bài kế tiếp & 0 & 4 (coarse) & 10⁻⁵ & art\_w 1,0, art\_prefix 5, knn\_w 1,5, mk\_w 10, rep\_w 0,2 \\
+Acold --- người mới, đầu phiên & 0,0035 & 0,0049 & 0,0015 {[}−0,0016; 0,0057{]} & 1,95 → 3,66 & 0\% → 56\% \\
+Bcold --- người mới, giữa phiên & 0,2169 & 0,2223 & 0,0055 {[}0,0014; 0,0096{]} & 1,48 → 1,50 & 0\% → 1\% \\
 \end{longtable}
 }
-
-Với A và B, validation chọn β = 0 và gen\_w = 0: lịch sử dài đã đủ xác định nghệ sĩ ưa thích, nên tín hiệu Deezer không mang lại cải thiện đo được.
-
-\subsection{4.6 Khối gợi ý bài mới phát hành}\label{khux1ed1i-gux1ee3i-uxfd-buxe0i-mux1edbi-phuxe1t-huxe0nh}
-
-Người dùng năm 2026 ít nghe nhạc 2005--2009, nên ứng dụng có thêm \textbf{kho bài mới} (mục 7) cho khối gợi ý bài mới phát hành 5 bài khi dùng bình thường và cho 3 trên 10 bài mỗi danh sách trong thử nghiệm với người dùng. Bài mới chưa có lượt nghe nào, tức cold-start phía bài, nên được chấm điểm bằng thành phần nghệ sĩ và thể loại của v2 trên nghệ sĩ Deezer:
-
-\texttt{điểm(bài)\ =\ art\_\allowbreak{}w\ ·\ log(P{[}X{]}\ +\ β\ ·\ Σ\_\allowbreak{}Y\ S{[}X,\ Y{]}·P{[}Y{]}\ +\ art\_\allowbreak{}eps)\ +\ gen\_\allowbreak{}w\ ·\ cos(hồ\ sơ\ thể\ loại,\ G{[}X{]})\ +\ 0,1\ ·\ log(1\ +\ rank\ Deezer)}
 
 \begin{itemize}
 \tightlist
 \item
-  X là nghệ sĩ của bài; P là hồ sơ nghệ sĩ của người dùng từ lịch sử hoặc biểu mẫu, ánh xạ sang Deezer, cộng 2 × các nghệ sĩ trong phiên, kể cả bài kho mới.
+  \emph{Bcold:} mức tăng nhỏ nhưng có ý nghĩa ở cả validation và tập kiểm tra; v2 thắng v1 ở 12/12 cách điền biểu mẫu trên validation.
 \item
-  β, gen\_w, art\_eps, art\_w lấy đúng bộ tham số Acold đã chốt, vì với kho mới mọi người dùng đều là người mới.
+  \emph{Acold:} độ chính xác tăng không có ý nghĩa vì chỉ khoảng 1\% truy vấn có bài trúng, nhưng khoảng một nửa số bài gợi ý thuộc nghệ sĩ người dùng chưa chọn, và v2 trúng bài của nghệ sĩ mới ở 8 truy vấn so với 0 của v1 (kiểm định dấu, p ≈ 0,008): bằng chứng offline trực tiếp rằng nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu. v2 thắng ở 8/12 cách điền biểu mẫu: thắng khi biểu mẫu chứa nghệ sĩ nghe nhiều nhất như người dùng thực, ngang nhau khi chọn ngẫu nhiên.
 \item
-  Số hạng cuối chỉ để xếp các bài của cùng một nghệ sĩ, bài nổi bật trước; mỗi nghệ sĩ có tối đa 1 bài trong khối.
+  \emph{Người dùng có lịch sử:} validation chọn β = gen\_w = 0; NDCG@10 của B tăng 0,0064 {[}0,0027; 0,0104{]} nhờ hạ trọng số Markov mk\_w từ 1 xuống 0,5 khi chọn lại đồng thời, không nhờ Deezer; A không đổi (−0,0001 {[}−0,0008; 0,0005{]}).
+\end{itemize}
+
+Theo số bài đã nghe trong phiên, chỉ sau một bài gợi ý cho người mới đã gần bằng người có lịch sử: dữ liệu phiên quan trọng hơn lịch sử dài. Khó khăn thực sự nằm ở lúc chưa nghe bài nào, là trường hợp biểu mẫu và v2 nhắm tới.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Người mới theo số bài đã nghe}]{image/session_curve_cold.png}}
+\caption{Người mới theo số bài đã nghe}
+\end{figure}
+
+\subsection{4.7 Thử nghiệm với người dùng}\label{thux1eed-nghiux1ec7m-vux1edbi-ngux1b0ux1eddi-duxf9ng}
+
+\textbf{Người thử và quy trình.} Sinh viên 18--30 tuổi, không gồm thành viên nhóm, chọn 3 nghệ sĩ và 3 bài yêu thích ở biểu mẫu. Mỗi vòng, người thử chấm đủ 10 bài bằng thích (♥) hoặc không thích (⊘), nghe thử 30 giây bài chưa biết, rồi bấm \textbf{+} đưa một bài vào phiên để nhận danh sách mới; mục tiêu 10 vòng, tối thiểu 5, cuối cùng là phiếu hài lòng 4 câu.
+
+\textbf{Danh sách trộn 5 + 2 + 3}, xáo ngẫu nhiên, không lộ nguồn, không lặp bài: 5 bài đầu của mô hình chính v2 từ kho 2005--2009; 2 bài kho cũ của nghệ sĩ người thử chưa biết, chọn theo nghệ sĩ tương tự và thể loại (mục 3.7); 3 bài kho mới phát hành từ 2010 (mục 5.5). Ba nguồn được so sánh trong cùng người thử vì A/B testing hai nhóm thiếu lực với mẫu nhỏ (Phụ lục E).
+
+\textbf{Giả thuyết H1}, chốt trước khi thu dữ liệu: ở những người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở biểu mẫu, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới; kiểm định hai phía, α = 0,05.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4462}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5538}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Kết quả H1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Diễn giải
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+p \textless{} 0,05, mô hình chính cao hơn & Offline phản ánh đúng; khám phá có cái giá thật, mặc định nên ưu tiên độ chính xác \\
+p \textless{} 0,05, nghệ sĩ mới cao hơn & Offline đánh giá thấp khám phá (exposure bias) \\
+p ≥ 0,05 và cả KTC 95\% trong ±10 điểm \% (từ 8 người) & Khác biệt nếu có là nhỏ; ủng hộ chế độ cân bằng 7 + 3 \\
+Còn lại & Chưa đủ bằng chứng; \textbf{không} kết luận ``không khác nhau'' \\
+\end{longtable}
+}
+
+\textbf{Phân tích.} Hiệu tỷ lệ giữa hai nguồn tính trong từng người thử rồi lấy trung bình; kiểm định hoán vị dấu, KTC 95\% bootstrap theo người thử. Tập con kiểm tra độ vững (a)--(c) và phân tích mô tả M1--M7 ở Phụ lục E.
+
+\textbf{H1: chưa đủ bằng chứng.} Trên dữ liệu chốt lúc 21:20 ngày 08/12, ở 18 người thử có nghệ sĩ trong kho cũ, nghệ sĩ mới − mô hình chính = −6,5 điểm \% (KTC 95\% −18,8 \ldots{} 5,8; p = 0,320); mô hình chính cao hơn ở 9 người, nghệ sĩ mới ở 5. Nếu nghệ sĩ mới được ưa thích hơn thì mức chênh không quá khoảng 5,8 điểm, nhưng chưa thể khẳng định mô hình chính tốt hơn; không tập con độ vững nào ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ; Phụ lục E).
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Tỷ lệ ♥ theo phần của danh sách và nhóm người thử}]{image/online_like_by_group.png}}
+\caption{Tỷ lệ ♥ theo phần của danh sách và nhóm người thử}
+\end{figure}
+
+\textbf{Độ hài lòng (M7)} vừa phải: trung bình 3,41/5 cho câu hài lòng chung và 3,56/5 cho câu tìm được bài hoặc nghệ sĩ mới mình thích (32 người); người ♥ nhiều hơn thì hài lòng hơn (Spearman ρ = 0,52, p = 0,002), nên tỷ lệ ♥ là thước đo hợp lý cho trải nghiệm.
+
+\begin{itemize}
+\tightlist
 \item
-  Để 10 gợi ý chính vẫn hoạt động, nghệ sĩ chỉ có trong kho mới mà người thử chọn ở biểu mẫu được ánh xạ sang tối đa 3 nghệ sĩ kho cũ gần nhất theo danh sách tương tự, nếu không có thì sang nghệ sĩ nhiều người nghe nhất cùng thể loại. Riêng nghệ sĩ K-pop được ánh xạ sang BoA, Lee Hyori, Se7en, vì thể loại ``Asian Music'' của Deezer gộp J-pop với K-pop và các nghệ sĩ K-pop trong kho cũ đều có dưới 30 người nghe.
+  \textbf{Khoảng cách với bài hiện nay chủ yếu do độ cũ của dữ liệu.} Ở người không có nghệ sĩ nào trong kho cũ, bài kho mới được ♥ hơn mô hình chính 34,8 điểm (22 người, p \textless{} 0,001); ở người có nghệ sĩ trong kho cũ chỉ hơn 9,0 điểm (p = 0,193), chưa rõ chiều. Đây là cold-start do dữ liệu, không do mô hình.
+\item
+  \textbf{♥ phản ánh việc nhận ra bài nhiều hơn khám phá.} Trong kho mới, nghệ sĩ người thử đã biết được ♥ hơn nghệ sĩ chưa biết 15,7 điểm (p = 0,040); trung vị mỗi lượt nghe chỉ 3,5 giây. Giá trị của khám phá cần được đo dài hạn hơn, qua tỷ lệ quay lại và nghe hết bài.
+\item
+  \textbf{Ý nghĩa đối với hệ thống:} kết quả online không mâu thuẫn với offline. Ở người có gu nằm trong kho, không có dấu hiệu mô hình chính kém hơn nghệ sĩ mới; giới hạn lớn nhất là kho dữ liệu 2005--2009 và cỡ mẫu nhỏ, nên đây là chỉ dấu, chưa phải kết luận chắc chắn.
 \end{itemize}

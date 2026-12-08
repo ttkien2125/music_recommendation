@@ -1,30 +1,42 @@
-## Bài toán thực tế
+## Bối cảnh
 
-Dịch vụ nghe nhạc có hàng trăm nghìn bài, nhưng mỗi người dùng chỉ nghe vài nghìn bài, phần lớn là nghe lại.
-Tìm bài mới phù hợp là việc khó và là nơi hệ gợi ý có giá trị nhất. Nhóm xây dựng hệ gợi ý **bài hát người
-dùng chưa từng nghe** từ lịch sử nghe nhạc thực tế.
+Các dịch vụ nghe nhạc trực tuyến có kho hàng trăm nghìn đến hàng chục triệu bài, nhưng mỗi người dùng chỉ nghe
+một phần rất nhỏ và phần lớn thời gian là nghe lại bài quen: trong bộ dữ liệu của nhóm, 59,56% lượt nghe là nghe
+lại. Giá trị chính của hệ gợi ý vì vậy nằm ở việc giúp người dùng tìm được **bài chưa từng nghe** mà vẫn phù hợp
+với sở thích. Bài toán này khó vì ba lý do. Thứ nhất, dữ liệu chỉ có phản hồi ngầm là lượt nghe, không có đánh
+giá sao hay phản hồi âm. Thứ hai, lượt nghe tập trung vào số ít bài phổ biến trong khi phần lớn kho nằm ở đuôi
+dài, nên lọc cộng tác thiếu dữ liệu cho chính những bài người dùng chưa biết. Thứ ba, sở thích thay đổi theo
+thời gian và theo từng phiên nghe, nên gợi ý cần phản ánh cả lịch sử dài hạn lẫn ngữ cảnh hiện tại.
 
-**Kịch bản ứng dụng.**
+Nhóm sử dụng bộ dữ liệu LastFM-1K, phiên bản MMMR-Data-LLM, gồm lịch sử nghe của 814 người dùng trong giai đoạn
+2005–2009. Trên bộ dữ liệu này, một nghiên cứu gần đây dùng mô hình ngôn ngữ lớn đa phương thức để dự đoán bài
+nghe tiếp theo trong phiên (arXiv:2606.00125); kết quả của nghiên cứu đó được dùng làm một mốc so sánh.
 
-1. **Đầu phiên:** gợi ý 10 bài mới từ toàn bộ lịch sử nghe (kịch bản A).
-2. **Trong phiên:** danh sách cập nhật ngay sau mỗi bài người dùng nghe; kịch bản B, mở rộng cho 1, 2, 3… bài.
-3. **Người dùng mới:** chọn vài nghệ sĩ hoặc bài yêu thích để nhận gợi ý ban đầu.
-4. Mỗi bài kèm lý do gợi ý. Ba chế độ: *chính xác* gồm 10 bài của mô hình chính, *cân bằng* là chế độ mặc
-   định gồm 7 + 3 với 3 chỗ cuối cho nghệ sĩ chưa biết, *khám phá* gồm 2 + 8.
+## Bài toán
 
-**Đầu vào / đầu ra.**
+Cho một người dùng tại thời điểm bắt đầu hoặc giữa một phiên nghe, hệ thống trả về danh sách 10 bài người dùng
+chưa từng nghe, xếp theo khả năng người dùng sẽ nghe trong phiên đó. Danh sách được cập nhật sau mỗi bài người
+dùng nghe. Người dùng mới chưa có lịch sử được gợi ý từ vài nghệ sĩ hoặc bài họ tự chọn.
 
 | | Nội dung |
 | --- | --- |
-| Đầu vào | Lịch sử nghe của người dùng (bài, nghệ sĩ, thời điểm); các bài đã nghe trong phiên hiện tại (0–9 bài); hoặc nghệ sĩ/bài do người dùng mới chọn; chế độ chính xác / cân bằng / khám phá |
-| Đầu ra | 10 bài người dùng chưa nghe, đã xếp hạng, mỗi bài kèm lý do và cờ "nghệ sĩ mới" |
+| Đầu vào | Lịch sử nghe của người dùng gồm bài, nghệ sĩ, thời điểm; các bài đã nghe trong phiên hiện tại; hoặc các nghệ sĩ, bài do người dùng mới chọn |
+| Đầu ra | 10 bài người dùng chưa nghe, đã xếp hạng, mỗi bài kèm lý do gợi ý |
 
-**Yêu cầu và khó khăn.**
+**Ràng buộc.**
 
-- Chỉ có phản hồi ngầm là lượt nghe, không có đánh giá sao hay phản hồi âm.
-- Kho 382.727 bài có phân bố đuôi dài: 90% số bài có dưới 10 người nghe; 18% bài đáp án chưa ai nghe trong
-  dữ liệu học.
-- Chỉ dùng quá khứ để dự đoán tương lai: dữ liệu được chia theo thời gian.
-- Mỗi yêu cầu gợi ý phải được trả lời dưới 0,1 giây để cập nhật sau từng bài.
-- Định hướng của giảng viên: chỉ gợi ý bài mới, chú ý long tail, tận dụng thời điểm, phiên và hồ sơ người dùng
-  cho lọc cộng tác, xem xét bias của dữ liệu, đánh giá offline và online, cập nhật gợi ý sau từng bài.
+- Chỉ dùng phản hồi ngầm.
+- Chỉ dùng dữ liệu quá khứ để dự đoán tương lai; dữ liệu được chia theo thời gian.
+- Ứng viên là toàn bộ kho 382.727 bài, trừ các bài người dùng đã nghe; không loại bài ít người nghe.
+- Mỗi yêu cầu gợi ý được trả lời dưới 0,1 giây để có thể cập nhật sau từng bài.
+
+## Phạm vi và đóng góp
+
+- Phân tích dữ liệu, các hạn chế và bias của dữ liệu, và các nguồn tín hiệu có thể khai thác cho lọc cộng tác:
+  dữ liệu mới, nghệ sĩ, phiên, thứ tự nghe, độ mới, giờ nghe, nội dung, thể loại (chương 2).
+- Một mô hình lai có trọng số gồm Implicit ALS, ưa thích nghệ sĩ theo ngữ cảnh, ItemKNN theo phiên, xích Markov
+  bậc 1 và huấn luyện lại với dữ liệu mới; phiên bản v2 bổ sung nghệ sĩ tương tự và thể loại từ Deezer
+  (chương 3).
+- Đánh giá offline theo ba kịch bản, so sánh với các baseline và với kết quả của nghiên cứu nêu trên; đánh giá
+  online với người dùng thực (chương 4).
+- Một ứng dụng web gợi ý theo thời gian thực với ba chế độ chính xác, cân bằng và khám phá (chương 5).

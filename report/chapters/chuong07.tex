@@ -1,117 +1,45 @@
 % Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
 
-\section{7. Hệ thống thử nghiệm}\label{hux1ec7-thux1ed1ng-thux1eed-nghiux1ec7m}
-
-\subsection{7.1 Kiến trúc}\label{kiux1ebfn-truxfac}
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-[Ứng dụng web]  --HTTP/JSON-->  [API Python]
-                                  ├─ Máy chủ HTTP (thư viện chuẩn Python)
-                                  ├─ Bộ gợi ý (mô hình đã học sẵn)
-                                  └─ Kho bài mới + danh sách bài mới phát hành
-                                       └── Deezer API: đoạn nghe thử 30 giây khi bấm ▶
-\end{Verbatim}
-
-Hệ thống chạy trên một máy tính, không triển khai lên máy chủ. Giao diện lập trình (API) được đặc tả cố định từ
-đầu; một máy chủ giả dùng dữ liệu thật và gợi ý bằng luật đơn giản cho phép phát triển giao diện song song với
-mô hình.
-
-\subsection{7.2 Chức năng}\label{chux1ee9c-nux103ng}
+\section{7. Khó khăn và cách giải quyết}\label{khuxf3-khux103n-vuxe0-cuxe1ch-giux1ea3i-quyux1ebft}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1732}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5748}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2520}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2540}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3175}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4286}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Chức năng
+Vấn đề
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Cách dùng
+Nguyên nhân
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-API
+Cách giải quyết
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Chọn người dùng mẫu & Chọn 1 trong 8 người dùng (từ nghe ít đến nghe nhiều), xem số lượt nghe, nghệ sĩ hay nghe, lịch sử gần đây & \texttt{GET\ /\allowbreak{}users}, \texttt{GET\ /\allowbreak{}users/\allowbreak{}\{id\}/\allowbreak{}history} \\
-Gợi ý đầu phiên & Mở trang người dùng: 10 bài mới kèm lý do & \texttt{POST\ /\allowbreak{}recommend} với \texttt{session:\ {[}{]}} \\
-Gợi ý theo phiên & Bấm ``Nghe'' một bài gợi ý hoặc tìm bài bất kỳ; danh sách đổi ngay sau mỗi bài (tối đa 9 bài); ``Bắt đầu phiên mới'' để xoá phiên & \texttt{POST\ /\allowbreak{}recommend} với \texttt{session} = các bài đã nghe; \texttt{GET\ /\allowbreak{}songs?q=} \\
-Người dùng mới & Chọn nghệ sĩ (tìm hoặc chọn từ lưới nghệ sĩ phổ biến) và bài yêu thích, nhận gợi ý, rồi nghe tiếp như trên & \texttt{GET\ /\allowbreak{}artists?q=}, \texttt{POST\ /\allowbreak{}recommend} với \texttt{seeds} \\
-Chính xác / Cân bằng / Khám phá & Công tắc ba nấc: 10 bài của mô hình chính, 7 + 3 hoặc 2 + 8 (chỗ cuối cho nghệ sĩ chưa biết, chọn theo nghệ sĩ tương tự) & \texttt{mode\ =\ accurate\ /\allowbreak{}\ balanced\ /\allowbreak{}\ explore} \\
-Thử nghiệm online & Đường dẫn có tham số \texttt{?test=1}: người thử mở đường dẫn chung, bấm ``Bắt đầu'' thì máy chủ cấp mã ẩn danh (tester\_01, \ldots) chỉ để phân biệt người thử; mỗi danh sách 10 bài gồm 5 bài mô hình chính + 2 bài nghệ sĩ mới + 3 bài kho mới, xáo thứ tự, ẩn nguồn bài và lý do; người thử chấm ♥/⊘ đủ 10 bài rồi bấm + để sang vòng mới (5--10 vòng) & \texttt{POST\ /\allowbreak{}register}, \texttt{mode\ =\ pilot}, \texttt{POST\ /\allowbreak{}feedback}, \texttt{POST\ /\allowbreak{}listen} \\
-Danh sách ``Bài mới phát hành'' & 5 bài phát hành gần đây từ kho mới, hiển thị dưới 10 gợi ý chính, cập nhật sau mỗi bài; trộn ẩn giữa xếp hạng theo sở thích và theo độ phổ biến. Chỉ có khi dùng bình thường (trong thử nghiệm với người dùng, mỗi danh sách đã có 3 bài kho mới) & trường \texttt{shelf} của \texttt{POST\ /\allowbreak{}recommend} \\
-Nghe thử & Nút ▶ trên mọi bài: đoạn 30 giây của Deezer, nếu không có thì mở đường dẫn YouTube & \texttt{GET\ /\allowbreak{}preview/\allowbreak{}\{song\_\allowbreak{}id\}} \\
-Tìm cả hai kho & Ô tìm bài/nghệ sĩ tìm trong kho 2005--2009 và kho mới, không cần gõ dấu & \texttt{GET\ /\allowbreak{}songs?q=}, \texttt{GET\ /\allowbreak{}artists?q=} \\
+Không có dữ liệu để làm lọc cộng tác & Dữ liệu bảng xếp hạng tự thu thập không có lịch sử nghe theo người dùng & Chuyển sang bộ MMMR-Data-LLM (nhật ký LastFM-1K), kiểm tra MD5 với bản trên Zenodo \\
+ALS gốc đạt điểm rất thấp (NDCG@10 validation 0,0065) & Chỉ bài mới, chia theo thời gian, 383 nghìn bài, 18\% đáp án chưa ai nghe & Chia ngẫu nhiên cho Recall@10 0,21, đúng mức thường gặp, xác nhận cài đặt đúng; lưới ALS 35 cấu hình chỉ đạt 0,0068, ALS đã chạm trần; chuyển sang khai thác dữ liệu phiên và nghệ sĩ \\
+Dễ rò rỉ thông tin tương lai & Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể dùng nhầm dữ liệu sau thời điểm gợi ý & Cố định protocol trước khi chạy mô hình; 68 kiểm thử tự động; tập kiểm tra chỉ được chấm một lần, chương trình từ chối chấm lại \\
+Bài báo gốc không ghi rõ protocol & Không nêu vị trí cần đoán và tập ứng viên & Báo cáo đủ 4 phương án: lượt cuối / mọi vị trí × Top-50K / toàn kho \\
+Kết quả C ở lần chạy thử đầu bị thổi phồng & Đáp án ngoài Top-50K bị bỏ nhầm thay vì tính là trượt & Sửa trước khi chấm trên tập kiểm tra \\
+Lỗi giá trị mặc định của ngữ cảnh trong cách tính nhanh của C & N = 1 thay vì N = 0 & Phát hiện nhờ đối chiếu với ablation tuần tự (Phụ lục A.3); sửa trước khi chấm trên tập kiểm tra \\
+Chấm 379.170 truy vấn C quá lâu & Mỗi truy vấn cần điểm cho toàn kho & Tính hạng chính xác từ ma trận thưa và tìm kiếm nhị phân trên độ phổ biến; kiểm thử tự động xác nhận khớp tuyệt đối với cách tính đầy đủ \\
+Số đo giờ nghe (D5) bị thổi phồng & Chia ngẫu nhiên theo lượt nên so một phiên với chính nó & Chia theo phiên \\
+Ablation tuần tự phụ thuộc thứ tự thêm thành phần & Ở C, ItemKNN được chốt trọng số lớn trước khi có Markov & Thêm vòng tinh chỉnh đồng thời (Phụ lục A.4) \\
+Không có múi giờ của người dùng & Nhật ký chỉ có giờ UTC & Ước lượng giờ địa phương từ giờ ít nghe nhất, giả định là 5 giờ sáng \\
+Dữ liệu có thể bị bias mạnh & Popularity bias, nghe theo album, nghe lại & Đo 5 loại bias của L8 trên dữ liệu và trên gợi ý; tách nguồn điểm (mục 2.4, 4.5) \\
+Chỉ số bất ngờ không thêm thông tin & MostPop gần như không trúng nên ``bất ngờ'' trùng Precision & Thay bằng tỷ lệ trúng bài của nghệ sĩ mới \\
+Chế độ khám phá ban đầu chỉ ra 2 bài & 500 bài điểm cao nhất đều của nghệ sĩ quen do thành phần nghệ sĩ rất nặng & Xếp hạng riêng nhóm nghệ sĩ mới, mỗi nghệ sĩ một bài \\
+Điểm của ứng dụng lệch so với bộ chấm tới 10⁻³ & Nhân ma trận float32 theo lô và theo từng truy vấn cho kết quả khác nhau & So sánh theo từng truy vấn: lệch ≤ 3,8·10⁻⁶, top-10 trùng 40/40 \\
+API trả lời chậm 2 giây trên Windows & \texttt{localhost} thử IPv6 trước, máy chủ chỉ nghe IPv4 & Máy chủ nghe cả IPv4 và IPv6: 0,03--0,08 giây \\
+Người dùng mới chỉ nhận gợi ý của đúng 2--3 nghệ sĩ đã chọn & Thành phần nghệ sĩ phạt rất nặng nghệ sĩ chưa nghe & v2: nghệ sĩ tương tự và thể loại từ Deezer, tham số riêng cho người mới (mục 3.7, 4.6) \\
+Kết quả v1 trên tập kiểm tra đã được biết trước khi xây dựng v2 & Chọn v2 theo tập kiểm tra sẽ làm sai lệch đánh giá & Chỉ chọn trên validation, mô phỏng người dùng mới trên chính truy vấn A/B, chấm trên tập kiểm tra một lần; báo cáo cả phần không cải thiện \\
+Người thử năm 2026 ít biết nhạc 2005--2009 & Dữ liệu là nhật ký Last.fm 2005--2009 & Kho bài mới từ Deezer: 3 trên 10 bài mỗi danh sách trong thử nghiệm với người dùng, danh sách bài mới phát hành khi dùng bình thường (mục 4.7, 5.5) \\
+Kho mới gán sai vùng, khoảng một nửa ở ``K-pop'' và ``Âu Mỹ'' & Phân vùng theo playlist nguồn và tên & Luật ngôn ngữ trên tên bài/album và thể loại Deezer; gán lại toàn kho, bỏ 39 nghìn bài \\
+Thứ hạng Deezer lệch về nhạc Pháp & Deezer phổ biến nhất ở Pháp & Danh sách đối chứng lấy theo số fan nghệ sĩ, lần lượt từng vùng \\
+Thiếu bộ nhớ khi chạy song song nhiều lưới & Giới hạn bộ nhớ ảo của Windows & Chạy lần lượt từng tình huống \\
+Phát triển giao diện và mô hình song song & Mô hình cần dữ liệu vài trăm MB, chỉ chạy được trên một máy & Đặc tả API cố định và máy chủ giả dùng dữ liệu thật \\
 \end{longtable}
 }
-
-Phản hồi ♥/⊘, sự kiện nghe và mọi danh sách đã hiển thị được ghi vào nhật ký phản hồi, nhật ký nghe và nhật
-ký hiển thị để phân tích ở mục 5.13. Ứng dụng không lưu tệp nhạc; nhạc được phát trực tiếp từ máy chủ Deezer.
-
-\subsection{7.3 Cài đặt và chạy}\label{cuxe0i-ux111ux1eb7t-vuxe0-chux1ea1y}
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-.venv\Scripts\python -m scripts.app.recommender         # học mô hình cho ứng dụng một lần (~30 giây, 444 MB)
-.venv\Scripts\python -m scripts.app.check_equivalence   # kiểm tra: điểm trùng bộ chấm benchmark
-.venv\Scripts\python -m scripts.app.api_server          # API: http://localhost:8000/api/health
-\end{Verbatim}
-
-Lệnh chạy giao diện web được mô tả trong \texttt{frontend/\allowbreak{}README}.
-
-\subsection{7.4 Minh họa}\label{minh-hux1ecda}
-
-Khi người dùng nghe \emph{Karma Police} (Radiohead) trong phiên, gợi ý đứng đầu do API trả về là \emph{Fitter Happier}
-với lý do ``Thường được nghe ngay sau ``Karma Police'' (173 lần)'', đúng bài kế tiếp trong album \emph{OK Computer}:
-hệ thống học được thói quen nghe theo album (mục 2.4).
-
-\subsection{7.5 Kho bài mới, danh sách bài mới phát hành và nghe thử}\label{kho-buxe0i-mux1edbi-danh-suxe1ch-buxe0i-mux1edbi-phuxe1t-huxe0nh-vuxe0-nghe-thux1eed}
-
-\textbf{Kho bài mới} thu thập từ Deezer ngày 07/12/2026 gồm 127.694 bài của 10.716 nghệ sĩ, 98,8\% nghe thử được.
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2326}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1163}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1279}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1744}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1395}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2093}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Vùng
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Bài
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Nghệ sĩ
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Phổ biến (head)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Vừa (mid)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Ít người biết (tail)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Bài mới của nghệ sĩ kho cũ & 30.328 & 1.821 & --- & --- & --- \\
-Âu Mỹ & 67.617 & 6.615 & 8.602 & 26.378 & 32.637 \\
-K-pop & 10.757 & 1.244 & 900 & 2.201 & 7.656 \\
-V-pop & 2.177 & 247 & 235 & 403 & 1.539 \\
-Quốc tế (không tiếng Anh) & 16.815 & 789 & 16.807 & 0 & 8 \\
-\end{longtable}
-}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Nghệ sĩ gần đây:} có phát hành từ 2022 và ra mắt từ 2010; nghệ sĩ rất nổi tiếng ra mắt sớm hơn vẫn được giữ nhưng chỉ lấy bài từ 2015. Bỏ bản remaster, live, deluxe, tuyển tập.
-\item
-  \textbf{Ba tầng độ nổi tiếng} theo số fan Deezer, ngưỡng riêng cho từng vùng, thấp nhất ở V-pop vì nghệ sĩ Việt ít fan trên Deezer (Âu Mỹ: ≥300k / 20k--300k / 1k--20k; K-pop: ≥200k / 10k--200k / dưới 10k; V-pop: ≥5k / 1k--5k / trên 20 fan); tỉ lệ bài 40/35/25\% để có cả nghệ sĩ ít người biết.
-\item
-  \textbf{Nhạc không tiếng Anh} như Pháp, Latin, Brazil gộp thành vùng ``quốc tế'', tối đa khoảng 10\% kho, chỉ lấy tầng phổ biến. Ngôn ngữ được nhận diện bằng luật trên tên bài, album và thể loại Deezer; luật ban đầu gán sai vùng khoảng một nửa số bài ``K-pop'' và ``Âu Mỹ'', sau khi sửa, 39 nghìn bài bị loại.
-\item
-  \textbf{Lệch của kho mới:} Deezer phổ biến ở Pháp nên độ nổi tiếng lệch về nhạc Pháp; V-pop ít bài do nghệ sĩ Việt ít dùng Deezer. Kho mới chỉ dùng cho thử nghiệm online, không vào số liệu offline.
-\end{itemize}

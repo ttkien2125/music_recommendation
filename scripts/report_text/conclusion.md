@@ -1,9 +1,11 @@
 ## Kết luận
 
-1. **Khai thác đầy đủ dữ liệu quan trọng hơn dùng mô hình phức tạp.** Bổ sung nghệ sĩ, phiên, độ mới và giờ
-   nghe vào Implicit ALS làm NDCG@10 trên tập kiểm tra tăng khoảng 6 lần ở đầu phiên (A) và khoảng 120 lần ở
-   giữa phiên (B) so với ALS gốc. Theo protocol của bài báo (C), mô hình đếm đơn giản vượt mô hình LLM đa
-   phương thức về NDCG@10 ở cả Top-50K lẫn toàn kho, và về Recall@10 chỉ khi xếp hạng trên toàn kho.
+1. **Khai thác đầy đủ dữ liệu quan trọng hơn dùng mô hình phức tạp.** Mô hình lai kết hợp ưa thích nghệ sĩ,
+   phiên, độ mới và giờ nghe đạt NDCG@10 trên tập kiểm tra gấp khoảng 6 lần ALS gốc ở đầu phiên (A) và khoảng
+   120 lần ở giữa phiên (B). So với baseline mạnh nhất, mô hình lai vượt rõ ở B, gấp 2,3 lần, còn ở A mức tăng
+   so với ItemKNN theo phiên chưa được khẳng định. Theo protocol của bài báo (C), mô hình đếm đơn giản vượt mô
+   hình LLM đa phương thức về NDCG@10 ở cả Top-50K lẫn toàn kho, và về Recall@10 chỉ khi xếp hạng trên toàn kho;
+   riêng xích Markov đã vượt bài báo, nên lợi thế này chủ yếu đến từ tín hiệu tuần tự của dữ liệu.
 2. **Phiên là tín hiệu mạnh nhất.** Ngay sau bài đầu tiên của phiên, NDCG tăng khoảng 8 lần và khoảng cách
    giữa người dùng nghe ít với người dùng nghe nhiều biến mất.
 3. **Kết luận không đổi khi đánh giá rộng hơn theo bài giảng L8.** Mô hình đứng đầu ở mọi metric độ chính xác,
@@ -15,7 +17,7 @@
 5. **Tri thức nội dung giúp ở nơi thiếu dữ liệu.** Nghệ sĩ tương tự và thể loại (v2) không giúp người dùng có
    lịch sử dài, nhưng giúp người dùng mới: chính xác hơn ở giữa phiên và đa dạng nghệ sĩ hơn nhiều ở đầu phiên.
 6. **Thử nghiệm với người dùng xác nhận giới hạn về độ cũ của dữ liệu, nhưng chưa phân định được mô hình chính
-   và nghệ sĩ mới.** Trong 43 người thử (mục 5.13), ở 18 người có sở thích nằm trong kho cũ, bài của mô hình
+   và nghệ sĩ mới.** Trong 43 người thử (mục 4.7), ở 18 người có sở thích nằm trong kho cũ, bài của mô hình
    chính được ♥ 61%, bài nghệ sĩ mới 54%, chênh lệch chưa đủ bằng chứng theo quy tắc H1 chốt trước. Bài hiện
    nay được ♥ nhiều hơn bài kho cũ khoảng 35 điểm phần trăm ở người không có nghệ sĩ nào trong kho, và khoảng
    9 điểm, không có ý nghĩa thống kê, ở người có. Người thử nghe vài giây rồi chấm nên lượt ♥ thiên về bài
@@ -31,7 +33,7 @@
 - IPS dùng độ phổ biến làm xấp xỉ xác suất được thấy vì không có nhật ký hiển thị.
 - Đánh giá offline không đo được giá trị của khám phá; thử nghiệm online chỉ cho tín hiệu sơ bộ: 43 người,
   18 người cho H1, không có nhóm đối chứng dùng riêng từng chế độ, chỉ một lần thử.
-- Bài nghệ sĩ mới chọn theo nghệ sĩ tương tự và thể loại Deezer gần như không trúng đáp án offline (mục 6.11);
+- Bài nghệ sĩ mới chọn theo nghệ sĩ tương tự và thể loại Deezer gần như không trúng đáp án offline (mục 4.6);
   giá trị thật của chúng chỉ đo được online.
 - v2 được xây dựng sau khi v1 đã được chấm trên tập kiểm tra; tham số v2 chỉ chọn trên validation và chấm một
   lần, nhưng đây vẫn là lần chấm thứ hai trên cùng tập kiểm tra.

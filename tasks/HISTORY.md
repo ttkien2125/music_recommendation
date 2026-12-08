@@ -1001,6 +1001,30 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - **Kiểm tra:** số mất đi chỉ là giá trị trong ba bảng chi tiết Phụ lục A và các lần nhắc lại (H1 61% / 54% vẫn ở
   1.2, 5.13, 10; 24,97% / 32,36% ở 2.1); không số mới; số mục không đổi; 68 test qua.
 
+**09/12/2026 (~02:30) — Tái cấu trúc báo cáo theo góp ý đọc duyệt**
+- **Góp ý:** bỏ 1.2; phần đầu là bối cảnh và bài toán; 2.1–2.2 nên có đồ thị; 2.4 chỉ nêu hạn chế dữ liệu; chương
+  tín hiệu lan man; phương pháp phải liệt kê kèm vấn đề giải quyết rồi mới chi tiết và lai ghép; thiết kế đánh giá
+  khó hiểu và tách rời kết quả; không thấy so sánh với baseline; bảng kịch bản C khó đọc; chương kết quả quá dày;
+  5.13 quá dài; chương hệ thống cần cách sử dụng phía người dùng. Đã phản biện trước khi làm: giữ kịch bản C vì là so
+  sánh duy nhất với kết quả đã công bố; giữ phân tích tín hiệu dạng rút gọn vì là căn cứ chọn thành phần; giữ các quy
+  tắc thiết lập cốt lõi dạng một trang thay vì bỏ.
+- **Cấu trúc mới (8 chương, 5 phụ lục):** 1 Giới thiệu (bối cảnh, bài toán, phạm vi và đóng góp); 2 Dữ liệu (2.1–2.3
+  dùng hình thay bảng, 2.4 hạn chế và bias, 2.5 phân tích tín hiệu thay chương 3 cũ); 3 Phương pháp (bảng tổng quan
+  phương pháp – vấn đề – nguồn – bài giảng, từng phương pháp với tên chuẩn và trích dẫn, lai ghép, v2); 4 Thực nghiệm
+  (thiết lập chung một lần, rồi mỗi câu hỏi một mục: so sánh baseline, đóng góp thành phần, cập nhật trong phiên, long
+  tail và bias, người dùng mới, thử nghiệm với người dùng); 5 Hệ thống (luồng sử dụng 6 bước, ba chế độ, kho bài mới);
+  6–8 như cũ. Phụ lục C chi tiết tín hiệu, D chi tiết thiết kế đánh giá và protocol C, E chi tiết thử nghiệm với
+  người dùng. Bỏ: 1.2, đối chiếu L8 dạng mục riêng, các mục 6.5, 6.7 và bảng trùng số.
+- **Nội dung sửa theo dữ liệu/mã:** mô hình được trình bày là mô hình lai có trọng số, ALS là một thành phần, không
+  phải nền; tên mô hình trong bảng là "Mô hình lai của nhóm". Mục 4.2 nêu rõ: ở B vượt baseline mạnh nhất 2,3 lần; ở
+  A hơn ItemKNN theo phiên 0,0023 NDCG@10, hai KTC chồng nhau, không có kết quả theo truy vấn để kiểm định cặp nên
+  chưa khẳng định; ở C riêng xích Markov đã vượt bài báo. Time-decay và khung giờ được mô tả đúng chỗ tác động là ALS;
+  công thức vector người dùng và độ tin cậy `1 + α·log(1 + r)` sửa theo mã. Kết luận ý 1 sửa tương ứng.
+- **Hình mới:** `md/statistics/fig/` (lượt nghe theo tháng có mốc chia, phân bố, độ hỗ trợ đáp án; `scripts/data_figures.py`),
+  kịch bản C dạng cột nhóm có đường tham chiếu bài báo, IPS, tỷ lệ ♥ theo nhóm người thử.
+- **Kết quả:** REPORT.md 29.506 → khoảng 20.700 từ; PDF 67 → 50 trang, thân bài khoảng 25 trang. LaTeX: thêm ε, cột
+  bảng không hẹp hơn token dài nhất. Kiểm tra: số mới đều tính từ file kết quả; 68 test qua. Ảnh chụp web làm sau.
+
 ---
 
 ## Việc tiếp theo

@@ -1,92 +1,103 @@
 % Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
 
-\section{8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại}\label{dux1eef-liux1ec7u-guxf3i-phux1ea7n-mux1ec1m-vuxe0-phux1b0ux1a1ng-phuxe1p-sux1eed-dux1ee5ng-lux1ea1i}
+\section{8. Kết luận và hướng phát triển}\label{kux1ebft-luux1eadn-vuxe0-hux1b0ux1edbng-phuxe1t-triux1ec3n}
 
-\subsection{8.1 Dữ liệu}\label{dux1eef-liux1ec7u}
+\subsection{8.1 Kết luận}\label{kux1ebft-luux1eadn}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3248}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2650}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4103}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Dữ liệu
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Nguồn
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dùng để
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-MMMR-Data-LLM (nhật ký LastFM-1K đã được làm giàu, tệp \texttt{user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv}) & Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) & Toàn bộ huấn luyện và đánh giá \\
-LastFM-1K gốc & Celma (2010), \emph{Music Recommendation and Discovery}, Springer & Nguồn nhật ký gốc của bộ trên \\
-Bảng kết quả của bài báo & arXiv:2606.00125, Bảng 5 & Đối chiếu ở kịch bản C \\
-Deezer API công khai (\texttt{api.\allowbreak{}deezer.\allowbreak{}com}, không cần khóa) & Deezer; dùng phi thương mại, ghi nguồn trên giao diện & Nghệ sĩ tương tự và thể loại (v2, mục 4.5); kho bài mới 127 nghìn bài; đường dẫn nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu tệp nhạc \\
-\end{longtable}
-}
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Khai thác đầy đủ dữ liệu quan trọng hơn dùng mô hình phức tạp.} Mô hình lai kết hợp ưa thích nghệ sĩ,
+  phiên, độ mới và giờ nghe đạt NDCG@10 trên tập kiểm tra gấp khoảng 6 lần ALS gốc ở đầu phiên (A) và khoảng
+  120 lần ở giữa phiên (B). So với baseline mạnh nhất, mô hình lai vượt rõ ở B, gấp 2,3 lần, còn ở A mức tăng
+  so với ItemKNN theo phiên chưa được khẳng định. Theo protocol của bài báo (C), mô hình đếm đơn giản vượt mô
+  hình LLM đa phương thức về NDCG@10 ở cả Top-50K lẫn toàn kho, và về Recall@10 chỉ khi xếp hạng trên toàn kho;
+  riêng xích Markov đã vượt bài báo, nên lợi thế này chủ yếu đến từ tín hiệu tuần tự của dữ liệu.
+\item
+  \textbf{Phiên là tín hiệu mạnh nhất.} Ngay sau bài đầu tiên của phiên, NDCG tăng khoảng 8 lần và khoảng cách
+  giữa người dùng nghe ít với người dùng nghe nhiều biến mất.
+\item
+  \textbf{Kết luận không đổi khi đánh giá rộng hơn theo bài giảng L8.} Mô hình đứng đầu ở mọi metric độ chính xác,
+  kể cả sau hiệu chỉnh popularity bias bằng IPS; ở C, khi chỉ tính bài mới với người dùng, mô hình vẫn vượt
+  bài báo.
+\item
+  \textbf{Bias có tác động hai mặt.} Mô hình học được quy luật nghe theo album, một ưu điểm thực sự, nhưng tối ưu
+  offline đẩy mô hình vào bong bóng nghệ sĩ quen. Nhóm đo hiện tượng này, đưa ra chế độ khám phá với mức đánh
+  đổi đo được và thiết kế đánh giá online cho phần offline không đo được.
+\item
+  \textbf{Tri thức nội dung giúp ở nơi thiếu dữ liệu.} Nghệ sĩ tương tự và thể loại (v2) không giúp người dùng có
+  lịch sử dài, nhưng giúp người dùng mới: chính xác hơn ở giữa phiên và đa dạng nghệ sĩ hơn nhiều ở đầu phiên.
+\item
+  \textbf{Thử nghiệm với người dùng xác nhận giới hạn về độ cũ của dữ liệu, nhưng chưa phân định được mô hình chính
+  và nghệ sĩ mới.} Trong 43 người thử (mục 4.7), ở 18 người có sở thích nằm trong kho cũ, bài của mô hình
+  chính được ♥ 61\%, bài nghệ sĩ mới 54\%, chênh lệch chưa đủ bằng chứng theo quy tắc H1 chốt trước. Bài hiện
+  nay được ♥ nhiều hơn bài kho cũ khoảng 35 điểm phần trăm ở người không có nghệ sĩ nào trong kho, và khoảng
+  9 điểm, không có ý nghĩa thống kê, ở người có. Người thử nghe vài giây rồi chấm nên lượt ♥ thiên về bài
+  quen; giá trị của khám phá cần được đo trong thời gian dài hơn.
+\end{enumerate}
 
-\subsection{8.2 Gói phần mềm}\label{guxf3i-phux1ea7n-mux1ec1m}
+\subsection{8.2 Giới hạn}\label{giux1edbi-hux1ea1n}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3810}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2222}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3968}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Gói
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Phiên bản
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dùng để
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-implicit & 0.7.3 & Implicit ALS, BPR (huấn luyện, fold-in) \\
-numpy, scipy & 2.2.6, 1.15.3 & Ma trận thưa, chấm điểm, ItemKNN, Markov \\
-pandas & 2.3.3 & Đọc và xử lý nhật ký nghe \\
-matplotlib & 3.10.9 & Biểu đồ \\
-markdown-it-py & 4.3.0 & Xuất báo cáo HTML \\
-pytest & 9.2.0 & 68 kiểm thử tự động \\
-Thư viện chuẩn Python (\texttt{http.\allowbreak{}server}) & 3.10 & API cho ứng dụng \\
-\end{longtable}
-}
+\begin{itemize}
+\tightlist
+\item
+  A/B chỉ có một truy vấn mỗi người dùng, khoảng 650 truy vấn, nên khoảng tin cậy rộng; gợi ý đầu phiên vẫn
+  khó với HitRate khoảng 4\%.
+\item
+  Giờ địa phương là ước lượng; T1/T2 rơi vào Chủ nhật làm lệch tỷ lệ cuối tuần giữa validation và test.
+\item
+  Bài mà cả nghệ sĩ cũng chưa ai nghe gần như không gợi ý được.
+\item
+  Tái hiện protocol bài báo chưa giống hệt về số người dùng và Top-50K tính từ dữ liệu học.
+\item
+  IPS dùng độ phổ biến làm xấp xỉ xác suất được thấy vì không có nhật ký hiển thị.
+\item
+  Đánh giá offline không đo được giá trị của khám phá; thử nghiệm online chỉ cho tín hiệu sơ bộ: 43 người,
+  18 người cho H1, không có nhóm đối chứng dùng riêng từng chế độ, chỉ một lần thử.
+\item
+  Bài nghệ sĩ mới chọn theo nghệ sĩ tương tự và thể loại Deezer gần như không trúng đáp án offline (mục 4.6);
+  giá trị thật của chúng chỉ đo được online.
+\item
+  v2 được xây dựng sau khi v1 đã được chấm trên tập kiểm tra; tham số v2 chỉ chọn trên validation và chấm một
+  lần, nhưng đây vẫn là lần chấm thứ hai trên cùng tập kiểm tra.
+\item
+  Danh sách tương tự và thể loại của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009; rò rỉ này
+  nhỏ vì không chứa lượt nghe của 1.000 người dùng Last.fm.
+\item
+  Người dùng mới chỉ là mô phỏng với seed lấy từ lịch sử bị giấu; người thật có thể chọn khác.
+\item
+  Kho bài mới lệch về nhạc Pháp, ít V-pop và chỉ đánh giá được online.
+\end{itemize}
 
-Danh sách đầy đủ phiên bản nằm trong \texttt{requirements-benchmark.\allowbreak{}txt}. Toàn bộ mã nguồn do nhóm tự viết.
+\subsection{8.3 Hướng phát triển}\label{hux1b0ux1edbng-phuxe1t-triux1ec3n}
 
-\subsection{8.3 Phương pháp của người khác}\label{phux1b0ux1a1ng-phuxe1p-cux1ee7a-ngux1b0ux1eddi-khuxe1c}
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Xếp hạng tốt hơn cho nghệ sĩ mới:} hiệu chỉnh tỷ lệ nghệ sĩ mới theo thói quen của người dùng
+  (calibrated recommendation) và học dần vector bài mới từ lượt nghe online bằng fold-in phía bài.
+\item
+  \textbf{Mô hình chuỗi} SASRec, GRU4Rec (bài giảng L6, L10) làm thêm một thành phần điểm cho giữa phiên; trọng số
+  chọn trên validation nên không làm giảm kết quả hiện có.
+\item
+  \textbf{Nội dung đa phương thức} gồm audio và lời bài hát cho bài ít hoặc chưa có người nghe, nơi CF yếu nhất.
+\item
+  \textbf{Đánh giá online đầy đủ hơn:} nhiều người thử hơn, đo thời gian nghe và việc quay lại; khi có lưu lượng
+  thật, dùng multi-armed bandit để điều chỉnh mức khám phá theo từng người.
+\item
+  \textbf{Khắc phục các vấn đề người thử nêu trong phiếu khảo sát:}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3523}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4659}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1818}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Phương pháp
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Tài liệu
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dùng ở
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Implicit ALS, độ tin cậy 1 + α·r & Hu, Koren \& Volinsky (2008), \emph{Collaborative Filtering for Implicit Feedback Datasets} & Thành phần nền \\
-BPR & Rendle et al.~(2009) & Đối chứng \\
-ItemKNN theo phiên & Hidasi et al.~(2016); Ludewig \& Jannach (2018), \emph{Evaluation of session-based recommendation algorithms} & Thành phần phiên \\
-Markov chuyển tiếp & Bài giảng L6 (xác suất có điều kiện); Rendle et al.~(2010) & Thành phần phiên \\
-Team-draft interleaving & Radlinski, Kurup \& Joachims (2008) & Thử nghiệm online \\
-Δ interleaving, phân tích theo người dùng & Chapelle et al.~(2012) & Phân tích online \\
-Tri thức nội dung (nghệ sĩ tương tự, thể loại) bổ sung cho CF & Bài giảng L4, L7 (lai ghép có trọng số) & v2, mục 4.5 \\
-Recall hiệu chỉnh IPS & Yang et al.~(2018), \emph{Unbiased offline recommender evaluation for missing-not-at-random implicit feedback} & Mục 6.6 \\
-Độ bất ngờ so với bộ gợi ý nguyên thủy & Ge, Delgado-Battenfeld \& Jannach (2010) & Mục 6.5 \\
-So sánh baseline đơn giản với mạng nơ-ron & Ferrari Dacrema et al.~(2019) & Thảo luận mục 6.9 \\
-\end{longtable}
-}
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{``Sau khi chọn bài rồi vẫn gợi ý lại chính bài đó'':} bộ lọc chống lặp so theo mã bài, nên cùng một bài
+    mang mã khác ở bản phát hành khác hoặc ở kho kia có thể lọt lại. Cần so thêm theo nghệ sĩ và tên bài đã
+    chuẩn hóa khi loại bài đã nghe, đã chọn, đã hiển thị.
+  \item
+    \emph{``Nghệ sĩ được gợi ý chỉ quanh 2--3 người; không thích nghệ sĩ đó nhưng vẫn hiện suốt 10 vòng'':} ⊘ chỉ loại
+    đúng bài bị ⊘, không hạ điểm nghệ sĩ. Cần dùng ⊘ làm phản hồi âm ở mức nghệ sĩ, giảm điểm sau một hoặc hai
+    lần ⊘, và giới hạn số lần một nghệ sĩ xuất hiện qua các vòng.
+  \end{itemize}
+\end{enumerate}

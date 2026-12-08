@@ -1,10 +1,11 @@
 """Single project report → md/REPORT.md + md/REPORT.html (self-contained, figures embedded).
 
-Chapter outline follows the project requirements of lecture L0 (problem, method, functions and usage, reused
-work, difficulties, discussion and future work). Chapters come from: scripts/report_text/*.md (hand-written
-text), scripts/signal_statistics.section() (md/results/signals.json), scripts/parameter_report.section(),
-scripts/baseline_report.parts() and scripts/l8_report.parts() (md/results/*.json). Nothing reads test data; test results are the
-files written once by run_experiments step7_test.
+Chapter outline: introduction, data (with the signal analysis), methods (each method, then the hybrid),
+experiments (setup once, then design + result per question), test system, reused work, difficulties, conclusion;
+details for careful readers in appendices A–E. Chapters come from scripts/report_text/*.md (hand-written text),
+scripts/signal_statistics, scripts/parameter_report.section(), and the parts() of scripts/baseline_report,
+l8_report and v2_report (md/results/*.json). Level-3 headings are numbered in build order by chapter(). Nothing
+reads test data; test results are the files written once by run_experiments step7_test.
 
 Run: .venv\\Scripts\\python -m scripts.build_report
 """
@@ -50,10 +51,24 @@ def text(name):
     return (TEXT / name).read_text(encoding="utf-8").rstrip() + "\n"
 
 
-CHAPTERS = ["1. Giới thiệu bài toán", "2. Dữ liệu và bias", "3. Tín hiệu khai thác cho lọc cộng tác",
-            "4. Phương pháp", "5. Thiết kế đánh giá offline và online", "6. Kết quả và thảo luận",
-            "7. Hệ thống thử nghiệm", "8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại",
-            "9. Khó khăn và cách giải quyết", "10. Kết luận và hướng phát triển"]
+CHAPTERS = ["1. Giới thiệu", "2. Dữ liệu", "3. Phương pháp", "4. Thực nghiệm", "5. Hệ thống thử nghiệm",
+            "6. Dữ liệu, gói phần mềm và phương pháp sử dụng lại", "7. Khó khăn và cách giải quyết",
+            "8. Kết luận và hướng phát triển"]
+APPENDICES = ["A. Quy trình chọn tham số", "B. Tham số đã chốt và cách chạy lại",
+              "C. Chi tiết phân tích tín hiệu", "D. Chi tiết thiết kế đánh giá",
+              "E. Chi tiết thử nghiệm với người dùng"]
+
+
+def chapter(ch, *blocks):
+    """Join blocks (text with `### Title` headings, numbered or not) and number the level-3 headings ch.1, ch.2…
+    in order of appearance, so sections can be added or removed without renumbering by hand."""
+    body = "\n".join(x.rstrip() + "\n" for x in blocks if x and x.strip())
+    body = re.sub(r"^### (?:[0-9A-Z]+\.\d+ )?(.+)$", r"### \1", body, flags=re.M)
+    return number(body, ch)
+
+
+def h(title):
+    return f"### {title}\n"
 
 
 def build():
@@ -62,92 +77,56 @@ def build():
     v = v2_report.parts()
     L = []
     w = L.append
-    ch = iter(CHAPTERS)
     w(f"# {TITLE}\n")
     w("Nhóm 3 · IT4613 Hệ gợi ý · Đỗ Đức Thành, Lưu Trọng Nghĩa, Trần Trung Kiên · báo cáo ngày 10/12/2026\n")
-    w("**Mục lục:** " + " · ".join(CHAPTERS) + " · Phụ lục A. Quy trình chọn tham số · "
-      "Phụ lục B. Tham số đã chốt và cách chạy lại\n")
+    w("**Mục lục:** " + " · ".join(CHAPTERS + [f"Phụ lục {a}" for a in APPENDICES]) + "\n")
+    ch = iter(CHAPTERS)
 
     w(f"## {next(ch)}\n")
-    w(number(shift(text("intro.md")), 1) + "\n")
-    w("### 1.2 Kết quả chính\n")
-    w(b["summary"])
-    w(e["summary"])
-    w(v["summary"])
-    w("### 1.3 Ba kịch bản đánh giá\n")
-    w(b["scenarios"])
+    w(chapter(1, shift(text("intro.md"))))
 
     w(f"## {next(ch)}\n")
-    w(shift(text("data.md")) + "\n")
-    w("\n### 2.4 Bias trong dữ liệu\n")
-    w(e["data_bias"])
+    w(chapter(2, shift(text("data.md")),
+              h("Hạn chế và bias của dữ liệu"), e["data_bias"],
+              h("Phân tích tín hiệu cho lọc cộng tác"), signal_statistics.summary_section()))
 
     w(f"## {next(ch)}\n")
-    w(number(shift(signal_statistics.section()), 3) + "\n")
+    w(chapter(3, shift(text("method.md")),
+              h("v2: nghệ sĩ tương tự và thể loại"), v["method"]))
 
     w(f"## {next(ch)}\n")
-    w(number(shift(text("method.md")), 4) + "\n")
-    w("### 4.2 Các thành phần và công thức chấm điểm\n")
-    w(b["model"])
-    w(number(shift(text("method_hybrid.md")), 4, first=3) + "\n")
-    w(v["method"])
-
-    w(f"\n## {next(ch)}\n")
-    w(shift(text("protocol.md")) + "\n")
-    w("\n### 5.12 Đối chiếu thiết kế đánh giá với bài giảng L8\n")
-    w(e["eval_l8"])
-    w("### 5.13 Đánh giá online\n")
-    w(e["online"])
-    w(v["online_shelf"])
-    w("### 5.14 Kiểm soát chất lượng\n")
-    w(b["qc"])
-    w("### 5.15 Đánh giá v2 và người dùng mới\n")
-    w(v["protocol"])
+    w(chapter(4, h("Thiết lập thực nghiệm"), b["setup"], text("protocol.md"), v["protocol"],
+              h("So sánh với baseline"), b["baselines"], v["c"],
+              h("Đóng góp của từng thành phần"), b["ablation"],
+              h("Cập nhật gợi ý trong phiên"), e["session"],
+              h("Long tail và popularity bias"), b["longtail"], e["ips"],
+              h("Người dùng mới"), v["results"],
+              h("Thử nghiệm với người dùng"), e["online"], v["online_shelf"]))
 
     w(f"## {next(ch)}\n")
-    w("### 6.1 Kết quả trên tập kiểm tra: kịch bản A và B\n")
-    w(b["test_ab"])
-    w(e["accuracy"])
-    w("### 6.2 Kịch bản C: so sánh với bài báo\n")
-    w(b["test_c"])
-    w("#### Đáp án nghe lại và đáp án mới\n")
-    w(e["c_kind"])
-    w(v["c"])
-    w("### 6.3 Đóng góp của từng nguồn dữ liệu\n")
-    w(b["ablation"])
-    w("### 6.4 Gợi ý cập nhật theo từng bài trong phiên\n")
-    w(e["session"])
-    w("### 6.5 Ngoài độ chính xác: độ mới, đa dạng, nghệ sĩ quen\n")
-    w(e["beyond"])
-    w("### 6.6 Long tail và hiệu chỉnh popularity bias\n")
-    w(b["longtail"])
-    w(e["ips"])
-    w("### 6.7 Theo mức độ hoạt động của người dùng\n")
-    w(e["activity"])
-    w("### 6.8 Chế độ khám phá: đường đánh đổi\n")
-    w(e["explore"])
-    w("### 6.9 Nguyên nhân CF theo phiên vượt mô hình đa phương thức\n")
-    w(b["why"])
-    w("### 6.10 Tác động hai mặt của bias\n")
-    w(e["bias_discussion"])
-    w("### 6.11 v2 và người dùng mới\n")
-    w(v["results"])
+    w(chapter(5, shift(text("system.md")),
+              h("Ba chế độ gợi ý"), v["modes"], e["explore"],
+              h("Kho bài mới và khối bài mới phát hành"), v["catalogue"], v["shelf"]))
 
     w(f"## {next(ch)}\n")
-    w(number(shift(text("system.md")), 7) + "\n")
-    w("### 7.5 Kho bài mới, danh sách bài mới phát hành và nghe thử\n")
-    w(v["catalogue"])
-    w(f"\n## {next(ch)}\n")
-    w(number(shift(text("reuse.md")), 8) + "\n")
-    w(f"\n## {next(ch)}\n")
+    w(chapter(6, shift(text("reuse.md"))))
+    w(f"## {next(ch)}\n")
     w(text("difficulties.md"))
-    w(f"\n## {next(ch)}\n")
-    w(number(shift(text("conclusion.md")), 10) + "\n")
+    w(f"## {next(ch)}\n")
+    w(chapter(8, shift(text("conclusion.md"))))
 
-    w("\n## Phụ lục A. Quy trình chọn tham số\n")
-    w(number(shift(parameter_report.section()), "A") + "\n")
-    w("## Phụ lục B. Tham số đã chốt và cách chạy lại\n")
+    a = iter(APPENDICES)
+    w(f"## Phụ lục {next(a)}\n")
+    w(chapter("A", shift(parameter_report.section())))
+    w(f"## Phụ lục {next(a)}\n")
     w(b["appendix"])
+    w(f"## Phụ lục {next(a)}\n")
+    w(chapter("C", shift(signal_statistics.section())))
+    w(f"## Phụ lục {next(a)}\n")
+    w(chapter("D", shift(text("protocol_detail.md"))))
+    w(f"## Phụ lục {next(a)}\n")
+    w(e["online_appendix"])
+    w(v["online_appendix"])
     doc = "\n".join(L)
     for old, new in DATA_LABELS.items():
         doc = doc.replace(old, new)
