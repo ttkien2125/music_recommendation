@@ -877,7 +877,7 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   `docs/app/API.md`.
 
 
-**08/12/2026 ~15:20 — Phiếu hài lòng cuối buổi thử (M7)**
+**08/12/2026 ~15:05 — Phiếu hài lòng cuối buổi thử (M7)**
 - **Vì sao:** ♥/⊘ từng bài không cho biết người thử thấy cả hệ thống thế nào. Thêm đánh giá tự báo cáo, chuẩn của
   đánh giá lấy người dùng làm trung tâm (ResQue, Pu, Chen & Hu 2011).
 - **Thiết kế:** phiếu hiện một lần khi bấm "Kết thúc" hoặc xong 10 vòng, trước màn cảm ơn; 4 câu thang đồng ý 1–5
