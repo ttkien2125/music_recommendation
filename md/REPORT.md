@@ -1373,6 +1373,14 @@ không sao chép mã của dự án khác.
 3. **Nội dung đa phương thức** (audio, lời bài hát) cho bài ít hoặc chưa có người nghe, nơi CF yếu nhất.
 4. **Đánh giá online đầy đủ hơn:** nhiều người thử hơn, đo thời gian nghe và việc quay lại; khi có lưu lượng
    thật thì dùng multi-armed bandit để điều chỉnh mức khám phá theo từng người.
+5. **Sửa theo góp ý của người thử (phiếu cuối buổi 08/12):**
+   - *"Sau khi chọn bài rồi vẫn gợi ý lại chính bài đó":* bộ lọc không lặp hiện so theo mã bài, nên cùng một bài
+     mang mã khác (bản phát hành khác, hoặc có ở cả kho cũ lẫn kho mới) có thể lọt lại. Hướng sửa: so thêm theo
+     nghệ sĩ + tên bài đã chuẩn hóa khi loại bài đã nghe, đã chọn, đã hiện.
+   - *"Nghệ sĩ được gợi ý chỉ quanh 2–3 người; không thích nghệ sĩ đó nhưng vẫn hiện suốt 10 vòng":* ⊘ hiện chỉ loại
+     đúng bài bị ⊘, không hạ điểm nghệ sĩ, nên nghệ sĩ vẫn quay lại qua các bài khác của họ. Hướng sửa: dùng ⊘ làm
+     phản hồi âm ở mức nghệ sĩ (giảm điểm nghệ sĩ sau một hoặc hai lần ⊘), và giới hạn số lần một nghệ sĩ xuất hiện
+     qua các vòng để danh sách đa dạng hơn.
 
 
 ## Phụ lục A — Quy trình chọn tham số

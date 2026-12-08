@@ -933,6 +933,14 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   thật với `--until`, báo cáo dựng lại. Log gốc `online_*.jsonl` không commit (đã sao lưu trong
   `cache/logs/backup_pilot_0812_toi`).
 
+**08/12/2026 (~21:45) — Hai góp ý của người thử vào hướng phát triển**
+- Phiếu cuối buổi có 4 góp ý bằng chữ; hai góp ý chỉ ra điểm cần sửa, đưa vào chương 10, hướng phát triển 5
+  (`report_text/conclusion.md`). Không sửa app (buổi thử đã chốt, app đang mở để demo).
+  (1) "Đã chọn bài rồi vẫn gợi ý lại chính bài đó": bộ lọc không lặp so theo mã bài, bản trùng mang mã khác có thể
+  lọt; hướng sửa là so thêm nghệ sĩ + tên bài chuẩn hóa. (2) "Nghệ sĩ chỉ quanh 2–3 người, không thích vẫn hiện suốt
+  10 vòng": ⊘ chỉ loại đúng bài (`api_server`, `req.exclude`), không hạ điểm nghệ sĩ; hướng sửa là phản hồi âm ở mức
+  nghệ sĩ và giới hạn số lần một nghệ sĩ xuất hiện qua các vòng.
+
 ---
 
 ## Việc tiếp theo
