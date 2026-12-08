@@ -852,7 +852,7 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   preview và đường hầm.
 
 
-**08/12/2026 ~15:30 — Chốt giả thuyết và cách đọc kết quả buổi thử, trước khi có dữ liệu**
+**08/12/2026 ~14:45 — Chốt giả thuyết và cách đọc kết quả buổi thử, trước khi có dữ liệu**
 - **Vì sao:** để kết luận không phụ thuộc vào việc chọn phép so sau khi thấy số. Mục này ghi trước buổi thử tối
   08/12; log thật lúc này chỉ có 1 người thử với 1 danh sách, chưa chấm bài nào.
 - **H1 (phép so chính):** ở người thử có ít nhất 1 nghệ sĩ kho cũ, tỷ lệ ♥ của mô hình chính khác tỷ lệ ♥ của nghệ sĩ
