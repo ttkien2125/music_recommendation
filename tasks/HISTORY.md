@@ -895,6 +895,27 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   build lại app; khởi động lại API; qua đường hầm: mã lạ → `TESTER_NOT_FOUND`, điểm ngoài 1–5 → `INVALID_INPUT`,
   không ghi gì vào log thật; báo cáo M7 thử trên log giả lập (15 người, 1 bỏ qua, mã nhóm bị loại) đúng.
 
+**08/12/2026 (~16:45) — Hai phân tích khám phá trong lúc buổi thử đang chạy (đặt ra sau khi xem dữ liệu)**
+- **Vì sao:** xem log thật cho thấy người thử chỉ nghe vài giây (trung vị ~3,7 giây, chỉ ~5% lượt đủ 20 giây) và
+  bấm ♥ thẳng cho bài đã biết mà không bấm nghe (khoảng 55–60% số ♥). Metric "nghe ≥ 20 giây" chốt trước vì thế rất
+  thấp ở mọi nguồn và không phân biệt được nguồn. Nhóm xác nhận đây là cách người dùng dùng app, không phải lỗi.
+- **Quyết định:** giữ nguyên H1, các quy tắc đọc và metric 20 giây như đã chốt lúc 14:48 (vẫn in trong bảng); thêm
+  hai phân tích, ghi rõ là đặt ra sau khi có dữ liệu, chỉ để mô tả, không dùng để kết luận H1:
+  (1) cách nghe theo nguồn: tỷ lệ bài có bấm nghe, tỷ lệ ♥ không bấm nghe, trung vị giây nghe, phân bố giây nghe;
+  (2) bài được tương tác đầu tiên của mỗi danh sách (bấm nghe, ♥ hoặc ⊘ đầu tiên) theo nguồn, so với tỷ lệ chỗ của
+  nguồn đó; tách tập "bỏ qua vị trí 1" vì ~60% lần đầu là bài đứng đầu. Log ghi đến giây; trong một log, thứ tự dòng
+  là thứ tự thật; danh sách mà ♥/⊘ đầu và lần nghe đầu cùng giây trên hai bài khác nhau bị bỏ (log hiện tại: 0).
+  Không sửa app, không thêm mốc thời gian chi tiết hơn, không khởi động lại API. Lần sau nên chốt trước "có bấm
+  nghe" thay cho ngưỡng 20 giây.
+- **Số liệu tạm (bản chụp log lúc 16:33, chưa phải kết quả cuối):** 35 mã, 30 người mở danh sách, 28 người chấm,
+  176 danh sách, 18 phiếu; bài kho mới được chạm đầu tiên ở 47% danh sách so với 30% số chỗ (bỏ qua vị trí 1: 59% so
+  với 31%), mô hình chính 36% so với 49%.
+- **Code:** `interleave_report.listening_summary`, `first_interaction` (khối `exploratory` trong
+  `online_interleave.json`); báo cáo 5.13 `v2_report.online_exploratory`.
+- **Kiểm tra:** 65 test qua (thêm test cho hai hàm: bài chưa chấm không tính, thứ tự giữa hai log, cùng giây cùng
+  bài / khác bài, tỷ lệ kỳ vọng khi bỏ vị trí 1); chạy trên bản sao log trong thư mục tạm, không ghi vào
+  `md/results`.
+
 ---
 
 ## Việc tiếp theo

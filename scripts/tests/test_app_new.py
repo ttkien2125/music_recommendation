@@ -426,3 +426,46 @@ def test_survey_endpoint_logs_registered_testers_only(tmp_path, monkeypatch):
         srv.shutdown()
     rows = [json.loads(l) for l in (tmp_path / "online_survey.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 1 and rows[0]["tester"] == code and rows[0]["answers"]["intention"] == 5
+
+
+def test_listening_summary_played_and_liked_without_playing():
+    from scripts.app.interleave_report import listening_summary
+    imps = [{"request_id": "r0", "tester": "t1", "mode": "mix",
+             "main": [{"song_id": 1, "slot": "main"}, {"song_id": 2, "slot": "main"}, {"song_id": 3, "slot": "new"},
+                      {"song_id": 4, "slot": "discover"}]}]
+    fb = [{"request_id": "r0", "song_id": s, "action": a} for s, a in ((1, "like"), (2, "like"), (3, "like"))]
+    listens = [{"request_id": "r0", "song_id": 1, "event": "play"},
+               {"request_id": "r0", "song_id": 1, "event": "end", "seconds": 3},
+               {"request_id": "r0", "song_id": 1, "event": "end", "seconds": 25},
+               {"request_id": "r0", "song_id": 4, "event": "play"}]          # song 4 never rated: not counted
+    out = listening_summary(imps, fb, listens)
+    assert out["main"]["rated"] == 2 and out["main"]["played_rate"] == 0.5
+    assert out["main"]["liked_unplayed_share"] == 0.5 and out["main"]["median_seconds"] == 25
+    assert out["new"]["played_rate"] == 0.0 and out["new"]["liked_unplayed_share"] == 1.0
+    assert out["discover"]["rated"] == 0 and out["discover"]["played_rate"] is None
+    assert out["seconds"]["plays"] == 1 and out["seconds"]["at_least_20_share"] == 1.0
+
+
+def test_first_interaction_order_ties_and_jump():
+    from scripts.app.interleave_report import first_interaction
+    items = [{"song_id": 1, "slot": "main", "rank": 1}, {"song_id": 2, "slot": "main", "rank": 2},
+             {"song_id": 3, "slot": "new", "rank": 3}, {"song_id": 4, "slot": "discover", "rank": 4}]
+    imps = [{"request_id": r, "tester": "t1", "mode": "mix", "main": items} for r in ("a", "b", "c", "d")]
+    fb = [{"request_id": "a", "song_id": 1, "action": "like", "received_at": "T10"},     # rank 1, rating first
+          {"request_id": "b", "song_id": 2, "action": "like", "received_at": "T20"},
+          {"request_id": "c", "song_id": 1, "action": "like", "received_at": "T30"},     # same second as a play
+          {"request_id": "d", "song_id": 4, "action": "dislike", "received_at": "T40"}]  # same second, same song
+    ls = [{"request_id": "a", "song_id": 2, "event": "play", "received_at": "T11"},
+          {"request_id": "b", "song_id": 3, "event": "play", "received_at": "T15"},      # b: the play comes first
+          {"request_id": "c", "song_id": 3, "event": "play", "received_at": "T30"},
+          {"request_id": "d", "song_id": 4, "event": "play", "received_at": "T40"}]
+    out = first_interaction(imps, fb, ls)
+    assert out["ambiguous_excluded"] == 1 and out["lists"] == 3
+    assert out["first_action"] == {"like": 1, "play": 1, "same_second": 1}
+    assert out["first_at_rank1_share"] == 1 / 3
+    s = out["all"]["slots"]
+    assert (s["main"]["first"], s["new"]["first"], s["discover"]["first"]) == (1, 1, 1)
+    assert abs(s["main"]["expected_share"] - 0.5) < 1e-9
+    j = out["jump"]
+    assert j["lists"] == 2 and j["slots"]["new"]["first"] == 1 and j["slots"]["discover"]["first"] == 1
+    assert abs(j["slots"]["new"]["expected_share"] - 1 / 3) < 1e-9     # rank-1 (main) left out: 1 of 3 places

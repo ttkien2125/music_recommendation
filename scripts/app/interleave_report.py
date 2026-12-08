@@ -50,7 +50,7 @@ Result: online_interleave.json next to the feedback log (md/results/ by default)
 
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from math import comb
 from pathlib import Path
 
@@ -462,6 +462,127 @@ def analyse(rows, lists=LISTS, n_boot=2000, seed=42):
     }
 
 
+SLOTS = ("main", "discover", "new")
+
+
+def _mix_lists(impressions):
+    """Pilot "mix" lists (as mix_analysis: without the early drafts that held a popular new song)."""
+    return [i for i in impressions if i.get("mode") == "mix"
+            and not any(it.get("list") == "popular" for it in i.get("main", []))]
+
+
+def listening_summary(impressions, feedback, listens):
+    """Exploratory, set after seeing the data (08/12 evening): testers sampled the 30 s previews for a few seconds
+    and liked the songs they knew without playing them, so the pre-registered ">= 20 s" metric says little. Per kind
+    of place, over rated songs: share played at all (a "play" event), share of likes never played, median seconds
+    heard per played song; overall distribution of the seconds heard."""
+    last = {(r["request_id"], r["song_id"]): r["action"] for r in feedback}
+    played = {(e.get("request_id"), e.get("song_id")) for e in listens if e.get("event") == "play"}
+    secs = defaultdict(float)
+    for e in listens:
+        if e.get("event") == "end":
+            k = (e.get("request_id"), e.get("song_id"))
+            secs[k] = max(secs[k], e.get("seconds") or 0)
+    tot = {k: {"rated": 0, "played": 0, "liked": 0, "liked_unplayed": 0, "seconds": []} for k in SLOTS}
+    for imp in _mix_lists(impressions):
+        for it in imp.get("main", []):
+            key = (imp["request_id"], it["song_id"])
+            act, slot = last.get(key), it.get("slot")
+            if act is None or slot not in tot:
+                continue
+            c, p = tot[slot], key in played
+            c["rated"] += 1
+            c["played"] += p
+            c["liked"] += act == "like"
+            c["liked_unplayed"] += act == "like" and not p
+            if p and key in secs:
+                c["seconds"].append(secs[key])
+    out, allsec = {}, []
+    for k, c in tot.items():
+        s = c.pop("seconds")
+        allsec += s
+        out[k] = {**c, "played_rate": c["played"] / c["rated"] if c["rated"] else None,
+                  "liked_unplayed_share": c["liked_unplayed"] / c["liked"] if c["liked"] else None,
+                  "median_seconds": float(np.median(s)) if s else None}
+    a = np.array(allsec, float)
+    out["seconds"] = {"plays": int(len(a)), "median": float(np.median(a)) if len(a) else None,
+                      "under_5_share": float((a < 5).mean()) if len(a) else None,
+                      "at_least_20_share": float((a >= POSITIVE_SECONDS).mean()) if len(a) else None}
+    return out
+
+
+def first_interaction(impressions, feedback_raw, listens):
+    """Exploratory, set after seeing the data (08/12 evening): the song of a list the tester acted on first (first
+    like / dislike or first play), by kind of place, against the share of places of that kind in the list.
+    The logs keep the time to the second: inside one log the line order is the true order; a first rating and a first
+    play in the same second on different songs cannot be ordered and the list is left out (`ambiguous`).
+    Testers go top-down (rank 1 is usually first) and the order is shuffled, so "all" mostly measures position;
+    "jump" keeps only lists whose first song is not at rank 1 (the tester skipped the top for it): the cleaner
+    sign of what draws attention. Per tester: observed share − expected share of each kind (expected = places of
+    that kind / places, for "jump" without the rank-1 song), paired sign-flip test and bootstrap over testers."""
+    lists = {i["request_id"]: i for i in _mix_lists(impressions)}
+    fb_first, ls_first = {}, {}
+    for r in feedback_raw:                                   # file order = arrival order
+        rid = r.get("request_id")
+        if rid in lists and rid not in fb_first and r.get("action") in ("like", "dislike"):
+            fb_first[rid] = r
+    for e in listens:
+        rid = e.get("request_id")
+        if e.get("event") == "play" and rid in lists and rid not in ls_first:
+            ls_first[rid] = e
+    acc = defaultdict(lambda: {v: {"obs": defaultdict(float), "exp": defaultdict(float), "n": 0} for v in ("all", "jump")})
+    kinds, by_kind, ambiguous, at_rank1, n_lists = Counter(), defaultdict(Counter), 0, 0, 0
+    for rid, imp in lists.items():
+        a, b = fb_first.get(rid), ls_first.get(rid)
+        if not a and not b:
+            continue
+        if a and b and a.get("received_at") == b.get("received_at"):
+            if a["song_id"] != b["song_id"]:
+                ambiguous += 1
+                continue
+            first, kind = a, "same_second"
+        elif a and (not b or a.get("received_at", "") < b.get("received_at", "")):
+            first, kind = a, a["action"]
+        else:
+            first, kind = b, "play"
+        items = imp.get("main", [])
+        it = next((x for x in items if x["song_id"] == first["song_id"]), None)
+        if it is None or it.get("slot") not in SLOTS:
+            continue
+        n_lists += 1
+        kinds[kind] += 1
+        by_kind[kind][it["slot"]] += 1
+        count = Counter(x.get("slot") for x in items)
+        top = next((x.get("slot") for x in items if x.get("rank") == 1), None)
+        t = acc[imp.get("tester") or "?"]
+        t["all"]["n"] += 1
+        t["all"]["obs"][it["slot"]] += 1
+        for s in SLOTS:
+            t["all"]["exp"][s] += count[s] / len(items)
+        if it.get("rank") == 1:
+            at_rank1 += 1
+        elif len(items) > 1:
+            t["jump"]["n"] += 1
+            t["jump"]["obs"][it["slot"]] += 1
+            for s in SLOTS:
+                t["jump"]["exp"][s] += (count[s] - (top == s)) / (len(items) - 1)
+    out = {"lists": n_lists, "ambiguous_excluded": ambiguous,
+           "first_at_rank1_share": at_rank1 / n_lists if n_lists else None,
+           "first_action": dict(kinds), "by_action": {k: dict(v) for k, v in by_kind.items()}}
+    for v in ("all", "jump"):
+        rows = {tt: x[v] for tt, x in acc.items() if x[v]["n"]}
+        n = sum(x["n"] for x in rows.values())
+        out[v] = {"lists": n, "testers": len(rows), "slots": {}}
+        for s in SLOTS:
+            obs = sum(x["obs"][s] for x in rows.values())
+            exp = sum(x["exp"][s] for x in rows.values())
+            out[v]["slots"][s] = {
+                "first": int(obs), "share": obs / n if n else None, "expected_share": exp / n if n else None,
+                "per_tester": paired({tt: x["exp"][s] / x["n"] for tt, x in rows.items()},
+                                     {tt: x["obs"][s] / x["n"] for tt, x in rows.items()})}
+    return out
+
+
 def survey_summary(rows, per_tester=None, groups=None):
     """M7, the end-of-pilot questionnaire (testers.SURVEY_ITEMS, 1–5 agreement): per item n, mean, SD, distribution
     and share of 4–5 ("agree"); skips; mean per tester group; Spearman correlation between a tester's overall
@@ -588,6 +709,10 @@ def main():
                       for name, lists in EXPERIMENTS.items()}}
     if mix:
         res.update(preregistered(imps, fb["main"], listens, sets, preview_ok(d / PREVIEW.name)))
+    if mix:                               # exploratory, set after seeing the data (report 5.13)
+        raw_fb = [r for r in _jsonl(path) if r.get("tester") not in excluded]
+        res["exploratory"] = {"listening": listening_summary(imps, fb["main"], listens),
+                              "first_interaction": first_interaction(imps, raw_fb, listens)}
     survey = [r for r in _jsonl(d / SURVEY.name) if r.get("tester") not in excluded]
     if survey:
         res["survey"] = survey_summary(survey, (res.get("mix") or {}).get("per_tester"), groups)

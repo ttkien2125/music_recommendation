@@ -133,6 +133,63 @@ def online_survey(sv):
     return "\n".join(L) + "\n"
 
 
+def online_exploratory(ex):
+    """Two analyses set after seeing the pilot data (not pre-registered): how testers listened, which explains why
+    the ">= 20 s" metric says little, and the song of each list a tester acted on first."""
+    if not ex:
+        return ""
+    L = []
+    w = L.append
+    slots = (("main", "Mô hình chính"), ("discover", "Nghệ sĩ mới"), ("new", "Kho mới"))
+    w("**Phân tích khám phá (đặt ra sau khi đã xem dữ liệu, không nằm trong phần chốt trước; chỉ để mô tả, không "
+      "dùng để kết luận H1).**\n")
+    ls = ex.get("listening") or {}
+    sec = ls.get("seconds") or {}
+    if sec.get("plays"):
+        w(f"*Cách người thử nghe.* {num(sec['plays'])} lượt bấm nghe có ghi thời lượng; trung vị {f(sec['median'], 1)} "
+          f"giây, {pct(sec['under_5_share'], 0)} lượt dưới 5 giây, chỉ {pct(sec['at_least_20_share'], 0)} lượt đủ 20 "
+          "giây. Người thử nghe vài giây để nhận ra bài rồi chấm, và bấm ♥ thẳng cho bài đã biết mà không bấm nghe. "
+          "Vì thế metric \"nghe ≥ 20 giây\" chốt trước (theo ngưỡng của bài báo, đặt cho người nghe cả bài) rất "
+          "thấp ở mọi nguồn và không phân biệt được các nguồn; ♥ ở đây phản ánh việc nhận ra và thích bài hơn là "
+          "thời gian nghe. Metric này vẫn giữ trong bảng như đã chốt; lần sau nên chốt trước \"có bấm nghe\" thay "
+          "cho ngưỡng 20 giây.\n")
+        w("| Nguồn | Bài đã chấm | Có bấm nghe | ♥ không bấm nghe (trong số ♥) | Trung vị giây nghe |")
+        w("| --- | --- | --- | --- | --- |")
+        for k, lab in slots:
+            c = ls.get(k) or {}
+            if c.get("rated"):
+                w(f"| {lab} | {num(c['rated'])} | {pct(c['played_rate'], 0)} | "
+                  f"{pct(c['liked_unplayed_share'], 0) if c.get('liked_unplayed_share') is not None else '—'} | "
+                  f"{f(c['median_seconds'], 1) if c.get('median_seconds') is not None else '—'} |")
+        w("")
+    fi = ex.get("first_interaction") or {}
+    if fi.get("lists"):
+        acts = fi.get("first_action") or {}
+        w(f"*Bài được tương tác đầu tiên* (bấm nghe, ♥ hoặc ⊘ đầu tiên của mỗi danh sách; log ghi đến giây, thứ tự "
+          f"trong một log là thứ tự thật; {num(fi['lists'])} danh sách, bỏ {fi['ambiguous_excluded']} danh sách mà "
+          f"♥/⊘ đầu và lần nghe đầu cùng giây trên hai bài khác nhau). Lần đầu là bấm nghe ở {acts.get('play', 0)} "
+          f"danh sách, ♥ ở {acts.get('like', 0)}, ⊘ ở {acts.get('dislike', 0)}. Bài ở vị trí 1 được chạm đầu tiên ở "
+          f"{pct(fi['first_at_rank1_share'], 0)} danh sách: người thử đi từ trên xuống, nên bảng \"mọi danh sách\" "
+          "chủ yếu đo vị trí (thứ tự đã trộn ngẫu nhiên nên vẫn so được với tỷ lệ chỗ); bảng \"bỏ qua vị trí 1\" chỉ "
+          "giữ danh sách mà người thử bỏ bài đầu để chạm một bài khác, là dấu hiệu sạch hơn của bài thu hút sự chú ý. "
+          "Kỳ vọng = tỷ lệ chỗ của nguồn đó trong danh sách (bảng sau không tính bài ở vị trí 1); hiệu = thực tế − "
+          "kỳ vọng, tính trong từng người thử.\n")
+        w("| Tập | Nguồn | Lần đầu | Tỷ lệ thực tế | Tỷ lệ kỳ vọng | Hiệu trong từng người |")
+        w("| --- | --- | --- | --- | --- | --- |")
+        for v, vlab in (("all", "Mọi danh sách"), ("jump", "Bỏ qua vị trí 1")):
+            part = fi.get(v) or {}
+            if not part.get("lists"):
+                continue
+            for k, lab in slots:
+                c = part["slots"][k]
+                w(f"| {vlab} ({part['lists']} danh sách, {part['testers']} người) | {lab} | {c['first']} | "
+                  f"{pct(c['share'], 0)} | {pct(c['expected_share'], 0)} | {_diff(c['per_tester'])} |")
+        w("")
+        w("Đọc: bài kho mới (bài hiện nay, thường đã quen) được chạm trước nhiều hơn tỷ lệ chỗ của nó thì cùng chiều "
+          "với M1; vì đặt ra sau khi xem dữ liệu và có nhiều phép so, các p ở đây chỉ để tham khảo.\n")
+    return "\n".join(L) + "\n"
+
+
 def online_h1(oi):
     """H1, its robustness and the descriptive M1 / M2 of the pilot, read with the rules fixed before the data."""
     p = oi.get("primary")
@@ -535,6 +592,7 @@ def parts():
                        + (f(c["permutation_p"], 3) if "permutation_p" in c else "—") + " |").replace("-", "−"))
             w("")
         w(online_survey(oi.get("survey")))
+        w(online_exploratory(oi.get("exploratory")))
     else:
         w("**Kết quả buổi thử.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
     names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "new": "kho mới"}
