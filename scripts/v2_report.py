@@ -613,7 +613,7 @@ def parts():
     mix = oi.get("mix")
     fig = None
     if mix and mix.get("testers"):
-        fig = FIG / LIKE_FIG if (FIG / LIKE_FIG).exists() else plot_online_like(oi)
+        fig = plot_online_like(oi)            # always redrawn, so it follows online_interleave.json
     out["online_shelf"] = (online_conclusion(oi, fig=f"results/figures/{LIKE_FIG}" if fig else None)
                            or "Chưa có kết quả thử nghiệm với người dùng.\n")
     out["online_appendix"] = online_appendix(oi, cat)
