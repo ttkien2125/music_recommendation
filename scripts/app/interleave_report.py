@@ -14,6 +14,12 @@ bootstrap over testers): main vs discover, main vs new, new "model" vs new "popu
 dislike rate, rate of songs listened >= 20 s, rate of songs picked with + (the next list's last session song), by
 round; engagement = rounds completed per tester (mix_analysis).
 
+Pre-registered analyses (fixed 08/12 before the pilot data, report 5.13; preregistered()): H1 = main vs discover like
+rate on the testers with >= 1 old-catalogue artist, two-sided, alpha 0.05, read with fixed rules (reading()); its
+robustness on first lists only / songs with a preview only (online_preview.jsonl) / every tester (disagreeing());
+descriptive M1 main vs new, M2 new songs of known vs unknown artists, M3 first vs later lists. Team codes listed in
+online_exclude.txt next to the logs are left out of everything.
+
 Earlier pilot plan (08/12, replaced the same day, kept for reference): A/B, each tester is given one arm, balanced (7 + 3) or explore (2 + 8), in blocks of
 two (scripts/app/testers.py), and sees only that mode. Interleaving 7 + 3 with 2 + 8 would show about 6 + 4 to
 everyone and so could not compare the two proportions, which are a property of the whole list. The unit is the
@@ -53,6 +59,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LOG = ROOT / "md" / "results" / "online_feedback.jsonl"
 LISTEN = ROOT / "md" / "results" / "online_listen.jsonl"
 IMPRESSIONS = ROOT / "md" / "results" / "online_impressions.jsonl"
+PREVIEW = ROOT / "md" / "results" / "online_preview.jsonl"     # per song: preview found or not (api_server)
+EXCLUDE = ROOT / "md" / "results" / "online_exclude.txt"       # team tester codes, one per line
 POSITIVE_SECONDS = 20
 MAIN_MODES = ("accurate", "balanced", "explore")       # 10 + 0, 7 + 3, 2 + 8 (multileaved from 08/12)
 ARMS = ("balanced", "explore")                          # pilot arms (A/B, one per tester)
@@ -169,7 +177,8 @@ def ab_analysis(impressions, feedback, listens, n_perm=10000, n_boot=2000, seed=
 
 
 KINDS = ("main", "discover", "new", "new_model", "new_popular", "new_known_artist", "new_unknown_artist")
-PAIRS = (("main", "discover"), ("main", "new"), ("new_model", "new_popular"))
+PAIRS = (("main", "discover"), ("main", "new"), ("new_model", "new_popular"),
+         ("new_unknown_artist", "new_known_artist"))
 
 
 def _kinds(it):
@@ -206,9 +215,68 @@ def paired(a, b, n_perm=10000, n_boot=2000, seed=42, exact_up_to=16):
 
 
 MIN_CI_TESTERS = 8
+ALPHA = 0.05
+EQUIV_MARGIN = 0.10    # a difference whose whole 95% CI lies within ±10 points is read as "small"
 
 
-def mix_analysis(impressions, feedback, listens):
+def reading(c, alpha=ALPHA, margin=EQUIV_MARGIN, min_ci=MIN_CI_TESTERS):
+    """Pre-registered reading of a paired comparison (fixed 08/12, before the pilot data; report 5.13):
+    "b_higher" / "a_higher" when the two-sided permutation p < alpha; otherwise "small" when there are at least
+    min_ci testers and the whole bootstrap 95% CI of b − a lies within ±margin; otherwise "inconclusive" (not enough
+    evidence either way, never read as "no difference"); "no_data" with fewer than 2 testers."""
+    if not c or c.get("testers", 0) < 2 or "permutation_p" not in c:
+        return "no_data"
+    if c["permutation_p"] < alpha:
+        return "b_higher" if c["diff_b_minus_a"] > 0 else "a_higher"
+    band = c.get("diff_ci95_bootstrap_testers")
+    if c["testers"] >= min_ci and band and -margin <= band[0] and band[1] <= margin:
+        return "small"
+    return "inconclusive"
+
+
+def disagreeing(main, subsets):
+    """Robustness of H1 (pre-registered): names of the subsets that disagree with the main reading, or None when the
+    main reading is not a finding (inconclusive / no data). A subset agrees with "a_higher" / "b_higher" when its
+    difference has the same sign and it is not significant the other way (subsets hold less data, so they need not
+    be significant on their own); with "small" when it is not significant either way."""
+    r0 = main["reading"]
+    if r0 not in ("a_higher", "b_higher", "small"):
+        return None
+    out = []
+    for name, s in subsets.items():
+        c, r = s["result"], s["reading"]
+        if not c.get("testers") or c.get("diff_b_minus_a") is None:
+            out.append(name)
+        elif r0 == "small":
+            if r in ("a_higher", "b_higher"):
+                out.append(name)
+        elif (c["diff_b_minus_a"] > 0) != (r0 == "b_higher") or c["diff_b_minus_a"] == 0 or (
+                r in ("a_higher", "b_higher") and r != r0):
+            out.append(name)
+    return out
+
+
+def read_exclude(path):
+    """Tester codes left out of every analysis (team members testing the real link), one per line, '#' comments.
+    Fixed before looking at the results (report 5.13)."""
+    path = Path(path)
+    if not path.exists():
+        return set()
+    out = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        code = line.split("#", 1)[0].strip()
+        if code:
+            out.add(code)
+    return out
+
+
+def preview_ok(path):
+    """Song ids the testers could hear: at least one preview lookup found a Deezer preview (online_preview.jsonl).
+    Songs never looked up or only failed lookups are not in it."""
+    return {r["song_id"] for r in _jsonl(path) if r.get("preview") and "song_id" in r}
+
+
+def mix_analysis(impressions, feedback, listens, which=None, songs=None):
     """Design "mix" (5 + 2 + 3): per kind of place and per tester, then paired comparisons inside testers.
 
     Only songs with a rating count (`shown` = rated songs): the app makes testers rate 10/10 before "+", so an
@@ -216,7 +284,11 @@ def mix_analysis(impressions, feedback, listens):
     rating are left out. A round = a list rated 10/10 (so the 10th round counts although no list follows it).
     The song picked with "+" on a list is the last session song of the tester's list whose session is this list's
     session plus one song of this list (the last list of a tester has no known pick). Lists of the first 5 + 2 + 3
-    draft with a popular new song (team tests before 08/12 ~04:00) are skipped."""
+    draft with a popular new song (team tests before 08/12 ~04:00) are skipped.
+    which: None = every list; "first" = only first lists (empty session: the cleanest comparison, before the old
+    part runs down round after round); "later" = only lists with a session. songs: only these song ids (e.g.
+    preview_ok, the songs the tester could hear). liked_unheard = liked without >= POSITIVE_SECONDS of the preview
+    (a song the tester already knew, or liked on its name)."""
     last = {(r["request_id"], r["song_id"]): r["action"] for r in feedback}
     heard = defaultdict(float)
     for e in listens:
@@ -227,14 +299,17 @@ def mix_analysis(impressions, feedback, listens):
     for imp in impressions:
         if imp.get("mode") == "mix" and not any(it.get("list") == "popular" for it in imp.get("main", [])):
             by_tester[imp.get("tester") or "?"].append(imp)
-    zero = lambda: {"shown": 0, "like": 0, "dislike": 0, "listened": 0, "chosen": 0}
+    zero = lambda: {"shown": 0, "like": 0, "dislike": 0, "listened": 0, "chosen": 0, "liked_unheard": 0}
     per, total, rounds, lists = {}, {k: zero() for k in KINDS}, {}, 0
     by_round = defaultdict(lambda: {k: zero() for k in ("main", "discover", "new")})   # songs in the session
     for t, imps in by_tester.items():
         mine = {k: zero() for k in KINDS}
-        done = 0
+        done = n_lists = 0
         for imp in imps:
             sess = list(imp.get("session") or [])
+            if (which == "first" and sess) or (which == "later" and not sess):
+                continue                         # the other lists still serve to find the song picked with +
+            n_lists += 1
             ids = {it["song_id"] for it in imp.get("main", [])}
             nxt = [x for x in imps if len(x.get("session") or []) == len(sess) + 1
                    and list(x["session"][:-1]) == sess and x["session"][-1] in ids]
@@ -242,9 +317,10 @@ def mix_analysis(impressions, feedback, listens):
             acts = [last.get((imp["request_id"], it["song_id"])) for it in imp.get("main", [])]
             done += bool(acts) and all(acts)
             for it, act in zip(imp.get("main", []), acts):
-                if act is None:
+                if act is None or (songs is not None and it["song_id"] not in songs):
                     continue
                 key_ = (imp["request_id"], it["song_id"])
+                heard_ok = heard.get(key_, 0) >= POSITIVE_SECONDS
                 for kind in _kinds(it):
                     cs = (mine[kind], total[kind]) + ((by_round[min(len(sess), 9)][kind],)
                                                       if kind in ("main", "discover", "new") else ())
@@ -252,13 +328,15 @@ def mix_analysis(impressions, feedback, listens):
                         c["shown"] += 1
                         c["like"] += act == "like"
                         c["dislike"] += act == "dislike"
-                        c["listened"] += heard.get(key_, 0) >= POSITIVE_SECONDS
+                        c["listened"] += heard_ok
                         c["chosen"] += it["song_id"] == chosen
+                        c["liked_unheard"] += act == "like" and not heard_ok
         if any(c["shown"] for c in mine.values()):
-            per[t], rounds[t], lists = mine, done, lists + len(imps)
+            per[t], rounds[t], lists = mine, done, lists + n_lists
     def rates(c):
         n = c["shown"]
-        return {**c, **({f"{m}_rate": c[m] / n for m in ("like", "dislike", "listened", "chosen")} if n else {})}
+        return {**c, **({f"{m}_rate": c[m] / n for m in ("like", "dislike", "listened", "chosen")} if n else {}),
+                **({"liked_unheard_share": c["liked_unheard"] / c["like"]} if c["like"] else {})}
     total = {k: rates(c) for k, c in total.items()}
     per = {t: {k: rates(c) for k, c in v.items()} for t, v in per.items()}
     comparisons = {}
@@ -382,6 +460,46 @@ def analyse(rows, lists=LISTS, n_boot=2000, seed=42):
     }
 
 
+PRIMARY = {"group": "old_artists_1_plus", "metric": "like_rate", "pair": "main_vs_discover",
+           "text": "Ở người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở form, tỷ lệ ♥ của bài mô hình chính khác "
+                   "tỷ lệ ♥ của bài nghệ sĩ mới (hai phía)"}
+
+
+def preregistered(imps, feedback, listens, sets, ok_songs):
+    """The analyses fixed on 08/12 before the pilot data (report 5.13).
+    primary: H1, main vs discover like rate on the testers with >= 1 old-catalogue artist, with its reading.
+    robustness: H1 and main vs new (a) on first lists only, (b) on songs with a preview only, (c) on every tester.
+    descriptive: main vs new, new songs of known vs unknown artists, first list vs later lists per kind (the
+    online session effect, 6.4), all on the >= 1 group. Only H1 is a test; the rest is reported with p but read as
+    description (several comparisons, no correction)."""
+    sub = lambda ts: [i for i in imps if (i.get("tester") or "?") in ts]
+    g1 = sub(sets["old_artists_1_plus"])
+    cmp_ = lambda ims, **kw: mix_analysis(ims, feedback, listens, **kw)["comparisons"]["like_rate"]
+    entry = lambda c: {"result": c, "reading": reading(c)}
+    base = cmp_(g1)
+    out = {"primary": {**PRIMARY, "alpha": ALPHA, "equiv_margin": EQUIV_MARGIN, **entry(base[PRIMARY["pair"]])}}
+    rob = {}
+    for name, ims, kw in (("first_list", g1, {"which": "first"}), ("preview_ok", g1, {"songs": ok_songs}),
+                          ("all_testers", imps, {})):
+        c = cmp_(ims, **kw)
+        rob[name] = {pair: entry(c[pair]) for pair in ("main_vs_discover", "main_vs_new")}
+    out["primary"]["disagreeing_subsets"] = disagreeing(
+        out["primary"], {k: v["main_vs_discover"] for k, v in rob.items()})
+    rob["preview_ok"]["songs_with_preview"] = len(ok_songs)
+    out["robustness"] = rob
+    first = mix_analysis(g1, feedback, listens, which="first")["per_tester"]
+    later = mix_analysis(g1, feedback, listens, which="later")["per_tester"]
+    trend = {}
+    for kind in ("main", "discover", "new"):
+        a = {t: v[kind].get("like_rate") for t, v in first.items() if v[kind]["shown"]}
+        b = {t: v[kind].get("like_rate") for t, v in later.items() if v[kind]["shown"]}
+        trend[kind] = entry(paired(a, b))
+    out["descriptive"] = {"main_vs_new": entry(base["main_vs_new"]),
+                          "known_vs_unknown_new": entry(base["new_unknown_artist_vs_new_known_artist"]),
+                          "first_vs_later": trend}
+    return out
+
+
 def main():
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else LOG
     if not path.exists():
@@ -395,6 +513,12 @@ def main():
     if any(i.get("pilot") for i in imps):
         imps = [i for i in imps if i.get("pilot")]    # only the pilot's lists (not demo use of the app)
     fb = {"main": load_any(path), "shelf": load(path, EXPERIMENTS["shelf"])}
+    excluded = read_exclude(d / EXCLUDE.name)
+    if excluded:                          # team members on the real link: out of every count and comparison
+        imps = [i for i in imps if i.get("tester") not in excluded]
+        listens = [e for e in listens if e.get("tester") not in excluded]
+        fb = {k: [r for r in v if r.get("tester") not in excluded] for k, v in fb.items()}
+    res["excluded_testers"] = sorted(excluded)
     mix = any(i.get("mode") == "mix" for i in imps)
     modes = {"main": MIX_LISTS if mix else ARMS, "shelf": EXPERIMENTS["shelf"]}
     if mix:
@@ -418,6 +542,8 @@ def main():
                if mix else {"ab": ab_analysis([i for i in imps if (i.get("tester") or "?") in ts], fb["main"], listens)}),
             "pairs": {name: analyse([r for r in load(path, lists) if (r.get("tester") or "?") in ts], lists)
                       for name, lists in EXPERIMENTS.items()}}
+    if mix:
+        res.update(preregistered(imps, fb["main"], listens, sets, preview_ok(d / PREVIEW.name)))
     res["source"] = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
     out = d / OUT.name
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

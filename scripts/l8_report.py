@@ -173,17 +173,63 @@ def parts():
     w("- **Nhiều metric, không chỉ một** (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây "
       "(của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm "
       "(mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với **serendipity** của L8 (tr.12).")
-    w("- **Phép so chính:** với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm "
-      "định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Hai cặp: mô hình "
-      "chính với nghệ sĩ mới, mô hình chính với kho mới (`scripts/app/interleave_report.py`, phần `mix`). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài "
+    w("- **Cách so:** với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm "
+      "định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử "
+      "(`scripts/app/interleave_report.py`). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài "
       "đã được chấm (app bắt chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm là danh sách bỏ dở); người chưa chấm "
-      "bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người.")
+      "bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người (cần ít nhất 6 người "
+      "thì p mới có thể dưới 0,05).")
     w("- **Theo vòng:** tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được "
       "đến 5 bài).")
     w("- **Theo nhóm người thử, không chỉ số tổng** (L8 tr.16): theo số nghệ sĩ có trong kho 2005–2009 trong lựa "
       "chọn ở form (0 / 1 / từ 2). Với 0 nghệ sĩ, 7 bài kho cũ chỉ bám nghệ sĩ được API dịch sang (gần như luôn theo "
       "thể loại), nên kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ. Lời chào nhắc người thử, nếu có, "
       "chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà họ thật sự thích.\n")
+    w("**Giả thuyết và cách đọc kết quả** (chốt 08/12/2026, **trước khi có dữ liệu buổi thử**, ghi vào lịch sử commit "
+      "trước buổi thử; script tự áp quy tắc đọc, `interleave_report.reading`). Mục đích: kết luận không phụ thuộc vào "
+      "việc nhóm chọn phép so nào sau khi đã thấy số.\n")
+    w("- **Câu hỏi chính (H1): người nghe thật có thích bài của nghệ sĩ quen hơn bài của nghệ sĩ mới không?** Offline, "
+      "mô hình gợi ý 100% nghệ sĩ quen và chế độ khám phá mất NDCG (mục 6.8), nhưng metric offline thưởng cho việc lặp "
+      "lại thói quen của dữ liệu (mục 2.4, 6.10), nên offline không biết cái giá đó có thật với người nghe không. "
+      "H1: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở form, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ "
+      "của 2 bài nghệ sĩ mới. Kiểm định hai phía, α = 0,05. Đây là phép so sạch nhất: hai loại bài cùng kho 2005–2009, "
+      "cùng mô hình, chỉ khác nghệ sĩ quen hay mới.\n")
+    w("| Kết quả H1 | Đọc là |")
+    w("| --- | --- |")
+    w("| p < 0,05, mô hình chính cao hơn | Người nghe thật cũng thích nghệ sĩ quen: offline phản ánh đúng, khám phá có "
+      "cái giá thật; chế độ mặc định nên ưu tiên độ chính xác, ít chỗ cho nghệ sĩ mới |")
+    w("| p < 0,05, nghệ sĩ mới cao hơn | Offline đánh giá thấp khám phá (exposure bias, L8): độ chính xác offline dẫn "
+      "sai hướng ở điểm này |")
+    w("| p ≥ 0,05 và cả KTC 95% nằm trong ±10 điểm % (từ 8 người) | Khác biệt nếu có là nhỏ: cái giá của khám phá đo "
+      "offline không thấy rõ ở người thật; ủng hộ chế độ cân bằng 7 + 3 |")
+    w("| Còn lại | Chưa đủ bằng chứng; **không** kết luận \"không khác nhau\" |\n")
+    w("- **Độ vững của H1** (cùng phép so trên ba tập con): (a) chỉ danh sách đầu (phiên trống, trước khi phần kho cũ "
+      "cạn dần qua các vòng và trước khi phiên lái gợi ý); (b) chỉ bài nghe thử được (`online_preview.jsonl`: bài kho "
+      "cũ tìm trên Deezer theo tên, đôi khi không có đoạn nghe thử); (c) mọi người thử, cả nhóm 0 nghệ sĩ kho cũ. "
+      "Kết luận H1 chỉ được coi là vững khi cả ba tập con cho hiệu cùng chiều với kết quả chính và không tập con nào "
+      "có ý nghĩa theo chiều ngược lại (tập con ít dữ liệu hơn, nhất là (a), nên không đòi hỏi có ý nghĩa riêng); "
+      "với \"khác biệt nhỏ\": không tập con nào có ý nghĩa theo chiều nào.")
+    w("- **Phân tích mô tả** (có báo p nhưng không dùng làm kiểm định: nhiều phép so, không hiệu chỉnh; cùng nhóm có "
+      "ít nhất 1 nghệ sĩ kho cũ):")
+    w("  - *M1 — mô hình chính với kho mới:* độ lệch thời đại của dữ liệu. Kho mới cao hơn được đọc là giới hạn của "
+      "dữ liệu 2005–2009 cộng lợi thế của bài mới (quen thuộc, nổi bật nhất của nghệ sĩ, luôn nghe thử được), "
+      "**không** phải mô hình kho mới tốt hơn; gần bằng thì mô hình chính bù được độ cũ của kho; mô hình chính cao hơn "
+      "thì cách chấm bài mới (nghệ sĩ, thể loại) còn yếu.")
+    w("  - *M2 — kho mới, nghệ sĩ đã biết với chưa biết:* nghệ sĩ quyết định sự yêu thích đến đâu (offline: ưa thích "
+      "nghệ sĩ là nguồn đóng góp lớn nhất, mục 6.3).")
+    w("  - *M3 — danh sách đầu với các danh sách sau, theo từng nguồn:* bản online của mục 6.4. ♥ tăng khi đã có phiên "
+      "là dấu hiệu cập nhật theo phiên có ích với người thật; chỉ phần kho cũ giảm thì nghi phần kho cũ cạn dần (giới "
+      "hạn thiết kế), cả ba nguồn cùng giảm thì nghi người thử mỏi.")
+    w("  - *M4 — theo nhóm 0 / 1 / từ 2 nghệ sĩ kho cũ:* giới hạn độ phủ của dữ liệu (cold-start do dữ liệu, không do "
+      "mô hình).")
+    w("  - *M5 — ♥ mà không nghe đủ 20 giây:* tỷ lệ thích bài đã biết sẵn; cho thấy độ chênh giữa phản hồi ngầm "
+      "(offline chỉ có lượt nghe) và phản hồi trực tiếp (L8).")
+    w("  - *M6 — số vòng mỗi người làm:* mức muốn dùng tiếp.")
+    w("- **Quy tắc dữ liệu** (định trước): chỉ danh sách của chế độ thử; bỏ mã của thành viên nhóm thử trên link thật, "
+      "ghi vào `md/results/online_exclude.txt` (kèm lý do) trước khi chạy phân tích; chỉ tính bài đã chấm; đơn vị là "
+      "người thử.")
+    w("- **Buổi thử không trả lời:** mô hình nào chính xác hơn (kết quả offline A/B/C vẫn là bằng chứng về độ chính "
+      "xác); giá trị của một chế độ khi dùng riêng; hiệu quả lâu dài.\n")
     w("**Mô tả nghiên cứu** (L8, \"Nghiên cứu thực nghiệm\"):\n")
     w("| Đặc trưng | Pilot của nhóm |")
     w("| --- | --- |")
@@ -208,7 +254,10 @@ def parts():
       "Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và "
       "thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý "
       "nên đo được tỷ lệ ♥ (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với app "
-      "dùng bình thường.\n")
+      "dùng bình thường. Ở người có ít nhất 1 nghệ sĩ kho cũ, bấm + bài của nghệ sĩ chỉ có ở kho mới không đổi 7 bài "
+      "kho cũ, và vì không lặp bài nên mỗi vòng lấy bài xếp thấp hơn của cùng một bảng xếp hạng: phần kho cũ có thể "
+      "kém dần theo vòng vì thiết kế (lý do có phân tích (a) và M3). Người thử nhận ra thời đại của bài qua tên bài "
+      "và nghệ sĩ, nên so mô hình chính với kho mới không hoàn toàn mù.\n")
     w("Kết quả ở cuối mục này; tự điền từ `md/results/online_interleave.json` sau khi chạy "
       "`scripts/app/interleave_report.py`.\n")
 

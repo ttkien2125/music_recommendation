@@ -851,6 +851,31 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   không lặp bài; không quá 2 bài một nghệ sĩ. 56 test qua; build lại app; bật lại API (log `md/results`), vite
   preview và đường hầm.
 
+
+**08/12/2026 ~15:30 — Chốt giả thuyết và cách đọc kết quả buổi thử, trước khi có dữ liệu**
+- **Vì sao:** để kết luận không phụ thuộc vào việc chọn phép so sau khi thấy số. Mục này ghi trước buổi thử tối
+  08/12; log thật lúc này chỉ có 1 người thử với 1 danh sách, chưa chấm bài nào.
+- **H1 (phép so chính):** ở người thử có ít nhất 1 nghệ sĩ kho cũ, tỷ lệ ♥ của mô hình chính khác tỷ lệ ♥ của nghệ sĩ
+  mới. Hai phía, α = 0,05, kiểm định hoán vị dấu theo người thử. Lý do chọn: hai loại bài cùng kho 2005–2009, chỉ
+  khác nghệ sĩ quen hay mới; trả lời đúng câu offline không trả lời được (cái giá của khám phá, mục 6.8, 6.10).
+- **Quy tắc đọc** (`interleave_report.reading`): p < 0,05 theo chiều nào thì đọc chiều đó; không có ý nghĩa mà cả KTC
+  95% nằm trong ±10 điểm % (từ 8 người) là "khác biệt nhỏ"; còn lại "chưa đủ bằng chứng", không bao giờ đọc là
+  "không khác nhau". Bảng ý nghĩa của từng kết quả ghi ở báo cáo 5.13.
+- **Độ vững:** cùng phép so trên (a) chỉ danh sách đầu, (b) chỉ bài nghe thử được (`online_preview.jsonl`), (c) mọi
+  người thử. Vững = cả ba cùng chiều và không tập con nào có ý nghĩa theo chiều ngược lại (`disagreeing`). Bản đầu đòi
+  ba tập con cùng cách đọc: giả lập cho thấy (a) chỉ có 7 bài mỗi người nên không đạt p < 0,05 dù cùng chiều, làm một
+  hiệu ứng thật bị đọc là "chưa vững"; sửa trước khi có dữ liệu.
+- **Mô tả** (có p, không kiểm định): M1 mô hình chính với kho mới (đọc là độ lệch thời đại của dữ liệu, không phải
+  mô hình kho mới tốt hơn), M2 kho mới nghệ sĩ đã biết với chưa biết, M3 danh sách đầu với các danh sách sau, M4 theo
+  nhóm nghệ sĩ kho cũ, M5 ♥ mà không nghe đủ 20 giây, M6 số vòng.
+- **Quy tắc dữ liệu:** mã của thành viên nhóm thử link thật ghi vào `md/results/online_exclude.txt` trước khi phân
+  tích; mọi phần bỏ các mã này.
+- **Kiểm tra:** giả lập 16 người × 4 vòng (danh sách thật từ API, phản hồi giả lập, log nháp, 1 mã bị loại):
+  - có hiệu ứng cài sẵn (♥ 60% / 35%): đọc "mô hình chính cao hơn", vững;
+  - không hiệu ứng (♥ 50% mọi nguồn): "chưa đủ bằng chứng", không bịa kết luận.
+  60 test qua. File: `scripts/app/interleave_report.py`, `scripts/l8_report.py`, `scripts/v2_report.py`,
+  `docs/app/API.md`.
+
 ---
 
 ## Việc tiếp theo

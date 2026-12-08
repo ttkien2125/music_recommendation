@@ -1312,9 +1312,54 @@ từ dữ liệu học của chế độ tương ứng.</li>
 <li><strong>Không lộ nguồn bài:</strong> mỗi bài chỉ hiện tên bài, nghệ sĩ, nút nghe thử. Không lý do gợi ý (&quot;X giống Y&quot; làm lộ bài của nghệ sĩ mới), không nhãn kho; ảnh bìa không lấy từ kho (chỉ bài kho mới có) mà app lấy từ Deezer cho cả 10 bài theo cùng một cách. Bài kho cũ được tìm trên Deezer theo tên nên đôi khi không có đoạn nghe thử hay ảnh bìa; server ghi lại từng bài (<code>online_preview.jsonl</code>) để tách yếu tố này khi so sánh. Server vẫn ghi đủ nguồn bài, nghệ sĩ đã biết hay chưa vào log hiển thị.</li>
 <li><strong>Kịch bản:</strong> người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm <strong>đủ 10/10</strong> bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm <strong>+</strong> đưa một bài vào phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5.</li>
 <li><strong>Nhiều metric, không chỉ một</strong> (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm (mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với <strong>serendipity</strong> của L8 (tr.12).</li>
-<li><strong>Phép so chính:</strong> với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Hai cặp: mô hình chính với nghệ sĩ mới, mô hình chính với kho mới (<code>scripts/app/interleave_report.py</code>, phần <code>mix</code>). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài đã được chấm (app bắt chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm là danh sách bỏ dở); người chưa chấm bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người.</li>
+<li><strong>Cách so:</strong> với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử (<code>scripts/app/interleave_report.py</code>). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài đã được chấm (app bắt chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm là danh sách bỏ dở); người chưa chấm bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người (cần ít nhất 6 người thì p mới có thể dưới 0,05).</li>
 <li><strong>Theo vòng:</strong> tỷ lệ ♥ theo số bài đã có trong phiên (0–9), bản online của mục 6.4 (offline chỉ đo được đến 5 bài).</li>
 <li><strong>Theo nhóm người thử, không chỉ số tổng</strong> (L8 tr.16): theo số nghệ sĩ có trong kho 2005–2009 trong lựa chọn ở form (0 / 1 / từ 2). Với 0 nghệ sĩ, 7 bài kho cũ chỉ bám nghệ sĩ được API dịch sang (gần như luôn theo thể loại), nên kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ. Lời chào nhắc người thử, nếu có, chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà họ thật sự thích.</li>
+</ul>
+<p><strong>Giả thuyết và cách đọc kết quả</strong> (chốt 08/12/2026, <strong>trước khi có dữ liệu buổi thử</strong>, ghi vào lịch sử commit trước buổi thử; script tự áp quy tắc đọc, <code>interleave_report.reading</code>). Mục đích: kết luận không phụ thuộc vào việc nhóm chọn phép so nào sau khi đã thấy số.</p>
+<ul>
+<li><strong>Câu hỏi chính (H1): người nghe thật có thích bài của nghệ sĩ quen hơn bài của nghệ sĩ mới không?</strong> Offline, mô hình gợi ý 100% nghệ sĩ quen và chế độ khám phá mất NDCG (mục 6.8), nhưng metric offline thưởng cho việc lặp lại thói quen của dữ liệu (mục 2.4, 6.10), nên offline không biết cái giá đó có thật với người nghe không. H1: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở form, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới. Kiểm định hai phía, α = 0,05. Đây là phép so sạch nhất: hai loại bài cùng kho 2005–2009, cùng mô hình, chỉ khác nghệ sĩ quen hay mới.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Kết quả H1</th>
+<th>Đọc là</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p &lt; 0,05, mô hình chính cao hơn</td>
+<td>Người nghe thật cũng thích nghệ sĩ quen: offline phản ánh đúng, khám phá có cái giá thật; chế độ mặc định nên ưu tiên độ chính xác, ít chỗ cho nghệ sĩ mới</td>
+</tr>
+<tr>
+<td>p &lt; 0,05, nghệ sĩ mới cao hơn</td>
+<td>Offline đánh giá thấp khám phá (exposure bias, L8): độ chính xác offline dẫn sai hướng ở điểm này</td>
+</tr>
+<tr>
+<td>p ≥ 0,05 và cả KTC 95% nằm trong ±10 điểm % (từ 8 người)</td>
+<td>Khác biệt nếu có là nhỏ: cái giá của khám phá đo offline không thấy rõ ở người thật; ủng hộ chế độ cân bằng 7 + 3</td>
+</tr>
+<tr>
+<td>Còn lại</td>
+<td>Chưa đủ bằng chứng; <strong>không</strong> kết luận &quot;không khác nhau&quot;</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Độ vững của H1</strong> (cùng phép so trên ba tập con): (a) chỉ danh sách đầu (phiên trống, trước khi phần kho cũ cạn dần qua các vòng và trước khi phiên lái gợi ý); (b) chỉ bài nghe thử được (<code>online_preview.jsonl</code>: bài kho cũ tìm trên Deezer theo tên, đôi khi không có đoạn nghe thử); (c) mọi người thử, cả nhóm 0 nghệ sĩ kho cũ. Kết luận H1 chỉ được coi là vững khi cả ba tập con cho hiệu cùng chiều với kết quả chính và không tập con nào có ý nghĩa theo chiều ngược lại (tập con ít dữ liệu hơn, nhất là (a), nên không đòi hỏi có ý nghĩa riêng); với &quot;khác biệt nhỏ&quot;: không tập con nào có ý nghĩa theo chiều nào.</li>
+<li><strong>Phân tích mô tả</strong> (có báo p nhưng không dùng làm kiểm định: nhiều phép so, không hiệu chỉnh; cùng nhóm có ít nhất 1 nghệ sĩ kho cũ):
+<ul>
+<li><em>M1 — mô hình chính với kho mới:</em> độ lệch thời đại của dữ liệu. Kho mới cao hơn được đọc là giới hạn của dữ liệu 2005–2009 cộng lợi thế của bài mới (quen thuộc, nổi bật nhất của nghệ sĩ, luôn nghe thử được), <strong>không</strong> phải mô hình kho mới tốt hơn; gần bằng thì mô hình chính bù được độ cũ của kho; mô hình chính cao hơn thì cách chấm bài mới (nghệ sĩ, thể loại) còn yếu.</li>
+<li><em>M2 — kho mới, nghệ sĩ đã biết với chưa biết:</em> nghệ sĩ quyết định sự yêu thích đến đâu (offline: ưa thích nghệ sĩ là nguồn đóng góp lớn nhất, mục 6.3).</li>
+<li><em>M3 — danh sách đầu với các danh sách sau, theo từng nguồn:</em> bản online của mục 6.4. ♥ tăng khi đã có phiên là dấu hiệu cập nhật theo phiên có ích với người thật; chỉ phần kho cũ giảm thì nghi phần kho cũ cạn dần (giới hạn thiết kế), cả ba nguồn cùng giảm thì nghi người thử mỏi.</li>
+<li><em>M4 — theo nhóm 0 / 1 / từ 2 nghệ sĩ kho cũ:</em> giới hạn độ phủ của dữ liệu (cold-start do dữ liệu, không do mô hình).</li>
+<li><em>M5 — ♥ mà không nghe đủ 20 giây:</em> tỷ lệ thích bài đã biết sẵn; cho thấy độ chênh giữa phản hồi ngầm (offline chỉ có lượt nghe) và phản hồi trực tiếp (L8).</li>
+<li><em>M6 — số vòng mỗi người làm:</em> mức muốn dùng tiếp.</li>
+</ul>
+</li>
+<li><strong>Quy tắc dữ liệu</strong> (định trước): chỉ danh sách của chế độ thử; bỏ mã của thành viên nhóm thử trên link thật, ghi vào <code>md/results/online_exclude.txt</code> (kèm lý do) trước khi chạy phân tích; chỉ tính bài đã chấm; đơn vị là người thử.</li>
+<li><strong>Buổi thử không trả lời:</strong> mô hình nào chính xác hơn (kết quả offline A/B/C vẫn là bằng chứng về độ chính xác); giá trị của một chế độ khi dùng riêng; hiệu quả lâu dài.</li>
 </ul>
 <p><strong>Mô tả nghiên cứu</strong> (L8, &quot;Nghiên cứu thực nghiệm&quot;):</p>
 <table>
@@ -1361,19 +1406,19 @@ từ dữ liệu học của chế độ tương ứng.</li>
 </tbody>
 </table>
 <p>Với A/B hai nhóm, mỗi nhóm 15 người cần d khoảng 1,06; so cặp trên cả 30 người cần khoảng một nửa. Vẫn là mẫu nhỏ: kết quả pilot là chỉ dấu, không phải kết luận. Chia nhóm kho cũ / kho mới còn ít người hơn nữa.</p>
-<p><strong>Giới hạn (theo L8).</strong> So trong cùng danh sách đo <strong>ưa thích tương đối</strong> giữa các nguồn, không phải giá trị của một chế độ dùng riêng (danh sách 5 + 2 + 3 không phải chế độ nào của app); bài kho mới có lợi thế quen thuộc và mới phát hành nên so mô hình chính với kho mới lẫn cả độ lệch thời đại của kho (2005–2009), không chỉ chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline, và buổi thử không có mốc bài mới phổ biến để so; danh sách theo gu hay gợi ý bài mới của chính nghệ sĩ người thử đã chọn, nên tách thêm theo nghệ sĩ đã biết / chưa biết. Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ ♥ (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với app dùng bình thường.</p>
+<p><strong>Giới hạn (theo L8).</strong> So trong cùng danh sách đo <strong>ưa thích tương đối</strong> giữa các nguồn, không phải giá trị của một chế độ dùng riêng (danh sách 5 + 2 + 3 không phải chế độ nào của app); bài kho mới có lợi thế quen thuộc và mới phát hành nên so mô hình chính với kho mới lẫn cả độ lệch thời đại của kho (2005–2009), không chỉ chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline, và buổi thử không có mốc bài mới phổ biến để so; danh sách theo gu hay gợi ý bài mới của chính nghệ sĩ người thử đã chọn, nên tách thêm theo nghệ sĩ đã biết / chưa biết. Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ ♥ (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với app dùng bình thường. Ở người có ít nhất 1 nghệ sĩ kho cũ, bấm + bài của nghệ sĩ chỉ có ở kho mới không đổi 7 bài kho cũ, và vì không lặp bài nên mỗi vòng lấy bài xếp thấp hơn của cùng một bảng xếp hạng: phần kho cũ có thể kém dần theo vòng vì thiết kế (lý do có phân tích (a) và M3). Người thử nhận ra thời đại của bài qua tên bài và nghệ sĩ, nên so mô hình chính với kho mới không hoàn toàn mù.</p>
 <p>Kết quả ở cuối mục này; tự điền từ <code>md/results/online_interleave.json</code> sau khi chạy <code>scripts/app/interleave_report.py</code>.</p>
 <p><strong>3 bài kho mới trong danh sách.</strong> Cả 3 chọn <strong>theo gu</strong> (công thức mục 4.6, mỗi nghệ sĩ 1 bài), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu. Một trong 3 chỗ dành cho bài mới của một nghệ sĩ người thử đã chọn ở form (nghệ sĩ đó có 5 bài ứng viên thay vì 2): không có chỗ này, nghệ sĩ tương tự (β = 4) luôn xếp trên chính nghệ sĩ đã chọn và bài của aespa, wave to earth không bao giờ hiện. Log ghi <code>known_artist</code> nên vẫn tách được bài của nghệ sĩ quen khi so sánh.</p>
 <ul>
 <li>Bản đầu dành 1 chỗ cho <strong>bài mới phổ biến</strong> (giống nhau cho mọi người, tương ứng MostPop offline) để so với bài theo gu. Thử với ba kiểu gu (V-pop, K-pop, Âu Mỹ) thấy bài phổ biến lặp ở mọi vòng và lệch gu (fan K-pop gặp bài Giáng sinh của Ed Sheeran), nên nhóm bỏ khỏi buổi thử. So theo gu với phổ biến chỉ còn ở kệ 5 bài khi dùng bình thường (team-draft, Radlinski et al. 2008; interleaving, L8 tr.15); buổi thử không có số liệu cho câu hỏi này.</li>
 <li><strong>Không lặp bài:</strong> trong buổi thử, server loại mọi bài đã hiện cho người thử ở các vòng trước (cả kho cũ lẫn kho mới), đọc từ log hiển thị. Không có bước này thì bài được ♥ nhưng không được chọn bằng + quay lại ở vòng sau và bị chấm hai lần.</li>
 <li>Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài), để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.</li>
-<li>Mọi danh sách đã hiển thị được ghi lại (<code>md/results/online_impressions.jsonl</code>): người thử, vị trí, nguồn bài, điểm, nghệ sĩ quen hay mới, phiên bản mô hình.</li>
+<li>Mọi danh sách đã hiển thị được ghi lại (<code>md/results/online_impressions.jsonl</code>): người thử, vị trí, nguồn bài, nghệ sĩ quen hay mới, lựa chọn ở form, phiên, phiên bản mô hình; mỗi lần tìm đoạn nghe thử ghi bài đó có nghe thử / ảnh bìa hay không (<code>online_preview.jsonl</code>).</li>
 </ul>
 <p><strong>Kết quả buổi thử.</strong> <em>Chưa chạy; tự điền từ <code>md/results/online_interleave.json</code> sau buổi thử.</em></p>
 <h3>5.14 Kiểm soát chất lượng</h3>
 <ul>
-<li>56 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
+<li>60 test tự động: không rò rỉ tương lai (lịch sử &lt; thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).</li>
 <li>Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.</li>
 <li>Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.</li>
 <li>Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.</li>
@@ -3197,7 +3242,7 @@ Computer</em>: hệ thống học được thói quen nghe theo album (mục 2.4
 <tr>
 <td>pytest</td>
 <td>9.2.0</td>
-<td>56 test tự động</td>
+<td>60 test tự động</td>
 </tr>
 <tr>
 <td>Thư viện chuẩn Python (<code>http.server</code>)</td>
@@ -3298,7 +3343,7 @@ không sao chép mã của dự án khác.</p>
 <tr>
 <td>Dễ rò rỉ tương lai</td>
 <td>Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý</td>
-<td>Chốt protocol trước khi chạy mô hình; 56 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
+<td>Chốt protocol trước khi chạy mô hình; 60 test tự động; test chỉ chấm một lần và script từ chối chấm lại</td>
 </tr>
 <tr>
 <td>Bài báo gốc không ghi rõ protocol</td>

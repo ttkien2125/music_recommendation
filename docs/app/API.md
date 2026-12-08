@@ -276,6 +276,16 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    Phần `metrics`, `by_round` như trước (theo vòng). `groups` chia người thử theo `old_seed_artists`:
    `old_artists_0`, `old_artists_1`, `old_artists_2_plus`, và `old_artists_1_plus` (từ 1 nghệ sĩ: nhóm dùng để đánh
    giá mô hình chính); `unknown` = danh sách ghi trước khi có trường này.
+   **Phân tích định trước** (chốt 08/12 trước khi có dữ liệu, báo cáo 5.13):
+   - `primary`: H1, `main_vs_discover` theo tỷ lệ ♥ ở nhóm `old_artists_1_plus`, hai phía, α = 0,05, kèm `reading`
+     (`a_higher` = mô hình chính cao hơn, `b_higher`, `small` = cả KTC 95% trong ±10 điểm % từ 8 người,
+     `inconclusive`, `no_data`) và `disagreeing_subsets` (tập con không cùng chiều; `null` khi H1 chưa có kết luận);
+   - `robustness`: H1 và `main_vs_new` trên `first_list` (chỉ danh sách đầu), `preview_ok` (chỉ bài nghe thử được,
+     từ `online_preview.jsonl`), `all_testers`;
+   - `descriptive`: `main_vs_new` (M1), `known_vs_unknown_new` (M2), `first_vs_later` theo nguồn (M3).
+   `totals` có thêm `liked_unheard_share` (M5: phần ♥ không nghe đủ 20 giây).
+   **Loại mã của nhóm:** ghi mã (`tester_07  # lý do`) vào `md/results/online_exclude.txt` **trước khi** chạy phân
+   tích; mọi phần bỏ các mã này, `excluded_testers` liệt kê lại.
 
 `mode = "interleave"` (trộn ba chế độ, thiết kế cũ 07/12) vẫn chạy được nhưng **không dùng** trong buổi thử.
 

@@ -44,6 +44,97 @@ def sig(c):
     return "có" if c[0] > 0 or c[1] < 0 else "không"
 
 
+# Readings fixed before the pilot data (report 5.13, interleave_report.reading); a = first, b = second of the pair
+H1_READING = {
+    "a_higher": "**Đọc theo quy tắc định trước: mô hình chính được ♥ nhiều hơn nghệ sĩ mới.** Người nghe thật cũng "
+                "thích nghệ sĩ quen, khớp với offline; khám phá có cái giá thật, chế độ mặc định nên ưu tiên độ chính xác.",
+    "b_higher": "**Đọc theo quy tắc định trước: nghệ sĩ mới được ♥ nhiều hơn mô hình chính.** Offline đánh giá thấp "
+                "khám phá (exposure bias): độ chính xác offline dẫn sai hướng ở điểm này.",
+    "small": "**Đọc theo quy tắc định trước: khác biệt nhỏ** (cả KTC 95% nằm trong ±10 điểm %). Cái giá của khám phá "
+             "đo offline (mục 6.8) không thấy rõ ở người thật; ủng hộ chế độ cân bằng 7 + 3.",
+    "inconclusive": "**Đọc theo quy tắc định trước: chưa đủ bằng chứng** (p ≥ 0,05, KTC rộng). Không kết luận được "
+                    "loại nào được thích hơn, cũng không kết luận là như nhau.",
+    "no_data": "**Chưa đủ người thử để kiểm định.**"}
+PAIR_READING = {
+    "main_vs_discover": {"a_higher": "mô hình chính cao hơn", "b_higher": "nghệ sĩ mới cao hơn"},
+    "main_vs_new": {"a_higher": "mô hình chính cao hơn", "b_higher": "kho mới cao hơn"},
+    "new_unknown_artist_vs_new_known_artist": {"a_higher": "nghệ sĩ chưa biết cao hơn",
+                                               "b_higher": "nghệ sĩ đã biết cao hơn"}}
+COMMON_READING = {"small": "khác biệt nhỏ", "inconclusive": "chưa đủ bằng chứng", "no_data": "chưa đủ dữ liệu"}
+M1_READING = {"b_higher": "kho mới được thích hơn: đọc là giới hạn của dữ liệu 2005–2009 cộng lợi thế của bài mới "
+                          "(quen thuộc, nổi bật, luôn nghe thử được), không phải mô hình kho mới tốt hơn",
+              "a_higher": "mô hình chính được thích hơn cả bài mới: cách chấm bài mới (nghệ sĩ, thể loại) còn yếu",
+              "small": "gần bằng nhau: mô hình chính bù được độ cũ của kho",
+              "inconclusive": "chưa rõ chiều", "no_data": "chưa đủ dữ liệu"}
+
+
+def _read(pair, r):
+    return PAIR_READING.get(pair, {}).get(r) or COMMON_READING.get(r, r)
+
+
+def _diff(c):
+    """'−12,5 điểm % (KTC 95% … ; p = …)' of a paired comparison."""
+    from scripts.app.interleave_report import MIN_CI_TESTERS
+    if not c or not c.get("testers"):
+        return "—"
+    band = c.get("diff_ci95_bootstrap_testers") if c["testers"] >= MIN_CI_TESTERS else None
+    s = f"{_pt(c['diff_b_minus_a'])} điểm %"
+    extra = ([f"KTC 95% {_pt(band[0])} … {_pt(band[1])}"] if band else []) + (
+        [f"p = {f(c['permutation_p'], 3)}"] if "permutation_p" in c else [])
+    return s + (f" ({'; '.join(extra)})" if extra else "")
+
+
+def _pt(x):
+    """A rate difference in points, one decimal, true minus sign, no '−0,0'."""
+    s = f(x * 100, 1)
+    return "0,0" if s in ("-0,0", "0,0") else s.replace("-", "−")
+
+
+def online_h1(oi):
+    """H1, its robustness and the descriptive M1 / M2 of the pilot, read with the rules fixed before the data."""
+    p = oi.get("primary")
+    if not p:
+        return ""
+    c, L = p["result"], []
+    w = L.append
+    if c.get("testers"):
+        w(f"**Giả thuyết chính H1** (nghệ sĩ quen với nghệ sĩ mới; người thử có ít nhất 1 nghệ sĩ kho cũ, "
+          f"{c['testers']} người): ♥ mô hình chính {pct(c['mean_a'], 0)}, ♥ nghệ sĩ mới {pct(c['mean_b'], 0)}; "
+          f"nghệ sĩ mới − mô hình chính = {_diff(c)}; {c['a_higher']} người có mô hình chính cao hơn, "
+          f"{c['b_higher']} người có nghệ sĩ mới cao hơn, {c['equal']} người bằng nhau. " + H1_READING[p["reading"]] + "\n")
+    else:
+        w("**Giả thuyết chính H1:** " + H1_READING["no_data"] + "\n")
+    rob = oi.get("robustness") or {}
+    names = {"first_list": "(a) Chỉ danh sách đầu", "preview_ok": "(b) Chỉ bài nghe thử được",
+             "all_testers": "(c) Mọi người thử"}
+    if rob:
+        w("**Độ vững** (cùng phép so trên ba tập con; cột kho mới là M1, chỉ để mô tả).\n")
+        w("| Tập con | Người thử | Nghệ sĩ mới − mô hình chính | Đọc | Kho mới − mô hình chính | Đọc |")
+        w("| --- | --- | --- | --- | --- | --- |")
+        for k, lab in names.items():
+            r = rob.get(k)
+            if not r:
+                continue
+            d, n = r["main_vs_discover"], r["main_vs_new"]
+            w(f"| {lab} | {d['result']['testers']} | {_diff(d['result'])} | {_read('main_vs_discover', d['reading'])} "
+              f"| {_diff(n['result'])} | {_read('main_vs_new', n['reading'])} |")
+        w("")
+        other = p.get("disagreeing_subsets")
+        if other is not None:
+            w(("H1 **vững**: cả ba tập con cùng chiều với kết quả chính và không tập con nào có ý nghĩa theo chiều "
+               "ngược lại.\n") if not other else
+              f"H1 **chưa vững**: {', '.join(names.get(k, k) for k in other)} không cùng chiều, nên kết luận H1 chỉ "
+              "là chỉ dấu.\n")
+    desc = oi.get("descriptive") or {}
+    if desc.get("main_vs_new", {}).get("result", {}).get("testers"):
+        m1, m2 = desc["main_vs_new"], desc.get("known_vs_unknown_new") or {}
+        w(f"**M1 (mô tả):** kho mới − mô hình chính = {_diff(m1['result'])}; {M1_READING[m1['reading']]}."
+          + (f" **M2 (mô tả):** trong kho mới, nghệ sĩ đã biết − chưa biết = {_diff(m2['result'])} "
+             f"({_read('new_unknown_artist_vs_new_known_artist', m2['reading'])})."
+             if m2.get("result", {}).get("testers") else "") + "\n")
+    return "\n".join(L) + "\n"
+
+
 def parts():
     out = {}
     tests = {sc: _j(f"v2_test_{sc}.json") for sc in SC_NAME}
@@ -338,7 +429,8 @@ def parts():
       + (f" ({num(cat['shelf_candidates'])} bài)" if cat else "")
       + ", để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.")
     w("- Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn "
-      "bài, điểm, nghệ sĩ quen hay mới, phiên bản mô hình.\n")
+      "bài, nghệ sĩ quen hay mới, lựa chọn ở form, phiên, phiên bản mô hình; mỗi lần tìm đoạn nghe thử ghi bài đó có "
+      "nghe thử / ảnh bìa hay không (`online_preview.jsonl`).\n")
     from scripts.app.interleave_report import MIN_CI_TESTERS
     oi = _j("online_interleave.json") or {}
     mix = oi.get("mix")
@@ -346,21 +438,29 @@ def parts():
                   "new": "Kho mới (3 chỗ)", "new_model": "· kho mới theo gu", "new_popular": "· kho mới phổ biến",
                   "new_known_artist": "· kho mới, nghệ sĩ đã biết", "new_unknown_artist": "· kho mới, nghệ sĩ chưa biết"}
     pair_names = {"main_vs_discover": "Nghệ sĩ mới − mô hình chính", "main_vs_new": "Kho mới − mô hình chính",
-                  "new_model_vs_new_popular": "Phổ biến − theo gu (kho mới)"}
+                  "new_model_vs_new_popular": "Phổ biến − theo gu (kho mới)",
+                  "new_unknown_artist_vs_new_known_artist": "Kho mới: nghệ sĩ đã biết − chưa biết"}
     metric_labels = {"like_rate": "tỷ lệ ♥", "listened_rate": "nghe ≥ 20 giây", "dislike_rate": "tỷ lệ ⊘"}
     if mix and mix["testers"]:
         rc = mix["rounds_completed"]
         w(f"**Kết quả buổi thử.** {mix['testers']} người thử, {num(mix['lists'])} danh sách đã hiển thị; trung bình "
           f"{f(rc['mean'], 1)} vòng mỗi người (vòng = danh sách đã chấm đủ 10/10; chỉ tính bài đã được chấm, bài của "
           f"danh sách bỏ dở không vào mẫu số), {rc['at_least_5']} người đủ 5 vòng, {rc['at_least_10']} người đủ 10 "
-          "vòng.\n")
-        w("| Nguồn bài | Bài đã chấm | Tỷ lệ ♥ | Tỷ lệ ⊘ | Nghe ≥ 20 giây | Được chọn bằng + |")
-        w("| --- | --- | --- | --- | --- | --- |")
+          "vòng (M6)."
+          + (f" Đã bỏ {len(oi['excluded_testers'])} mã của thành viên nhóm thử link "
+             f"({', '.join(oi['excluded_testers'])})." if oi.get("excluded_testers") else "") + "\n")
+        w(online_h1(oi))
+        w("| Nguồn bài | Bài đã chấm | Tỷ lệ ♥ | Tỷ lệ ⊘ | Nghe ≥ 20 giây | Được chọn bằng + | ♥ mà không nghe đủ 20 giây (M5) |")
+        w("| --- | --- | --- | --- | --- | --- | --- |")
+        no_popular = not (mix["totals"].get("new_popular") or {}).get("shown")
         for k, lab in kind_names.items():
             c = mix["totals"].get(k)
+            if k == "new_model" and no_popular:
+                continue                         # the pilot has no popular new song: the same row as "new"
             if c and c["shown"]:
                 w(f"| {lab} | {num(c['shown'])} | {pct(c['like_rate'], 0)} | {pct(c['dislike_rate'], 0)} | "
-                  f"{pct(c['listened_rate'], 0)} | {pct(c['chosen_rate'], 0)} |")
+                  f"{pct(c['listened_rate'], 0)} | {pct(c['chosen_rate'], 0)} | "
+                  f"{pct(c['liked_unheard_share'], 0) if 'liked_unheard_share' in c else '—'} |")
         w("")
         w(f"**So trong từng người thử** (hiệu tỷ lệ của mỗi người, trung bình qua người thử; KTC 95% bootstrap theo "
           f"người thử, chỉ hiện khi có từ {MIN_CI_TESTERS} người; p của kiểm định hoán vị dấu, chính xác trên mọi cách "
@@ -378,6 +478,19 @@ def parts():
                    + (f(c["permutation_p"], 3) if "permutation_p" in c else "—")
                    + f" | {c['b_higher']} / {c['a_higher']} |").replace("-", "−"))
         w("")
+        trend = (oi.get("descriptive") or {}).get("first_vs_later") or {}
+        if any(v["result"]["testers"] for v in trend.values()):
+            w("**M3 — danh sách đầu với các danh sách sau** (nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách "
+              "sau − ♥ danh sách đầu của cùng người thử).\n")
+            w("| Nguồn | Số người | ♥ danh sách đầu | ♥ các danh sách sau | Hiệu (điểm %) | p |")
+            w("| --- | --- | --- | --- | --- | --- |")
+            for k, lab in (("main", "Mô hình chính"), ("discover", "Nghệ sĩ mới"), ("new", "Kho mới")):
+                c = trend[k]["result"]
+                if c["testers"]:
+                    w((f"| {lab} | {c['testers']} | {pct(c['mean_a'], 0)} | {pct(c['mean_b'], 0)} | "
+                       f"{f(c['diff_b_minus_a'] * 100, 1)} | "
+                       + (f(c["permutation_p"], 3) if "permutation_p" in c else "—") + " |").replace("-", "−"))
+            w("")
     else:
         w("**Kết quả buổi thử.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
     names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "new": "kho mới"}

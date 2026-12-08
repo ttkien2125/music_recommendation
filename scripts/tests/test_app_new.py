@@ -272,3 +272,91 @@ def test_paired_sign_flip_is_exact_for_few_testers():
     from scripts.app.interleave_report import paired
     r = paired({"a": 0.0, "b": 0.0, "c": 0.0}, {"a": 0.2, "b": 0.3, "c": 0.1})
     assert r["permutation_p"] == 0.25          # 2 of the 8 sign patterns are as extreme as all-positive
+
+
+def test_preregistered_reading_rules():
+    """Reading fixed before the pilot data: significant either way, "small" only with a narrow CI and enough testers,
+    otherwise inconclusive (never "no difference")."""
+    from scripts.app.interleave_report import reading
+    base = {"testers": 12, "diff_b_minus_a": -0.2, "permutation_p": 0.01, "diff_ci95_bootstrap_testers": [-0.3, -0.1]}
+    assert reading(base) == "a_higher"
+    assert reading({**base, "diff_b_minus_a": 0.2, "diff_ci95_bootstrap_testers": [0.1, 0.3]}) == "b_higher"
+    assert reading({**base, "permutation_p": 0.4, "diff_ci95_bootstrap_testers": [-0.08, 0.06]}) == "small"
+    assert reading({**base, "permutation_p": 0.4, "diff_ci95_bootstrap_testers": [-0.15, 0.06]}) == "inconclusive"
+    assert reading({**base, "testers": 6, "permutation_p": 0.4,
+                    "diff_ci95_bootstrap_testers": [-0.05, 0.05]}) == "inconclusive"     # too few for "small"
+    assert reading({"testers": 1}) == "no_data" and reading(None) == "no_data"
+
+
+def test_mix_analysis_first_list_preview_filter_and_liked_unheard():
+    from scripts.app.interleave_report import mix_analysis
+    imps = [{"request_id": "r0", "tester": "t1", "mode": "mix", "session": [],
+             "main": [{"song_id": 1, "slot": "main"}, {"song_id": 2, "slot": "discover"}]},
+            {"request_id": "r1", "tester": "t1", "mode": "mix", "session": [1],
+             "main": [{"song_id": 3, "slot": "main"}, {"song_id": 4, "slot": "discover"}]}]
+    fb = [{"request_id": "r0", "song_id": 1, "action": "like"}, {"request_id": "r0", "song_id": 2, "action": "dislike"},
+          {"request_id": "r1", "song_id": 3, "action": "dislike"}, {"request_id": "r1", "song_id": 4, "action": "like"}]
+    listens = [{"request_id": "r1", "song_id": 4, "event": "end", "seconds": 25}]
+    first = mix_analysis(imps, fb, listens, which="first")
+    assert first["totals"]["main"]["like_rate"] == 1.0 and first["totals"]["discover"]["shown"] == 1
+    assert first["totals"]["main"]["chosen"] == 1           # the pick is still found in the later list
+    later = mix_analysis(imps, fb, listens, which="later")
+    assert later["totals"]["main"]["like_rate"] == 0.0 and later["lists"] == 1
+    allm = mix_analysis(imps, fb, listens)
+    assert allm["totals"]["main"]["liked_unheard_share"] == 1.0       # liked song 1 without listening
+    assert allm["totals"]["discover"]["liked_unheard_share"] == 0.0   # song 4 heard 25 s before the like
+    only = mix_analysis(imps, fb, listens, songs={1, 4})
+    assert only["totals"]["main"]["shown"] == 1 and only["totals"]["discover"]["shown"] == 1
+
+
+def test_report_excludes_team_codes_and_writes_the_preregistered_blocks(tmp_path, monkeypatch):
+    import sys
+    import scripts.app.interleave_report as ir
+    imps, fb, prev = [], [], []
+    for t in range(10):
+        tester = f"tester_{t:02d}"
+        for r in range(2):
+            rid = f"{tester}_{r}"
+            items = ([{"song_id": 1000 * t + 10 * r + i, "slot": "main"} for i in range(5)]
+                     + [{"song_id": 1000 * t + 10 * r + 5 + i, "slot": "discover"} for i in range(2)]
+                     + [{"song_id": 1000 * t + 10 * r + 7 + i, "slot": "new", "list": "model",
+                         "known_artist": i == 0} for i in range(3)])
+            sess = [] if r == 0 else [1000 * t + 7]
+            imps.append({"request_id": rid, "tester": tester, "mode": "mix", "pilot": True, "session": sess,
+                         "old_seed_artists": 0 if t == 9 else 1, "main": items})
+            for it in items:
+                like = it["slot"] == "main" or (it["slot"] == "new" and it["song_id"] % 2 == 0)
+                fb.append({"request_id": rid, "song_id": it["song_id"], "tester": tester,
+                           "action": "like" if like else "dislike"})
+                prev.append({"song_id": it["song_id"], "preview": it["slot"] != "discover" or r == 0})
+    write = lambda name, rows: (tmp_path / name).write_text(
+        "".join(json.dumps(x) + "\n" for x in rows), encoding="utf-8")
+    write("online_impressions.jsonl", imps)
+    write("online_feedback.jsonl", fb)
+    write("online_preview.jsonl", prev)
+    (tmp_path / "online_exclude.txt").write_text("tester_00   # nhóm thử link\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path / "online_feedback.jsonl")])
+    monkeypatch.setattr(ir, "print", lambda *a, **k: None, raising=False)
+    ir.main()
+    res = json.loads((tmp_path / "online_interleave.json").read_text(encoding="utf-8"))
+    assert res["excluded_testers"] == ["tester_00"] and res["mix"]["testers"] == 9
+    p = res["primary"]
+    assert p["pair"] == "main_vs_discover" and p["result"]["testers"] == 8          # tester_09 has 0 old artists
+    assert p["result"]["diff_b_minus_a"] == -1.0 and p["reading"] == "a_higher"    # main liked, discover not
+    assert res["robustness"]["first_list"]["main_vs_discover"]["result"]["testers"] == 8
+    assert res["robustness"]["all_testers"]["main_vs_discover"]["result"]["testers"] == 9
+    # discover songs of later lists have no preview: only the first lists' discover songs stay
+    assert res["robustness"]["preview_ok"]["main_vs_discover"]["result"]["testers"] == 8
+    assert set(res["descriptive"]["first_vs_later"]) == {"main", "discover", "new"}
+    assert res["descriptive"]["known_vs_unknown_new"]["result"]["testers"] == 8
+
+
+def test_h1_robustness_asks_for_the_same_direction_not_significance():
+    from scripts.app.interleave_report import disagreeing
+    r = lambda diff, reading, n=10: {"result": {"testers": n, "diff_b_minus_a": diff}, "reading": reading}
+    main = {"reading": "a_higher"}
+    assert disagreeing(main, {"a": r(-0.14, "inconclusive"), "b": r(-0.25, "a_higher")}) == []   # same sign is enough
+    assert disagreeing(main, {"a": r(0.05, "inconclusive"), "c": r(-0.2, "a_higher")}) == ["a"]   # other sign
+    assert disagreeing(main, {"a": r(-0.1, "a_higher", 0)}) == ["a"]                             # no data
+    assert disagreeing({"reading": "small"}, {"a": r(0.02, "inconclusive"), "b": r(0.3, "b_higher")}) == ["b"]
+    assert disagreeing({"reading": "inconclusive"}, {"a": r(-0.2, "a_higher")}) is None
