@@ -2,7 +2,7 @@
 
 \section{Phụ lục B. Tham số đã chốt và cách chạy lại}\label{phux1ee5-lux1ee5c-b.-tham-sux1ed1-ux111uxe3-chux1ed1t-vuxe0-cuxe1ch-chux1ea1y-lux1ea1i}
 
-Bộ tham số của mô hình cho từng tình huống; Acold và Bcold là người dùng mới:
+Bộ tham số của mô hình cho từng tình huống, trong đó Acold và Bcold ứng với người dùng mới:
 
 \begin{itemize}
 \tightlist
@@ -18,7 +18,7 @@ Bộ tham số của mô hình cho từng tình huống; Acold và Bcold là ng�
   \textbf{C:} \texttt{\{"N":\ 0,\ "knn\_\allowbreak{}w":\ 1.\allowbreak{}5,\ "mk\_\allowbreak{}w":\ 10,\ "rep\_\allowbreak{}w":\ 0.\allowbreak{}2,\ "art\_\allowbreak{}w":\ 1.\allowbreak{}0,\ "art\_\allowbreak{}prefix":\ 5,\ "als\_\allowbreak{}w":\ 0,\ "pop\_\allowbreak{}w":\ 0,\ "beta":\ 0,\ "gen\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}eps":\ 1e-05,\ "gen\_\allowbreak{}var":\ "coarse"\}}
 \end{itemize}
 
-ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ lục A.2) với NDCG@10 trên validation A 0,0065, B 0,0039.
+ALS dùng factors 64, reg 0,01, α 10, 15 vòng lặp, seed 42, được chọn ở vòng 1 (Phụ lục A.2) với NDCG@10 trên validation là 0,0065 ở A và 0,0039 ở B.
 
 \begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
 .venv\Scripts\python -m pytest scripts/tests -q
@@ -39,9 +39,9 @@ ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ l
 \begin{itemize}
 \tightlist
 \item
-  68 kiểm thử tự động: lịch sử và dữ liệu học chỉ gồm lượt trước mốc, ngữ cảnh không đọc lượt cần đoán, trọng số phụ bằng 0 cho đúng ALS gốc, cách tính nhanh của C khớp cách tính đầy đủ.
+  68 kiểm thử tự động xác nhận rằng lịch sử và dữ liệu học chỉ gồm các lượt trước mốc thời gian, ngữ cảnh không đọc lượt cần dự đoán, mô hình trùng với ALS gốc khi mọi trọng số phụ bằng 0, và cách tính nhanh ở C cho kết quả khớp với cách tính đầy đủ.
 \item
-  Tham số A, B, Acold, Bcold cố định lúc 2026-12-07 17:08:13, C lúc 2026-12-07 21:58:08; tập kiểm tra chấm lúc 2026-12-07 17:08:53, 2026-12-07 17:09:22, 2026-12-07 22:07:37; chương trình chấm từ chối chạy lại khi đã có kết quả.
+  Tham số của A, B, Acold, Bcold được cố định lúc 2026-12-07 17:08:13, của C lúc 2026-12-07 21:58:08; tập kiểm tra được chấm lúc 2026-12-07 17:08:53, 2026-12-07 17:09:22, 2026-12-07 22:07:37. Chương trình chấm từ chối chạy lại khi đã có kết quả.
 \item
-  Lỗi đã sửa trước khi chấm: C từng bỏ nhầm đáp án ngoài Top-50K thay vì tính là trượt; giá trị mặc định của N trong cách tính nhanh của C bị sai.
+  Hai lỗi đã được sửa trước khi chấm: kịch bản C từng loại nhầm các đáp án ngoài Top-50K thay vì tính là trượt, và giá trị mặc định của N trong cách tính nhanh của C bị đặt sai.
 \end{itemize}

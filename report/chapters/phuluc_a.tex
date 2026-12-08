@@ -25,8 +25,9 @@ Quy tắc
 \bottomrule\noalign{}
 \endlastfoot
 Dữ liệu dùng để chọn & \textbf{Chỉ validation} (A/B: học trên train, chấm phiên 08/06--30/11/2008; C: 78 người dùng validation) \\
-Tiêu chí & NDCG@10, một bộ tham số riêng cho mỗi kịch bản (C: trên Top-50K, đoán lượt cuối) \\
-Khi hòa điểm & Giữ giá trị đứng trước trong lưới; 0 (tắt) luôn đứng đầu, nên thành phần không có ích tự tắt \\
+Tiêu chí & NDCG@10 (C: NDCG@10 trên Top-50K, đoán lượt cuối) \\
+Mỗi kịch bản & Một bộ tham số riêng \\
+Khi hòa điểm & Giữ giá trị đứng trước trong lưới; 0 (tắt) luôn đứng đầu \\
 Số lần chấm validation & vòng 1: 23; vòng 2: 283; vòng 3: 586 → tổng 892 \\
 Tập kiểm tra & Không tham gia chọn tham số; chỉ chấm sau khi tham số đã được cố định \\
 \end{longtable}
@@ -34,7 +35,82 @@ Tập kiểm tra & Không tham gia chọn tham số; chỉ chấm sau khi tham s
 
 \subsection{A.2 Vòng 1: tham số ALS gốc}\label{a.2-vuxf2ng-1-tham-sux1ed1-als-gux1ed1c}
 
-Lưới factors \{32, 64, 128\} × reg \{0,01; 0,1\} × α \{5, 10, 40\} gồm 18 cấu hình ALS, cùng 4 cấu hình BPR và MostPop, học trên train. Cả A và B chọn factors 64, reg 0,01, α 10, với NDCG@10 validation 0,0065 ở A và 0,0039 ở B; BPR tốt nhất đạt 0,0029 và 0,0025, MostPop 0,0006 và 0,0006. Reg 0,01 và 0,1 cho kết quả gần như trùng nhau vì độ tin cậy 1 + α·log(1+r) lớn hơn reg rất nhiều.
+Grid search đầy đủ trên lưới factors \{32, 64, 128\} × reg \{0,01; 0,1\} × α \{5, 10, 40\} = 18 cấu hình ALS, cùng 4 cấu hình BPR và MostPop. Mỗi cấu hình được huấn luyện một lần trên train, đánh giá trên validation của A và B, và được chọn theo NDCG@10 riêng cho từng kịch bản.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0561}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1028}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0748}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0561}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1402}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1402}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1495}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1495}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+factors
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+reg
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+α
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDCG@10 A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDCG@10 B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall@10 A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall@10 B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Thời gian học
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 64 & 0,01 & 10 & 0,0065 & 0,0039 & 0,0087 & 0,0052 & 7 s \textbf{✓ chọn} \\
+2 & 64 & 0,01 & 5 & 0,0064 & 0,0031 & 0,0088 & 0,0047 & 7 s \\
+3 & 64 & 0,1 & 10 & 0,0063 & 0,0039 & 0,0087 & 0,0052 & 7 s \\
+4 & 64 & 0,1 & 5 & 0,0063 & 0,0030 & 0,0085 & 0,0043 & 7 s \\
+5 & 128 & 0,01 & 5 & 0,0048 & 0,0036 & 0,0064 & 0,0050 & 9 s \\
+6 & 128 & 0,1 & 5 & 0,0047 & 0,0034 & 0,0064 & 0,0050 & 9 s \\
+7 & 128 & 0,1 & 10 & 0,0029 & 0,0025 & 0,0049 & 0,0048 & 9 s \\
+8 & 128 & 0,1 & 40 & 0,0028 & 0,0020 & 0,0046 & 0,0039 & 9 s \\
+9 & 32 & 0,1 & 10 & 0,0028 & 0,0011 & 0,0054 & 0,0020 & 6 s \\
+10 & 32 & 0,01 & 10 & 0,0028 & 0,0011 & 0,0054 & 0,0020 & 6 s \\
+11 & 128 & 0,01 & 10 & 0,0027 & 0,0023 & 0,0043 & 0,0042 & 9 s \\
+12 & 64 & 0,1 & 40 & 0,0027 & 0,0010 & 0,0046 & 0,0017 & 7 s \\
+13 & 64 & 0,01 & 40 & 0,0027 & 0,0010 & 0,0046 & 0,0017 & 7 s \\
+14 & 128 & 0,01 & 40 & 0,0025 & 0,0020 & 0,0042 & 0,0039 & 9 s \\
+15 & 32 & 0,01 & 5 & 0,0022 & 0,0011 & 0,0035 & 0,0015 & 6 s \\
+16 & 32 & 0,1 & 5 & 0,0022 & 0,0011 & 0,0035 & 0,0015 & 6 s \\
+17 & 32 & 0,01 & 40 & 0,0010 & 0,0006 & 0,0010 & 0,0007 & 6 s \\
+18 & 32 & 0,1 & 40 & 0,0010 & 0,0006 & 0,0010 & 0,0007 & 6 s \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+BPR: factors & lr & NDCG@10 A & NDCG@10 B \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+64 & 0,01 & 0,0024 & 0,0007 \\
+64 & 0,05 & 0,0015 & 0,0007 \\
+128 & 0,01 & 0,0029 & 0,0014 \\
+128 & 0,05 & 0,0026 & 0,0025 \\
+\end{longtable}
+}
+
+MostPop: A 0,0006, B 0,0006.
+
+\textbf{Kết quả vòng 1:} A chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0065); B chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0039), nên hai kịch bản dùng chung một ALS gốc. Reg 0,01 và 0,1 cho kết quả gần như trùng nhau vì độ tin cậy 1 + α·log(1+r) lớn hơn reg rất nhiều.
 
 \begin{figure}
 \centering
@@ -44,11 +120,110 @@ Lưới factors \{32, 64, 128\} × reg \{0,01; 0,1\} × α \{5, 10, 40\} gồm 1
 
 \subsection{A.3 Vòng 2: thêm từng nguồn dữ liệu}\label{a.3-vuxf2ng-2-thuxeam-tux1eebng-nguux1ed3n-dux1eef-liux1ec7u}
 
-Mỗi giai đoạn thử mọi giá trị của một thành phần, giữ tham số các giai đoạn trước và chọn giá trị có NDCG@10 validation cao nhất; số cấu hình đã thử là 85 ở A, 156 ở B, 42 ở C. NDCG@10 sau từng giai đoạn ở hình của mục 4.3. Giá trị τ, N, λ, γ chọn ở vòng này được giữ nguyên ở vòng 3, còn các trọng số được chọn lại.
+Vòng 2 dùng grid search tuần tự. Mỗi dòng là một giai đoạn: thử mọi giá trị của thành phần tương ứng trong khi giữ nguyên tham số của các giai đoạn trước, rồi chọn giá trị có NDCG@10 trên validation cao nhất. Giá trị 0 đứng đầu lưới và khi hòa điểm thì giữ giá trị đứng trước, nên thành phần không cải thiện kết quả sẽ bị loại (trọng số 0).
+
+\subsubsection{Kịch bản A}\label{kux1ecbch-bux1ea3n-a}
+
+596 truy vấn validation.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2857}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1786}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1905}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3452}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Giai đoạn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số giá trị thử
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDCG@10 tốt nhất
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Giá trị chọn
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ALS gốc & 1 & 0,0065 & (mặc định) \\
++D4 độ mới (tau) & 4 & 0,0080 & tau = 90 \\
++D2 nghệ sĩ (w, delta) & 10 & 0,0080 & w\_artist = 0, delta = 0 \\
++D3a phiên gần nhất (N, lam) & 10 & 0,0086 & N = 1, lam = 0,5 \\
++ưa thích nghệ sĩ & 33 & 0,0212 & art\_w = 2, art\_recent = 1, art\_prefix = 0, als\_w = 0,2 \\
++D2 CF nghệ sĩ (cfart) & 4 & 0,0212 & cfart\_w = 0 \\
++D3b ItemKNN-phiên & 6 & 0,0228 & knn\_w = 10 \\
++D3c Markov & 5 & 0,0234 & mk\_w = 0,3 \\
++D5 khung giờ (gamma) & 4 & 0,0239 & gamma = 0,2 \\
++phổ biến / beta & 8 & 0,0239 & pop\_w = 0 \\
+\end{longtable}
+}
+
+\subsubsection{Kịch bản B}\label{kux1ecbch-bux1ea3n-b}
+
+595 truy vấn validation.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2857}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1786}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1905}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3452}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Giai đoạn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Số giá trị thử
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDCG@10 tốt nhất
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Giá trị chọn
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ALS gốc & 1 & 0,0039 & (mặc định) \\
++D4 độ mới (tau) & 4 & 0,0049 & tau = 90 \\
++D2 nghệ sĩ (w, delta) & 10 & 0,0049 & w\_artist = 0, delta = 0 \\
++D3a phiên gần nhất (N, lam) & 17 & 0,0079 & N = 3, lam = 0,7 \\
++ưa thích nghệ sĩ & 97 & 0,1335 & art\_w = 2, art\_recent = 1, art\_prefix = 5, als\_w = 0,2 \\
++D2 CF nghệ sĩ (cfart) & 4 & 0,1335 & cfart\_w = 0 \\
++D3b ItemKNN-phiên & 6 & 0,1939 & knn\_w = 1 \\
++D3c Markov & 5 & 0,2045 & mk\_w = 1 \\
++D5 khung giờ (gamma) & 4 & 0,2053 & gamma = 0,1 \\
++phổ biến / beta & 8 & 0,2053 & pop\_w = 0 \\
+\end{longtable}
+}
+
+\subsubsection{Kịch bản C}\label{kux1ecbch-bux1ea3n-c}
+
+3662 truy vấn validation.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Giai đoạn & Số giá trị thử & NDCG@10 tốt nhất & Giá trị chọn \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+ALS gốc & 1 & 0,0010 & N = 0 \\
++D3b ItemKNN-phiên & 6 & 0,1214 & knn\_w = 30 \\
++D3c Markov & 5 & 0,1767 & mk\_w = 10 \\
++nghe lại & 4 & 0,1768 & rep\_w = 0,1 \\
++ưa thích nghệ sĩ & 13 & 0,1768 & art\_w = 0, art\_prefix = 0 \\
+trọng số ALS & 5 & 0,1773 & als\_w = 0,5 \\
++phổ biến & 5 & 0,1773 & pop\_w = 0,25 \\
+N phiên trước (ngữ cảnh) & 3 & 0,1773 & N = 0 \\
+\end{longtable}
+}
+
+Biểu đồ NDCG@10 sau từng giai đoạn được trình bày ở mục 4.3.
 
 \subsection{A.4 Vòng 3: tinh chỉnh đồng thời}\label{a.4-vuxf2ng-3-tinh-chux1ec9nh-ux111ux1ed3ng-thux1eddi}
 
-Vì vòng 2 phụ thuộc thứ tự thêm thành phần, vòng 3 chạy grid search đầy đủ các trọng số chính quanh kết quả vòng 2, giữ nguyên các tham số khác.
+Ablation tuần tự phụ thuộc vào thứ tự thêm thành phần; chẳng hạn ở C, trọng số ItemKNN được chốt ở 30 trước khi thêm Markov. Vòng 3 là grid search đầy đủ trên các trọng số chính quanh kết quả vòng 2, các tham số khác giữ nguyên.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -82,25 +257,249 @@ C & mk\_w ∈ \{1, 3, 10, 30, 100\}; knn\_w ∈ \{0, 1, 3, 10, 30\}; als\_w ∈ 
 \end{longtable}
 }
 
-Chạy lại cả ba lưới trên validation cho đúng tổ hợp đã chốt. Nhân mọi trọng số với cùng một hằng số cho cùng thứ hạng, nên chỉ tỷ lệ giữa các trọng số có ý nghĩa và trọng số ở biên lưới không nhất thiết cho thấy lưới quá hẹp: ở A, các ô (ưa thích nghệ sĩ 1; ALS 0,1), (2; 0,2), (4; 0,4) cùng tỷ lệ 10:1 đều cho NDCG@10 ≈ 0,0240.
+Điểm tổng là tổng có trọng số, nên nhân mọi trọng số với cùng một hằng số sẽ cho đúng cùng thứ hạng. Vì vậy chỉ tỷ lệ giữa các trọng số có ý nghĩa, và trọng số nằm ở biên lưới không nhất thiết cho thấy lưới quá hẹp. Ở A, các ô (ưa thích nghệ sĩ 1; ALS 0,1), (2; 0,2), (4; 0,4) cùng tỷ lệ 10:1 đều cho NDCG@10 ≈ 0,0240 trên bản đồ nhiệt bên dưới. Trọng số Markov bằng 0 ở A là giá trị biên tự nhiên, vì khi mở phiên mới chưa có bài vừa nghe.
+
+\subsubsection{Kịch bản A}\label{kux1ecbch-bux1ea3n-a-1}
+
+243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: \textbf{có}.
+
+\textbf{10 tổ hợp tốt nhất}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0889}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1778}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0889}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1778}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Hạng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+art\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+art\_recent
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+als\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+knn\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+mk\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDCG@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall@10
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 ✓ & 4 & 2 & 0,4 & 3 & 0 & 0,0240 & 0,0334 \\
+2 & 1 & 1 & 0,1 & 3 & 0,3 & 0,0240 & 0,0337 \\
+3 & 1 & 1 & 0,1 & 3 & 0 & 0,0240 & 0,0337 \\
+4 & 4 & 2 & 0,4 & 3 & 0,3 & 0,0240 & 0,0334 \\
+5 & 2 & 2 & 0,2 & 10 & 0,3 & 0,0240 & 0,0340 \\
+6 & 2 & 1 & 0,2 & 10 & 0,3 & 0,0239 & 0,0340 \\
+7 & 4 & 1 & 0,2 & 10 & 0,3 & 0,0239 & 0,0339 \\
+8 & 4 & 1 & 0,4 & 10 & 0,3 & 0,0239 & 0,0328 \\
+9 & 4 & 2 & 0,4 & 3 & 1 & 0,0239 & 0,0334 \\
+10 & 4 & 1 & 0,4 & 10 & 1 & 0,0239 & 0,0328 \\
+\end{longtable}
+}
+
+\textbf{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Trục & Giá trị & Tốt nhất & Trung vị & Ở biên lưới \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+trọng số ưa thích nghệ sĩ & 1 & 0,0240 & 0,0200 & \\
+trọng số ưa thích nghệ sĩ & 2 & 0,0240 & 0,0218 & \\
+trọng số ưa thích nghệ sĩ & 4 & 0,0240 & 0,0220 & chọn --- \textbf{ở biên} \\
+nghệ sĩ phiên trước & 0,5 & 0,0233 & 0,0211 & \\
+nghệ sĩ phiên trước & 1 & 0,0240 & 0,0217 & \\
+nghệ sĩ phiên trước & 2 & 0,0240 & 0,0221 & chọn --- \textbf{ở biên} \\
+trọng số ALS & 0,1 & 0,0240 & 0,0217 & \\
+trọng số ALS & 0,2 & 0,0240 & 0,0216 & \\
+trọng số ALS & 0,4 & 0,0240 & 0,0212 & chọn --- \textbf{ở biên} \\
+ItemKNN-phiên (D3b) & 3 & 0,0240 & 0,0220 & chọn --- \textbf{ở biên} \\
+ItemKNN-phiên (D3b) & 10 & 0,0240 & 0,0223 & \\
+ItemKNN-phiên (D3b) & 30 & 0,0220 & 0,0200 & \\
+Markov (D3c) & 0 & 0,0240 & 0,0214 & chọn --- \textbf{ở biên} \\
+Markov (D3c) & 0,3 & 0,0240 & 0,0217 & \\
+Markov (D3c) & 1 & 0,0239 & 0,0216 & \\
+\end{longtable}
+}
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Vòng 3: NDCG@10 validation theo hai trục chính}]{image/select_step7.png}}
-\caption{Vòng 3: NDCG@10 validation theo hai trục chính}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Vòng 3, kịch bản A}]{image/select_step7_A.png}}
+\caption{Vòng 3, kịch bản A}
+\end{figure}
+
+\subsubsection{Kịch bản B}\label{kux1ecbch-bux1ea3n-b-1}
+
+243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: \textbf{có}.
+
+\textbf{10 tổ hợp tốt nhất}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0889}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1778}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0889}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1778}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Hạng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+art\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+art\_prefix
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+als\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+knn\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+mk\_w
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+NDCG@10
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall@10
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 ✓ & 4 & 5 & 0,1 & 1 & 1 & 0,2184 & 0,2445 \\
+2 & 4 & 5 & 0,1 & 1 & 0,3 & 0,2181 & 0,2454 \\
+3 & 2 & 10 & 0,1 & 1 & 1 & 0,2173 & 0,2453 \\
+4 & 4 & 10 & 0,1 & 1 & 1 & 0,2171 & 0,2430 \\
+5 & 4 & 10 & 0,1 & 1 & 0,3 & 0,2169 & 0,2439 \\
+6 & 2 & 10 & 0,1 & 1 & 0,3 & 0,2164 & 0,2450 \\
+7 & 4 & 10 & 0,1 & 3 & 1 & 0,2155 & 0,2486 \\
+8 & 4 & 10 & 0,2 & 3 & 1 & 0,2151 & 0,2507 \\
+9 & 4 & 2 & 0,1 & 1 & 1 & 0,2149 & 0,2409 \\
+10 & 4 & 2 & 0,1 & 1 & 0,3 & 0,2145 & 0,2418 \\
+\end{longtable}
+}
+
+\textbf{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Trục & Giá trị & Tốt nhất & Trung vị & Ở biên lưới \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+trọng số ưa thích nghệ sĩ & 1 & 0,2081 & 0,1675 & \\
+trọng số ưa thích nghệ sĩ & 2 & 0,2173 & 0,1913 & \\
+trọng số ưa thích nghệ sĩ & 4 & 0,2184 & 0,2007 & chọn --- \textbf{ở biên} \\
+nghệ sĩ 3 bài đầu phiên & 2 & 0,2149 & 0,1810 & \\
+nghệ sĩ 3 bài đầu phiên & 5 & 0,2184 & 0,1913 & chọn \\
+nghệ sĩ 3 bài đầu phiên & 10 & 0,2173 & 0,1940 & \\
+trọng số ALS & 0,1 & 0,2184 & 0,2011 & chọn --- \textbf{ở biên} \\
+trọng số ALS & 0,2 & 0,2151 & 0,1902 & \\
+trọng số ALS & 0,4 & 0,2109 & 0,1689 & \\
+ItemKNN-phiên (D3b) & 0,3 & 0,2032 & 0,1864 & \\
+ItemKNN-phiên (D3b) & 1 & 0,2184 & 0,2005 & chọn \\
+ItemKNN-phiên (D3b) & 3 & 0,2155 & 0,1832 & \\
+Markov (D3c) & 0,3 & 0,2181 & 0,1827 & \\
+Markov (D3c) & 1 & 0,2184 & 0,1902 & chọn \\
+Markov (D3c) & 3 & 0,2144 & 0,1929 & \\
+\end{longtable}
+}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Vòng 3, kịch bản B}]{image/select_step7_B.png}}
+\caption{Vòng 3, kịch bản B}
+\end{figure}
+
+\subsubsection{Kịch bản C}\label{kux1ecbch-bux1ea3n-c-1}
+
+100 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: \textbf{có}.
+
+\textbf{10 tổ hợp tốt nhất}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllll@{}}
+\toprule\noalign{}
+Hạng & mk\_w & knn\_w & als\_w & pop\_w & NDCG@10 & Recall@10 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 ✓ & 10 & 3 & 0 & 0 & 0,2059 & 0,2419 \\
+2 & 100 & 30 & 0 & 0,25 & 0,2058 & 0,2419 \\
+3 & 30 & 10 & 0 & 0 & 0,2058 & 0,2428 \\
+4 & 100 & 30 & 0,5 & 0 & 0,2057 & 0,2422 \\
+5 & 30 & 10 & 0 & 0,25 & 0,2057 & 0,2425 \\
+6 & 100 & 30 & 0 & 0 & 0,2057 & 0,2417 \\
+7 & 100 & 30 & 0,5 & 0,25 & 0,2056 & 0,2417 \\
+8 & 3 & 1 & 0 & 0 & 0,2056 & 0,2428 \\
+9 & 30 & 10 & 0,5 & 0,25 & 0,2056 & 0,2425 \\
+10 & 30 & 10 & 0,5 & 0 & 0,2055 & 0,2422 \\
+\end{longtable}
+}
+
+\textbf{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Trục & Giá trị & Tốt nhất & Trung vị & Ở biên lưới \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Markov (D3c) & 1 & 0,1981 & 0,1538 & \\
+Markov (D3c) & 3 & 0,2056 & 0,1918 & \\
+Markov (D3c) & 10 & 0,2059 & 0,1978 & chọn \\
+Markov (D3c) & 30 & 0,2058 & 0,2015 & \\
+Markov (D3c) & 100 & 0,2058 & 0,2047 & \\
+ItemKNN-phiên (D3b) & 0 & 0,1975 & 0,1971 & \\
+ItemKNN-phiên (D3b) & 1 & 0,2056 & 0,2005 & \\
+ItemKNN-phiên (D3b) & 3 & 0,2059 & 0,2031 & chọn \\
+ItemKNN-phiên (D3b) & 10 & 0,2058 & 0,1978 & \\
+ItemKNN-phiên (D3b) & 30 & 0,2058 & 0,1771 & \\
+trọng số ALS & 0 & 0,2059 & 0,1975 & chọn \\
+trọng số ALS & 0,5 & 0,2057 & 0,1972 & \\
+phổ biến (âm = β long tail) & 0 & 0,2059 & 0,1975 & chọn \\
+phổ biến (âm = β long tail) & 0,25 & 0,2058 & 0,1972 & \\
+\end{longtable}
+}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Vòng 3, kịch bản C}]{image/select_step7_C.png}}
+\caption{Vòng 3, kịch bản C}
 \end{figure}
 
 \subsection{A.5 Bộ tham số sau vòng 3}\label{a.5-bux1ed9-tham-sux1ed1-sau-vuxf2ng-3}
 
-Bước cuối thêm nghệ sĩ tương tự, thể loại và chọn lại một số trọng số (mục 4.1); bộ tham số cuối của mô hình ở Phụ lục B.
+Bước cuối thêm nghệ sĩ tương tự, thể loại và chọn lại một số trọng số (mục 4.1, 4.3); bộ tham số cuối cùng của mô hình được trình bày ở Phụ lục B.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1939}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2449}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1735}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1735}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2143}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2021}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2553}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1596}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1596}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2234}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Tham số
@@ -133,15 +532,81 @@ factors / reg / α & ALS gốc (vòng 1) & 64 / 0,01 / 10 & 64 / 0,01 / 10 & 64 
 \texttt{gamma} & γ khung giờ (D5) & 0,2 & 0,1 & --- \\
 \texttt{pop\_\allowbreak{}w} & phổ biến (âm = β long tail) & 0 & 0 & 0 \\
 \texttt{rep\_\allowbreak{}w} & nghe lại (chỉ C) & --- & --- & 0,1 \\
-& NDCG@10 validation & 0,0240 & 0,2184 & 0,2059 \\
-& Thời điểm chốt & 2026-11-19 10:16:21 & 2026-11-19 10:57:52 & 2026-11-19 11:22:27 \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+C
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Thời điểm chốt & 2026-11-19 10:16:21 & 2026-11-19 10:57:52 & 2026-11-19 11:22:27 \\
+NDCG@10 validation & 0,0240 & 0,2184 & 0,2059 \\
 \end{longtable}
 }
 
 \subsection{A.6 Độ nhạy theo số chiều ALS}\label{a.6-ux111ux1ed9-nhux1ea1y-theo-sux1ed1-chiux1ec1u-als}
 
-Sau khi chấm tập kiểm tra, chỉ trên validation và giữ mọi trọng số đã chốt, số chiều ALS được thay bằng 32, 64, 128, 256; phân tích này không thay đổi kết quả chính thức. Factors 64 cho NDCG@10 cao nhất ở cả ALS gốc và mô hình đầy đủ, ở A và B. Với mô hình đầy đủ, NDCG@10 chỉ dao động trong khoảng 0,0229--0,0240 ở A và 0,2156--0,2184 ở B.
+Phân tích bổ sung này được thực hiện sau khi chấm tập kiểm tra, chỉ trên validation, và không thay đổi kết quả chính thức. Mọi trọng số đã chốt được giữ nguyên, chỉ factors của ALS thay đổi.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2055}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1781}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2192}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1781}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2192}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+factors
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A: ALS gốc
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+A: mô hình đầy đủ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+B: ALS gốc
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+B: mô hình đầy đủ
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+32 & 0,0028 & 0,0229 & 0,0011 & 0,2156 \\
+64 (đang dùng) & 0,0065 & 0,0240 & 0,0039 & 0,2184 \\
+128 & 0,0027 & 0,0236 & 0,0023 & 0,2174 \\
+256 & 0,0035 & 0,0229 & 0,0030 & 0,2158 \\
+\end{longtable}
+}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={factors}]{image/select_factors.png}}
+\caption{factors}
+\end{figure}
 
 \subsection{A.7 Hạn chế của cách chọn}\label{a.7-hux1ea1n-chux1ebf-cux1ee7a-cuxe1ch-chux1ecdn}
 
-Grid search chỉ tìm giá trị tốt nhất trong lưới đã định; vòng 3 chỉ tinh chỉnh đồng thời các trọng số chính, nên τ, N, λ, γ vẫn phụ thuộc thứ tự thêm thành phần ở vòng 2. Validation ở A/B chỉ có khoảng 600 truy vấn và nhiều tổ hợp cách tốt nhất dưới 2\%, nên chênh lệch nhỏ giữa chúng nằm trong sai số thống kê.
+\begin{itemize}
+\tightlist
+\item
+  Grid search chỉ tìm giá trị tốt nhất trong lưới đã định; với các tham số được chọn ở biên lưới, được đánh dấu ở vòng 3, việc mở rộng lưới có thể cho giá trị tốt hơn.
+\item
+  Vòng 2 là tìm kiếm tuần tự nên phụ thuộc vào thứ tự thêm thành phần; vòng 3 chỉ tinh chỉnh đồng thời các trọng số chính, còn τ, N, λ, γ được giữ nguyên từ vòng 2.
+\item
+  Validation ở A/B chỉ có khoảng 600 truy vấn, và nhiều tổ hợp chỉ kém tổ hợp tốt nhất dưới 2\%, nên chênh lệch nhỏ giữa chúng nằm trong sai số thống kê.
+\end{itemize}

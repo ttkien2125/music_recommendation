@@ -2,7 +2,7 @@
 report/image/), put together by report/main.tex.
 
 report/main.tex is the hand-kept template (preamble, cover page with the logo, table of contents) and \\input's
-each chapter file in order: phancong.tex (team roles), chuong01.tex ... chuong08.tex, phuluc_a.tex ... phuluc_e.tex. This script rewrites the
+each chapter file in order: loinoidau.tex (preface), phancong.tex (team roles), chuong01.tex ... chuong08.tex, tailieu.tex (references), phuluc_a.tex ... phuluc_e.tex. This script rewrites the
 chapter files and copies the figures, so run it again after scripts/build_report.py whenever the report changes.
 Hand edits belong in md/REPORT.md's sources (scripts/*_report.py, scripts/report_text/) or in main.tex, not in the
 chapter files. The script warns when main.tex does not \\input exactly the chapter files it wrote.
@@ -119,8 +119,10 @@ def chapters(md):
     for line in md.splitlines():
         if line.startswith("## "):
             cur = [line]
-            if line.strip() == "## Phân công công việc":
-                parts.append(("phancong", cur))
+            special = {"## Lời nói đầu": "loinoidau", "## Phân công công việc": "phancong",
+                       "## Tài liệu tham khảo": "tailieu"}
+            if line.strip() in special:
+                parts.append((special[line.strip()], cur))
                 continue
             m = re.match(r"## (\d+)\.", line) or re.match(r"## Phụ lục ([A-Z])", line)
             if not m:
@@ -154,11 +156,31 @@ def _breakable(m):
     return "\\texttt{" + s + "}"
 
 
+def team_table(md):
+    """The team roles page: pandoc for the heading and the sentence, then a fully ruled table (one row per member,
+    as on the other groups' reports) in place of pandoc's longtable."""
+    rows = [_cells(x) for x in md.splitlines() if x.startswith("|")]
+    rows = [r for r in rows if not all(re.fullmatch(r":?-{3,}:?", c) for c in r)]
+    head, body = rows[0], rows[1:]
+    out = ["\\begin{longtable}{|>{\\centering\\arraybackslash}m{0.9cm}|m{3.6cm}|"
+           ">{\\centering\\arraybackslash}m{1.9cm}|m{8.1cm}|}", "\\hline",
+           " & ".join(f"\\textbf{{{c}}}" for c in head) + " \\\\ \\hline", "\\endhead"]
+    for r in body:
+        if not r[0] and not r[2]:                       # the whole-team row: name across the first three columns
+            out.append(f"\\multicolumn{{3}}{{|c|}}{{{r[1]}}} & {r[3]} \\\\ \\hline")
+        else:
+            out.append(" & ".join(r) + " \\\\ \\hline")
+    out.append("\\end{longtable}")
+    text = "\n".join(x for x in md.splitlines() if not x.startswith("|"))
+    return convert(text) + "\n" + "\n".join(out) + "\n"
+
+
 def main():
     CHAPTERS.mkdir(parents=True, exist_ok=True)
     names = []
     for name, md in chapters(prepare(SRC.read_text(encoding="utf-8"))):
-        (CHAPTERS / f"{name}.tex").write_text(HEAD + convert(md), encoding="utf-8", newline="\n")
+        tex = team_table(md) if name == "phancong" else convert(md)
+        (CHAPTERS / f"{name}.tex").write_text(HEAD + tex, encoding="utf-8", newline="\n")
         names.append(name)
     for old in CHAPTERS.glob("*.tex"):
         if old.stem not in names:

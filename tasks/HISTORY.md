@@ -1051,6 +1051,22 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   (KTC −18,8 … 5,8; p = 0,320); tập kiểm tra được chấm lần thứ hai (8.2, chương 7).
 - **Kết quả:** REPORT.md từ 1244 còn khoảng 830 dòng; PDF từ 51 còn 38 trang, không có overfull; 68 test qua.
 
+**09/12/2026 (trưa) — Khôi phục phần kết quả, rà soát ngôn từ, thêm Lời nói đầu, Tài liệu tham khảo, header/footer**
+- **Vì sao:** người dùng thấy bản rút gọn mất phần kết quả, tên mục "Phương pháp của người khác" thiếu trang trọng;
+  so với báo cáo nhóm 1 thì thiếu tóm tắt, danh mục tài liệu và header/footer.
+- **Khôi phục kết quả:** `parameter_report.py`, `signal_statistics.py` lấy lại bản 86fe54d (đủ bảng vòng 1–3, 10 tổ
+  hợp tốt nhất, ảnh hưởng từng trục, độ nhạy factors; bảng D3, D7, trần độ phủ); `v2_report.py` lấy lại các hàm
+  `online_survey`, `online_robustness`, `online_appendix` (bảng M4, so sánh trong từng người thử, M3, ♥ theo số bài
+  trong phiên, phân bố phiếu M7). Chương 4 đổi tên "Thực nghiệm và kết quả".
+- **Ngôn từ:** chương 6 thành "Dữ liệu, thư viện và phương pháp tham khảo" (6.2 Thư viện phần mềm, 6.3 Phương pháp
+  tham khảo); toàn bộ nguồn văn bản được rà lại theo văn phong khoa học (bỏ "gu", "bong bóng", "chỉ dấu", "tự tắt",
+  câu cụt). Đối chiếu số liệu: không số nào mất so với HEAD ngoài cột tỷ lệ đã bỏ, không có số mới ngoài các bảng
+  khôi phục.
+- **Bổ sung:** Lời nói đầu kèm từ khóa (`report_text/preface.md`), Tài liệu tham khảo 12 mục chuẩn IEEE
+  (`report_text/references.md`), trích dẫn trong bài đổi sang [n]; header/footer bằng fancyhdr trong `main.tex`. Bìa
+  theo mẫu của lớp (Nhóm 03, mã lớp 172917); bảng phân công một dòng mỗi thành viên, có cột MSSV, bỏ tỷ lệ.
+- **Kết quả:** PDF 50 trang, không có overfull; 68 test qua (một test cập nhật theo câu chữ mới của M1).
+
 ---
 
 ## Việc tiếp theo

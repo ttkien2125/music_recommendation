@@ -1,32 +1,32 @@
 % Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
 
-\section{6. Dữ liệu, gói phần mềm và phương pháp sử dụng lại}\label{dux1eef-liux1ec7u-guxf3i-phux1ea7n-mux1ec1m-vuxe0-phux1b0ux1a1ng-phuxe1p-sux1eed-dux1ee5ng-lux1ea1i}
+\section{6. Dữ liệu, thư viện và phương pháp tham khảo}\label{dux1eef-liux1ec7u-thux1b0-viux1ec7n-vuxe0-phux1b0ux1a1ng-phuxe1p-tham-khux1ea3o}
 
 \subsection{6.1 Dữ liệu}\label{dux1eef-liux1ec7u}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4179}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2910}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2910}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4148}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2889}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2963}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Dữ liệu
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Nguồn
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dùng để
+Mục đích sử dụng
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-MMMR-Data-LLM, tệp \texttt{user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv} & Kandagatla et al., arXiv:2606.00125; Zenodo, MD5 khớp; nhật ký gốc LastFM-1K của Celma (2010) & Huấn luyện, đánh giá; đối chiếu với Bảng 5 ở kịch bản C \\
-Deezer API công khai \texttt{api.\allowbreak{}deezer.\allowbreak{}com} & Deezer; dùng phi thương mại, ghi nguồn trên giao diện & Nghệ sĩ tương tự, thể loại; kho 127 nghìn bài mới; nghe thử 30 giây; chỉ lưu metadata và mã bài \\
+MMMR-Data-LLM, tệp \texttt{user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv} & Kandagatla và cộng sự {[}1{]}; bản trên Zenodo, đã đối chiếu MD5; nhật ký gốc LastFM-1K của Celma {[}9{]} & Huấn luyện và đánh giá; đối chiếu với Bảng 5 của bài báo ở kịch bản C \\
+Deezer API công khai \texttt{api.\allowbreak{}deezer.\allowbreak{}com} & Deezer {[}10{]}; sử dụng phi thương mại, có ghi nguồn trên giao diện & Nghệ sĩ tương tự và thể loại; kho 127 nghìn bài mới; đoạn nghe thử 30 giây. Chỉ lưu metadata và mã bài \\
 \end{longtable}
 }
 
-\subsection{6.2 Gói phần mềm}\label{guxf3i-phux1ea7n-mux1ec1m}
+\subsection{6.2 Thư viện phần mềm}\label{thux1b0-viux1ec7n-phux1ea7n-mux1ec1m}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -35,11 +35,11 @@ Deezer API công khai \texttt{api.\allowbreak{}deezer.\allowbreak{}com} & Deezer
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3846}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Gói
+Thư viện
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Phiên bản
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dùng để
+Mục đích sử dụng
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -48,14 +48,14 @@ Dùng để
 implicit & 0.7.3 & Implicit ALS, BPR \\
 numpy, scipy, pandas & 2.2.6, 1.15.3, 2.3.3 & Ma trận thưa, chấm điểm, xử lý nhật ký \\
 matplotlib, markdown-it-py & 3.10.9, 4.3.0 & Biểu đồ, xuất báo cáo HTML \\
-pytest & 9.2.0 & 68 kiểm thử \\
+pytest & 9.2.0 & 68 kiểm thử tự động \\
 Python \texttt{http.\allowbreak{}server} & 3.10 & API cho ứng dụng \\
 \end{longtable}
 }
 
-Phiên bản đầy đủ ở \texttt{requirements-benchmark.\allowbreak{}txt}. Toàn bộ mã nguồn do nhóm tự viết.
+Danh sách phiên bản đầy đủ có trong \texttt{requirements-benchmark.\allowbreak{}txt}. Toàn bộ mã nguồn do nhóm tự viết.
 
-\subsection{6.3 Phương pháp của người khác}\label{phux1b0ux1a1ng-phuxe1p-cux1ee7a-ngux1b0ux1eddi-khuxe1c}
+\subsection{6.3 Phương pháp tham khảo}\label{phux1b0ux1a1ng-phuxe1p-tham-khux1ea3o}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -68,17 +68,17 @@ Phương pháp
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Tài liệu
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dùng ở
+Sử dụng tại
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Implicit ALS & Hu, Koren \& Volinsky (2008) & Mô hình lai, baseline \\
-BPR & Rendle et al.~(2009) & Baseline \\
-ItemKNN theo phiên & Hidasi et al.~(2016); Ludewig \& Jannach (2018) & Mô hình lai, baseline \\
-Xích Markov bậc 1 & Rendle et al.~(2010) & Mô hình lai, baseline \\
-Lai ghép có trọng số & Burke (2002) & Mục 3.6, 3.7 \\
-Recall hiệu chỉnh IPS & Yang et al.~(2018) & Mục 4.5 \\
+Implicit ALS & Hu, Koren và Volinsky {[}2{]} & Mô hình lai, baseline \\
+BPR & Rendle và cộng sự {[}11{]} & Baseline \\
+ItemKNN theo phiên & Hidasi và cộng sự {[}3{]}; Ludewig và Jannach {[}4{]} & Mô hình lai, baseline \\
+Xích Markov bậc 1 & Rendle và cộng sự {[}5{]} & Mô hình lai, baseline \\
+Lai ghép có trọng số & Burke {[}7{]} & Mục 3.6, 3.7 \\
+Recall hiệu chỉnh IPS & Yang và cộng sự {[}8{]} & Mục 4.5 \\
 \end{longtable}
 }

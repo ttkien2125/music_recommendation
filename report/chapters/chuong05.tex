@@ -20,20 +20,23 @@ Hệ thống chạy trên một máy tính. Ứng dụng không lưu tệp nhạ
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Chọn gu:} chọn nghệ sĩ yêu thích bằng ô tìm không cần gõ dấu hoặc từ lưới nghệ sĩ phổ biến, rồi chọn bài.
+  \textbf{Khai báo sở thích:} người dùng chọn nghệ sĩ yêu thích qua ô tìm kiếm hỗ trợ gõ không dấu hoặc từ lưới nghệ
+  sĩ phổ biến, sau đó chọn bài hát yêu thích.
 \item
-  \textbf{Gợi ý đầu phiên:} 10 bài chưa nghe kèm lý do; bài của nghệ sĩ chưa biết có nhãn ``Nghệ sĩ mới''.
+  \textbf{Gợi ý đầu phiên:} hệ thống đề xuất 10 bài người dùng chưa nghe, kèm lý do gợi ý. Bài của nghệ sĩ người dùng
+  chưa biết được gắn nhãn ``Nghệ sĩ mới''.
 \item
-  \textbf{Phản hồi:} ▶ nghe thử 30 giây hoặc mở YouTube khi Deezer không có đoạn nghe thử; ♥ / ⊘ chấm bài, bài bị ⊘
-  không được gợi ý lại; \textbf{+} đưa bài vào ``Phiên đang nghe''.
+  \textbf{Phản hồi:} nút ▶ phát đoạn nghe thử 30 giây, hoặc mở YouTube khi Deezer không có đoạn nghe thử. Nút ♥ / ⊘
+  dùng để đánh giá bài, và bài bị ⊘ không được gợi ý lại. Nút \textbf{+} đưa bài vào ``Phiên đang nghe''.
 \item
-  \textbf{Cập nhật theo phiên:} sau mỗi bài đưa vào phiên, danh sách và lý do được tính lại ngay; ``Bắt đầu phiên mới''
-  xoá phiên.
+  \textbf{Cập nhật theo phiên:} sau mỗi bài được đưa vào phiên, danh sách gợi ý và lý do được tính lại ngay. Nút ``Bắt
+  đầu phiên mới'' xoá phiên hiện tại.
 \item
-  \textbf{Đổi chế độ:} Chính xác / Cân bằng / Khám phá dành 0, 3 và 8 chỗ cuối danh sách cho nghệ sĩ chưa biết; mặc
-  định là Cân bằng (mục 5.4).
+  \textbf{Đổi chế độ:} ba chế độ Chính xác, Cân bằng và Khám phá lần lượt dành 0, 3 và 8 vị trí cuối danh sách cho
+  nghệ sĩ người dùng chưa biết; chế độ mặc định là Cân bằng (mục 5.4).
 \item
-  \textbf{Bài mới phát hành:} 5 bài phát hành gần đây từ kho mới, dưới danh sách chính, cập nhật sau mỗi bài (mục 5.5).
+  \textbf{Bài mới phát hành:} 5 bài phát hành gần đây lấy từ kho mới, hiển thị dưới danh sách chính và được cập nhật sau
+  mỗi bài (mục 5.5).
 \end{enumerate}
 
 \begin{figure}
@@ -49,30 +52,32 @@ Phản hồi, sự kiện nghe và các danh sách đã hiển thị được gh
 \begin{itemize}
 \tightlist
 \item
-  Cùng công thức của mục 3.6; mô hình học một lần trên toàn bộ nhật ký, sau đó chỉ fold-in vector người dùng; trả
-  lời trong 0,03--0,08 giây.
+  Ứng dụng dùng cùng công thức chấm điểm ở mục 3.6. Mô hình được học một lần trên toàn bộ nhật ký, sau đó chỉ
+  fold-in vector người dùng; thời gian phản hồi là 0,03--0,08 giây.
 \item
-  Top-10 trùng hoàn toàn với bộ đánh giá offline trên 40 truy vấn validation mỗi tình huống; điểm lệch ≤ 7,6·10⁻⁶.
+  Trên 40 truy vấn validation của mỗi tình huống, Top-10 trùng hoàn toàn với bộ đánh giá offline và độ lệch điểm
+  ≤ 7,6·10⁻⁶.
 \item
-  Bộ tham số A khi phiên rỗng, B từ bài đầu tiên, Acold / Bcold cho người dùng mới; phiên là 9 bài gần nhất.
+  Ứng dụng dùng bộ tham số A khi phiên còn trống, bộ B từ bài đầu tiên của phiên và Acold / Bcold cho người dùng
+  mới; phiên gồm 9 bài gần nhất.
 \item
-  Người dùng mới: bài đã chọn và 5 bài nổi bật của mỗi nghệ sĩ đã chọn tạo thành lịch sử giả để fold-in.
+  Với người dùng mới, các bài đã chọn cùng 5 bài nổi bật của mỗi nghệ sĩ đã chọn tạo thành lịch sử giả để fold-in.
 \item
-  Lý do gợi ý lấy từ thành phần đóng góp nhiều điểm nhất, ví dụ ``thường được nghe ngay sau \emph{X}''.
+  Lý do gợi ý được lấy từ thành phần đóng góp nhiều điểm nhất, ví dụ ``thường được nghe ngay sau \emph{X}''.
 \end{itemize}
 
 \subsection{5.3 Cài đặt và chạy}\label{cuxe0i-ux111ux1eb7t-vuxe0-chux1ea1y}
 
 \begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
 .venv\Scripts\python -m scripts.app.recommender         # học mô hình cho ứng dụng một lần (~30 giây, 444 MB)
-.venv\Scripts\python -m scripts.app.check_equivalence   # kiểm tra: điểm trùng bộ chấm offline
+.venv\Scripts\python -m scripts.app.check_equivalence   # kiểm tra điểm trùng với bộ đánh giá offline
 .venv\Scripts\python -m scripts.app.api_server          # API: http://localhost:8000/api/health
 cd frontend && npm install && npm run dev                 # ứng dụng web: http://localhost:5173
 \end{Verbatim}
 
 \subsection{5.4 Ba chế độ gợi ý}\label{ba-chux1ebf-ux111ux1ed9-gux1ee3i-uxfd}
 
-Ở A, tăng β lên 1 mất 24\% NDCG mà chỉ 13\% bài thuộc nghệ sĩ mới, nên ứng dụng dành d vị trí cuối cho nghệ sĩ chưa biết, xếp với tham số Acold. Ba chế độ: \emph{mô hình chính} 10 + 0, \emph{cân bằng} 7 + 3 là mặc định, \emph{khám phá} 2 + 8; NDCG@10 trên validation:
+Ở A, tăng β lên 1 làm giảm 24\% NDCG trong khi chỉ 13\% số bài gợi ý thuộc nghệ sĩ mới. Vì vậy, ứng dụng dành d vị trí cuối danh sách cho nghệ sĩ chưa biết, xếp hạng với tham số của Acold. Ứng dụng có ba chế độ: \emph{mô hình chính} 10 + 0, \emph{cân bằng} 7 + 3 là chế độ mặc định, và \emph{khám phá} 2 + 8. NDCG@10 trên validation của từng chế độ:
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llll@{}}
@@ -89,9 +94,9 @@ Bcold & 0,2211 & 0,2074 & 0,1292 \\
 \end{longtable}
 }
 
-Chế độ 7 + 3 nâng số nghệ sĩ trong top-10 từ khoảng 1,5--2 lên 4,5. Chọn theo nghệ sĩ tương tự thay vì điểm mô hình chính cho NDCG như nhau nhưng bài ít phổ biến hơn, log độ phổ biến trung bình ở A 3,52 so với 4,59.
+Chế độ 7 + 3 nâng số nghệ sĩ trong top-10 từ khoảng 1,5--2 lên 4,5. Chọn bài cho các vị trí này theo nghệ sĩ tương tự thay vì theo điểm của mô hình chính cho NDCG như nhau nhưng gợi ý các bài ít phổ biến hơn: log độ phổ biến trung bình ở A là 3,52 so với 4,59.
 
-Hình dưới: tối đa m bài của nghệ sĩ quen, còn lại là nghệ sĩ mới, trên tập validation.
+Hình dưới đây đo trên tập validation, với danh sách gồm tối đa m bài của nghệ sĩ quen, các vị trí còn lại dành cho nghệ sĩ mới.
 
 \begin{figure}
 \centering
@@ -99,11 +104,11 @@ Hình dưới: tối đa m bài của nghệ sĩ quen, còn lại là nghệ sĩ
 \caption{Đường đánh đổi khám phá}
 \end{figure}
 
-Ở B, m = 2 trúng nghệ sĩ mới nhiều nhất nhưng chỉ giữ 56\% NDCG@10: mất gần nửa NDCG để trúng thêm khoảng 1\% truy vấn, nên offline gần như không đo được giá trị khám phá.
+Ở B, m = 2 gợi ý đúng nghệ sĩ mới nhiều nhất nhưng chỉ giữ được 56\% NDCG@10, đổi lại chỉ có thêm khoảng 1\% số truy vấn được gợi ý đúng nghệ sĩ mới. Do đó, đánh giá offline gần như không đo được giá trị của khám phá.
 
 \subsection{5.5 Kho bài mới và khối bài mới phát hành}\label{kho-buxe0i-mux1edbi-vuxe0-khux1ed1i-buxe0i-mux1edbi-phuxe1t-huxe0nh}
 
-\textbf{Kho bài mới} từ Deezer phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm (mục 4.7): 127.694 bài của 10.716 nghệ sĩ, 98,8\% nghe thử được, chia ba tầng head, mid, tail theo số fan Deezer.
+\textbf{Kho bài mới} được thu thập từ Deezer, phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm (mục 4.7). Kho gồm 127.694 bài của 10.716 nghệ sĩ, trong đó 98,8\% số bài nghe thử được, chia thành ba tầng head, mid, tail theo số người hâm mộ trên Deezer.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llllll@{}}
@@ -121,10 +126,10 @@ Quốc tế, không tiếng Anh & 16.815 & 789 & 16.807 & 0 & 8 \\
 \end{longtable}
 }
 
-Kho lệch về nhạc Pháp, ít V-pop, và không dùng trong đánh giá offline.
+Kho lệch về nhạc Pháp và có ít V-pop; kho này không được dùng trong đánh giá offline.
 
-Bài kho mới chưa có lượt nghe nên được chấm theo mục 3.7 với tham số Acold:
+Bài kho mới chưa có lượt nghe nên được chấm điểm theo mục 3.7 với tham số của Acold:
 
 \texttt{điểm(bài)\ =\ art\_\allowbreak{}w\ ·\ log(P{[}X{]}\ +\ β\ ·\ Σ\_\allowbreak{}Y\ S{[}X,\ Y{]}·P{[}Y{]}\ +\ art\_\allowbreak{}eps)\ +\ gen\_\allowbreak{}w\ ·\ cos(hồ\ sơ\ thể\ loại,\ G{[}X{]})\ +\ 0,1\ ·\ log(1\ +\ rank\ Deezer)}
 
-X là nghệ sĩ của bài, P là hồ sơ nghệ sĩ của người dùng, cộng 2 lần nghệ sĩ trong phiên; số hạng cuối xếp các bài của cùng nghệ sĩ, mỗi nghệ sĩ tối đa 1 bài. Nghệ sĩ chỉ có trong kho mới mà người dùng chọn được ánh xạ sang tối đa 3 nghệ sĩ kho cũ tương tự, không có thì theo thể loại.
+Trong đó X là nghệ sĩ của bài, P là hồ sơ nghệ sĩ của người dùng, với mỗi nghệ sĩ trong phiên được cộng 2 lần; số hạng cuối dùng để xếp hạng các bài của cùng một nghệ sĩ, và mỗi nghệ sĩ có tối đa 1 bài. Nghệ sĩ người dùng chọn nếu chỉ có trong kho mới sẽ được ánh xạ sang tối đa 3 nghệ sĩ tương tự trong kho cũ; nếu không có nghệ sĩ tương tự thì ánh xạ theo thể loại.

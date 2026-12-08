@@ -102,6 +102,16 @@
 \urlstyle{same}
 \hypersetup{hidelinks}
 
+% Header/footer: tên đề tài, học phần và số trang (trang bìa không có)
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Gợi ý bài hát bằng lọc cộng tác khai thác dữ liệu nghe nhạc}
+\fancyhead[R]{\small IT4613 -- Nhóm 03}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
 % Tên mục đã có số trong nội dung (1., 1.1, Phụ lục A): không đánh số thêm, vẫn vào mục lục
 \setcounter{secnumdepth}{0}
 \setcounter{tocdepth}{2}
@@ -118,26 +128,45 @@
 \begin{document}
 \begin{titlepage}
 \centering
-\vspace*{1cm}
-\includegraphics[width=0.34\textwidth]{image.png}\par
-\vspace{1.5cm}
-% \maketitle của article tự sang trang mới: in thẳng tên, tác giả, ngày để cùng trang với logo
-\makeatletter
-{\LARGE\bfseries \@title\par}
-\vspace{1.2cm}
-{\large Nhóm 3 · IT4613 Hệ gợi ý\par}
-\vspace{0.6cm}
+\setlength{\parskip}{0pt}
+% Bìa theo mẫu chung của lớp: trường, logo, học phần, đề tài, giảng viên, bảng thành viên
+{\Large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+\vspace{2pt}
+{\Large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+\vspace{2pt}
+\rule{0.3\textwidth}{0.4pt}\enspace***\enspace\rule{0.3\textwidth}{0.4pt}\par
+\vspace{1cm}
+\includegraphics[width=0.24\textwidth]{image.png}\par
+\vspace{1cm}
+{\large\bfseries HỆ GỢI Ý - IT4613 - 172917\par}
+\vspace{6pt}
+\rule{\textwidth}{0.6pt}\par
+\vspace{6pt}
+{\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{4pt}
+{\LARGE\bfseries ĐỀ TÀI: GỢI Ý BÀI HÁT BẰNG LỌC CỘNG TÁC\\KHAI THÁC DỮ LIỆU NGHE NHẠC\par}
+\vspace{6pt}
+\rule{\textwidth}{0.6pt}\par
+\vspace{1cm}
+{\large\bfseries Giảng viên hướng dẫn: PGS.TS. Nguyễn Thị Kim Anh\par}
+\vspace{1cm}
+{\large\itshape Nhóm sinh viên thực hiện: Nhóm 03\par}
+\vspace{0.4cm}
 {\large
-\begin{tabular}{ll}
-Đỗ Đức Thành & 20235222\\
-Lưu Trọng Nghĩa & 20235178\\
-Trần Trung Kiên & 20235130
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{STT} & \textbf{MSSV} & \textbf{Họ và tên}\\ \hline
+1 & 20235222 & Đỗ Đức Thành\\ \hline
+2 & 20235178 & Lưu Trọng Nghĩa\\ \hline
+3 & 20235130 & Trần Trung Kiên\\ \hline
 \end{tabular}\par}
 \vfill
-{\large \@date\par}
-\makeatother
+{\large HÀ NỘI, THÁNG 12 NĂM 2026\par}
 \end{titlepage}
 
+\input{chapters/loinoidau}
+\clearpage
 {\setlength{\parskip}{2pt}\tableofcontents}
 \clearpage
 
@@ -151,6 +180,7 @@ Trần Trung Kiên & 20235130
 \input{chapters/chuong06}
 \input{chapters/chuong07}
 \input{chapters/chuong08}
+\input{chapters/tailieu}
 \input{chapters/phuluc_a}
 \input{chapters/phuluc_b}
 \input{chapters/phuluc_c}

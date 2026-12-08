@@ -1,4 +1,4 @@
-Mọi thống kê trong chương tính trên toàn bộ bộ dữ liệu MMMR-Data-LLM.
+Mọi thống kê trong chương này được tính trên toàn bộ bộ dữ liệu MMMR-Data-LLM.
 
 ## 2.1 Quy mô và chất lượng
 
@@ -10,10 +10,11 @@ Mọi thống kê trong chương tính trên toàn bộ bộ dữ liệu MMMR-Da
 | Phiên | 421.396; tác giả bộ dữ liệu cắt cố định **10 lượt mỗi phiên**, hai phiên cách nhau > 20 phút |
 | Lượt nghe lại bài đã nghe | 59,56% |
 | Thời gian | 14/02/2005 – 19/06/2009 |
-| Dòng thiếu giá trị; dòng trùng | 0; 0 |
+| Dòng thiếu giá trị / dòng trùng lặp | 0 / 0 |
 
-Bài được định danh bằng cặp nghệ sĩ, tên bài chuẩn hóa vì `track_id` có 1.014 khóa nhiều id; `track_index` và
-`completion_ratio` thiếu 24,97% và 32,36% nên không dùng.
+Mỗi bài được định danh bằng cặp nghệ sĩ và tên bài đã chuẩn hóa, vì `track_id` không nhất quán: 1.014 khóa ứng với
+nhiều id. Hai trường `track_index` và `completion_ratio` thiếu lần lượt 24,97% và 32,36% giá trị nên không được sử
+dụng.
 
 ![Lượt nghe theo tháng và hai mốc chia dữ liệu (mục 4.1)](statistics/fig/monthly.png)
 
@@ -21,8 +22,9 @@ Bài được định danh bằng cặp nghệ sĩ, tên bài chuẩn hóa vì `
 
 ![Số bài mỗi người dùng nghe và số người nghe mỗi bài](statistics/fig/distributions.png)
 
-- **39,7% số bài chỉ có 1 người nghe**; Gini theo lượt nghe mỗi bài là 0,64; top 10% bài chiếm 54,4% lượt nghe.
-- 54,6% cặp người dùng–bài chỉ nghe 1 lần.
+- **39,7% số bài chỉ có 1 người nghe**; hệ số Gini của số lượt nghe mỗi bài là 0,64, và 10% bài phổ biến nhất
+  chiếm 54,4% lượt nghe.
+- 54,6% cặp người dùng–bài chỉ có 1 lượt nghe.
 
 ![Long tail](statistics/cf/long_tail.png)
 
@@ -30,8 +32,10 @@ Bài được định danh bằng cặp nghệ sĩ, tên bài chuẩn hóa vì `
 
 ![Đáp án bài mới trong tập kiểm tra theo số người nghe trong train](statistics/fig/test_target_support.png)
 
-- 23,8% phiên không có bài mới; trung vị 3 bài mới ở phiên còn lại.
-- 4,45% đáp án thuộc top-1.000 bài của train, nên MostPop yếu.
+- 23,8% phiên không có bài mới; các phiên còn lại có trung vị 3 bài mới.
+- Chỉ 4,45% đáp án thuộc 1.000 bài phổ biến nhất trong train, nên MostPop cho kết quả thấp.
 - **64,4% đáp án thuộc nghệ sĩ người dùng đã nghe** (mục 2.5).
-- Gu đổi theo thời gian: trung vị Jaccard nghệ sĩ của người dùng giữa train và tập kiểm tra là 0,157.
-- Chỉ giữ bài có ≥ 5 người nghe thì còn 48% đáp án gợi ý được, nên ứng viên là toàn kho.
+- Sở thích thay đổi theo thời gian: trung vị hệ số Jaccard giữa tập nghệ sĩ của người dùng trong train và trong tập
+  kiểm tra là 0,157.
+- Nếu chỉ giữ các bài có ≥ 5 người nghe thì chỉ còn 48% đáp án có thể được gợi ý, vì vậy tập ứng viên là toàn bộ
+  kho.

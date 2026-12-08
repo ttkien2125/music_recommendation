@@ -51,8 +51,8 @@ def text(name):
     return (TEXT / name).read_text(encoding="utf-8").rstrip() + "\n"
 
 
-CHAPTERS = ["1. Giới thiệu", "2. Dữ liệu", "3. Phương pháp", "4. Thực nghiệm", "5. Hệ thống thử nghiệm",
-            "6. Dữ liệu, gói phần mềm và phương pháp sử dụng lại", "7. Khó khăn và cách giải quyết",
+CHAPTERS = ["1. Giới thiệu", "2. Dữ liệu", "3. Phương pháp", "4. Thực nghiệm và kết quả", "5. Hệ thống thử nghiệm",
+            "6. Dữ liệu, thư viện và phương pháp tham khảo", "7. Khó khăn và cách giải quyết",
             "8. Kết luận và hướng phát triển"]
 APPENDICES = ["A. Quy trình chọn tham số", "B. Tham số đã chốt và cách chạy lại",
               "C. Chi tiết phân tích tín hiệu", "D. Chi tiết thiết kế đánh giá",
@@ -79,8 +79,12 @@ def build():
     w = L.append
     w(f"# {TITLE}\n")
     w("Nhóm 3 · IT4613 Hệ gợi ý · Đỗ Đức Thành, Lưu Trọng Nghĩa, Trần Trung Kiên · báo cáo ngày 10/12/2026\n")
-    w("**Mục lục:** " + " · ".join(CHAPTERS + [f"Phụ lục {a}" for a in APPENDICES]) + "\n")
+    w("**Mục lục:** " + " · ".join(["Lời nói đầu"] + CHAPTERS + ["Tài liệu tham khảo"]
+                                   + [f"Phụ lục {a}" for a in APPENDICES]) + "\n")
     ch = iter(CHAPTERS)
+
+    w("## Lời nói đầu\n")
+    w(text("preface.md"))
 
     w("## Phân công công việc\n")
     w(text("team.md"))
@@ -117,6 +121,9 @@ def build():
     w(text("difficulties.md"))
     w(f"## {next(ch)}\n")
     w(chapter(8, shift(text("conclusion.md"))))
+
+    w("## Tài liệu tham khảo\n")
+    w(text("references.md"))
 
     a = iter(APPENDICES)
     w(f"## Phụ lục {next(a)}\n")

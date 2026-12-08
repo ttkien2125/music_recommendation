@@ -494,7 +494,7 @@ def test_online_conclusion_reads_h1_and_groups():
           "groups": {"old_artists_0": {"mix": {"comparisons": {"like_rate": {"main_vs_new": cmp_(0.348, 0.0002)}}}}}}
     text = online_conclusion(oi)
     assert "21:20 ngày 08/12" in text and "chưa đủ bằng chứng" in text and "6,0 điểm" in text
-    assert "mọi người thử: khác biệt nhỏ" in text and "p < 0,001" in text and "chưa rõ chiều" in text
+    assert "mọi người thử: khác biệt nhỏ" in text and "p < 0,001" in text and "chưa xác định được chiều khác biệt" in text
     assert _pp(0.0004) == "p < 0,001" and _pp(0.1234) == "p = 0,123"
     assert online_conclusion({}) == ""
 
