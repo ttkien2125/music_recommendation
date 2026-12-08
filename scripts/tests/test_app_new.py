@@ -497,3 +497,17 @@ def test_online_conclusion_reads_h1_and_groups():
     assert "mọi người thử: khác biệt nhỏ" in text and "p < 0,001" in text and "chưa rõ chiều" in text
     assert _pp(0.0004) == "p < 0,001" and _pp(0.1234) == "p = 0,123"
     assert online_conclusion({}) == ""
+
+
+def test_build_latex_splits_chapters_and_breaks_identifiers():
+    import re
+    from scripts.build_latex import chapters, _breakable, tables
+    md = "note\n\n## 1. Intro\ntext\n## 2. Data\nmore\n## Phụ lục A — X\nend\n"
+    parts = chapters(md)
+    assert [n for n, _ in parts] == ["chuong01", "chuong02", "phuluc_a"]
+    assert parts[0][1].startswith("## 1. Intro\n\nnote\n")
+    out = re.sub(r"\\texttt\{((?:[^{}]|\{[^{}]*\})*)\}", _breakable, r"\texttt{md/results/a\_b.json}")
+    assert out == r"\texttt{md/\allowbreak{}results/\allowbreak{}a\_\allowbreak{}b.\allowbreak{}json}"
+    wide = ["| a | b |", "| --- | --- |", "| x | " + "y" * 100 + " |"]
+    sep = tables(wide)[1]
+    assert sep.count("-", sep.index("|", 1)) > 3 * sep[:sep.index("|", 1)].count("-")

@@ -235,3 +235,12 @@ docs/app/feedback_mock.jsonl
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
+
+# LaTeX build files of the report (report/main.tex)
+report/*.aux
+report/*.log
+report/*.toc
+report/*.out
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk

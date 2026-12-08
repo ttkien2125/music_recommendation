@@ -941,6 +941,22 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   10 vòng": ⊘ chỉ loại đúng bài (`api_server`, `req.exclude`), không hạ điểm nghệ sĩ; hướng sửa là phản hồi âm ở mức
   nghệ sĩ và giới hạn số lần một nghệ sĩ xuất hiện qua các vòng.
 
+**08/12/2026 (~22:30) — Bản LaTeX của báo cáo theo template (thư mục `report/`)**
+- **Yêu cầu:** viết báo cáo vào `report/` theo template (`main.tex` có logo, trang bìa), chia mỗi chương một file,
+  để xuất PDF sau.
+- **Cách làm:** `scripts/build_latex.py` chuyển `md/REPORT.md` bằng pandoc thành `report/chapters/chuong01.tex` …
+  `chuong10.tex`, `phuluc_a.tex`, `phuluc_b.tex`, chép hình vào `report/image/`. Nội dung vẫn một nguồn (sửa
+  `scripts/*_report.py`, `report_text/`, chạy `build_report.py` rồi `build_latex.py`); không sửa tay file chương.
+  `report/main.tex` giữ template (gói, logo, trang bìa) và `\input` từng chương; thêm tiếng Việt (pdflatex: T5 +
+  babel; xelatex: fontspec), bảng ký hiệu (♥ ⊘ ≥ β … qua `newunicodechar`), mục lục; tên mục giữ số có sẵn
+  (1., 1.1, Phụ lục A) nên tắt đánh số tự động.
+- **Sửa khi biên dịch thử:** pandoc trên Windows ghi CRLF, Python ghi thêm lần nữa thành `\r\r\n`, TeX đọc như dòng
+  trống giữa khai báo cột bảng → ghi LF; `\maketitle` của article tự sang trang nên tên báo cáo rơi sang trang 2 →
+  in thẳng tên, nhóm, ngày dưới logo; tên file dài trong `\texttt` tràn lề → cho ngắt sau `_ / .`; mục lục bỏ khoảng
+  cách đoạn của template.
+- **Kiểm tra:** pdflatex và xelatex đều biên dịch được (77 trang), không thiếu ký tự; còn vài ô bảng tràn dưới 5 mm;
+  68 test qua (thêm test tách chương, ngắt tên file, độ rộng cột).
+
 ---
 
 ## Việc tiếp theo

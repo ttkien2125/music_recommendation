@@ -1,0 +1,24 @@
+% Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
+
+\section{Phụ lục B --- Tham số đã chốt và cách chạy lại}\label{phux1ee5-lux1ee5c-b-tham-sux1ed1-ux111uxe3-chux1ed1t-vuxe0-cuxe1ch-chux1ea1y-lux1ea1i}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{A:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 1,\ "lam":\ 0.\allowbreak{}5,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 2,\ "art\_\allowbreak{}prefix":\ 0,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}4,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 3,\ "mk\_\allowbreak{}w":\ 0,\ "gamma":\ 0.\allowbreak{}2,\ "pop\_\allowbreak{}w":\ 0\}}
+\item
+  \textbf{B:} \texttt{\{"tau":\ 90,\ "w\_\allowbreak{}artist":\ 0,\ "delta":\ 0,\ "N":\ 3,\ "lam":\ 0.\allowbreak{}7,\ "art\_\allowbreak{}w":\ 4,\ "art\_\allowbreak{}recent":\ 1,\ "art\_\allowbreak{}prefix":\ 5,\ "als\_\allowbreak{}w":\ 0.\allowbreak{}1,\ "cfart\_\allowbreak{}w":\ 0,\ "knn\_\allowbreak{}w":\ 1,\ "mk\_\allowbreak{}w":\ 1,\ "gamma":\ 0.\allowbreak{}1,\ "pop\_\allowbreak{}w":\ 0\}}
+\item
+  \textbf{C:} \texttt{\{"N":\ 0,\ "knn\_\allowbreak{}w":\ 3,\ "mk\_\allowbreak{}w":\ 10,\ "rep\_\allowbreak{}w":\ 0.\allowbreak{}1,\ "art\_\allowbreak{}w":\ 0,\ "art\_\allowbreak{}prefix":\ 0,\ "als\_\allowbreak{}w":\ 0,\ "pop\_\allowbreak{}w":\ 0\}}
+\end{itemize}
+
+ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42 (chọn ở Bước 5: NDCG@10 val A 0,0065, B 0,0039).
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+.venv\Scripts\python -m pytest scripts/tests -q
+.venv\Scripts\python -m scripts.run_experiments step5
+.venv\Scripts\python -m scripts.run_experiments step6 A B C
+.venv\Scripts\python -m scripts.run_experiments step7_tune A B C
+.venv\Scripts\python -m scripts.run_experiments step7_test A B C   # chỉ chạy một lần
+.venv\Scripts\python -m scripts.build_report
+\end{Verbatim}

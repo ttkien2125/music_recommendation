@@ -1,0 +1,94 @@
+% Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
+
+\section{8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại}\label{dux1eef-liux1ec7u-guxf3i-phux1ea7n-mux1ec1m-vuxe0-phux1b0ux1a1ng-phuxe1p-sux1eed-dux1ee5ng-lux1ea1i}
+
+\subsection{8.1 Dữ liệu}\label{dux1eef-liux1ec7u}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3158}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2719}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4123}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dữ liệu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nguồn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dùng để
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+MMMR-Data-LLM (log LastFM-1K làm giàu, file \texttt{user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv}) & Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) & Toàn bộ huấn luyện và đánh giá \\
+LastFM-1K gốc & Celma (2010), \emph{Music Recommendation and Discovery}, Springer & Nguồn log của bộ trên \\
+Bảng kết quả của bài báo & arXiv:2606.00125, Bảng 5 & Đối chiếu ở kịch bản C \\
+Deezer API công khai (\texttt{api.\allowbreak{}deezer.\allowbreak{}com}, không cần khóa) & Deezer; dùng phi thương mại, ghi nguồn trên giao diện & Nghệ sĩ tương tự và thể loại (v2, mục 4.5); kho bài mới 127 nghìn bài; link nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu file nhạc \\
+\end{longtable}
+}
+
+\subsection{8.2 Gói phần mềm}\label{guxf3i-phux1ea7n-mux1ec1m}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3529}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2059}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4412}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Gói
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Phiên bản
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dùng để
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+implicit & 0.7.3 & Implicit ALS, BPR (huấn luyện, fold-in) \\
+numpy, scipy & 2.2.6, 1.15.3 & Ma trận thưa, chấm điểm, ItemKNN, Markov \\
+pandas & 2.3.3 & Đọc và xử lý log \\
+matplotlib & 3.10.9 & Biểu đồ \\
+markdown-it-py & 4.3.0 & Xuất báo cáo HTML \\
+pytest & 9.2.0 & 68 test tự động \\
+Thư viện chuẩn Python (\texttt{http.\allowbreak{}server}) & 3.10 & API cho app \\
+\emph{Thư viện giao diện} & & \emph{(bổ sung theo danh sách của thành viên làm giao diện)} \\
+\end{longtable}
+}
+
+Danh sách đầy đủ phiên bản: \texttt{requirements-benchmark.\allowbreak{}txt}. Toàn bộ mã nguồn trong \texttt{scripts/} do nhóm viết;
+không sao chép mã của dự án khác.
+
+\subsection{8.3 Phương pháp của người khác}\label{phux1b0ux1a1ng-phuxe1p-cux1ee7a-ngux1b0ux1eddi-khuxe1c}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3523}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4659}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1818}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Phương pháp
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tài liệu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dùng ở
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Implicit ALS, độ tin cậy 1 + α·r & Hu, Koren \& Volinsky (2008), \emph{Collaborative Filtering for Implicit Feedback Datasets} & Thành phần nền \\
+BPR & Rendle et al.~(2009) & Đối chứng \\
+ItemKNN theo phiên & Hidasi et al.~(2016); Ludewig \& Jannach (2018), \emph{Evaluation of session-based recommendation algorithms} & Thành phần phiên \\
+Markov chuyển tiếp & Bài giảng L6 (xác suất có điều kiện); Rendle et al.~(2010) & Thành phần phiên \\
+Team-draft interleaving & Radlinski, Kurup \& Joachims (2008) & Thử nghiệm online \\
+Δ interleaving, phân tích theo người dùng & Chapelle et al.~(2012) & Phân tích online \\
+Tri thức nội dung (nghệ sĩ tương tự, thể loại) bổ sung cho CF & Bài giảng L4, L7 (lai ghép có trọng số) & v2, mục 4.5 \\
+Recall hiệu chỉnh IPS & Yang et al.~(2018), \emph{Unbiased offline recommender evaluation for missing-not-at-random implicit feedback} & Mục 6.6 \\
+Độ bất ngờ so với bộ gợi ý nguyên thủy & Ge, Delgado-Battenfeld \& Jannach (2010) & Mục 6.5 \\
+So sánh baseline đơn giản với mạng nơ-ron & Ferrari Dacrema et al.~(2019) & Thảo luận mục 6.9 \\
+\end{longtable}
+}

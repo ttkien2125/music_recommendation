@@ -1,0 +1,150 @@
+% Báo cáo IT4613 nhóm 3. Nội dung từng chương (chapters/*.tex) và hình (image/) sinh từ md/REPORT.md bằng
+%   PYTHONPATH=. .venv/Scripts/python scripts/build_latex.py
+% File này (preamble, trang bìa, thứ tự chương) sửa tay. Biên dịch bằng pdflatex hoặc xelatex, chạy 2 lần để có
+% mục lục: pdflatex main.tex && pdflatex main.tex
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\graphicspath{{image/}{prism-uploads/}}
+
+% Core packages
+\usepackage{amsmath,amssymb}
+\usepackage{tikz-cd}
+\usepackage{multicol}
+
+% Tiếng Việt: biên dịch được bằng pdflatex hoặc xelatex / lualatex
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}
+\fi
+\usepackage[vietnamese]{babel}
+
+% Ký hiệu trong báo cáo (chạy được với cả hai cách biên dịch)
+\usepackage{newunicodechar}
+\usepackage{pifont}
+\newunicodechar{♥}{\ding{170}}
+\newunicodechar{⊘}{\ensuremath{\oslash}}
+\newunicodechar{✓}{\ensuremath{\checkmark}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{⇒}{\ensuremath{\Rightarrow}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∩}{\ensuremath{\cap}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{∝}{\ensuremath{\propto}}
+\newunicodechar{∅}{\ensuremath{\emptyset}}
+\newunicodechar{′}{\ensuremath{'}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{Σ}{\ensuremath{\Sigma}}
+\newunicodechar{⁻}{\textsuperscript{\ensuremath{-}}}
+\newunicodechar{³}{\textsuperscript{3}}
+\newunicodechar{⁵}{\textsuperscript{5}}
+\newunicodechar{⁶}{\textsuperscript{6}}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{ᵢ}{\textsubscript{i}}
+\newunicodechar{►}{\ensuremath{\blacktriangleright}}
+\newunicodechar{▶}{\ensuremath{\blacktriangleright}}
+\newunicodechar{─}{-}
+\newunicodechar{├}{|}
+\newunicodechar{└}{`}
+
+% Bảng, hình, khối mã (nội dung các chương sinh bằng pandoc: scripts/build_latex.py)
+\usepackage{xcolor}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none}
+\setlength{\tabcolsep}{4pt}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{%
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi}
+\def\fps@figure{htbp}
+\makeatother
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{fvextra}
+\setlength{\emergencystretch}{3em}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\urlstyle{same}
+\hypersetup{hidelinks}
+
+% Tên mục đã có số trong nội dung (1., 1.1, Phụ lục A): không đánh số thêm, vẫn vào mục lục
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+
+% Paragraphs
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1\baselineskip}
+
+\title{Gợi ý bài hát bằng lọc cộng tác\\khai thác dữ liệu nghe nhạc}
+\author{Nhóm 3 · IT4613 Hệ gợi ý\\[4pt]
+  Đỗ Đức Thành \and Lưu Trọng Nghĩa \and Trần Trung Kiên}
+\date{10/12/2026}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+\includegraphics[width=0.34\textwidth]{image.png}\par
+\vspace{1.5cm}
+% \maketitle của article tự sang trang mới: in thẳng tên, tác giả, ngày để cùng trang với logo
+\makeatletter
+{\LARGE\bfseries \@title\par}
+\vspace{1.2cm}
+{\large Nhóm 3 · IT4613 Hệ gợi ý\par}
+\vspace{0.6cm}
+{\large Đỗ Đức Thành\\Lưu Trọng Nghĩa\\Trần Trung Kiên\par}
+\vfill
+{\large \@date\par}
+\makeatother
+\end{titlepage}
+
+{\setlength{\parskip}{2pt}\tableofcontents}
+\clearpage
+
+\input{chapters/chuong01}
+\input{chapters/chuong02}
+\input{chapters/chuong03}
+\input{chapters/chuong04}
+\input{chapters/chuong05}
+\input{chapters/chuong06}
+\input{chapters/chuong07}
+\input{chapters/chuong08}
+\input{chapters/chuong09}
+\input{chapters/chuong10}
+\input{chapters/phuluc_a}
+\input{chapters/phuluc_b}
+
+\end{document}

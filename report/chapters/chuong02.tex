@@ -1,0 +1,152 @@
+% Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
+
+\section{2. Dữ liệu và bias}\label{dux1eef-liux1ec7u-vuxe0-bias}
+
+Nguồn: \texttt{Completion\ Ratio/\allowbreak{}user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv} của MMMR-Data-LLM (LastFM-1K). Số liệu tính
+bằng \texttt{scripts/\allowbreak{}dataset\_\allowbreak{}statistics.\allowbreak{}py} và \texttt{scripts/\allowbreak{}cf\_\allowbreak{}statistics.\allowbreak{}py} (08/10 và 24/10/2026); số gốc trong
+\texttt{md/\allowbreak{}statistics/} và \texttt{md/\allowbreak{}statistics/\allowbreak{}cf/}. Bản đầy đủ của các thống kê cũ nằm trong \texttt{md/\allowbreak{}archive/}.
+
+\subsection{2.1 Quy mô và chất lượng}\label{quy-muxf4-vuxe0-chux1ea5t-lux1b0ux1ee3ng}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4483}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5517}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Chỉ số
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Giá trị
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+User / bài / nghệ sĩ & 814 / 382.727 / 43.405 \\
+Lượt nghe / cặp user--bài khác nhau & 4.213.960 / 1.704.234 \\
+Độ thưa ma trận user × bài & \textbf{99,45\%} (user × nghệ sĩ: 98,99\%) \\
+Phiên & 421.396, \textbf{mỗi phiên đúng 10 lượt}, hai phiên cách nhau \textgreater{} 20 phút \\
+Lượt là nghe lại bài đã nghe & 59,56\% \\
+Thời gian & 14/02/2005 -- 19/06/2009 \\
+Dòng thiếu user/nghệ sĩ/tên bài; dòng trùng & 0; 0 \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Bài} = \texttt{lower(strip(nghệ\ sĩ))\ \textbar{}\textbar{}\ lower(strip(tên\ bài))}. Không dùng \texttt{track\_\allowbreak{}id} (1.014 khóa có \textgreater{} 1 id),
+  \texttt{track\_\allowbreak{}index} (thiếu 24,97\%), \texttt{completion\_\allowbreak{}ratio} (thiếu 32,36\%, chỉ suy từ khoảng cách timestamp, không
+  phân biệt hành vi).
+\item
+  Phiên đã được tác giả dataset cắt cố định 10 lượt → không suy luận về độ dài phiên thật.
+\end{itemize}
+
+\subsection{2.2 Phân bố và long tail}\label{phuxe2n-bux1ed1-vuxe0-long-tail}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+Đại lượng & Min & Trung vị & Trung bình & P95 & Max \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+User: lượt nghe & 500 & 3.505 & 5.176,9 & 15.060,5 & 41.110 \\
+User: bài khác nhau & 157 & 1.571,5 & 2.093,7 & 5.334,7 & 18.515 \\
+Bài: số user nghe & 1 & \textbf{2} & 4,45 & 16 & 235 \\
+Cặp user--bài: số lần nghe & 1 & 1 & 2,47 & 8 & 172 \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  Gini theo lượt nghe/bài 0,64. Top 10\% bài chiếm 54,4\% lượt nghe; \textbf{39,7\% số bài chỉ có 1 người nghe}.
+\item
+  54,6\% cặp user--bài chỉ nghe 1 lần → độ tin cậy ALS dùng \texttt{1\ +\ α·log(1\ +\ số\ lần)} thay vì số lần thô.
+\end{itemize}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Long tail}]{image/long_tail.png}}
+\caption{Long tail}
+\end{figure}
+
+\subsection{2.3 Mục tiêu ``bài mới'' và giới hạn của CF}\label{mux1ee5c-tiuxeau-buxe0i-mux1edbi-vuxe0-giux1edbi-hux1ea1n-cux1ee7a-cf}
+
+Mô phỏng trên phiên test (sau 30/11/2008), đáp án là bài user \textbf{chưa từng nghe}:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Số user đã nghe bài đáp án trong train & \% bài đáp án test \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 (CF thuần không thể gợi ý) & 22,24\% \\
+1 & 10,48\% \\
+2--4 & 19,01\% \\
+5--9 & 14,54\% \\
+≥ 10 & 33,74\% \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  23,8\% phiên không có bài mới nào; phiên có bài mới có trung vị 3 bài mới.
+\item
+  Bài đáp án hiếm khi phổ biến: chỉ 4,45\% nằm trong top-1.000 bài của train → MostPop yếu.
+\item
+  \textbf{64,4\% bài đáp án thuộc nghệ sĩ user đã nghe} → tín hiệu nghệ sĩ mạnh (chương 3).
+\item
+  Jaccard tập nghệ sĩ train và test của mỗi user: trung vị 0,157 → sở thích thay đổi theo thời gian, ủng
+  hộ trọng số độ mới (D4).
+\item
+  Lọc bài ít người nghe làm ma trận bớt thưa nhưng mất nhanh đáp án (lọc ≥ 5 user: chỉ còn 48\% đáp án
+  gợi ý được) → \textbf{không lọc}, catalog là toàn kho.
+\end{itemize}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Lượt nghe theo tháng}]{image/monthly.png}}
+\caption{Lượt nghe theo tháng}
+\end{figure}
+
+\subsection{2.4 Bias trong dữ liệu (theo bài giảng L8)}\label{bias-trong-dux1eef-liux1ec7u-theo-buxe0i-giux1ea3ng-l8}
+
+Bài giảng L8 nêu năm loại bias của dữ liệu hệ gợi ý. Bảng dưới đo từng loại trên toàn bộ log (\texttt{scripts/\allowbreak{}l8\_\allowbreak{}eval.\allowbreak{}py\ data}) và nêu nhóm xử lý ở đâu. Ảnh hưởng lên kết quả: mục 6.5--6.8.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1322}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3563}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2414}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2701}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Loại bias
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bằng chứng trong dữ liệu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ảnh hưởng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nhóm xử lý
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Phổ biến (popularity)} & 10\% số bài chiếm 54,4\% lượt nghe (1\%: 18,2\%); Gini 0,64; 39,7\% số bài chỉ 1 người nghe, 90,4\% dưới 10 người & MostPop và ALS gốc kéo về bài phổ biến, gần như không trúng bài mới & Chấm theo nhóm long tail; Recall hiệu chỉnh IPS (mục 6.6); thử trừ điểm phổ biến β (không giúp) \\
+\textbf{Tiếp xúc (exposure)} & Log chỉ có bài user đã nghe; không có log bài được hiển thị, không có phản hồi âm & Không nghe ≠ không thích; metric offline coi mọi bài chưa nghe là sai & IPS với độ phổ biến làm xấp xỉ xác suất được thấy (giả định); thử nghiệm online có like/dislike (mục 5.13) \\
+\textbf{Vị trí / thứ tự (position)} & 51,7\% bài nghe liền nhau cùng nghệ sĩ; với 39.536 bài có ≥ 20 lượt chuyển tiếp, bài kế tiếp phổ biến nhất chiếm trung bình 35,7\%; chuyển tiếp nhiều nhất: \emph{Radiohead --- Nude} → \emph{Radiohead --- Weird Fishes/Arpeggi} (426 lần, đúng thứ tự album) & Markov và ItemKNN-phiên học được thứ tự album: nguồn chính của điểm B và C & Giữ vì là quy luật nghe thật (mục 6.10); tách đáp án lặp và mới ở C (mục 6.2); interleaving khử thiên lệch vị trí trên danh sách hiển thị \\
+\textbf{Vòng phản hồi (feedback loop)} & Log 2005--2009 thu khi Last.fm đã có radio và gợi ý riêng & Mô hình có thể học lại gu của hệ thống cũ; nếu học lại từ phản hồi app, bong bóng nghệ sĩ quen tự khuếch đại & Chia theo thời gian; phản hồi app chỉ để đánh giá, không đưa vào huấn luyện \\
+\textbf{Khám phá (exploration)} & 25\%--36\% bài đáp án thuộc nghệ sĩ user chưa nghe & Mô hình nhóm gợi ý 100\% nghệ sĩ quen (mục 6.5) & Chế độ khám phá (mục 6.8), thử nghiệm online \\
+\emph{Mức độ hoạt động của user} & 10\% user chiếm 32,2\% lượt nghe; 50\% user ít nghe nhất chiếm 17,1\% & Chấm theo lượt nghe thì user nghe nhiều chi phối & Mỗi user đúng một truy vấn; kết quả theo nhóm user (mục 6.7) \\
+\emph{Thời gian} & 82\% lượt nghe rơi vào 2006--2008; T1/T2 là Chủ nhật & Thói quen thay đổi; lệch tỷ lệ cuối tuần giữa validation và test & D1 học lại trước khi chấm test; D4 độ mới \\
+\end{longtable}
+}
+
+Ngoài ra \textbf{60\% lượt nghe là nghe lại bài đã nghe}. Kịch bản A/B chỉ chấm bài mới nên không bị phần này thổi phồng; kịch bản C (protocol bài báo) tính cả bài nghe lại, xem mục 6.2.
