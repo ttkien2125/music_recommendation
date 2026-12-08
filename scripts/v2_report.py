@@ -135,7 +135,9 @@ def parts():
     w("- Số hạng cuối chỉ để xếp các bài của cùng một nghệ sĩ (bài nổi bật trước). Mỗi nghệ sĩ tối đa 1 bài trên kệ.")
     w("- Nghệ sĩ chỉ có trong kho mới mà người thử chọn trong form được **dịch** sang tối đa 3 nghệ sĩ kho cũ "
       "gần nhất (danh sách tương tự, không có thì nghệ sĩ nhiều người nghe nhất cùng thể loại) để 10 gợi ý chính "
-      "vẫn chạy; app hiện cho người thử thấy bản dịch.\n")
+      "vẫn chạy; app hiện cho người thử thấy bản dịch. Riêng nghệ sĩ K-pop dịch sang K-pop thập niên 2000 có trong "
+      "kho cũ (BoA, Lee Hyori, Se7en): thể loại \"Asian Music\" của Deezer gộp J-pop với K-pop và nghệ sĩ K-pop "
+      "kho cũ đều dưới 30 người nghe, nên cách chung dịch mọi nghệ sĩ K-pop thành cùng vài nghệ sĩ J-pop.\n")
     out["method"] = "\n".join(L) + "\n"
 
     # ------------------------------------------------------------------ 5.15 protocol
@@ -320,7 +322,10 @@ def parts():
     L = []
     w = L.append
     w("**3 bài kho mới trong danh sách.** Cả 3 chọn **theo gu** (công thức mục 4.6, mỗi nghệ sĩ 1 bài), xáo cùng 7 "
-      "bài còn lại; người thử không biết bài nào từ đâu.\n")
+      "bài còn lại; người thử không biết bài nào từ đâu. Một trong 3 chỗ dành cho bài mới của một nghệ sĩ người thử "
+      "đã chọn ở form (nghệ sĩ đó có 5 bài ứng viên thay vì 2): không có chỗ này, nghệ sĩ tương tự (β = 4) luôn xếp "
+      "trên chính nghệ sĩ đã chọn và bài của aespa, wave to earth không bao giờ hiện. Log ghi `known_artist` nên "
+      "vẫn tách được bài của nghệ sĩ quen khi so sánh.\n")
     w("- Bản đầu dành 1 chỗ cho **bài mới phổ biến** (giống nhau cho mọi người, tương ứng MostPop offline) để so với "
       "bài theo gu. Thử với ba kiểu gu (V-pop, K-pop, Âu Mỹ) thấy bài phổ biến lặp ở mọi vòng và lệch gu (fan K-pop "
       "gặp bài Giáng sinh của Ed Sheeran), nên nhóm bỏ khỏi buổi thử. So theo gu với phổ biến chỉ còn ở kệ 5 bài khi "
@@ -397,7 +402,7 @@ def parts():
         w("**Tách theo số nghệ sĩ kho cũ trong lựa chọn ở form** (nghệ sĩ đã chọn và nghệ sĩ của bài đã chọn). Kho cũ "
           "2005–2009 gần như không có V-pop và có rất ít K-pop hiện nay (đo trên 60 nghệ sĩ: V-pop 0/20, K-pop 2/16, "
           "Âu Mỹ 11/24). Người thử không có nghệ sĩ nào trong kho cũ thì 7 bài kho cũ chỉ bám nghệ sĩ được \"dịch\" "
-          "sang (gần như luôn theo thể loại: mọi nghệ sĩ K-pop dịch thành cùng vài nghệ sĩ J-pop), kể cả khi bấm + bài "
+          "sang (gần như luôn theo thể loại, trừ K-pop dịch sang BoA / Lee Hyori / Se7en), kể cả khi bấm + bài "
           "kho mới; với người có ít nhất 1 nghệ sĩ, bài kho mới của nghệ sĩ chỉ có ở kho mới không lái 7 bài này, để "
           "phần dịch không lấn át nghệ sĩ thật. Vì vậy kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ.\n")
         w("| Nhóm | Người thử | ♥ mô hình chính | ♥ nghệ sĩ mới | ♥ kho mới | Hiệu kho mới − mô hình chính (p) |")

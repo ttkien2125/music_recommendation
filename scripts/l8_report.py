@@ -164,7 +164,8 @@ def parts():
       "bias (L8 tr.7) khi so với nhau.")
     w("- **Không lộ nguồn bài:** mỗi bài chỉ hiện tên bài, nghệ sĩ, nút nghe thử. Không lý do gợi ý (\"X giống Y\" "
       "làm lộ bài của nghệ sĩ mới), không nhãn kho; ảnh bìa không lấy từ kho (chỉ bài kho mới có) mà app lấy từ Deezer cho cả "
-      "10 bài như nhau. Server vẫn ghi đủ nguồn bài, "
+      "10 bài theo cùng một cách. Bài kho cũ được tìm trên Deezer theo tên nên đôi khi không có đoạn nghe thử hay ảnh "
+      "bìa; server ghi lại từng bài (`online_preview.jsonl`) để tách yếu tố này khi so sánh. Server vẫn ghi đủ nguồn bài, "
       "nghệ sĩ đã biết hay chưa vào log hiển thị.")
     w("- **Kịch bản:** người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm **đủ "
       "10/10** bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm **+** đưa một bài vào "

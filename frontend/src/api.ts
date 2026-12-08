@@ -97,6 +97,8 @@ export interface Preview {
   deezer_url?: string | null
   youtube_url: string
   attribution?: string
+  /** Deezer lỗi hoặc quá tải lúc tìm: kết quả chưa chắc, app sẽ hỏi lại */
+  retry?: boolean
 }
 
 export interface Feedback {
@@ -185,7 +187,8 @@ export const api = {
     if (!fresh && hit && Date.now() - hit.at < PREVIEW_TTL_MS) return hit.p
     const p = request<Preview>(`/preview/${songId}`)
     previewCache.set(songId, { at: Date.now(), p })
-    p.catch(() => previewCache.delete(songId))
+    // Deezer lỗi / quá tải (`retry`): không nhớ kết quả rỗng, lần bấm ▶ sau hỏi lại
+    p.then((r) => { if (r.retry) previewCache.delete(songId) }, () => previewCache.delete(songId))
     return p
   },
 

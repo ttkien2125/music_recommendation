@@ -239,7 +239,8 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    `tester` chưa đăng ký: `400 TESTER_NOT_FOUND`. Ở buổi thử **không có `shelf`** trong phản hồi.
 2. Để người thử không nhận ra bài đến từ đâu, mỗi bài chỉ có `rank`, `song_id`, `track`, `artist`. Server **không
    trả** `reasons`, `known_artist`, `discover`, `score`, `list`, `slot`, `catalog`, `cover`, `release_date`,
-   `region`, `cold`, `artist_id` (ảnh bìa trong kho chỉ bài kho mới có, nên ẩn; app lấy ảnh của cả 10 bài từ `GET /api/preview`, ảnh Deezer cho mọi bài như nhau). Server vẫn ghi đủ vào log hiển thị
+   `region`, `cold`, `artist_id` (ảnh bìa trong kho chỉ bài kho mới có, nên ẩn; app lấy ảnh của cả 10 bài từ `GET /api/preview` theo cùng một cách; bài kho cũ tìm theo tên nên đôi khi không có
+   nghe thử hay ảnh, server ghi lại vào `online_preview.jsonl`). Server vẫn ghi đủ vào log hiển thị
    (`online_impressions.jsonl`, mỗi bài có `slot`, `list`, `catalog`, `known_artist`).
 3. App gửi `/api/feedback` **không kèm `list`**; phân tích lấy nguồn bài từ log hiển thị theo `request_id`.
    Ở buổi thử `k` bị bỏ qua (luôn 10 bài). Danh sách `session` trả về cũng bị bỏ các trường lộ nguồn bài như trên.
@@ -253,8 +254,15 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    - **Nghệ sĩ có trong kho cũ:** chính nghệ sĩ đó vào hồ sơ nghệ sĩ của phiên.
    - **Nghệ sĩ chỉ có ở kho mới:** chỉ khi lựa chọn ở form (nghệ sĩ và nghệ sĩ của bài) **không có nghệ sĩ nào trong
      kho cũ**, 3 nghệ sĩ kho cũ gần nhất (cùng cách dịch như ở form) vào hồ sơ phiên. Người có ít nhất 1 nghệ sĩ kho cũ
-     thì không: bản dịch gần như luôn theo thể loại (mọi nghệ sĩ K-pop thành cùng 浜崎あゆみ / Pizzicato Five) và sẽ lấn
-     át nghệ sĩ thật (nhóm chốt 08/12).
+     thì không: bản dịch gần như luôn theo thể loại (V-pop thành Nelly Furtado / Maroon 5…) và sẽ lấn át nghệ sĩ thật
+     (nhóm chốt 08/12).
+   - **Nghệ sĩ K-pop chỉ có ở kho mới** (ở form và ở phiên) dịch sang K-pop thập niên 2000 của kho cũ: BoA, Lee Hyori,
+     Se7en (`KPOP_OLD`, so khớp đúng tên: "Bôa" là ban nhạc Anh, "Bigbang" là ban nhạc Na Uy). Thể loại "Asian Music"
+     của Deezer gộp J-pop với K-pop và nghệ sĩ K-pop kho cũ đều dưới 30 người nghe, nên trước 08/12 mọi nghệ sĩ K-pop
+     thành cùng 浜崎あゆみ / Pizzicato Five.
+   **3 bài kho mới:** 1 chỗ dành cho bài mới của một nghệ sĩ người thử đã chọn ở form, nếu còn bài chưa hiện và nghệ sĩ
+   đó chưa đủ 2 bài trong danh sách. Nghệ sĩ đã chọn có 5 bài ứng viên (phổ biến nhất trên Deezer) thay vì 2; không
+   có chỗ này thì nghệ sĩ tương tự (β = 4) luôn xếp trên chính nghệ sĩ đó.
    Log hiển thị ghi thêm `translated_session` (bản dịch đã dùng) và `old_seed_artists` (số nghệ sĩ kho cũ trong lựa
    chọn ở form; không trả cho app).
 5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`, phần
@@ -310,7 +318,7 @@ Phản hồi thêm:
       "region": "K-pop", "list": "model", "cold": true, "score": -3.1,
       "reasons": [ { "type": "similar_artist", "text": "JENNIE giống BLACKPINK, nghệ sĩ bạn đang nghe" } ] }
   ],
-  "translated_seeds": { "BLACKPINK": ["浜崎あゆみ", "Pizzicato Five"] }
+  "translated_seeds": { "BLACKPINK": ["Boa", "이효리", "Se7En"] }
 }
 ```
 
@@ -329,7 +337,8 @@ phổ biến. Ở `mode = "pilot"` **không có kệ**: 3 bài kho mới chọn 
 (▶ và 👍/👎 không đổi danh sách). Kệ và 10 gợi ý chính đều cập nhật theo phiên.
 
 ### `GET /api/preview/{song_id}` — nghe thử 30 giây
-Gọi **khi người dùng bấm ▶** (link Deezer hết hạn sau khoảng 15 phút, nên không lấy sẵn cho cả danh sách).
+App gọi cho cả danh sách ngay khi danh sách hiện ra (để có ảnh bìa) và dùng lại kết quả khi bấm ▶; link Deezer hết
+hạn sau khoảng 15 phút nên app và server chỉ giữ 10 phút.
 
 ```json
 { "song_id": 401234, "track": "like JENNIE", "artist": "JENNIE",
@@ -344,6 +353,11 @@ Gọi **khi người dùng bấm ▶** (link Deezer hết hạn sau khoảng 15 
 - Dùng được cho **cả hai kho** (bài kho cũ được tìm trên Deezer theo tên). Mỗi lần gọi mất khoảng 0,3–1 giây;
   server giữ link 10 phút.
 - Nếu `<audio>` báo lỗi khi phát (link vừa hết hạn), gọi lại endpoint này một lần.
+- `retry: true`: Deezer lỗi hoặc quá tải lúc tìm (Deezer báo lỗi trong thân HTTP 200, giới hạn khoảng 50 yêu cầu /
+  5 giây mỗi IP). Kết quả chưa chắc: server không nhớ, app không nhớ và hỏi lại ở lần bấm ▶ sau. Server gọi Deezer
+  tối đa 4 yêu cầu cùng lúc và chờ 1 giây rồi thử lại một lần khi bị báo quá tải.
+- Mỗi lần tìm mới (không tính lần dùng lại) ghi một dòng vào `md/results/online_preview.jsonl`: `song_id`, `catalog`,
+  có `preview`, có `cover`, `error`.
 - Giao diện cần ghi nguồn: **"Nghe thử: Deezer"**.
 
 ### Ghi log khi thử nghiệm

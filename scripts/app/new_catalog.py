@@ -33,6 +33,7 @@ from scripts.bench.v2_signals import COARSE_ID, COARSE_NAME, N_RELATED
 FILES = (CACHE_DIR / "deezer" / "new_catalog.jsonl", CACHE_DIR / "deezer" / "new_catalog_vpop.jsonl")
 OLD_ARTISTS = CACHE_DIR / "deezer" / "catalog_artists.jsonl"
 SHELF_PER_ARTIST = 2
+PICKED_PER_ARTIST = 5        # candidates of an artist the tester picked in the form (shelf(extra=...))
 SESSION_W = 2.0
 PRIOR_W = 0.1
 VIET = re.compile("[ăâêôơưạảấầẩẫậắằẳẵặẻẽếềểễệỉịỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.I)   # as deezer_fetch: no đ/ẹ/ọ
@@ -291,18 +292,36 @@ class NewCatalog:
 
     # ---------------------------------------------------------------- shelf
 
-    def shelf(self, P, gprof, p, exclude, k, rng, old_artist_name, quota=None):
+    def picked_candidates(self, artists, per_artist=PICKED_PER_ARTIST):
+        """Local indices of the per_artist most popular readable songs of each artist (new-catalogue artist
+        indices). The tester's own picked artists get these on top of the SHELF_PER_ARTIST candidates: with only 2
+        and the songs picked in the form excluded, an artist like aespa had none left."""
+        out = []
+        for a in artists:
+            out += [j for j in self.by_artist.get(int(a), []) if self.readable[j]][:per_artist]
+        return out
+
+    def shelf(self, P, gprof, p, exclude, k, rng, old_artist_name, quota=None, extra=(), reserve=()):
         """Team-draft of the model list and the popular list. exclude: local song indices not to show.
         quota (pilot): fixed counts per list instead of the draft, e.g. {"model": 2, "popular": 1}; places a list
-        cannot fill (every candidate shown or by an artist already taken) go to the model list."""
+        cannot fill (every candidate shown or by an artist already taken) go to the model list.
+        extra: more candidate songs (picked_candidates). reserve (pilot): artist indices the tester picked; the best
+        song of one of them comes first in the model list, so 1 of the new places is a new song of a picked artist
+        (with beta = 4 their similar artists otherwise outrank them)."""
         s, parts = self.scores(P, gprof, p)
         mask = np.zeros(self.n, bool)
         mask[self.cand] = True
+        if len(extra):
+            mask[np.asarray(list(extra), np.int64)] = True
         if len(exclude):
             mask[np.asarray(list(exclude), np.int64)] = False
         cand = np.flatnonzero(mask)
         order = cand[np.argsort(-s[cand], kind="stable")]
         model, seen = [], set()
+        if len(reserve):
+            mine = order[np.isin(self.item_artist[order], np.asarray(list(reserve), np.int64))]
+            if len(mine):
+                seen.add(int(self.item_artist[mine[0]])); model.append(int(mine[0]))
         for j in order:                                    # one song per artist
             a = int(self.item_artist[j])
             if a not in seen:

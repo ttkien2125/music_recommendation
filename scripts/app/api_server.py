@@ -23,7 +23,7 @@ import urllib.request
 import uuid
 from collections import Counter
 from http.server import BaseHTTPRequestHandler
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 from urllib.parse import parse_qs, urlparse
 
 import numpy as np
@@ -39,6 +39,7 @@ FEEDBACK_LOG = ROOT / "md" / "results" / "online_feedback.jsonl"
 LISTEN_LOG = ROOT / "md" / "results" / "online_listen.jsonl"      # play / progress / end events (tester, seconds)
 IMPRESSION_LOG = ROOT / "md" / "results" / "online_impressions.jsonl"   # every list shown (main + shelf)
 TESTER_LOG = ROOT / "md" / "results" / "online_testers.jsonl"   # self-chosen tester names, only to tell testers apart
+PREVIEW_LOG = ROOT / "md" / "results" / "online_preview.jsonl"   # per song: preview / cover found or not
 SHELF_K = 5
 PREVIEW_TTL = 600            # seconds a Deezer preview link is reused (links expire after about 15 min)
 DEEZER = "https://api.deezer.com"
@@ -53,13 +54,18 @@ MIX = {"main": 5, "discover": 2, "new": 3}
 MIX_MAX_PER_ARTIST = 2         # at most 2 songs of one artist in a pilot list (the main model alone often gave 5)
 MIX_NEW_POOL = 12              # taste candidates drawn for the 3 new places, before the per-artist cap
 MIN_TRANSLATE_LISTENERS = 30   # a form artist only in the new catalogue maps to old artists with this many listeners
+# 2000s K-pop in the old catalogue (checked by song titles, 08/12); K-pop artists only in the new catalogue map here
+KPOP_OLD = ("Boa", "이효리", "Wonder Girls", "Se7En", "Super Junior")
 
 REC = None
 NC = None                    # new catalogue (scripts/app/new_catalog.NewCatalog)
 SAMPLE_USERS = []
 PREVIEW_CACHE = {}           # song_id -> (time, response)
 TESTERS = None               # scripts.app.testers.Testers, loaded in main()
+KPOP_CODES = []              # kpop_codes(), set in main()
 LOCK = Lock()     # numpy/implicit calls are not re-entrant-safe enough to share one model across threads
+LOG_LOCK = Lock()            # preview log: not under LOCK, so a preview never waits for a recommendation
+DEEZER_SLOTS = BoundedSemaphore(4)
 
 
 def user_info(user_id):
@@ -130,6 +136,24 @@ def translatable():
     return REC.art_has & (REC.artist_listeners >= MIN_TRANSLATE_LISTENERS)
 
 
+def kpop_codes():
+    """Old-catalogue codes of the 2000s K-pop artists in KPOP_OLD that the old model can score, most listened first
+    (exact names: "Bôa" is a British band, "Bigbang" a Norwegian one)."""
+    want = set(KPOP_OLD)
+    codes = [c for c, n in enumerate(REC.artist_name) if str(n) in want and REC.art_has[c]]
+    n_songs_art = np.bincount(REC.item_artist, minlength=REC.n_artists)
+    return sorted(codes, key=lambda c: (-int(REC.artist_listeners[c]), -int(n_songs_art[c])))
+
+
+def translate_old(a):
+    """Up to 3 old artists for new-only artist `a` (form pick or session song). K-pop artists go to the 2000s K-pop
+    of the old catalogue: Deezer's genre "Asian Music" puts J-pop and K-pop together, and every old K-pop artist has
+    fewer than MIN_TRANSLATE_LISTENERS listeners, so the genre fallback gave the same J-pop artists to everyone (08/12)."""
+    if NC.art_region[a] == "kpop" and KPOP_CODES:
+        return KPOP_CODES[:3]
+    return NC.translate(a, 3, translatable(), REC.artist_listeners)
+
+
 def session_translations(new_local):
     """{new-only artist index: up to 3 old artist codes} for the session's new songs whose artist is not in the old
     catalogue. Without it a "+" on such a song changes only the 3 new-catalogue places: the 7 old-catalogue songs
@@ -141,7 +165,7 @@ def session_translations(new_local):
     for j in new_local:
         a = int(NC.item_artist[j])
         if NC.art_code[a] < 0 and a not in out:
-            out[a] = NC.translate(a, 3, translatable(), REC.artist_listeners)
+            out[a] = translate_old(a)
     return out
 
 
@@ -201,7 +225,7 @@ def recommend(body):
             # translation (all K-pop -> the same J-pop artists) would override it (team's choice, 08/12)
             sess_tr = session_translations(sess_new)
         for k_art in new_seed_arts:              # Q9: artists only in the new catalogue -> similar old artists
-            tr = NC.translate(k_art, 3, translatable(), REC.artist_listeners)
+            tr = translate_old(k_art)
             translated[NC.art_name[k_art]] = [str(REC.artist_name[c]) for c in tr]
             a_old += [c for c in tr if c not in a_old]
         if not a_old and not s_old:                # nothing usable: most listened artists of the old catalogue
@@ -253,9 +277,16 @@ def recommend(body):
         sp_ = REC.params.get("Acold", p)
         sp_ = {"art_w": sp_.get("art_w", 1.0) or 1.0, "beta": sp_.get("beta", 1.0), "gen_w": sp_.get("gen_w", 0.5),
                "art_eps": sp_.get("art_eps", 1e-3)}
+        picked, reserve = [], []
+        if mix and real_seed_art is not None:    # artists the tester picked in the form (not translated ones)
+            picked = sorted(set(new_seed_arts) | {NC.code_to_art[int(c)] for c in real_seed_art
+                                                 if int(c) in NC.code_to_art})
+            full = Counter(fold(it["artist"]) for it in items)       # already twice among the 7 old songs
+            reserve = [a for a in picked if full[fold(NC.art_name[a])] < MIX_MAX_PER_ARTIST]
         shelf = NC.shelf(P, g, sp_, set(sess_new) | set(dis_new) | set(s_new) | set(seen_new), MIX_NEW_POOL if mix else SHELF_K,
                          random.Random(request_id + "s"), REC.artist_name,
-                         quota={"model": MIX_NEW_POOL} if mix else None)
+                         quota={"model": MIX_NEW_POOL} if mix else None,
+                         extra=NC.picked_candidates(picked), reserve=reserve)
         if mix:                                  # 3 new songs, none of an artist already twice in the list
             count = Counter(fold(it["artist"]) for it in items)
             keep = []
@@ -336,10 +367,33 @@ def log_impression(body, out):
 
 
 def _deezer(path, params=None):
+    """Deezer JSON. Deezer reports errors inside an HTTP 200 body: "no data" (code 800, the track is gone) is an
+    answer and is returned; any other error (quota, code 4: ~50 requests / 5 s per IP) raises, so preview() does not
+    cache an empty result. A quota error waits 1 s and retries once. At most DEEZER_SLOTS calls at the same time:
+    30 testers each opening a list of 10 is a few hundred calls at once."""
     url = DEEZER + path + ("?" + urllib.parse.urlencode(params) if params else "")
     req = urllib.request.Request(url, headers={"User-Agent": "music-recsys-demo"})
-    with urllib.request.urlopen(req, timeout=4) as r:
-        return json.loads(r.read().decode("utf-8"))
+    for attempt in range(2):
+        with DEEZER_SLOTS, urllib.request.urlopen(req, timeout=4) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        err = data.get("error") if isinstance(data, dict) else None
+        if not err or (isinstance(err, dict) and err.get("code") == 800):
+            return data
+        if attempt == 0 and isinstance(err, dict) and err.get("code") == 4:
+            time.sleep(1.0)
+            continue
+        raise RuntimeError(f"Deezer error: {err}")
+
+
+def log_preview(out, error):
+    """One line per fresh preview lookup (not cache hits): which songs the testers could hear and see a cover for,
+    by catalogue. Old songs are found by name and sometimes have no preview; new songs always do. Needed to tell
+    this apart from taste when comparing the parts of the pilot list."""
+    row = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "song_id": out["song_id"],
+           "catalog": "new" if out["song_id"] >= REC.n_items else "old", "preview": bool(out["preview_url"]),
+           "cover": bool(out["cover"]), "error": error}
+    with LOG_LOCK, PREVIEW_LOG.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def preview(song_id):
@@ -369,9 +423,12 @@ def preview(song_id):
                 break
         if not out["cover"] and cands:            # cover for every song the app lists, even without a preview
             out["cover"] = (cands[0].get("album") or {}).get("cover_medium")
-    except Exception:                             # network error / timeout: the YouTube link still works; retry later
+    except Exception:                             # network error / timeout / quota: the YouTube link still works;
+        out["retry"] = True                       # not cached here, and the app asks again (api.ts)
+        log_preview(out, True)
         return out
     PREVIEW_CACHE[song_id] = (now, out)
+    log_preview(out, False)
     return out
 
 
@@ -498,19 +555,19 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global REC, NC, SAMPLE_USERS, TESTERS
+    global REC, NC, SAMPLE_USERS, TESTERS, KPOP_CODES
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--no-new", action="store_true", help="without the new catalogue and the shelf")
     ap.add_argument("--logs", help="folder for the online logs (default md/results; use another one when testing)")
     args = ap.parse_args()
     if args.logs:
-        global FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG
+        global FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG
         from pathlib import Path
         d = Path(args.logs)
         d.mkdir(parents=True, exist_ok=True)
-        FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG = (
-            d / x.name for x in (FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG))
+        FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG = (
+            d / x.name for x in (FEEDBACK_LOG, LISTEN_LOG, IMPRESSION_LOG, TESTER_LOG, PREVIEW_LOG))
     TESTERS = Testers(TESTER_LOG)
     t0 = time.time()
     REC = load()
@@ -518,7 +575,9 @@ def main():
         from scripts.app.new_catalog import NewCatalog
         from scripts.bench.hybrid import signals
         NC = NewCatalog(REC.n_items, REC.n_artists, REC.artist_name, signals()["G"]["coarse"])
-        print(f"New catalogue: {NC.n} songs, {NC.n_art} artists", flush=True)
+        KPOP_CODES = kpop_codes()
+        print(f"New catalogue: {NC.n} songs, {NC.n_art} artists; K-pop translation: "
+              f"{[str(REC.artist_name[c]) for c in KPOP_CODES]}", flush=True)
     ids = [u["user_id"] for u in json.loads(SAMPLE_USERS_FILE.read_text(encoding="utf-8"))["users"]]
     SAMPLE_USERS = [user_info(u) for u in ids]
     print(f"Model loaded in {time.time() - t0:.0f}s. API: http://localhost:{args.port}/api/health  (Ctrl+C để dừng)",

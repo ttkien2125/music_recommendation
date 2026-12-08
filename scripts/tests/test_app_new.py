@@ -221,6 +221,7 @@ def test_session_song_of_new_only_artist_is_translated_for_the_old_model(monkeyp
     class NC:
         item_artist = np.array([0, 0, 1])          # songs 0, 1: new-only artist 0; song 2: artist 1, old code 7
         art_code = np.array([-1, 7])
+        art_region = np.array(["usuk", "A"])
         calls = []
 
         def translate(self, a, n, usable, listeners):
@@ -237,6 +238,34 @@ def test_session_song_of_new_only_artist_is_translated_for_the_old_model(monkeyp
     assert api.session_translations([0, 1, 2]) == {0: [3, 4, 5]}
     assert NC.calls == [0]                          # one translation per artist, not per song
     assert api.new_song_old_artists([0, 1, 2]).tolist() == [7]
+
+
+def test_kpop_artists_translate_to_old_kpop_not_genre_neighbours(monkeypatch):
+    """Deezer's "Asian Music" mixes J-pop and K-pop and old K-pop artists have few listeners: a K-pop artist only in
+    the new catalogue goes to the old catalogue's 2000s K-pop (exact names, most listened first), others as before."""
+    import numpy as np
+    import scripts.app.api_server as api
+
+    class NC:
+        art_region = np.array(["kpop", "usuk"])
+
+        def translate(self, a, n, usable, listeners):
+            return [9]
+
+    class REC:
+        n_artists = 6
+        artist_name = np.array(["Bôa", "Boa", "Bigbang", "Se7En", "이효리", "Muse"])
+        art_has = np.array([True, True, True, True, True, True])
+        artist_listeners = np.array([17, 18, 14, 2, 3, 400])
+        item_artist = np.array([1, 1, 3, 3, 3, 4])
+        n_items = 6
+
+    monkeypatch.setattr(api, "NC", NC())
+    monkeypatch.setattr(api, "REC", REC())
+    monkeypatch.setattr(api, "KPOP_CODES", api.kpop_codes())
+    assert api.KPOP_CODES == [1, 4, 3]              # Boa, 이효리, Se7En; not the British Bôa or the Norwegian Bigbang
+    assert api.translate_old(0) == [1, 4, 3]
+    assert api.translate_old(1) == [9]
 
 
 def test_paired_sign_flip_is_exact_for_few_testers():

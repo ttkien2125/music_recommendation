@@ -826,6 +826,31 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   - log và báo cáo chia nhóm đúng;
   - 55 test qua.
 
+
+**08/12/2026 ~10:30 — Trước buổi thử: log sạch, Deezer quá tải, K-pop dịch sang K-pop, bài của nghệ sĩ đã chọn**
+- **Rà soát toàn dự án** (offline, buổi thử, tài liệu). Các điểm cần sửa ở báo cáo (biến thể chính của C ở 1.2,
+  "vượt bài báo", tỷ lệ so với baseline mạnh nhất, rò rỉ của catalog và tín hiệu v2, chương 7 cũ, slide và kịch bản
+  thuyết trình cũ) ghi lại để làm sau; mục này chỉ sửa app cho buổi thử.
+- **Log thật:** `md/results/online_*.jsonl` có 2 mã thử của nhóm (tester_01, tester_02, 05:11–05:21). Chuyển (không
+  xóa) sang `cache/logs/thu_nhom_0812_sang/`; người thử thật bắt đầu từ tester_01 trên log trống.
+- **Deezer quá tải:** Deezer báo lỗi quota trong thân HTTP 200, nên kết quả rỗng bị nhớ 10 phút như bài "không có
+  nghe thử". Sửa (`api_server._deezer`): lỗi khác "no data" thì ném lỗi, không nhớ; quá tải thì chờ 1 giây thử lại
+  một lần; tối đa 4 yêu cầu Deezer cùng lúc. Phản hồi có `retry: true`, app không nhớ và hỏi lại (`api.ts`).
+- **Ghi log nghe thử** (`online_preview.jsonl`): mỗi bài có đoạn nghe thử / ảnh bìa hay không. Bài kho cũ tìm theo
+  tên nên đôi khi không có, bài kho mới luôn có: cần để tách yếu tố này khi so mô hình chính với kho mới.
+- **K-pop → J-pop:** thể loại "Asian Music" của Deezer gộp J-pop với K-pop; K-pop thật trong kho cũ chỉ có BoA (18
+  người nghe), Lee Hyori, Se7en, Wonder Girls, Super Junior (1–3), đều dưới ngưỡng 30; hạ ngưỡng xuống 5 vẫn ra Gackt.
+  "Bigbang" trong kho cũ là ban nhạc Na Uy, "Bôa" là ban nhạc Anh (xem theo tên bài). Nhóm chọn: nghệ sĩ K-pop chỉ có
+  ở kho mới dịch sang `KPOP_OLD` (BoA, Lee Hyori, Se7en), cả ở form và ở phiên (`translate_old`).
+- **Bài của nghệ sĩ đã chọn không hiện** (aespa, wave to earth): mỗi nghệ sĩ chỉ 2 bài ứng viên, bài đã chọn ở form bị
+  loại, nghệ sĩ tương tự (β = 4) xếp trên. Nhóm chọn: nghệ sĩ đã chọn có 5 ứng viên, và 1 trong 3 chỗ kho mới dành cho
+  bài mới của một nghệ sĩ đã chọn (`NewCatalog.picked_candidates`, `shelf(extra, reserve)`). `known_artist` trong log
+  vẫn tách được khi phân tích.
+- **Kiểm tra:** giả lập 4 người × 4 vòng (log nháp): người chỉ chọn K-pop có 7 bài kho cũ gồm BoA / Lee Hyori / Se7en
+  (trước: 浜崎あゆみ / Pizzicato Five); vòng nào cũng có 1 bài mới của nghệ sĩ đã chọn (aespa, NewJeans, Low G, IU);
+  không lặp bài; không quá 2 bài một nghệ sĩ. 56 test qua; build lại app; bật lại API (log `md/results`), vite
+  preview và đường hầm.
+
 ---
 
 ## Việc tiếp theo
