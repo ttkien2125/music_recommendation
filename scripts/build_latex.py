@@ -2,7 +2,7 @@
 report/image/), put together by report/main.tex.
 
 report/main.tex is the hand-kept template (preamble, cover page with the logo, table of contents) and \\input's
-each chapter file in order: chuong01.tex ... chuong08.tex, phuluc_a.tex ... phuluc_e.tex. This script rewrites the
+each chapter file in order: phancong.tex (team roles), chuong01.tex ... chuong08.tex, phuluc_a.tex ... phuluc_e.tex. This script rewrites the
 chapter files and copies the figures, so run it again after scripts/build_report.py whenever the report changes.
 Hand edits belong in md/REPORT.md's sources (scripts/*_report.py, scripts/report_text/) or in main.tex, not in the
 chapter files. The script warns when main.tex does not \\input exactly the chapter files it wrote.
@@ -118,11 +118,14 @@ def chapters(md):
     parts, cur, lead = [], None, []
     for line in md.splitlines():
         if line.startswith("## "):
+            cur = [line]
+            if line.strip() == "## Phân công công việc":
+                parts.append(("phancong", cur))
+                continue
             m = re.match(r"## (\d+)\.", line) or re.match(r"## Phụ lục ([A-Z])", line)
             if not m:
                 raise SystemExit(f"không nhận ra tên chương: {line}")
             g = m.group(1)
-            cur = [line]
             parts.append((f"chuong{int(g):02d}" if g.isdigit() else f"phuluc_{g.lower()}", cur))
         elif cur is None:
             lead.append(line)

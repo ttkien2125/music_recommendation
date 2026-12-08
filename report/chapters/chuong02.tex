@@ -2,14 +2,14 @@
 
 \section{2. Dữ liệu}\label{dux1eef-liux1ec7u}
 
-Dữ liệu là bộ MMMR-Data-LLM, xây dựng từ LastFM-1K; mọi thống kê trong chương tính trên toàn bộ dữ liệu.
+Mọi thống kê trong chương tính trên toàn bộ bộ dữ liệu MMMR-Data-LLM.
 
 \subsection{2.1 Quy mô và chất lượng}\label{quy-muxf4-vuxe0-chux1ea5t-lux1b0ux1ee3ng}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4242}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5758}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.3968}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6032}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Chỉ số
@@ -24,37 +24,35 @@ Người dùng / bài / nghệ sĩ & 814 / 382.727 / 43.405 \\
 Lượt nghe / cặp người dùng--bài khác nhau & 4.213.960 / 1.704.234 \\
 Độ thưa ma trận người dùng × bài & 99,45\% (người dùng × nghệ sĩ: 98,99\%) \\
 Phiên & 421.396; tác giả bộ dữ liệu cắt cố định \textbf{10 lượt mỗi phiên}, hai phiên cách nhau \textgreater{} 20 phút \\
-Lượt là nghe lại bài đã nghe & 59,56\% \\
+Lượt nghe lại bài đã nghe & 59,56\% \\
 Thời gian & 14/02/2005 -- 19/06/2009 \\
-Dòng thiếu người dùng/nghệ sĩ/tên bài; dòng trùng & 0; 0 \\
+Dòng thiếu giá trị; dòng trùng & 0; 0 \\
 \end{longtable}
 }
 
-Một bài được định danh bằng cặp nghệ sĩ, tên bài đã chuẩn hóa; không dùng \texttt{track\_\allowbreak{}id} vì 1.014 khóa có nhiều
-id, \texttt{track\_\allowbreak{}index} và \texttt{completion\_\allowbreak{}ratio} vì thiếu 24,97\% và 32,36\%.
+Bài được định danh bằng cặp nghệ sĩ, tên bài chuẩn hóa vì \texttt{track\_\allowbreak{}id} có 1.014 khóa nhiều id; \texttt{track\_\allowbreak{}index} và
+\texttt{completion\_\allowbreak{}ratio} thiếu 24,97\% và 32,36\% nên không dùng.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Lượt nghe theo tháng và hai mốc chia train, validation, kiểm tra (mục 4.1)}]{image/monthly.png}}
-\caption{Lượt nghe theo tháng và hai mốc chia train, validation, kiểm tra (mục 4.1)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Lượt nghe theo tháng và hai mốc chia dữ liệu (mục 4.1)}]{image/monthly.png}}
+\caption{Lượt nghe theo tháng và hai mốc chia dữ liệu (mục 4.1)}
 \end{figure}
 
 \subsection{2.2 Phân bố và long tail}\label{phuxe2n-bux1ed1-vuxe0-long-tail}
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Phân bố số bài mỗi người dùng nghe và số người nghe mỗi bài}]{image/distributions.png}}
-\caption{Phân bố số bài mỗi người dùng nghe và số người nghe mỗi bài}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Số bài mỗi người dùng nghe và số người nghe mỗi bài}]{image/distributions.png}}
+\caption{Số bài mỗi người dùng nghe và số người nghe mỗi bài}
 \end{figure}
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{39,7\% số bài chỉ có 1 người nghe}; người dùng ít hoạt động nhất vẫn nghe 157 bài.
+  \textbf{39,7\% số bài chỉ có 1 người nghe}; Gini theo lượt nghe mỗi bài là 0,64; top 10\% bài chiếm 54,4\% lượt nghe.
 \item
-  Hệ số Gini theo lượt nghe trên mỗi bài là 0,64; top 10\% bài chiếm 54,4\% lượt nghe.
-\item
-  54,6\% cặp người dùng--bài chỉ nghe 1 lần, nên Implicit ALS dùng độ tin cậy \texttt{1\ +\ α·log(1\ +\ số\ lần)}.
+  54,6\% cặp người dùng--bài chỉ nghe 1 lần.
 \end{itemize}
 
 \begin{figure}
@@ -67,23 +65,22 @@ id, \texttt{track\_\allowbreak{}index} và \texttt{completion\_\allowbreak{}rati
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Đáp án ``bài mới'' trong tập kiểm tra theo số người đã nghe bài đó trong train}]{image/test_target_support.png}}
-\caption{Đáp án ``bài mới'' trong tập kiểm tra theo số người đã nghe bài đó trong train}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Đáp án bài mới trong tập kiểm tra theo số người nghe trong train}]{image/test_target_support.png}}
+\caption{Đáp án bài mới trong tập kiểm tra theo số người nghe trong train}
 \end{figure}
 
 \begin{itemize}
 \tightlist
 \item
-  23,8\% phiên không có bài mới; phiên có bài mới có trung vị 3 bài mới.
+  23,8\% phiên không có bài mới; trung vị 3 bài mới ở phiên còn lại.
 \item
-  Chỉ 4,45\% bài đáp án thuộc top-1.000 bài của train, nên MostPop yếu.
+  4,45\% đáp án thuộc top-1.000 bài của train, nên MostPop yếu.
 \item
-  \textbf{64,4\% bài đáp án thuộc nghệ sĩ người dùng đã nghe} (mục 2.5).
+  \textbf{64,4\% đáp án thuộc nghệ sĩ người dùng đã nghe} (mục 2.5).
 \item
-  Sở thích thay đổi theo thời gian: Jaccard giữa tập nghệ sĩ mỗi người dùng nghe trong train và trong tập
-  kiểm tra có trung vị 0,157.
+  Gu đổi theo thời gian: trung vị Jaccard nghệ sĩ của người dùng giữa train và tập kiểm tra là 0,157.
 \item
-  Chỉ giữ bài có ≥ 5 người nghe thì còn 48\% đáp án gợi ý được, nên tập ứng viên là toàn kho.
+  Chỉ giữ bài có ≥ 5 người nghe thì còn 48\% đáp án gợi ý được, nên ứng viên là toàn kho.
 \end{itemize}
 
 \subsection{2.4 Hạn chế và bias của dữ liệu}\label{hux1ea1n-chux1ebf-vuxe0-bias-cux1ee7a-dux1eef-liux1ec7u}
@@ -91,26 +88,26 @@ id, \texttt{track\_\allowbreak{}index} và \texttt{completion\_\allowbreak{}rati
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Tập trung vào bài phổ biến (popularity bias):} 10\% số bài chiếm 54,4\% lượt nghe; Gini 0,64; 39,7\% số bài chỉ có 1 người nghe, 90,4\% dưới 10 người.
+  \textbf{Popularity bias:} 10\% số bài chiếm 54,4\% lượt nghe, Gini 0,64; 39,7\% số bài chỉ có 1 người nghe.
 \item
-  \textbf{Không có phản hồi âm và nhật ký hiển thị (exposure bias):} chỉ ghi bài đã nghe, nên bài chưa nghe có thể là chưa được thấy hoặc không được thích.
+  \textbf{Exposure bias:} không có phản hồi âm hay nhật ký hiển thị; bài chưa nghe có thể là chưa thấy hoặc không thích.
 \item
-  \textbf{Nghe theo thứ tự album (position bias):} 51,7\% cặp lượt liền nhau cùng nghệ sĩ; bài kế tiếp phổ biến nhất chiếm trung bình 35,7\% lượt chuyển tiếp của các bài có ≥ 20 lượt; chuyển tiếp nhiều nhất, \emph{Radiohead --- Nude} → \emph{Radiohead --- Weird Fishes/Arpeggi} (426 lần), đúng thứ tự album.
+  \textbf{Position bias, nghe theo album:} 51,7\% cặp lượt liền nhau cùng nghệ sĩ; bài kế tiếp phổ biến nhất chiếm trung bình 35,7\% lượt chuyển tiếp.
 \item
   \textbf{Phiên cắt cố định:} mọi phiên đúng 10 lượt, không phải độ dài thật.
 \item
-  \textbf{Nghe lại chiếm đa số:} 59,6\% lượt nghe.
+  \textbf{Nghe lại:} 59,6\% lượt nghe là bài đã nghe.
 \item
-  \textbf{Vòng phản hồi (feedback loop):} dữ liệu được thu khi Last.fm đã có radio và gợi ý riêng, nên một phần lượt nghe đến từ hệ gợi ý cũ.
+  \textbf{Feedback loop:} một phần lượt nghe đến từ radio và gợi ý của Last.fm thời đó.
 \item
-  \textbf{Mức độ hoạt động lệch:} 10\% người dùng chiếm 32,2\% lượt nghe, 50\% ít nghe nhất chỉ 17,1\%.
+  \textbf{Hoạt động lệch:} 10\% người dùng chiếm 32,2\% lượt nghe, 50\% ít nghe nhất chỉ 17,1\%.
 \item
-  \textbf{Dữ liệu cũ và nhỏ:} 814 người dùng; nhật ký 2005--2009, 82\% lượt nghe trong 2006--2008, không có bài phát hành sau đó.
+  \textbf{Dữ liệu cũ và nhỏ:} 814 người dùng; nhật ký 2005--2009, 82\% lượt nghe trong 2006--2008.
 \end{itemize}
 
 \subsection{2.5 Phân tích tín hiệu cho lọc cộng tác}\label{phuxe2n-tuxedch-tuxedn-hiux1ec7u-cho-lux1ecdc-cux1ed9ng-tuxe1c}
 
-Mỗi nguồn dữ liệu được kiểm tra bằng một số đo cho biết nguồn đó có mang tín hiệu hay không, chỉ dùng train trước 08/06/2008 và truy vấn validation (A: 596, B: 595), không dùng đáp án của tập kiểm tra.
+Mỗi nguồn được kiểm tra bằng một số đo trên train và truy vấn validation, không dùng tập kiểm tra; chi tiết ở Phụ lục C.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -143,4 +140,4 @@ D7 thể loại, nghệ sĩ tương tự & 95,9\% trong 16.145 nghệ sĩ khớp
 \end{longtable}
 }
 
-Tín hiệu mạnh nhất là nghệ sĩ người dùng đã nghe và ngữ cảnh phiên hiện tại: phần lớn bài mới thuộc nghệ sĩ quen, và ba bài đầu phiên báo trước bài tiếp theo tốt hơn nhiều so với các phiên trước, nên kịch bản B dễ hơn A. Thứ tự nghe lặp lại theo album hoặc playlist làm xích Markov mạnh ở kịch bản C. Nội dung bài hát chủ yếu phủ bài phổ biến, nơi CF đã đủ dữ liệu, và có rủi ro rò rỉ nên không được dùng. Mỗi nguồn có tín hiệu ứng với một thành phần trong chương 3, đóng góp của từng thành phần ở mục 4.3; số đo chi tiết ở Phụ lục C.
+Tín hiệu mạnh nhất là nghệ sĩ quen và ngữ cảnh phiên hiện tại, nên B dễ hơn A; nghe theo album hoặc playlist làm xích Markov mạnh ở C.

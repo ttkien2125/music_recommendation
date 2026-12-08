@@ -1039,6 +1039,18 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   trọng số trước bước cuối, ghi rõ ở 4.5.
 - **Kết quả:** PDF 51 trang; 68 test qua.
 
+**09/12/2026 (sáng) — Rút gọn báo cáo, thêm ảnh giao diện và phân công công việc**
+- **Yêu cầu:** báo cáo gọn nhất có thể; chèn ảnh giao diện chế độ thử nghiệm; thêm phần phân công, tỉ lệ 4 : 3 : 3
+  (Thành 40%, Nghĩa 30%, Kiên 30%) kèm MSSV.
+- **Đã sửa:** rút gọn chữ ở mọi phần, giữ nguyên số liệu, bảng chính và hình. Phụ lục A chỉ còn tóm tắt quy trình,
+  bảng tham số sau vòng 3 và một hình ba heatmap (`select_step7.png`). Phụ lục E bỏ các bảng phụ. Bảng kỹ thuật
+  ở mục 6.3 bỏ các trích dẫn không còn được dùng. Chương 7 còn 11 hàng. Ảnh `md/app_screens/thu_nghiem_danh_sach.png`
+  đặt ở 4.7, `chon_bai.png` đặt ở 5.2. Mục "Phân công công việc" không đánh số đứng trước chương 1
+  (`scripts/report_text/team.md`; `build_latex` sinh `phancong.tex`). Bìa thêm MSSV.
+- **Giữ cho trung thực:** A chưa xác lập được cải thiện; B gấp 2,4 lần với KTC tách nhau; H1 chưa đủ bằng chứng
+  (KTC −18,8 … 5,8; p = 0,320); tập kiểm tra được chấm lần thứ hai (8.2, chương 7).
+- **Kết quả:** REPORT.md từ 1244 còn khoảng 830 dòng; PDF từ 51 còn 38 trang, không có overfull; 68 test qua.
+
 ---
 
 ## Việc tiếp theo

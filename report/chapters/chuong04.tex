@@ -4,7 +4,7 @@
 
 \subsection{4.1 Thiết lập thực nghiệm}\label{thiux1ebft-lux1eadp-thux1ef1c-nghiux1ec7m}
 
-Ba kịch bản được báo cáo tách riêng; trong mỗi kịch bản, mọi mô hình dùng cùng truy vấn, đáp án và danh sách ứng viên.
+Ba kịch bản được báo cáo tách riêng; trong mỗi kịch bản, mọi mô hình dùng cùng truy vấn, đáp án và ứng viên.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -35,36 +35,27 @@ Danh sách ứng viên
 \end{longtable}
 }
 
-\textbf{Chia dữ liệu.} Các phiên được xếp theo thời điểm bắt đầu và gán trọn vào một phần theo hai mốc chung
-T1 = 08/06/2008 và T2 = 30/11/2008 (phân vị 70\% và 85\%): train gồm 294.971 phiên kết thúc trước T1, validation
-63.194 phiên giữa hai mốc, tập kiểm tra 63.210 phiên bắt đầu từ T2; 21 phiên vắt qua mốc bị loại. Tham số
-được chọn riêng cho từng kịch bản theo NDCG@10 trên validation, với mô hình học trên train (Phụ lục A). Sau khi
-cố định tham số, mô hình học lại trên train + validation và chấm tập kiểm tra đúng một lần.
+\textbf{Chia dữ liệu.} Các phiên được xếp theo thời điểm bắt đầu và gán trọn vào một phần theo hai mốc
+T1 = 08/06/2008 và T2 = 30/11/2008 (phân vị 70\% và 85\%): train 294.971 phiên, validation 63.194, tập kiểm tra
+63.210, bỏ 21 phiên vắt qua mốc. Tham số mỗi kịch bản được chọn theo NDCG@10 trên validation (Phụ lục
+A); sau đó mô hình học lại trên train + validation và chấm tập kiểm tra đúng một lần. Mọi thống kê chỉ tính từ
+dữ liệu học trước mốc; các quy tắc chống rò rỉ được kiểm thử tự động (Phụ lục D.2).
 
-\textbf{Truy vấn và ứng viên.} Mỗi người dùng có lịch sử cho một truy vấn ở A và một ở B: phiên đầu tiên của họ
-trong đoạn đánh giá có ít nhất một đáp án (Phụ lục D.1). Mọi mô hình xếp hạng toàn bộ 382.727 bài của kho trừ
-các bài người dùng đã nghe. Mỗi truy vấn chỉ có vài đáp án giữa hàng trăm nghìn ứng viên nên NDCG@10 có giá
-trị tuyệt đối nhỏ; các con số chỉ nên so sánh giữa các mô hình trong cùng kịch bản.
+\textbf{Truy vấn và độ đo.} Mỗi người dùng có một truy vấn ở A và một ở B: phiên đầu tiên trong đoạn đánh giá có ít
+nhất một đáp án (Phụ lục D.1). Recall@10 và NDCG@10 lấy trung bình theo truy vấn, IDCG trên toàn bộ đáp án;
+HitRate@10, MRR@10 và catalog coverage là độ đo phụ; KTC 95\% bootstrap theo người dùng. Mỗi truy vấn chỉ có vài
+đáp án giữa hàng trăm nghìn ứng viên nên NDCG@10 nhỏ và chỉ nên so trong cùng kịch bản.
 
-\textbf{Độ đo.} Recall@10 và NDCG@10 tính trên từng truy vấn rồi lấy trung bình, IDCG tính trên toàn bộ đáp án;
-HitRate@10, MRR@10 và catalog coverage là độ đo phụ. KTC 95\% được ước lượng bằng bootstrap theo người dùng.
+\textbf{Kịch bản C} tái hiện protocol của Kandagatla et al.~(arXiv:2606.00125): mốc kiểm tra là phân vị 90\% thời điểm
+lượt nghe (26/01/2009), validation 81 người dùng ngẫu nhiên. Bài báo không nêu vị trí cần đoán và tập ứng
+viên; phương án chính đoán lượt cuối phiên trên Top-50K bài nhiều lượt nghe nhất trong dữ liệu học (Phụ lục D.3),
+nên so sánh với Bảng 5 là gần đúng.
 
-\textbf{Chống rò rỉ dữ liệu.} Ma trận ALS, độ phổ biến, đồng xuất hiện, chuyển tiếp Markov và giờ địa phương chỉ
-tính từ dữ liệu học trước mốc của chế độ tương ứng, còn lịch sử của truy vấn chỉ gồm lượt nghe trước thời điểm
-gợi ý. Các quy tắc này được kiểm tra bằng kiểm thử tự động (Phụ lục B, D.2).
-
-\textbf{Kịch bản C} tái hiện protocol của Kandagatla et al.~(arXiv:2606.00125) để so sánh với Bảng 5 của bài báo
-trên cùng dữ liệu và cùng độ đo: mốc kiểm tra là phân vị 90\% thời điểm lượt nghe (26/01/2009), validation gồm
-81 người dùng chọn ngẫu nhiên. Bài báo không nêu vị trí cần đoán và tập ứng viên, nên phương án chính là đoán
-lượt cuối phiên trên Top-50K bài nhiều lượt nghe nhất, kèm phương án toàn kho và đoán mọi vị trí (Phụ lục D.3).
-Top-50K được tính từ dữ liệu học thay vì toàn bộ nhật ký để tránh rò rỉ; cùng với khác biệt nhỏ về số người
-dùng, so sánh với Bảng 5 vì vậy là gần đúng chứ không phải tái hiện chính xác.
-
-\textbf{Người dùng mới và bước chọn tham số cuối.} Acold và Bcold dùng đúng truy vấn và đáp án của A và B nhưng ẩn toàn bộ lịch sử, thay bằng biểu mẫu của người mới: 3 nghệ sĩ và 3 bài nghe nhiều nhất trong lịch sử đã ẩn; vector ALS được fold-in từ các lựa chọn này như trong ứng dụng. Bước cuối chọn tham số của nghệ sĩ tương tự và thể loại cùng các trọng số khác cho mỗi tình huống, chỉ trên validation, theo hai giai đoạn: lưới β × gen\_w × biến thể thể loại, rồi art\_eps × art\_w × w\_song; sau đó nhân ×\{0,5; 1; 2\} các trọng số còn lại quanh điểm tốt nhất. Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887, C 171. Độ vững của mô phỏng người mới được kiểm tra với 12 cách điền biểu mẫu khác trên validation.
+\textbf{Người dùng mới và bước chọn tham số cuối.} Acold và Bcold dùng truy vấn và đáp án của A và B nhưng ẩn lịch sử, thay bằng biểu mẫu gồm 3 nghệ sĩ và 3 bài nghe nhiều nhất trong lịch sử đã ẩn; vector ALS fold-in từ các lựa chọn đó. Bước cuối chọn tham số nghệ sĩ tương tự, thể loại và các trọng số khác cho từng tình huống, chỉ trên validation. Số cấu hình thử: A 140, B 167, Acold 644, Bcold 887, C 171.
 
 \subsection{4.2 So sánh với baseline}\label{so-suxe1nh-vux1edbi-baseline}
 
-Mô hình lai được so với năm baseline học trên cùng dữ liệu: MostPop, BPR, Implicit ALS với tham số tốt nhất (ALS gốc), xích Markov bậc 1 và ItemKNN theo phiên. Mọi mô hình học trên train + validation và được chấm một lần trên tập kiểm tra. Điểm của A và B không so sánh trực tiếp với nhau vì ở B mô hình đã biết 3 lượt đầu phiên. Mỗi kịch bản có 646 truy vấn.
+ALS gốc là Implicit ALS với tham số tốt nhất. Mỗi mô hình được chấm một lần trên tập kiểm tra, 646 truy vấn mỗi kịch bản.
 
 \subsubsection{Kịch bản A}\label{kux1ecbch-bux1ea3n-a}
 
@@ -140,15 +131,15 @@ ItemKNN theo phiên & 0,0923 & 0,0754--0,1094 & 0,1217 & 20,4\% & 1,55\% \\
 \end{longtable}
 }
 
-\textbf{Kịch bản B.} NDCG@10 của mô hình lai gấp 2,4 lần baseline mạnh nhất và KTC 95\% của nó không chồng lên KTC của baseline nào: kết hợp ưa thích nghệ sĩ với ItemKNN theo phiên và xích Markov cải thiện rõ so với hai phương pháp này dùng riêng.
+\textbf{Kịch bản B.} NDCG@10 của mô hình lai gấp 2,4 lần baseline mạnh nhất, và KTC 95\% của nó không chồng lên KTC của baseline nào.
 
-\textbf{Kịch bản A.} Mô hình lai đứng đầu theo NDCG@10, Recall@10 và HitRate@10 nhưng chỉ hơn ItemKNN theo phiên 0,0022 NDCG@10, và hai KTC 95\% chồng lên nhau. Kết quả theo từng truy vấn không được lưu nên không có kiểm định cặp; mức tăng so với baseline mạnh nhất ở A vì vậy chưa được khẳng định. So với ALS gốc, KTC của mô hình lai tách hẳn ở cả A và B.
+\textbf{Kịch bản A.} Mô hình lai chỉ hơn ItemKNN theo phiên 0,0022 NDCG@10; hai KTC 95\% chồng lên nhau và không có kiểm định cặp do kết quả theo từng truy vấn không được lưu, nên mức tăng so với baseline mạnh nhất ở A chưa được khẳng định. So với ALS gốc, KTC của mô hình lai tách hẳn ở cả A và B.
 
-\textbf{ALS gốc yếu} vì Implicit ALS mô hình hóa sở thích dài hạn và ưu tiên bài gần với lịch sử nghe, trong khi đáp án ở A và B là bài người dùng chưa từng nghe, phải tìm trong toàn kho. Tín hiệu ngắn hạn của phiên dự đoán bài kế tiếp tốt hơn; ItemKNN theo phiên vượt phân rã ma trận phù hợp với Ludewig và Jannach (2018), nơi các phương pháp láng giềng đơn giản thường ngang hoặc hơn mô hình phức tạp trong gợi ý theo phiên.
+\textbf{ALS gốc yếu} vì mô hình hóa sở thích dài hạn, còn đáp án ở A và B là bài chưa từng nghe; theo Ludewig và Jannach (2018), phương pháp láng giềng theo phiên thường ngang hoặc hơn mô hình phức tạp.
 
 \subsubsection{Kịch bản C: so với bài báo}\label{kux1ecbch-bux1ea3n-c-so-vux1edbi-buxe0i-buxe1o}
 
-Hình dưới so kết quả trên tập kiểm tra ở phương án chính, đoán lượt cuối phiên (42.130 truy vấn), với kết quả fine-tune tốt nhất của bài báo (LLaMA-2-13B, Bảng 5).
+Phương án chính đoán lượt cuối phiên, 42.130 truy vấn; đường ngang là kết quả fine-tune tốt nhất của bài báo, LLaMA-2-13B ở Bảng 5.
 
 \begin{figure}
 \centering
@@ -156,11 +147,11 @@ Hình dưới so kết quả trên tập kiểm tra ở phương án chính, đo
 \caption{Kịch bản C so với bài báo}
 \end{figure}
 
-Trên Top-50K, mô hình lai cao hơn bài báo theo NDCG@10 nhưng thấp hơn theo Recall@10, một phần vì đáp án nằm ngoài Top-50K luôn bị tính là trượt; trên toàn kho, mô hình lai cao hơn ở cả hai độ đo. Riêng xích Markov bậc 1 đã đạt NDCG@10 0,174 trên Top-50K, cao hơn 0,158 của bài báo: lợi thế ở C phần lớn đến từ tín hiệu tuần tự trong dữ liệu, khi người dùng Last.fm thường nghe album hoặc playlist theo thứ tự. Audio và lời bài hát mô tả độ giống nhau giữa các bài chứ không mô tả thứ tự; chính bài báo ghi nhận nội dung chỉ nâng NDCG@10 fine-tune từ 0,155 lên 0,158, và bài báo không so với baseline tuần tự đơn giản.
+Trên Top-50K, mô hình lai cao hơn bài báo theo NDCG@10 nhưng thấp hơn theo Recall@10, một phần vì đáp án ngoài Top-50K luôn tính là trượt; trên toàn kho, mô hình lai cao hơn ở cả hai độ đo. Riêng xích Markov bậc 1 đã đạt NDCG@10 0,174 trên Top-50K, cao hơn 0,158 của bài báo: lợi thế ở C phần lớn đến từ thứ tự nghe theo album hoặc playlist, và bài báo không so với baseline tuần tự.
 
 \subsection{4.3 Đóng góp của từng thành phần}\label{ux111uxf3ng-guxf3p-cux1ee7a-tux1eebng-thuxe0nh-phux1ea7n}
 
-Các thành phần được thêm lần lượt vào Implicit ALS; mỗi bước giữ trọng số có NDCG@10 validation cao nhất, và vì giá trị 0 đứng đầu lưới, thành phần không có ích tự tắt. Bước cuối tinh chỉnh đồng thời các trọng số chính (Phụ lục A.4).
+Các thành phần được thêm lần lượt vào Implicit ALS với trọng số tốt nhất trên validation; thành phần không có ích nhận trọng số 0. Thanh cuối là bước tinh chỉnh đồng thời (Phụ lục A.4).
 
 \begin{figure}
 \centering
@@ -168,15 +159,15 @@ Các thành phần được thêm lần lượt vào Implicit ALS; mỗi bước
 \caption{Đóng góp của từng thành phần}
 \end{figure}
 
-Ở A và B, ưa thích nghệ sĩ cho bước tăng lớn nhất, tiếp theo là ItemKNN theo phiên; time-decay và vector phiên gần nhất giúp vừa phải, khung giờ gần như không thay đổi kết quả; ghép nghệ sĩ trực tiếp vào ALS, CF nghệ sĩ và trừ điểm phổ biến đều bị tắt. Ở C, xích Markov bậc 1 là thành phần chính, còn ALS và ưa thích nghệ sĩ không có trong bộ tham số cuối.
+Ở A và B, ưa thích nghệ sĩ cho bước tăng lớn nhất, tiếp theo là ItemKNN theo phiên; ở C, xích Markov bậc 1 là thành phần chính.
 
-\textbf{Nghệ sĩ tương tự và thể loại} được thêm ở bước cuối, khi chọn lại đồng thời mọi trọng số trên validation (mục 4.1). So với bộ trọng số trước bước này, trên tập kiểm tra: ở A và B validation chọn trọng số của hai thành phần bằng 0; NDCG@10 ở A gần như không đổi, −0,0001 {[}−0,0008; 0,0005{]}, còn ở B tăng +0,0064 {[}0,0027; 0,0104{]} nhờ hạ trọng số xích Markov từ 1 xuống 0,5. Ở C, thể loại được chọn với trọng số 4 và NDCG@10 tăng +0,0026 {[}0,0021; 0,0031{]} trên Top-50K, +0,0077 {[}0,0069; 0,0085{]} trên toàn kho; KTC lấy mẫu theo truy vấn nên có thể hẹp hơn thực tế. Hai thành phần này có ích chủ yếu cho người dùng mới (mục 4.6).
+\textbf{Nghệ sĩ tương tự và thể loại} được thêm ở bước cuối, sau khi bộ trọng số trước đó đã được chấm trên tập kiểm tra. So với bộ trọng số đó, trên tập kiểm tra: ở A và B validation chọn trọng số hai thành phần bằng 0; NDCG@10 ở A đổi −0,0001 {[}−0,0008; 0,0005{]}, ở B tăng +0,0064 {[}0,0027; 0,0104{]} nhờ hạ trọng số xích Markov từ 1 xuống 0,5. Ở C, thể loại có trọng số 4, NDCG@10 tăng +0,0026 {[}0,0021; 0,0031{]} trên Top-50K và +0,0077 {[}0,0069; 0,0085{]} trên toàn kho; KTC lấy mẫu theo truy vấn nên có thể hẹp hơn thực tế.
 
-Học lại trên train + validation, với bộ trọng số trước bước cuối, nâng NDCG@10 trên tập kiểm tra từ 0,0166 lên 0,0200 ở A và từ 0,1699 lên 0,2174 ở B; một phần mức tăng đến từ 66 người dùng có thêm dữ liệu học, làm số truy vấn tăng từ 580 lên 646.
+Với bộ trọng số trước bước cuối, học lại trên train + validation nâng NDCG@10 trên tập kiểm tra từ 0,0166 lên 0,0200 ở A và từ 0,1699 lên 0,2174 ở B, một phần do số truy vấn tăng từ 580 lên 646.
 
 \subsection{4.4 Cập nhật gợi ý trong phiên}\label{cux1eadp-nhux1eadt-gux1ee3i-uxfd-trong-phiuxean}
 
-Ứng dụng dùng tham số của kịch bản A khi phiên chưa có bài nào và tham số của B từ bài đầu tiên, không huấn luyện lại. Trên tập validation, với k = 0\ldots5 bài đã nghe, đáp án là các bài mới ở vị trí k+1\ldots10 (516 truy vấn chung cho mọi k).
+Hình dưới đo trên tập validation với k = 0\ldots5 bài đã nghe trong phiên, đáp án là các bài mới ở vị trí k+1\ldots10, 516 truy vấn chung.
 
 \begin{figure}
 \centering
@@ -184,9 +175,7 @@ Học lại trên train + validation, với bộ trọng số trước bước c
 \caption{Gợi ý theo số bài đã nghe}
 \end{figure}
 
-Chỉ một bài đầu phiên đã tăng NDCG@10 khoảng 8 lần; các bài sau cải thiện tiếp với mức tăng giảm dần, nên chờ đủ 3 bài mới cập nhật sẽ bỏ lỡ phần lớn cải thiện. Giữ tham số A giữa phiên gần như không tận dụng được phiên.
-
-Tinh chỉnh tham số riêng cho k = 1, 2, 5 chỉ tăng NDCG@10 tối đa 1,5\%, là cận trên lạc quan vì chọn trên chính các truy vấn này; KTC 95\% bootstrap cặp chỉ loại trừ 0 ở k = 2, và mỗi k ưu tiên một tham số khác nhau. Vì vậy ứng dụng giữ một bộ tham số B cho mọi k ≥ 1.
+Một bài đầu phiên đã tăng NDCG@10 khoảng 8 lần, các bài sau tăng tiếp nhưng giảm dần. Tham số riêng cho k = 1, 2, 5 chỉ tăng tối đa 1,5\%, một cận trên lạc quan vì chọn trên chính các truy vấn này, và KTC 95\% bootstrap cặp chỉ loại trừ 0 ở k = 2; vì vậy ứng dụng giữ một bộ B cho mọi k ≥ 1.
 
 \subsection{4.5 Long tail và popularity bias}\label{long-tail-vuxe0-popularity-bias}
 
@@ -198,9 +187,9 @@ Tinh chỉnh tham số riêng cho k = 1, 2, 5 chỉ tăng NDCG@10 tối đa 1,5\
 \caption{Long tail}
 \end{figure}
 
-ALS gốc chỉ trúng bài có từ 10 người nghe trở lên. Mô hình lai trúng cả bài có 1--9 người nghe và một phần bài chưa ai nghe nhờ chấm điểm qua nghệ sĩ, với catalog coverage gần gấp đôi ALS gốc (mục 4.2). Trừ điểm bài phổ biến không cải thiện NDCG@10 validation ở A và B nên không được dùng.
+ALS gốc chỉ trúng bài có từ 10 người nghe trở lên; mô hình lai trúng cả bài có 1--9 người nghe và một phần bài chưa ai nghe nhờ chấm điểm qua nghệ sĩ.
 
-\textbf{Hiệu chỉnh popularity bias của metric.} Recall tự chuẩn hóa SNIPS (Yang et al., 2018) gán cho mỗi đáp án trọng số 1/pᵢ với pᵢ ∝ (số người nghe + 1)\^{}γ; γ = 0 là Recall thường, γ = 1 thưởng mạnh cho bài ít người nghe. Do dữ liệu không có nhật ký hiển thị, pᵢ chỉ được xấp xỉ theo độ phổ biến.
+\textbf{Hiệu chỉnh popularity bias của metric.} Recall SNIPS (Yang et al., 2018) gán cho mỗi đáp án trọng số 1/pᵢ với pᵢ ∝ (số người nghe + 1)\^{}γ, xấp xỉ theo độ phổ biến vì không có nhật ký hiển thị; γ = 0 là Recall thường.
 
 \begin{figure}
 \centering
@@ -208,33 +197,22 @@ ALS gốc chỉ trúng bài có từ 10 người nghe trở lên. Mô hình lai 
 \caption{Recall@10 hiệu chỉnh IPS}
 \end{figure}
 
-Thứ hạng các mô hình không đổi khi γ tăng, nên vị trí dẫn đầu của mô hình lai của nhóm không đến từ popularity bias của metric. ALS gốc giảm mạnh nhất (−28\% ở A, −45\% ở B) vì số ít bài nó trúng chủ yếu là bài phổ biến; mô hình lai của nhóm giảm −16\% và −9\%.
+Thứ hạng các mô hình không đổi khi γ tăng, nên vị trí dẫn đầu của mô hình lai của nhóm không đến từ popularity bias của metric; ALS gốc giảm mạnh nhất, −28\% ở A và −45\% ở B, so với −16\% và −9\% của mô hình lai.
 
-\textbf{Hai mặt của bias.}
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Quy luật nghe thật nên được học.} Nghe theo album là hành vi thật; đoán đúng bài kế tiếp giữa phiên có ích cho người nghe và là nguồn chính của kết quả ở kịch bản B và C.
-\item
-  \textbf{Metric offline thưởng cho việc tái hiện bias}, nên điểm cao chưa chắc là lợi ích tương ứng cho người dùng; vì vậy kết quả được tách theo độ phổ biến của bài và theo nghệ sĩ quen hay mới.
-\item
-  \textbf{Cái giá là bong bóng nghệ sĩ quen.} Trên tập kiểm tra, 100\% gợi ý của mô hình lai của nhóm thuộc nghệ sĩ người dùng đã nghe, trong khi 36\% (A) và 25\% (B) đáp án là nghệ sĩ mới; bài long tail chiếm 41\% và 47\% gợi ý, so với 58\% và 57\% đáp án. Nguyên nhân là thành phần ưa thích nghệ sĩ có trọng số lớn (art\_w = 4) trên log(aff + 10⁻⁵), trừ khoảng 46 điểm cho bài của nghệ sĩ chưa nghe. Mô hình chính được giữ nguyên; chế độ khám phá (mục 5.4) và thử nghiệm với người dùng (mục 4.7) xử lý cái giá này.
-\end{enumerate}
+\textbf{Hai mặt của bias.} Nghe theo album là hành vi thật nên đáng học, nhưng cái giá là bong bóng nghệ sĩ quen: trên tập kiểm tra, 100\% gợi ý của mô hình lai của nhóm thuộc nghệ sĩ đã nghe trong khi 36\% (A) và 25\% (B) đáp án là nghệ sĩ mới, và bài long tail chiếm 41\% và 47\% gợi ý so với 58\% và 57\% đáp án. Nguyên nhân là thành phần nghệ sĩ (mục 3.3) trừ khoảng 46 điểm cho nghệ sĩ chưa nghe; chế độ khám phá (mục 5.4) bù lại cái giá này.
 
 \subsection{4.6 Người dùng mới}\label{ngux1b0ux1eddi-duxf9ng-mux1edbi}
 
-Người dùng mới chỉ có biểu mẫu nên nghệ sĩ tương tự và thể loại có vai trò lớn nhất ở đây. Bảng so mô hình chính với mô hình trước bước chọn tham số cuối, khi chưa có hai thành phần này (mục 4.3), NDCG@10 trên tập kiểm tra, 646 truy vấn mỗi tình huống; hiệu tính trên cùng truy vấn, KTC 95\% bootstrap theo truy vấn. Hai cột cuối ghi giá trị trước → sau bước cuối.
+Bảng so mô hình chính với bộ trọng số trước bước cuối (mục 4.3): NDCG@10 trên tập kiểm tra, 646 truy vấn mỗi tình huống, KTC 95\% bootstrap theo truy vấn; hai cột cuối ghi trước → sau.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1947}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1327}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1239}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1770}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1947}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1770}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1273}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1727}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Tình huống
@@ -245,7 +223,7 @@ Mô hình chính
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Hiệu {[}KTC 95\%{]}
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Nghệ sĩ khác nhau trong top-10
+Số nghệ sĩ trong top-10
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Bài của nghệ sĩ chưa biết
 \end{minipage} \\
@@ -261,12 +239,12 @@ Bcold --- người mới, giữa phiên & 0,2169 & 0,2223 & 0,0055 {[}0,0014; 0,
 \begin{itemize}
 \tightlist
 \item
-  \emph{Bcold:} mức tăng nhỏ nhưng có ý nghĩa ở cả validation và tập kiểm tra; mô hình chính cao hơn ở 12/12 cách điền biểu mẫu trên validation.
+  \emph{Bcold:} mức tăng nhỏ nhưng có ý nghĩa, cao hơn ở 12/12 cách điền biểu mẫu khác nhau trên validation.
 \item
-  \emph{Acold:} độ chính xác tăng không có ý nghĩa vì chỉ khoảng 1\% truy vấn có bài trúng, nhưng khoảng một nửa số bài gợi ý thuộc nghệ sĩ người dùng chưa chọn, và mô hình chính trúng bài của nghệ sĩ mới ở 8 truy vấn so với 0 trước bước cuối (kiểm định dấu, p ≈ 0,008): bằng chứng offline trực tiếp rằng nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu. Mô hình chính cao hơn ở 8/12 cách điền biểu mẫu: cao hơn khi biểu mẫu chứa nghệ sĩ nghe nhiều nhất như người dùng thực, ngang nhau khi chọn ngẫu nhiên.
+  \emph{Acold:} NDCG@10 tăng không có ý nghĩa vì chỉ khoảng 1\% truy vấn có bài trúng, nhưng mô hình chính trúng bài của nghệ sĩ mới ở 8 truy vấn so với 0 (kiểm định dấu, p ≈ 0,008): nghệ sĩ tương tự tìm ra nghệ sĩ mới đúng gu. Mô hình chính cao hơn ở 8/12 cách điền biểu mẫu, ngang nhau khi biểu mẫu chọn ngẫu nhiên.
 \end{itemize}
 
-Theo số bài đã nghe trong phiên, chỉ sau một bài gợi ý cho người mới đã gần bằng người có lịch sử: dữ liệu phiên quan trọng hơn lịch sử dài. Khó khăn thực sự nằm ở lúc chưa nghe bài nào, là trường hợp biểu mẫu, nghệ sĩ tương tự và thể loại nhắm tới.
+Sau một bài trong phiên, gợi ý cho người mới đã gần bằng người có lịch sử; khó khăn nằm ở lúc chưa nghe bài nào.
 
 \begin{figure}
 \centering
@@ -276,16 +254,20 @@ Theo số bài đã nghe trong phiên, chỉ sau một bài gợi ý cho ngườ
 
 \subsection{4.7 Thử nghiệm với người dùng}\label{thux1eed-nghiux1ec7m-vux1edbi-ngux1b0ux1eddi-duxf9ng}
 
-\textbf{Người thử và quy trình.} Sinh viên 18--30 tuổi, không gồm thành viên nhóm, chọn 3 nghệ sĩ và 3 bài yêu thích ở biểu mẫu. Mỗi vòng, người thử chấm đủ 10 bài bằng thích (♥) hoặc không thích (⊘), nghe thử 30 giây bài chưa biết, rồi bấm \textbf{+} đưa một bài vào phiên để nhận danh sách mới; mục tiêu 10 vòng, tối thiểu 5, cuối cùng là phiếu hài lòng 4 câu.
+\textbf{Thiết kế.} Sinh viên 18--30 tuổi ngoài nhóm chọn 3 nghệ sĩ và 3 bài yêu thích, rồi qua 5--10 vòng: chấm 10 bài bằng thích (♥) hoặc không thích (⊘), có thể nghe thử 30 giây, bấm \textbf{+} đưa một bài vào phiên để nhận danh sách mới; cuối cùng là phiếu hài lòng 4 câu. Mỗi danh sách 5 + 2 + 3 xáo ngẫu nhiên, không lộ nguồn: 5 bài đầu của mô hình chính từ kho 2005--2009, 2 bài kho cũ của nghệ sĩ chưa biết (mục 3.7), 3 bài kho mới từ 2010 (mục 5.5).
 
-\textbf{Danh sách trộn 5 + 2 + 3}, xáo ngẫu nhiên, không lộ nguồn, không lặp bài: 5 bài đầu của mô hình chính từ kho 2005--2009; 2 bài kho cũ của nghệ sĩ người thử chưa biết, chọn theo nghệ sĩ tương tự và thể loại (mục 3.7); 3 bài kho mới phát hành từ 2010 (mục 5.5). Ba nguồn được so sánh trong cùng người thử vì A/B testing hai nhóm thiếu lực với mẫu nhỏ (Phụ lục E).
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Một vòng chấm bài ở chế độ thử nghiệm}]{image/thu_nghiem_danh_sach.png}}
+\caption{Một vòng chấm bài ở chế độ thử nghiệm}
+\end{figure}
 
-\textbf{Giả thuyết H1}, chốt trước khi thu dữ liệu: ở những người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở biểu mẫu, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới; kiểm định hai phía, α = 0,05.
+\textbf{Giả thuyết H1}, chốt trước khi thu dữ liệu: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong biểu mẫu, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới. Hiệu tính trong từng người thử; kiểm định hoán vị dấu hai phía, α = 0,05, KTC 95\% bootstrap theo người thử.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4462}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5538}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4912}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5088}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Kết quả H1
@@ -296,31 +278,29 @@ Diễn giải
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-p \textless{} 0,05, mô hình chính cao hơn & Offline phản ánh đúng; khám phá có cái giá thật, mặc định nên ưu tiên độ chính xác \\
-p \textless{} 0,05, nghệ sĩ mới cao hơn & Offline đánh giá thấp khám phá (exposure bias) \\
-p ≥ 0,05 và cả KTC 95\% trong ±10 điểm \% (từ 8 người) & Khác biệt nếu có là nhỏ; ủng hộ chế độ cân bằng 7 + 3 \\
+p \textless{} 0,05, mô hình chính cao hơn & Offline phản ánh đúng; ưu tiên độ chính xác \\
+p \textless{} 0,05, nghệ sĩ mới cao hơn & Offline đánh giá thấp khám phá do exposure bias \\
+p ≥ 0,05, cả KTC 95\% trong ±10 điểm \%, từ 8 người & Khác biệt nếu có là nhỏ; ủng hộ chế độ 7 + 3 \\
 Còn lại & Chưa đủ bằng chứng; \textbf{không} kết luận ``không khác nhau'' \\
 \end{longtable}
 }
 
-\textbf{Phân tích.} Hiệu tỷ lệ giữa hai nguồn tính trong từng người thử rồi lấy trung bình; kiểm định hoán vị dấu, KTC 95\% bootstrap theo người thử. Tập con kiểm tra độ vững (a)--(c) và phân tích mô tả M1--M7 ở Phụ lục E.
-
-\textbf{H1: chưa đủ bằng chứng.} Trên dữ liệu chốt lúc 21:20 ngày 08/12, ở 18 người thử có nghệ sĩ trong kho cũ, nghệ sĩ mới − mô hình chính = −6,5 điểm \% (KTC 95\% −18,8 \ldots{} 5,8; p = 0,320); mô hình chính cao hơn ở 9 người, nghệ sĩ mới ở 5. Nếu nghệ sĩ mới được ưa thích hơn thì mức chênh không quá khoảng 5,8 điểm, nhưng chưa thể khẳng định mô hình chính tốt hơn; không tập con độ vững nào ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ; Phụ lục E).
+\textbf{H1: chưa đủ bằng chứng.} Trên dữ liệu chốt lúc 21:20 ngày 08/12, ở 18 người thử có nghệ sĩ trong kho cũ, nghệ sĩ mới − mô hình chính = −6,5 điểm \% (KTC 95\% −18,8 \ldots{} 5,8; p = 0,320). Nếu nghệ sĩ mới được ưa thích hơn thì mức chênh không quá khoảng 5,8 điểm, nhưng chưa thể khẳng định mô hình chính tốt hơn; không tập con độ vững nào ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ; Phụ lục E).
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Tỷ lệ ♥ theo phần của danh sách và nhóm người thử}]{image/online_like_by_group.png}}
-\caption{Tỷ lệ ♥ theo phần của danh sách và nhóm người thử}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Tỷ lệ ♥ theo nguồn bài và nhóm người thử}]{image/online_like_by_group.png}}
+\caption{Tỷ lệ ♥ theo nguồn bài và nhóm người thử}
 \end{figure}
 
-\textbf{Độ hài lòng (M7)} vừa phải: trung bình 3,41/5 cho câu hài lòng chung và 3,56/5 cho câu tìm được bài hoặc nghệ sĩ mới mình thích (32 người); người ♥ nhiều hơn thì hài lòng hơn (Spearman ρ = 0,52, p = 0,002), nên tỷ lệ ♥ là thước đo hợp lý cho trải nghiệm.
+\textbf{Độ hài lòng (M7)} vừa phải: 3,41/5 ở câu hài lòng chung, 3,56/5 ở câu tìm được bài hoặc nghệ sĩ mới (32 người), tương quan với tỷ lệ ♥ của từng người (Spearman ρ = 0,52, p = 0,002).
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Khoảng cách với bài hiện nay chủ yếu do độ cũ của dữ liệu.} Ở người không có nghệ sĩ nào trong kho cũ, bài kho mới được ♥ hơn mô hình chính 34,8 điểm (22 người, p \textless{} 0,001); ở người có nghệ sĩ trong kho cũ chỉ hơn 9,0 điểm (p = 0,193), chưa rõ chiều. Đây là cold-start do dữ liệu, không do mô hình.
+  \textbf{Khoảng cách với kho mới chủ yếu do độ cũ của dữ liệu:} ở người không có nghệ sĩ trong kho cũ, bài kho mới được ♥ hơn mô hình chính 34,8 điểm (22 người, p \textless{} 0,001), ở người có nghệ sĩ trong kho cũ chỉ 9,0 điểm (p = 0,193), chưa rõ chiều.
 \item
-  \textbf{♥ phản ánh việc nhận ra bài nhiều hơn khám phá.} Trong kho mới, nghệ sĩ người thử đã biết được ♥ hơn nghệ sĩ chưa biết 15,7 điểm (p = 0,040); trung vị mỗi lượt nghe chỉ 3,5 giây. Giá trị của khám phá cần được đo dài hạn hơn, qua tỷ lệ quay lại và nghe hết bài.
+  \textbf{♥ phản ánh việc nhận ra bài nhiều hơn khám phá:} trong kho mới, nghệ sĩ đã biết được ♥ hơn chưa biết 15,7 điểm (p = 0,040); trung vị mỗi lượt nghe 3,5 giây.
 \item
-  \textbf{Ý nghĩa đối với hệ thống:} kết quả online không mâu thuẫn với offline. Ở người có gu nằm trong kho, không có dấu hiệu mô hình chính kém hơn nghệ sĩ mới; giới hạn lớn nhất là kho dữ liệu 2005--2009 và cỡ mẫu nhỏ, nên đây là chỉ dấu, chưa phải kết luận chắc chắn.
+  \textbf{Online không mâu thuẫn với offline:} ở người có gu nằm trong kho, không có dấu hiệu mô hình chính kém hơn nghệ sĩ mới; mẫu nhỏ nên đây là chỉ dấu.
 \end{itemize}

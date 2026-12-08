@@ -1,22 +1,20 @@
 ## Bối cảnh
 
-Các dịch vụ nghe nhạc trực tuyến có kho hàng trăm nghìn đến hàng chục triệu bài, nhưng mỗi người dùng chỉ nghe
-một phần rất nhỏ và phần lớn thời gian là nghe lại bài quen: trong bộ dữ liệu của nhóm, 59,56% lượt nghe là nghe
-lại. Giá trị chính của hệ gợi ý vì vậy nằm ở việc giúp người dùng tìm được **bài chưa từng nghe** mà vẫn phù hợp
-với sở thích. Bài toán này khó vì ba lý do. Thứ nhất, dữ liệu chỉ có phản hồi ngầm là lượt nghe, không có đánh
-giá sao hay phản hồi âm. Thứ hai, lượt nghe tập trung vào số ít bài phổ biến trong khi phần lớn kho nằm ở đuôi
-dài, nên lọc cộng tác thiếu dữ liệu cho chính những bài người dùng chưa biết. Thứ ba, sở thích thay đổi theo
-thời gian và theo từng phiên nghe, nên gợi ý cần phản ánh cả lịch sử dài hạn lẫn ngữ cảnh hiện tại.
+Mỗi người dùng dịch vụ nghe nhạc trực tuyến chỉ nghe một phần rất nhỏ của kho bài, và phần lớn là nghe lại bài
+quen: trong bộ dữ liệu của nhóm, 59,56% lượt nghe là nghe lại. Giá trị chính của hệ gợi ý vì vậy là giúp người dùng tìm **bài chưa từng nghe** mà vẫn hợp sở thích. Bài
+toán này khó vì ba lý do: dữ liệu chỉ có phản hồi ngầm là lượt nghe; lượt nghe tập trung vào số ít bài phổ biến
+trong khi phần lớn kho nằm ở đuôi dài, nơi lọc cộng tác thiếu dữ liệu; sở thích thay đổi theo thời gian và theo
+từng phiên nghe.
 
 Nhóm sử dụng bộ dữ liệu LastFM-1K, phiên bản MMMR-Data-LLM, gồm lịch sử nghe của 814 người dùng trong giai đoạn
-2005–2009. Trên bộ dữ liệu này, một nghiên cứu gần đây dùng mô hình ngôn ngữ lớn đa phương thức để dự đoán bài
-nghe tiếp theo trong phiên (arXiv:2606.00125); kết quả của nghiên cứu đó được dùng làm một mốc so sánh.
+2005–2009. Kết quả của một nghiên cứu gần đây dùng mô hình ngôn ngữ lớn đa phương thức để dự đoán bài nghe tiếp
+theo trên cùng bộ dữ liệu (arXiv:2606.00125) được dùng làm một mốc so sánh.
 
 ## Bài toán
 
-Cho một người dùng tại thời điểm bắt đầu hoặc giữa một phiên nghe, hệ thống trả về danh sách 10 bài người dùng
-chưa từng nghe, xếp theo khả năng người dùng sẽ nghe trong phiên đó. Danh sách được cập nhật sau mỗi bài người
-dùng nghe. Người dùng mới chưa có lịch sử được gợi ý từ vài nghệ sĩ hoặc bài họ tự chọn.
+Cho một người dùng tại đầu hoặc giữa một phiên nghe, hệ thống trả về 10 bài người dùng chưa từng nghe, xếp theo
+khả năng được nghe trong phiên đó, và cập nhật danh sách sau mỗi bài người dùng nghe. Người dùng mới chưa có lịch
+sử được gợi ý từ vài nghệ sĩ hoặc bài họ tự chọn.
 
 | | Nội dung |
 | --- | --- |
@@ -25,18 +23,17 @@ dùng nghe. Người dùng mới chưa có lịch sử được gợi ý từ v�
 
 **Ràng buộc.**
 
-- Chỉ dùng phản hồi ngầm.
-- Chỉ dùng dữ liệu quá khứ để dự đoán tương lai; dữ liệu được chia theo thời gian.
-- Ứng viên là toàn bộ kho 382.727 bài, trừ các bài người dùng đã nghe; không loại bài ít người nghe.
-- Mỗi yêu cầu gợi ý được trả lời dưới 0,1 giây để có thể cập nhật sau từng bài.
+- Chỉ dùng phản hồi ngầm; dữ liệu được chia theo thời gian, chỉ dùng quá khứ để dự đoán tương lai.
+- Ứng viên là toàn bộ kho 382.727 bài trừ các bài người dùng đã nghe.
+- Mỗi yêu cầu gợi ý được trả lời dưới 0,1 giây.
 
 ## Phạm vi và đóng góp
 
-- Phân tích dữ liệu, các hạn chế và bias của dữ liệu, và các nguồn tín hiệu có thể khai thác cho lọc cộng tác:
-  dữ liệu mới, nghệ sĩ, phiên, thứ tự nghe, độ mới, giờ nghe, nội dung, thể loại (chương 2).
+- Phân tích dữ liệu, bias của dữ liệu và các nguồn tín hiệu cho lọc cộng tác: dữ liệu mới, nghệ sĩ, phiên, thứ
+  tự nghe, độ mới, giờ nghe, nội dung, thể loại (chương 2).
 - Một mô hình lai có trọng số gồm Implicit ALS với time-decay và ngữ cảnh khung giờ, ưa thích nghệ sĩ, ItemKNN
   theo phiên, xích Markov bậc 1, nghệ sĩ tương tự và thể loại từ Deezer, huấn luyện lại với dữ liệu mới
   (chương 3).
-- Đánh giá offline theo ba kịch bản, so sánh với các baseline và với kết quả của nghiên cứu nêu trên; đánh giá
-  online với người dùng thực (chương 4).
+- Đánh giá offline theo ba kịch bản, so với các baseline và với nghiên cứu nêu trên; thử nghiệm với người dùng
+  thực (chương 4).
 - Một ứng dụng web gợi ý theo thời gian thực với ba chế độ chính xác, cân bằng và khám phá (chương 5).

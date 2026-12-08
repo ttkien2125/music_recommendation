@@ -12,59 +12,53 @@
                                        └── Deezer API: đoạn nghe thử 30 giây khi bấm ▶
 \end{Verbatim}
 
-Hệ thống chạy trên một máy tính. Ứng dụng web gửi các bài người dùng đã chọn và đã nghe, API trả về 10 bài kèm
-lý do. Ứng dụng không lưu tệp nhạc; đoạn nghe thử được phát trực tiếp từ máy chủ Deezer.
+Hệ thống chạy trên một máy tính. Ứng dụng không lưu tệp nhạc; đoạn nghe thử được phát trực tiếp từ Deezer.
 
 \subsection{5.2 Chức năng và cách sử dụng}\label{chux1ee9c-nux103ng-vuxe0-cuxe1ch-sux1eed-dux1ee5ng}
-
-\textbf{Cách sử dụng từ phía người dùng.}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Mở ứng dụng và chọn gu:} chọn nghệ sĩ yêu thích bằng ô tìm, không cần gõ dấu, hoặc từ lưới nghệ sĩ phổ
-  biến; sau đó chọn bài yêu thích trong các bài nổi bật của nghệ sĩ đã chọn hoặc tìm bài bất kỳ.
+  \textbf{Chọn gu:} chọn nghệ sĩ yêu thích bằng ô tìm không cần gõ dấu hoặc từ lưới nghệ sĩ phổ biến, rồi chọn bài.
 \item
-  \textbf{Nhận gợi ý đầu phiên:} 10 bài người dùng chưa nghe, mỗi bài kèm lý do; bài của nghệ sĩ người dùng chưa
-  biết có nhãn ``Nghệ sĩ mới''.
+  \textbf{Gợi ý đầu phiên:} 10 bài chưa nghe kèm lý do; bài của nghệ sĩ chưa biết có nhãn ``Nghệ sĩ mới''.
 \item
-  \textbf{Phản hồi trên từng bài:} ▶ nghe thử 30 giây, hoặc mở đường dẫn YouTube khi Deezer không có đoạn nghe thử;
-  ♥ / ⊘ để chấm bài, bài bị ⊘ không được gợi ý lại; \textbf{+} để đưa bài vào ``Phiên đang nghe''.
+  \textbf{Phản hồi:} ▶ nghe thử 30 giây hoặc mở YouTube khi Deezer không có đoạn nghe thử; ♥ / ⊘ chấm bài, bài bị ⊘
+  không được gợi ý lại; \textbf{+} đưa bài vào ``Phiên đang nghe''.
 \item
-  \textbf{Gợi ý cập nhật theo phiên:} sau mỗi bài được đưa vào phiên, danh sách 10 bài được tính lại ngay và lý do
-  chuyển sang các bài vừa nghe trong phiên. Ô tìm bài đưa được bài bất kỳ vào phiên; nút ``Bắt đầu phiên mới''
+  \textbf{Cập nhật theo phiên:} sau mỗi bài đưa vào phiên, danh sách và lý do được tính lại ngay; ``Bắt đầu phiên mới''
   xoá phiên.
 \item
-  \textbf{Đổi chế độ:} công tắc Chính xác / Cân bằng / Khám phá dành lần lượt 0, 3 và 8 chỗ cuối danh sách cho
-  nghệ sĩ người dùng chưa biết; mặc định là Cân bằng (mục 5.4).
+  \textbf{Đổi chế độ:} Chính xác / Cân bằng / Khám phá dành 0, 3 và 8 chỗ cuối danh sách cho nghệ sĩ chưa biết; mặc
+  định là Cân bằng (mục 5.4).
 \item
-  \textbf{Khối ``Bài mới phát hành'':} 5 bài phát hành gần đây từ kho mới, nằm dưới danh sách chính, cập nhật sau mỗi
-  bài, có cùng các nút ▶, ♥ / ⊘, + (mục 5.5).
+  \textbf{Bài mới phát hành:} 5 bài phát hành gần đây từ kho mới, dưới danh sách chính, cập nhật sau mỗi bài (mục 5.5).
 \end{enumerate}
 
-Phản hồi ♥ / ⊘, sự kiện nghe và mọi danh sách đã hiển thị được ghi vào nhật ký; chế độ thử nghiệm với người
-dùng được mô tả ở mục 4.7.
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Bước chọn bài yêu thích sau khi chọn nghệ sĩ}]{image/chon_bai.png}}
+\caption{Bước chọn bài yêu thích sau khi chọn nghệ sĩ}
+\end{figure}
 
-\textbf{Gợi ý trực tuyến.} API dùng đúng công thức chấm điểm của mục 3.6.
+Phản hồi, sự kiện nghe và các danh sách đã hiển thị được ghi vào nhật ký (mục 4.7).
+
+\textbf{Gợi ý trực tuyến.}
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Không huấn luyện lại:} mô hình được học một lần trên toàn bộ nhật ký, khoảng 30 giây; khi người dùng nghe
-  thêm bài, chỉ vector người dùng được cập nhật bằng fold-in. Thời gian trả lời 0,03--0,08 giây.
+  Cùng công thức của mục 3.6; mô hình học một lần trên toàn bộ nhật ký, sau đó chỉ fold-in vector người dùng; trả
+  lời trong 0,03--0,08 giây.
 \item
-  \textbf{Kiểm tra tương đương:} trên 40 truy vấn validation cho mỗi trường hợp A, B, Acold, Bcold, có và không có nghệ sĩ tương tự và thể loại,
-  top-10 của API trùng hoàn toàn với bộ đánh giá offline; chênh lệch điểm ≤ 7,6·10⁻⁶.
+  Top-10 trùng hoàn toàn với bộ đánh giá offline trên 40 truy vấn validation mỗi tình huống; điểm lệch ≤ 7,6·10⁻⁶.
 \item
-  \textbf{Tham số:} bộ A khi phiên rỗng, bộ B từ bài đầu tiên, Acold / Bcold cho người dùng mới; phiên là 9 bài gần
-  nhất.
+  Bộ tham số A khi phiên rỗng, B từ bài đầu tiên, Acold / Bcold cho người dùng mới; phiên là 9 bài gần nhất.
 \item
-  \textbf{Người dùng mới:} bài đã chọn lặp \texttt{w\_\allowbreak{}song} lần cùng 5 bài nổi bật của mỗi nghệ sĩ đã chọn tạo thành lịch
-  sử giả, được fold-in vào ALS.
+  Người dùng mới: bài đã chọn và 5 bài nổi bật của mỗi nghệ sĩ đã chọn tạo thành lịch sử giả để fold-in.
 \item
-  \textbf{Lý do gợi ý} lấy từ thành phần đóng góp nhiều điểm nhất, ví dụ Markov: ``thường được nghe ngay sau \emph{X}, n
-  lần''; nghệ sĩ: ``bạn đã nghe n lượt của \emph{X}''; ALS: ``người có gu giống bạn hay nghe bài này''.
+  Lý do gợi ý lấy từ thành phần đóng góp nhiều điểm nhất, ví dụ ``thường được nghe ngay sau \emph{X}''.
 \end{itemize}
 
 \subsection{5.3 Cài đặt và chạy}\label{cuxe0i-ux111ux1eb7t-vuxe0-chux1ea1y}
@@ -78,7 +72,7 @@ cd frontend && npm install && npm run dev                 # ứng dụng web: ht
 
 \subsection{5.4 Ba chế độ gợi ý}\label{ba-chux1ebf-ux111ux1ed9-gux1ee3i-uxfd}
 
-Với người dùng có lịch sử, validation chọn β = 0 nên danh sách chính gần như không có nghệ sĩ mới, còn tăng β thì tốn nhiều độ chính xác: ở A, β = 1 mất 24\% NDCG mà chỉ 13\% bài thuộc nghệ sĩ mới. Vì vậy ứng dụng dành d vị trí cuối của 10 bài cho nghệ sĩ người dùng chưa biết, mỗi nghệ sĩ 1 bài, xếp theo nghệ sĩ tương tự và thể loại với tham số Acold. Ba chế độ là \emph{mô hình chính} 10 + 0, \emph{cân bằng} 7 + 3 (mặc định) và \emph{khám phá} 2 + 8; NDCG@10 trên validation:
+Ở A, tăng β lên 1 mất 24\% NDCG mà chỉ 13\% bài thuộc nghệ sĩ mới, nên ứng dụng dành d vị trí cuối cho nghệ sĩ chưa biết, xếp với tham số Acold. Ba chế độ: \emph{mô hình chính} 10 + 0, \emph{cân bằng} 7 + 3 là mặc định, \emph{khám phá} 2 + 8; NDCG@10 trên validation:
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llll@{}}
@@ -88,16 +82,16 @@ Tình huống & 10 + 0 & 7 + 3 & 2 + 8 \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-A --- đầu phiên, có lịch sử & 0,0241 & 0,0226 & 0,0120 \\
-B --- giữa phiên, có lịch sử & 0,2197 & 0,2036 & 0,1254 \\
-Acold --- người mới, đầu phiên & 0,0088 & 0,0083 & 0,0073 \\
-Bcold --- người mới, giữa phiên & 0,2211 & 0,2074 & 0,1292 \\
+A & 0,0241 & 0,0226 & 0,0120 \\
+B & 0,2197 & 0,2036 & 0,1254 \\
+Acold & 0,0088 & 0,0083 & 0,0073 \\
+Bcold & 0,2211 & 0,2074 & 0,1292 \\
 \end{longtable}
 }
 
-Mỗi vị trí dành cho nghệ sĩ mới tốn khoảng 2--3\% NDCG; chế độ 7 + 3 nâng số nghệ sĩ khác nhau trong top-10 từ khoảng 1,5--2 lên khoảng 4,5. Chọn nghệ sĩ mới theo nghệ sĩ tương tự thay vì theo điểm mô hình chính cho NDCG như nhau nhưng bài ít phổ biến hơn (log độ phổ biến trung bình ở A 3,52 so với 4,59) và giải thích được: ``X giống Y, nghệ sĩ bạn đang nghe''.
+Chế độ 7 + 3 nâng số nghệ sĩ trong top-10 từ khoảng 1,5--2 lên 4,5. Chọn theo nghệ sĩ tương tự thay vì điểm mô hình chính cho NDCG như nhau nhưng bài ít phổ biến hơn, log độ phổ biến trung bình ở A 3,52 so với 4,59.
 
-Hình dưới đo trên tập validation khi giữ tối đa m bài của nghệ sĩ quen, các vị trí còn lại là bài tốt nhất của từng nghệ sĩ mới.
+Hình dưới: tối đa m bài của nghệ sĩ quen, còn lại là nghệ sĩ mới, trên tập validation.
 
 \begin{figure}
 \centering
@@ -105,34 +99,16 @@ Hình dưới đo trên tập validation khi giữ tối đa m bài của nghệ
 \caption{Đường đánh đổi khám phá}
 \end{figure}
 
-Ở B, m = 2 vẫn giữ tỷ lệ trúng nghệ sĩ mới cao nhất với 56\% NDCG@10 của chế độ chính xác; m = 7 giữ 92\%. Vì vậy ứng dụng dành 0, 3 hoặc 8 vị trí cho nghệ sĩ mới. Đánh đổi gần một nửa NDCG chỉ để trúng thêm khoảng 1\% truy vấn cho thấy offline gần như không đo được giá trị khám phá do exposure bias, nên cần thử nghiệm với người dùng (mục 4.7).
+Ở B, m = 2 trúng nghệ sĩ mới nhiều nhất nhưng chỉ giữ 56\% NDCG@10: mất gần nửa NDCG để trúng thêm khoảng 1\% truy vấn, nên offline gần như không đo được giá trị khám phá.
 
 \subsection{5.5 Kho bài mới và khối bài mới phát hành}\label{kho-buxe0i-mux1edbi-vuxe0-khux1ed1i-buxe0i-mux1edbi-phuxe1t-huxe0nh}
 
-Người dùng năm 2026 ít nghe nhạc 2005--2009, nên ứng dụng có thêm \textbf{kho bài mới} cho khối gợi ý bài mới phát hành 5 bài và cho 3 trên 10 bài mỗi danh sách trong thử nghiệm với người dùng (mục 4.7). Kho thu thập từ Deezer, gồm 127.694 bài của 10.716 nghệ sĩ, 98,8\% nghe thử được.
+\textbf{Kho bài mới} từ Deezer phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm (mục 4.7): 127.694 bài của 10.716 nghệ sĩ, 98,8\% nghe thử được, chia ba tầng head, mid, tail theo số fan Deezer.
 
 {\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2326}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1163}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1279}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1744}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1395}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2093}}@{}}
+\begin{longtable}[]{@{}llllll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Vùng
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Bài
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Nghệ sĩ
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Phổ biến (head)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Vừa (mid)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Ít người biết (tail)
-\end{minipage} \\
+Vùng & Bài & Nghệ sĩ & Head & Mid & Tail \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -141,24 +117,14 @@ Bài mới của nghệ sĩ kho cũ & 30.328 & 1.821 & --- & --- & --- \\
 Âu Mỹ & 67.617 & 6.615 & 8.602 & 26.378 & 32.637 \\
 K-pop & 10.757 & 1.244 & 900 & 2.201 & 7.656 \\
 V-pop & 2.177 & 247 & 235 & 403 & 1.539 \\
-Quốc tế (không tiếng Anh) & 16.815 & 789 & 16.807 & 0 & 8 \\
+Quốc tế, không tiếng Anh & 16.815 & 789 & 16.807 & 0 & 8 \\
 \end{longtable}
 }
 
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Nghệ sĩ gần đây:} có phát hành từ 2022 và ra mắt từ 2010; nghệ sĩ rất nổi tiếng ra mắt sớm hơn chỉ được lấy bài từ 2015. Bỏ bản remaster, live, deluxe, tuyển tập.
-\item
-  \textbf{Ba tầng độ nổi tiếng} theo số fan Deezer, ngưỡng riêng cho từng vùng, thấp nhất ở V-pop; tỉ lệ bài 40/35/25\% để có cả nghệ sĩ ít người biết.
-\item
-  \textbf{Nhạc không tiếng Anh} gộp thành vùng ``quốc tế'', tối đa khoảng 10\% kho, chỉ lấy tầng phổ biến; ngôn ngữ được nhận diện bằng luật trên tên bài, album và thể loại.
-\item
-  \textbf{Lệch của kho:} độ nổi tiếng trên Deezer lệch về nhạc Pháp, V-pop ít bài do nghệ sĩ Việt ít dùng Deezer. Kho mới không vào số liệu offline.
-\end{itemize}
+Kho lệch về nhạc Pháp, ít V-pop, và không dùng trong đánh giá offline.
 
-Bài kho mới chưa có lượt nghe nào, tức cold-start phía bài, nên được chấm điểm bằng thành phần nghệ sĩ, nghệ sĩ tương tự và thể loại (mục 3.7) trên nghệ sĩ Deezer, với bộ tham số Acold vì với kho mới mọi người dùng đều là người mới:
+Bài kho mới chưa có lượt nghe nên được chấm theo mục 3.7 với tham số Acold:
 
 \texttt{điểm(bài)\ =\ art\_\allowbreak{}w\ ·\ log(P{[}X{]}\ +\ β\ ·\ Σ\_\allowbreak{}Y\ S{[}X,\ Y{]}·P{[}Y{]}\ +\ art\_\allowbreak{}eps)\ +\ gen\_\allowbreak{}w\ ·\ cos(hồ\ sơ\ thể\ loại,\ G{[}X{]})\ +\ 0,1\ ·\ log(1\ +\ rank\ Deezer)}
 
-X là nghệ sĩ của bài; P là hồ sơ nghệ sĩ của người dùng từ lịch sử hoặc biểu mẫu, cộng 2 lần các nghệ sĩ trong phiên. Số hạng cuối chỉ xếp các bài của cùng một nghệ sĩ, bài nổi bật trước; mỗi nghệ sĩ có tối đa 1 bài trong khối 5 bài. Để 10 gợi ý chính vẫn hoạt động, nghệ sĩ chỉ có trong kho mới mà người dùng chọn ở biểu mẫu được ánh xạ sang tối đa 3 nghệ sĩ kho cũ gần nhất theo danh sách tương tự, nếu không có thì sang nghệ sĩ nhiều người nghe nhất cùng thể loại; riêng K-pop được ánh xạ sang BoA, Lee Hyori, Se7en vì Deezer gộp J-pop với K-pop.
+X là nghệ sĩ của bài, P là hồ sơ nghệ sĩ của người dùng, cộng 2 lần nghệ sĩ trong phiên; số hạng cuối xếp các bài của cùng nghệ sĩ, mỗi nghệ sĩ tối đa 1 bài. Nghệ sĩ chỉ có trong kho mới mà người dùng chọn được ánh xạ sang tối đa 3 nghệ sĩ kho cũ tương tự, không có thì theo thể loại.

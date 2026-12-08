@@ -82,6 +82,9 @@ def build():
     w("**Mục lục:** " + " · ".join(CHAPTERS + [f"Phụ lục {a}" for a in APPENDICES]) + "\n")
     ch = iter(CHAPTERS)
 
+    w("## Phân công công việc\n")
+    w(text("team.md"))
+
     w(f"## {next(ch)}\n")
     w(chapter(1, shift(text("intro.md"))))
 

@@ -39,9 +39,9 @@ ALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ l
 \begin{itemize}
 \tightlist
 \item
-  68 kiểm thử tự động xác nhận: lịch sử truy vấn chỉ gồm lượt trước thời điểm gợi ý và dữ liệu học chỉ gồm lượt trước mốc; đáp án B không chứa 3 bài đầu phiên; ngữ cảnh không đọc lượt cần đoán; mọi trọng số phụ bằng 0 cho đúng ALS gốc; cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; với β = gen\_w = 0, điểm số trùng với mô hình không có nghệ sĩ tương tự và thể loại.
+  68 kiểm thử tự động: lịch sử và dữ liệu học chỉ gồm lượt trước mốc, ngữ cảnh không đọc lượt cần đoán, trọng số phụ bằng 0 cho đúng ALS gốc, cách tính nhanh của C khớp cách tính đầy đủ.
 \item
-  Tham số được cố định trước khi chấm tập kiểm tra: A, B, Acold, Bcold lúc 2026-12-07 17:08:13, C lúc 2026-12-07 21:58:08; tập kiểm tra được chấm lúc 2026-12-07 17:08:53, 2026-12-07 17:09:22, 2026-12-07 22:07:37. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.
+  Tham số A, B, Acold, Bcold cố định lúc 2026-12-07 17:08:13, C lúc 2026-12-07 21:58:08; tập kiểm tra chấm lúc 2026-12-07 17:08:53, 2026-12-07 17:09:22, 2026-12-07 22:07:37; chương trình chấm từ chối chạy lại khi đã có kết quả.
 \item
-  Lỗi đã sửa trước khi chấm tập kiểm tra: phiên bản đầu của kịch bản C bỏ nhầm các đáp án ngoài Top-50K thay vì tính là trượt, làm kết quả bị đẩy cao; giá trị mặc định của ngữ cảnh N trong cách tính nhanh của C bị sai.
+  Lỗi đã sửa trước khi chấm: C từng bỏ nhầm đáp án ngoài Top-50K thay vì tính là trượt; giá trị mặc định của N trong cách tính nhanh của C bị sai.
 \end{itemize}
