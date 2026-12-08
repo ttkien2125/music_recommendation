@@ -987,6 +987,20 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - **Kiểm tra:** so mọi số thập phân / phần trăm / số nghìn giữa bản cũ và bản mới: không số nào mất, chỉ thêm hai
   số của gạch đầu dòng long tail; số mục không đổi; 68 test qua; LaTeX biên dịch được (81 trang).
 
+**09/12/2026 (~00:30) — Rút gọn báo cáo, bỏ chú thích trong ngoặc**
+- **Yêu cầu:** báo cáo cần ngắn gọn; mục lục và thân bài không có chú thích trong ngoặc hay lời giải thích kiểu ghi chú.
+- **Đã sửa (cùng các file nguồn như mục trên):** tiêu đề mục và mục lục không còn ngoặc ("3. Tín hiệu khai thác cho
+  lọc cộng tác", "D1: dữ liệu mới" … "D7: thể loại và nghệ sĩ tương tự", "Vòng 1/2/3", "Phụ lục A. …", "4.6 Khối gợi
+  ý bài mới phát hành"); số truy vấn, số tổ hợp chuyển vào câu đầu của mục. Ngoặc giải thích được viết lại thành câu
+  hoặc bỏ; giữ ngoặc cho số liệu thống kê, trích dẫn, tham chiếu mục, viết tắt lần đầu, ký hiệu. Bỏ câu nhắc lại số
+  đã có trong bảng hoặc mục khác, ví dụ minh họa, ghi chú đầu báo cáo; 1.2 mỗi ý một đến hai câu; bỏ ba bảng "Chi
+  tiết mọi giá trị đã thử" ở Phụ lục A (giữ bảng tóm tắt, top-10, theo từng trục, hình và giá trị đã chọn). Tiêu đề
+  cột bảng D5 sửa cho khớp cách tính: lịch sử chia đôi theo phiên.
+- **Kết quả:** REPORT.md 36.905 → 29.506 từ; PDF 81 → 67 trang. LaTeX: hình đặt cố định (`float`, `H`) vì longtable
+  tính sai trang khi có hình trôi, làm hai trang bị tràn.
+- **Kiểm tra:** số mất đi chỉ là giá trị trong ba bảng chi tiết Phụ lục A và các lần nhắc lại (H1 61% / 54% vẫn ở
+  1.2, 5.13, 10; 24,97% / 32,36% ở 2.1); không số mới; số mục không đổi; 68 test qua.
+
 ---
 
 ## Việc tiếp theo

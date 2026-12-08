@@ -90,8 +90,9 @@
   \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
   \else\usebox{\pandoc@box}%
   \fi}
-\def\fps@figure{htbp}
 \makeatother
+\usepackage{float}
+\floatplacement{figure}{H}   % longtable miscounts the page when a float lands on it
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \usepackage{fvextra}
 \setlength{\emergencystretch}{3em}

@@ -8,9 +8,9 @@
                                        └── Deezer API: đoạn nghe thử 30 giây khi bấm ▶
 ```
 
-- Hệ thống chạy trên một máy (máy tính dùng khi trình bày), không triển khai lên máy chủ.
-- Giao diện lập trình (API) được đặc tả cố định từ đầu. Một máy chủ giả (chỉ cần Python, dùng dữ liệu thật
-  nhưng gợi ý bằng luật đơn giản) cho phép phát triển giao diện song song với mô hình.
+Hệ thống chạy trên một máy tính, không triển khai lên máy chủ. Giao diện lập trình (API) được đặc tả cố định từ
+đầu; một máy chủ giả dùng dữ liệu thật và gợi ý bằng luật đơn giản cho phép phát triển giao diện song song với
+mô hình.
 
 ## Chức năng
 
@@ -27,8 +27,7 @@
 | Tìm cả hai kho | Ô tìm bài/nghệ sĩ tìm trong kho 2005–2009 và kho mới, không cần gõ dấu | `GET /songs?q=`, `GET /artists?q=` |
 
 Phản hồi ♥/⊘, sự kiện nghe và mọi danh sách đã hiển thị được ghi vào nhật ký phản hồi, nhật ký nghe và nhật
-ký hiển thị, rồi được phân tích như mô tả ở mục 5.13. Ứng dụng không tải hay lưu tệp nhạc: nhạc được phát
-trực tiếp từ máy chủ Deezer.
+ký hiển thị để phân tích ở mục 5.13. Ứng dụng không lưu tệp nhạc; nhạc được phát trực tiếp từ máy chủ Deezer.
 
 ## Cài đặt và chạy
 
@@ -42,6 +41,6 @@ Lệnh chạy giao diện web được mô tả trong `frontend/README`.
 
 ## Minh họa
 
-Ví dụ thực tế từ API: người dùng nghe *Karma Police* (Radiohead) trong phiên, gợi ý đứng đầu là *Fitter
-Happier*, kèm lý do "Thường được nghe ngay sau “Karma Police” (173 lần)". Đây đúng là bài kế tiếp trong album
-*OK Computer*, cho thấy hệ thống học được thói quen nghe theo album (mục 2.4).
+Khi người dùng nghe *Karma Police* (Radiohead) trong phiên, gợi ý đứng đầu do API trả về là *Fitter Happier*
+với lý do "Thường được nghe ngay sau “Karma Police” (173 lần)", đúng bài kế tiếp trong album *OK Computer*:
+hệ thống học được thói quen nghe theo album (mục 2.4).

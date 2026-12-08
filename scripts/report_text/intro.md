@@ -1,19 +1,16 @@
 ## Bài toán thực tế
 
-Một dịch vụ nghe nhạc trực tuyến có hàng trăm nghìn bài hát, nhưng mỗi người dùng chỉ nghe vài nghìn bài.
-Phần lớn lượt nghe là nghe lại bài quen; tìm được bài mới phù hợp với sở thích là việc khó, và đó là nơi hệ
-gợi ý mang lại giá trị lớn nhất. Nhóm xây dựng hệ gợi ý **bài hát người dùng chưa từng nghe** dựa trên lịch
-sử nghe nhạc thực tế.
+Dịch vụ nghe nhạc có hàng trăm nghìn bài, nhưng mỗi người dùng chỉ nghe vài nghìn bài, phần lớn là nghe lại.
+Tìm bài mới phù hợp là việc khó và là nơi hệ gợi ý có giá trị nhất. Nhóm xây dựng hệ gợi ý **bài hát người
+dùng chưa từng nghe** từ lịch sử nghe nhạc thực tế.
 
-**Kịch bản ứng dụng.** Khi người dùng mở ứng dụng:
+**Kịch bản ứng dụng.**
 
-1. **Đầu phiên:** hệ thống gợi ý 10 bài mới dựa trên toàn bộ lịch sử nghe (kịch bản A).
-2. **Trong phiên:** mỗi khi người dùng nghe thêm một bài, danh sách gợi ý cập nhật ngay theo các bài vừa
-   nghe (kịch bản B, mở rộng cho 1, 2, 3… bài).
-3. **Người dùng mới:** chọn vài nghệ sĩ hoặc bài mình thích để nhận gợi ý ban đầu (cold-start).
-4. Mỗi bài gợi ý kèm lý do (ví dụ "thường được nghe ngay sau bài bạn vừa nghe"). Người dùng chọn một
-   trong ba chế độ: *chính xác* (10 bài của mô hình chính), *cân bằng* (7 + 3: 3 chỗ cuối cho nghệ sĩ chưa
-   biết, mặc định) hoặc *khám phá* (2 + 8).
+1. **Đầu phiên:** gợi ý 10 bài mới từ toàn bộ lịch sử nghe (kịch bản A).
+2. **Trong phiên:** danh sách cập nhật ngay sau mỗi bài người dùng nghe; kịch bản B, mở rộng cho 1, 2, 3… bài.
+3. **Người dùng mới:** chọn vài nghệ sĩ hoặc bài yêu thích để nhận gợi ý ban đầu.
+4. Mỗi bài kèm lý do gợi ý. Ba chế độ: *chính xác* gồm 10 bài của mô hình chính, *cân bằng* là chế độ mặc
+   định gồm 7 + 3 với 3 chỗ cuối cho nghệ sĩ chưa biết, *khám phá* gồm 2 + 8.
 
 **Đầu vào / đầu ra.**
 
@@ -24,11 +21,10 @@ sử nghe nhạc thực tế.
 
 **Yêu cầu và khó khăn.**
 
-- Dữ liệu chỉ có phản hồi ngầm (lượt nghe), không có đánh giá sao, không có phản hồi âm.
-- Kho 382.727 bài, 90% số bài có dưới 10 người nghe (long tail, phân bố đuôi dài); 18% bài đáp án chưa ai
-  nghe trong dữ liệu học.
-- Chỉ được dùng quá khứ để dự đoán tương lai (chia dữ liệu theo thời gian).
-- Gợi ý phải đủ nhanh để cập nhật sau từng bài (dưới 0,1 giây mỗi yêu cầu).
-- Định hướng từ góp ý của giảng viên trong quá trình thực hiện: chỉ gợi ý bài mới; chú ý long tail; tận dụng
-  hết dữ liệu cho lọc cộng tác (thời điểm, phiên, hồ sơ người dùng); xem xét bias của dữ liệu; đánh giá theo
-  bài giảng (offline và online); cập nhật gợi ý sau từng bài trong phiên.
+- Chỉ có phản hồi ngầm là lượt nghe, không có đánh giá sao hay phản hồi âm.
+- Kho 382.727 bài có phân bố đuôi dài: 90% số bài có dưới 10 người nghe; 18% bài đáp án chưa ai nghe trong
+  dữ liệu học.
+- Chỉ dùng quá khứ để dự đoán tương lai: dữ liệu được chia theo thời gian.
+- Mỗi yêu cầu gợi ý phải được trả lời dưới 0,1 giây để cập nhật sau từng bài.
+- Định hướng của giảng viên: chỉ gợi ý bài mới, chú ý long tail, tận dụng thời điểm, phiên và hồ sơ người dùng
+  cho lọc cộng tác, xem xét bias của dữ liệu, đánh giá offline và online, cập nhật gợi ý sau từng bài.

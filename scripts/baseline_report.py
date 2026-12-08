@@ -158,26 +158,23 @@ def parts():
     cN = c_all["Nhóm (tổ hợp)"]
 
     start("summary")
-    w(f"- Theo góp ý của giảng viên, nhóm chưa tận dụng hết dữ liệu cho lọc cộng tác (CF), nhất là dữ liệu phiên. "
-      "Vì vậy, nhóm giữ Implicit ALS làm nền và bổ sung các nguồn dữ liệu chưa được sử dụng: D1 (dữ liệu mới), "
-      "D2 (nghệ sĩ), D3 (phiên: vector phiên, ItemKNN-phiên, Markov chuyển tiếp), D4 (độ mới), D5 (giờ nghe).")
-    w(f"- **Kết quả chính thức trên tập kiểm tra (chấm một lần), NDCG@10:** kịch bản A {f(nA['ndcg@10'])} so với ALS gốc "
+    w(f"- Implicit ALS được giữ làm nền, bổ sung các nguồn dữ liệu cho lọc cộng tác (CF) chưa được khai thác: D1 dữ "
+      "liệu mới, D2 nghệ sĩ, D3 phiên gồm vector phiên, ItemKNN-phiên và Markov, D4 độ mới, D5 giờ nghe.")
+    w(f"- **NDCG@10 trên tập kiểm tra, chấm một lần:** kịch bản A {f(nA['ndcg@10'])} so với ALS gốc "
       f"{f(A['ALS gốc']['ndcg@10'])} (×{f(nA['ndcg@10'] / A['ALS gốc']['ndcg@10'], 1)}); kịch bản B "
       f"{f(nB['ndcg@10'])} so với {f(B['ALS gốc']['ndcg@10'])} (×{nB['ndcg@10'] / B['ALS gốc']['ndcg@10']:.0f}); "
       f"ở B, {pct(nB['hit@10'])} người dùng có ít nhất một bài mới trúng trong Top-10.")
-    w(f"- **So với bài báo gốc** (arXiv:2606.00125, LLM đa phương thức), theo protocol tái hiện (kịch bản C, "
-      f"biến thể chính: đoán mọi vị trí trong phiên kiểm tra; mục 6.2 trình bày thêm biến thể chỉ đoán bài cuối "
-      f"phiên): NDCG@10 của nhóm đạt {f(cN['ndcg@10'], 3)} (Top-50K) / {f(cN['ndcg@10_full'], 3)} (toàn kho) so với "
-      f"{f(PAPER_FT['ndcg@10'], 3)}; Recall@10 đạt {f(cN['recall@10'], 3)} / {f(cN['recall@10_full'], 3)} so với "
-      f"{f(PAPER_FT['recall@10'], 3)}.")
-    w("- Hai nguồn đóng góp lớn nhất là ưa thích nghệ sĩ theo ngữ cảnh và dữ liệu phiên (ItemKNN-phiên, "
-      "Markov). Độ mới giúp ở mức vừa phải; giờ nghe giúp rất ít; việc ghép nghệ sĩ trực tiếp vào ALS và trừ "
-      "điểm phổ biến (β) không cải thiện kết quả.")
+    w(f"- **So với bài báo gốc** (arXiv:2606.00125), ở kịch bản C, biến thể đoán mọi vị trí trong phiên, NDCG@10 "
+      f"của nhóm đạt {f(cN['ndcg@10'], 3)} trên Top-50K và {f(cN['ndcg@10_full'], 3)} trên toàn kho so với "
+      f"{f(PAPER_FT['ndcg@10'], 3)} của mô hình LLM đa phương thức; Recall@10 đạt {f(cN['recall@10'], 3)} / "
+      f"{f(cN['recall@10_full'], 3)} so với {f(PAPER_FT['recall@10'], 3)}. Biến thể đoán bài cuối phiên ở mục 6.2.")
+    w("- Ưa thích nghệ sĩ theo ngữ cảnh và dữ liệu phiên đóng góp lớn nhất; độ mới giúp vừa phải, giờ nghe giúp "
+      "rất ít, ghép nghệ sĩ trực tiếp vào ALS không cải thiện kết quả.")
     rb = B[MAIN]["recall_by_bucket"]
-    w(f"- **Long tail:** ALS gốc chỉ trúng bài có từ 10 người nghe trở lên. Nhờ chấm điểm qua nghệ sĩ và phiên, mô "
-      f"hình nhóm trúng được cả bài ít người nghe: ở B, Recall@10 đạt {f(rb['0'], 3)} với bài chưa ai nghe trong dữ "
-      f"liệu học và {f(rb['1'], 3)} với bài có 1 người nghe (ALS gốc: 0), độ phủ catalog tăng gần gấp đôi. Việc trừ "
-      "điểm bài phổ biến (β) không cải thiện kết quả trên validation nên không được dùng (mục 6.6).\n")
+    w(f"- **Long tail:** ALS gốc chỉ trúng bài có từ 10 người nghe trở lên; ở B, mô hình nhóm đạt Recall@10 "
+      f"{f(rb['0'], 3)} với bài chưa ai nghe trong dữ liệu học và {f(rb['1'], 3)} với bài có 1 người nghe, độ phủ "
+      "catalog gần gấp đôi. Trừ điểm bài phổ biến không cải thiện kết quả trên validation nên không được dùng "
+      "(mục 6.6).\n")
 
     start("scenarios")
     w("| Kịch bản | Câu hỏi | Đáp án | Danh sách xếp hạng |")
@@ -186,15 +183,14 @@ def parts():
     w("| **B — giữa phiên** | Người dùng đã nghe 3 bài đầu phiên: gợi ý 10 bài | Bài mới ở lượt 4–10 | Như A |")
     w("| **C — protocol bài báo** | Đoán **bài kế tiếp** trong phiên | 1 bài, được phép là bài đã nghe | Top-50K hoặc toàn kho |")
     w("")
-    w("Dữ liệu được chia theo thời gian: ở A/B, mô hình học trên các phiên trước 08/06/2008, tham số được chọn "
-      "trên đoạn đến 30/11/2008 và tập kiểm tra bắt đầu từ 30/11/2008 (mô hình được học lại trên train + "
-      "validation trước khi chấm tập kiểm tra). Kịch bản C dùng mốc phân vị 90% (26/01/2009) và tập validation "
-      "gồm 81 người dùng chọn ngẫu nhiên như bài báo. Độ đo: Recall@K, NDCG@K "
-      "(A/B: K = 10, IDCG tính trên toàn bộ đáp án; C: K ∈ {5, 10, 20}). **Tập kiểm tra chỉ được chấm một lần "
-      "cho mỗi kịch bản**, sau khi tham số đã được cố định. Quy tắc đầy đủ được trình bày ở chương 5.\n")
+    w("Dữ liệu chia theo thời gian. Ở A/B, mô hình học trên các phiên trước 08/06/2008, chọn tham số trên đoạn đến "
+      "30/11/2008 và được học lại trên train + validation trước khi chấm tập kiểm tra bắt đầu từ 30/11/2008. C dùng "
+      "mốc phân vị 90% là 26/01/2009 và tập validation 81 người dùng chọn ngẫu nhiên như bài báo. Độ đo: Recall@K, "
+      "NDCG@K; ở A/B K = 10 và IDCG tính trên toàn bộ đáp án, ở C K ∈ {5, 10, 20}. **Tập kiểm tra chỉ được chấm "
+      "một lần cho mỗi kịch bản**, sau khi tham số đã cố định (chương 5).\n")
 
     start("model")
-    w("Cả ba kịch bản dùng chung một bộ chấm điểm; dữ liệu được đưa vào mô hình theo ba cách:\n")
+    w("Ba kịch bản dùng chung một bộ chấm điểm; dữ liệu được đưa vào mô hình theo ba cách:\n")
     w("| Cách | Nguồn dữ liệu | Cách thực hiện |")
     w("| --- | --- | --- |")
     w("| Đổi dữ liệu học của ALS | D1, D4 | Học thêm nhật ký validation trước khi chấm tập kiểm tra; giảm trọng số lượt nghe cũ `exp(−tuổi/τ)` |")
@@ -203,14 +199,15 @@ def parts():
     w("")
     w("```\nđiểm(u, i) = w_ALS·z(u·v_i) + w_ns·log(ưa thích nghệ sĩ(i)) + w_knn·Σ sim_phiên(j, i)\n"
       "           + w_mk·log(1 + số lần [bài vừa nghe → i]) + w_lặp·log(1 + số lần u đã nghe i) + w_pop·log(1 + pop(i))\n```\n")
-    w("- **ItemKNN-phiên (D3b):** hai bài hay xuất hiện trong cùng một phiên được coi là giống nhau (cosine, 100 láng giềng/bài).")
+    w("- **ItemKNN-phiên (D3b):** hai bài hay xuất hiện trong cùng một phiên được coi là giống nhau, đo bằng cosine, giữ 100 láng giềng mỗi bài.")
     w("- **Markov (D3c):** đếm số lần bài *i* được nghe ngay sau bài *j* trong các phiên học.")
-    w("- **Ưa thích nghệ sĩ:** phân bố nghệ sĩ trong lịch sử, phiên gần nhất và (ở B) 3 bài đầu phiên.")
-    w("- Mọi cấu trúc chỉ học từ dữ liệu học của chế độ tương ứng; trọng số được chọn trên validation. Khi mọi trọng số phụ bằng 0, mô hình trùng khớp với ALS gốc (được xác nhận bằng kiểm thử tự động).\n")
+    w("- **Ưa thích nghệ sĩ:** phân bố nghệ sĩ trong lịch sử, phiên gần nhất và, ở B, 3 bài đầu phiên.")
+    w("- Mọi cấu trúc chỉ học từ dữ liệu học của chế độ tương ứng; trọng số được chọn trên validation. Khi mọi trọng số phụ bằng 0, mô hình trùng với ALS gốc.\n")
 
     start("test_ab")
     for sc, rows in (("A", A), ("B", B)):
-        w(f"#### Kịch bản {sc} ({rows['queries']} truy vấn, học trên train + validation)\n")
+        w(f"#### Kịch bản {sc}\n")
+        w(f"{rows['queries']} truy vấn.\n")
         w("| Mô hình | NDCG@10 | KTC 95% | Recall@10 | HitRate@10 | Catalog coverage |")
         w("| --- | --- | --- | --- | --- | --- |")
         for name in ("MostPop", "BPR", "ALS gốc", "Markov", "ItemKNN-phiên", MAIN):
@@ -219,7 +216,8 @@ def parts():
             w(f"| {bold}{name}{bold} | {bold}{f(r['ndcg@10'])}{bold} | {ci(r['ndcg@10_ci95']) if 'ndcg@10_ci95' in r else '—'} "
               f"| {f(r['recall@10'])} | {pct(r['hit@10'])} | {pct(r['catalog_coverage'], 2)} |")
         w("")
-    w("Khoảng tin cậy 95% (bootstrap theo người dùng) của mô hình nhóm không chồng lên khoảng của ALS gốc ở cả A và B.\n")
+    w("Mọi mô hình học trên train + validation. Ở cả A và B, KTC 95% bootstrap theo người dùng của mô hình nhóm "
+      "không chồng lên khoảng của ALS gốc.\n")
 
     start("test_c")
     w("| Mô hình | Biến thể | R@5 | NDCG@5 | R@10 | NDCG@10 | R@20 | NDCG@20 |")
@@ -237,16 +235,15 @@ def parts():
                     f"{bold}{f(m[k + suf], 3)}{bold}" for k in ("recall@5", "ndcg@5", "recall@10", "ndcg@10",
                                                                "recall@20", "ndcg@20")) + " |")
     w("")
-    w(f"Số lần đoán: mọi vị trí {c_all['queries']:,}; lượt cuối {c_last['queries']:,} (một lần mỗi phiên kiểm tra). "
-      .replace(",", ".").replace(";", ",") + "Bài báo còn báo cáo Recall@10 = "
+    w(f"Số lần đoán: mọi vị trí {c_all['queries']:,}; lượt cuối {c_last['queries']:,}"
+      .replace(",", ".").replace(";", ",") + ", mỗi phiên kiểm tra một lần. Bài báo còn báo cáo Recall@10 = "
       f"{f(PAPER_BEST_R10, 3)} cho một cấu hình fusion (mục 5.3).\n")
     w("![Kịch bản C so với bài báo](results/figures/c_vs_paper.png)\n")
 
     start("ablation")
-    w("Các thành phần được thêm lần lượt; ở mỗi bước, giá trị tốt nhất theo NDCG@10 trên validation được giữ lại "
-      "(giá trị 0 đứng đầu lưới, nên thành phần không cải thiện kết quả sẽ tự tắt). Vòng 3 (Phụ lục A.4) tinh chỉnh đồng thời "
-      "các trọng số chính (Phụ lục A). Lý do từng nguồn đóng góp nhiều hay ít, dựa trên thống kê trực tiếp trên "
-      "dữ liệu, được phân tích ở chương 3.\n")
+    w("Các thành phần được thêm lần lượt, mỗi bước giữ giá trị có NDCG@10 validation cao nhất; giá trị 0 đứng đầu "
+      "lưới nên thành phần không có ích tự tắt. Vòng 3 tinh chỉnh đồng thời các trọng số chính (Phụ lục A.4). Lý "
+      "do mỗi nguồn đóng góp nhiều hay ít được phân tích ở chương 3.\n")
     w("| Thêm vào | A NDCG@10 | A tăng | B NDCG@10 | B tăng |")
     w("| --- | --- | --- | --- | --- |")
     ra, rb = s6["A"]["ablation"], s6["B"]["ablation"]
@@ -258,17 +255,17 @@ def parts():
     w("")
     w("![Ablation A và B](results/figures/ablation_AB.png)\n")
     rc = s6["C"]["ablation"]
-    w("Kịch bản C (validation, lượt cuối, NDCG@10 Top-50K / toàn kho): " + "; ".join(
+    w("Ở kịch bản C, NDCG@10 validation khi đoán lượt cuối, Top-50K / toàn kho: " + "; ".join(
         f"{r['stage']} {f(r['ndcg@10'], 3)} / {f(r['ndcg@10_full'], 3)}" for r in rc[:3])
-      + f". Tinh chỉnh đồng thời: {f(prm['C']['val_ndcg@10_step7'], 3)} (Top-50K). Ở kịch bản C, Markov là thành phần "
-      "chính; ALS và ưa thích nghệ sĩ không cải thiện kết quả khi đoán bài kế tiếp.\n")
-    w("**D1 — học thêm nhật ký validation trước khi chấm tập kiểm tra** (cùng tham số, kết quả trên tập kiểm tra):\n")
+      + f"; tinh chỉnh đồng thời đạt {f(prm['C']['val_ndcg@10_step7'], 3)} trên Top-50K. Markov là thành phần "
+      "chính; ALS và ưa thích nghệ sĩ không cải thiện kết quả.\n")
+    w("**D1:** kết quả trên tập kiểm tra khi học thêm nhật ký validation, giữ nguyên tham số:\n")
     w("| | Chỉ học train | Học train + val (D1) |")
     w("| --- | --- | --- |")
     for sc in "AB":
         a, b = t[sc]["train_only_no_D1"], t[sc]["final"]
         w(f"| {sc} — NDCG@10 nhóm ({a['queries']} / {b['queries']} truy vấn) | {f(a[MAIN]['ndcg@10'])} | {f(b[MAIN]['ndcg@10'])} |")
-    w("\nD1 còn bổ sung 66 người dùng có dữ liệu học, nên hai tập truy vấn khác nhau (580 so với 646).\n")
+    w("\nD1 còn bổ sung 66 người dùng có dữ liệu học, nên số truy vấn tăng từ 580 lên 646.\n")
 
     start("longtail")
     w("| Nhóm bài (số người nghe trong dữ liệu học) | 0 | 1 | 2–4 | 5–9 | ≥10 |")
@@ -282,10 +279,9 @@ def parts():
     w(f"| B — tỷ lệ đáp án | " + " | ".join(pct(sh[k]) for k in ("0", "1", "2-4", "5-9", ">=10")) + " |")
     w("")
     w("![Long tail](results/figures/longtail_AB.png)\n")
-    w("- ALS gốc chỉ trúng bài có ≥ 10 người nghe; mô hình nhóm trúng cả bài có 1–9 người nghe và một phần bài "
-      "chưa ai nghe (được chấm điểm qua nghệ sĩ). Catalog coverage tăng gần gấp đôi so với ALS gốc.")
-    w("- Trừ điểm phổ biến (β) không cải thiện NDCG ở cả A và B; tín hiệu nghệ sĩ và phiên đã tự đẩy bài ít "
-      "người nghe lên.\n")
+    w("ALS gốc chỉ trúng bài có ≥ 10 người nghe; mô hình nhóm trúng cả bài có 1–9 người nghe và một phần bài chưa "
+      "ai nghe nhờ chấm điểm qua nghệ sĩ, với catalog coverage gần gấp đôi. Trừ điểm phổ biến (β) không cải thiện "
+      "NDCG ở A và B vì tín hiệu nghệ sĩ và phiên đã đẩy bài ít người nghe lên.\n")
 
     start("why")
     w("1. Người dùng LastFM thường nghe album/playlist theo thứ tự; Markov và ItemKNN-phiên đếm trực tiếp quy "
@@ -294,26 +290,25 @@ def parts():
       "đưa NDCG@10 fine-tune từ 0,155 lên 0,158.")
     w("3. Mô hình chuỗi + LLM phải học vector cho từng bài; với hàng trăm nghìn bài ít người nghe, vector học "
       "kém (zero-shot NDCG@10 0,021–0,033). Phương pháp đếm không cần học vector.")
-    w("4. Bài báo không so với baseline đơn giản (Markov, ItemKNN-phiên); các nghiên cứu so sánh (Ludewig & "
-      "Jannach 2018; Ferrari Dacrema et al. 2019) đã chỉ ra baseline đơn giản được tinh chỉnh tốt thường "
+    w("4. Bài báo không so với baseline đơn giản như Markov, ItemKNN-phiên, trong khi các nghiên cứu so sánh "
+      "(Ludewig & Jannach, 2018; Ferrari Dacrema et al., 2019) chỉ ra baseline đơn giản được tinh chỉnh tốt thường "
       "ngang hoặc hơn mạng nơ-ron trong gợi ý theo phiên.\n")
-    w("Các điểm khác biệt về protocol so với bài báo: số người dùng của tập kiểm tra là 665 (bài báo: 638) và "
-      "của tập validation là 78 (bài báo: 60); bài báo không nêu vị trí cần đoán và tập ứng viên (nhóm chạy cả "
-      "hai phương án); Top-50K của nhóm được tính từ dữ liệu học (bài báo: toàn bộ nhật ký); Recall trên Top-50K "
-      "của nhóm thấp hơn bài báo vì khoảng 50% đáp án của tập kiểm tra nằm ngoài Top-50K.\n")
+    w("Khác biệt về protocol so với bài báo: tập kiểm tra có 665 người dùng so với 638, tập validation 78 so với "
+      "60; bài báo không nêu vị trí cần đoán và tập ứng viên nên nhóm chạy cả hai phương án; Top-50K tính từ dữ "
+      "liệu học thay vì toàn bộ nhật ký; Recall trên Top-50K thấp hơn bài báo vì khoảng 50% đáp án của tập kiểm "
+      "tra nằm ngoài Top-50K.\n")
 
     start("qc")
-    w("- 68 kiểm thử tự động xác nhận: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án "
-      "B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, "
-      "cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; "
-      "phân tích thử nghiệm với người dùng (interleaving bài kho mới, so sánh trong từng người tham gia).")
+    w("- 68 kiểm thử tự động xác nhận: không rò rỉ tương lai, tức lịch sử trước thời điểm gợi ý và dữ liệu học "
+      "trước mốc; đáp án B không chứa 3 bài đầu; ngữ cảnh không đọc lượt cần đoán; mọi trọng số phụ = 0 ⇒ đúng "
+      "ALS gốc; cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 với β = gen_w = 0 ⇒ đúng v1; "
+      "phân tích thử nghiệm với người dùng gồm interleaving bài kho mới và so sánh trong từng người tham gia.")
     w(f"- Tham số được cố định trước khi chấm tập kiểm tra: A {prm['A']['locked_at']}, B {prm['B']['locked_at']}, "
       f"C {prm['C']['locked_at']}; tập kiểm tra được chấm lúc {t['A']['scored_at']}, {t['B']['scored_at']}, "
       f"{t['C']['scored_at']}. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.")
     w("- Trong mỗi kịch bản, mọi mô hình dùng cùng tập truy vấn và cùng catalog; seed 42.")
-    w("- Các lỗi được đính chính trong quá trình thực hiện: phiên bản đầu tiên của kịch bản C đã loại nhầm các "
-      "đáp án ngoài Top-50K (làm kết quả bị đẩy cao); một lỗi giá trị mặc định của ngữ cảnh N trong cách tính "
-      "nhanh của C đã được phát hiện và sửa trước khi chấm tập kiểm tra.\n")
+    w("- Lỗi đã đính chính: phiên bản đầu của kịch bản C loại nhầm các đáp án ngoài Top-50K, làm kết quả bị đẩy "
+      "cao; lỗi giá trị mặc định của ngữ cảnh N trong cách tính nhanh của C được sửa trước khi chấm tập kiểm tra.\n")
 
     start("limits")
     w("- Ở A/B, mỗi người dùng chỉ có một truy vấn (khoảng 650 truy vấn), nên khoảng tin cậy rộng; kịch bản A "
@@ -327,14 +322,14 @@ def parts():
     start("phase2")
     w("1. Bổ sung mô hình chuỗi (SASRec/GRU4Rec) như một thành phần điểm mới cho B và C; vì trọng số được chọn "
       "trên validation, thành phần này không làm giảm kết quả hiện có.")
-    w("2. Nội dung đa phương thức cho bài ít hoặc không có người nghe (nơi CF yếu nhất).")
+    w("2. Nội dung đa phương thức cho bài ít hoặc không có người nghe, nơi CF yếu nhất.")
     w("3. Người dùng mới (cold-start): biểu mẫu khảo sát sở thích.\n")
 
     start("appendix")
     for sc in "ABC":
         w(f"- **{sc}:** `{json.dumps(prm[sc]['params'], ensure_ascii=False)}`")
-    w("\nALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42 (chọn ở vòng 1, Phụ lục A.2: "
-      f"NDCG@10 trên validation A {f(s5['best']['A']['ALS']['ndcg@10'])}, B {f(s5['best']['B']['ALS']['ndcg@10'])}).\n")
+    w("\nALS: factors 64, reg 0,01, α 10, 15 vòng, seed 42, chọn ở vòng 1 (Phụ lục A.2) với "
+      f"NDCG@10 trên validation A {f(s5['best']['A']['ALS']['ndcg@10'])}, B {f(s5['best']['B']['ALS']['ndcg@10'])}.\n")
     w("```\n.venv\\Scripts\\python -m pytest scripts/tests -q\n"
       ".venv\\Scripts\\python -m scripts.run_experiments step5\n"
       ".venv\\Scripts\\python -m scripts.run_experiments step6 A B C\n"

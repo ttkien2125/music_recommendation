@@ -2,8 +2,8 @@
 
 \section{2. Dữ liệu và bias}\label{dux1eef-liux1ec7u-vuxe0-bias}
 
-Nguồn dữ liệu: tệp \texttt{Completion\ Ratio/\allowbreak{}user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv} của bộ MMMR-Data-LLM (LastFM-1K).
-Các thống kê trong chương này được tính trực tiếp trên toàn bộ tệp dữ liệu.
+Nguồn dữ liệu là tệp \texttt{Completion\ Ratio/\allowbreak{}user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv} của bộ MMMR-Data-LLM (LastFM-1K);
+mọi thống kê trong chương được tính trên toàn bộ tệp.
 
 \subsection{2.1 Quy mô và chất lượng}\label{quy-muxf4-vuxe0-chux1ea5t-lux1b0ux1ee3ng}
 
@@ -34,9 +34,9 @@ Dòng thiếu người dùng/nghệ sĩ/tên bài; dòng trùng & 0; 0 \\
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Bài} = \texttt{lower(strip(nghệ\ sĩ))\ \textbar{}\textbar{}\ lower(strip(tên\ bài))}. Không dùng \texttt{track\_\allowbreak{}id} (1.014 khóa có \textgreater{} 1 id),
-  \texttt{track\_\allowbreak{}index} (thiếu 24,97\%), \texttt{completion\_\allowbreak{}ratio} (thiếu 32,36\%, chỉ suy từ khoảng cách timestamp, không
-  phân biệt hành vi).
+  \textbf{Bài} = \texttt{lower(strip(nghệ\ sĩ))\ \textbar{}\textbar{}\ lower(strip(tên\ bài))}. Không dùng \texttt{track\_\allowbreak{}id} vì 1.014 khóa có nhiều hơn
+  một id, \texttt{track\_\allowbreak{}index} vì thiếu 24,97\%, và \texttt{completion\_\allowbreak{}ratio} vì thiếu 32,36\% và chỉ được suy từ khoảng cách
+  timestamp.
 \item
   Phiên đã được tác giả bộ dữ liệu cắt cố định 10 lượt, nên báo cáo không suy luận về độ dài phiên thật.
 \end{itemize}
@@ -79,11 +79,11 @@ Cặp người dùng--bài: số lần nghe & 1 & 1 & 2,47 & 8 & 172 \\
 \begin{itemize}
 \tightlist
 \item
-  Hệ số Gini theo lượt nghe trên mỗi bài là 0,64. Top 10\% bài chiếm 54,4\% lượt nghe; \textbf{39,7\% số bài chỉ có
+  Hệ số Gini theo lượt nghe trên mỗi bài là 0,64; top 10\% bài chiếm 54,4\% lượt nghe; \textbf{39,7\% số bài chỉ có
   1 người nghe}.
 \item
-  54,6\% cặp người dùng--bài chỉ nghe 1 lần, vì vậy độ tin cậy trong ALS dùng \texttt{1\ +\ α·log(1\ +\ số\ lần)} thay vì
-  số lần thô.
+  54,6\% cặp người dùng--bài chỉ nghe 1 lần, nên độ tin cậy trong ALS dùng \texttt{1\ +\ α·log(1\ +\ số\ lần)} thay cho số
+  lần thô.
 \end{itemize}
 
 \begin{figure}
@@ -123,15 +123,15 @@ Số người dùng đã nghe bài đáp án trong train
 \item
   23,8\% phiên không có bài mới nào; phiên có bài mới có trung vị 3 bài mới.
 \item
-  Bài đáp án hiếm khi phổ biến: chỉ 4,45\% nằm trong top-1.000 bài của train, nên MostPop yếu.
+  Chỉ 4,45\% bài đáp án nằm trong top-1.000 bài của train, nên MostPop yếu.
 \item
-  \textbf{64,4\% bài đáp án thuộc nghệ sĩ người dùng đã nghe}, cho thấy tín hiệu nghệ sĩ mạnh (chương 3).
+  \textbf{64,4\% bài đáp án thuộc nghệ sĩ người dùng đã nghe}: tín hiệu nghệ sĩ mạnh (chương 3).
 \item
   Hệ số Jaccard giữa tập nghệ sĩ trong train và trong test của mỗi người dùng có trung vị 0,157: sở thích
-  thay đổi theo thời gian, ủng hộ việc dùng trọng số độ mới (D4).
+  thay đổi theo thời gian, ủng hộ trọng số độ mới D4.
 \item
-  Lọc bỏ bài ít người nghe làm ma trận bớt thưa nhưng làm mất nhanh đáp án (chỉ giữ bài có ≥ 5 người nghe
-  thì chỉ còn 48\% đáp án gợi ý được); vì vậy nhóm không lọc, tập ứng viên (catalog) là toàn kho.
+  Chỉ giữ bài có ≥ 5 người nghe thì chỉ còn 48\% đáp án gợi ý được, nên nhóm không lọc bài và tập ứng viên
+  (catalog) là toàn kho.
 \end{itemize}
 
 \begin{figure}
@@ -140,9 +140,9 @@ Số người dùng đã nghe bài đáp án trong train
 \caption{Lượt nghe theo tháng}
 \end{figure}
 
-\subsection{2.4 Bias trong dữ liệu (theo bài giảng L8)}\label{bias-trong-dux1eef-liux1ec7u-theo-buxe0i-giux1ea3ng-l8}
+\subsection{2.4 Bias trong dữ liệu}\label{bias-trong-dux1eef-liux1ec7u}
 
-Bài giảng L8 nêu năm loại bias của dữ liệu hệ gợi ý. Bảng dưới đo từng loại trên toàn bộ dữ liệu nghe và nêu cách nhóm xử lý. Ảnh hưởng của các loại bias lên kết quả được phân tích ở mục 6.5--6.8.
+Bảng dưới đo năm loại bias của dữ liệu hệ gợi ý nêu trong bài giảng L8 trên toàn bộ dữ liệu nghe, cùng cách nhóm xử lý; ảnh hưởng lên kết quả được phân tích ở mục 6.5--6.8.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -165,13 +165,13 @@ Nhóm xử lý
 \bottomrule\noalign{}
 \endlastfoot
 \textbf{Phổ biến (popularity)} & 10\% số bài chiếm 54,4\% lượt nghe (1\%: 18,2\%); Gini 0,64; 39,7\% số bài chỉ 1 người nghe, 90,4\% dưới 10 người & MostPop và ALS gốc kéo về bài phổ biến, gần như không trúng bài mới & Chấm theo nhóm long tail; Recall hiệu chỉnh IPS (mục 6.6); thử trừ điểm phổ biến β (không giúp) \\
-\textbf{Tiếp xúc (exposure)} & Nhật ký chỉ ghi bài người dùng đã nghe; không có nhật ký hiển thị, không có phản hồi âm & Không nghe ≠ không thích; metric offline coi mọi bài chưa nghe là sai & IPS với độ phổ biến làm xấp xỉ xác suất được thấy (giả định); thử nghiệm online thu phản hồi thích / không thích (mục 5.13) \\
-\textbf{Vị trí / thứ tự (position)} & 51,7\% bài nghe liền nhau cùng nghệ sĩ; với 39.536 bài có ≥ 20 lượt chuyển tiếp, bài kế tiếp phổ biến nhất chiếm trung bình 35,7\%; chuyển tiếp nhiều nhất: \emph{Radiohead --- Nude} → \emph{Radiohead --- Weird Fishes/Arpeggi} (426 lần, đúng thứ tự album) & Markov và ItemKNN-phiên học được thứ tự album: nguồn chính của kết quả ở B và C & Giữ vì là quy luật nghe thật (mục 6.10); tách đáp án lặp và mới ở C (mục 6.2); interleaving khử thiên lệch vị trí trên danh sách hiển thị \\
+\textbf{Tiếp xúc (exposure)} & Nhật ký chỉ ghi bài người dùng đã nghe; không có nhật ký hiển thị, không có phản hồi âm & Không nghe ≠ không thích; metric offline coi mọi bài chưa nghe là sai & IPS, giả định xác suất được thấy tỷ lệ với độ phổ biến; thử nghiệm với người dùng thu phản hồi thích / không thích (mục 5.13) \\
+\textbf{Vị trí / thứ tự (position)} & 51,7\% bài nghe liền nhau cùng nghệ sĩ; với 39.536 bài có ≥ 20 lượt chuyển tiếp, bài kế tiếp phổ biến nhất chiếm trung bình 35,7\%; chuyển tiếp nhiều nhất: \emph{Radiohead --- Nude} → \emph{Radiohead --- Weird Fishes/Arpeggi} (426 lần), đúng thứ tự album & Markov và ItemKNN-phiên học được thứ tự album: nguồn chính của kết quả ở B và C & Giữ vì là quy luật nghe thật (mục 6.10); tách đáp án lặp và mới ở C (mục 6.2); interleaving khử thiên lệch vị trí trên danh sách hiển thị \\
 \textbf{Vòng phản hồi (feedback loop)} & Dữ liệu 2005--2009 được thu khi Last.fm đã có radio và gợi ý riêng & Mô hình có thể học lại gu của hệ thống cũ; nếu học lại từ phản hồi trên ứng dụng, bong bóng nghệ sĩ quen tự khuếch đại & Chia theo thời gian; phản hồi trên ứng dụng chỉ dùng để đánh giá, không đưa vào huấn luyện \\
-\textbf{Khám phá (exploration)} & 25\%--36\% bài đáp án thuộc nghệ sĩ người dùng chưa nghe & Mô hình nhóm gợi ý 100\% nghệ sĩ quen (mục 6.5) & Chế độ khám phá (mục 6.8), thử nghiệm online \\
+\textbf{Khám phá (exploration)} & 25\%--36\% bài đáp án thuộc nghệ sĩ người dùng chưa nghe & Mô hình nhóm gợi ý 100\% nghệ sĩ quen (mục 6.5) & Chế độ khám phá (mục 6.8), thử nghiệm với người dùng \\
 \emph{Mức độ hoạt động của người dùng} & 10\% người dùng chiếm 32,2\% lượt nghe; 50\% người dùng ít nghe nhất chiếm 17,1\% & Nếu đánh giá theo lượt nghe, người dùng nghe nhiều sẽ chi phối & Mỗi người dùng đúng một truy vấn; kết quả theo nhóm người dùng (mục 6.7) \\
 \emph{Thời gian} & 82\% lượt nghe rơi vào 2006--2008; T1/T2 là Chủ nhật & Thói quen thay đổi; lệch tỷ lệ cuối tuần giữa tập validation và tập kiểm tra & D1 học lại trước khi đánh giá trên tập kiểm tra; D4 độ mới \\
 \end{longtable}
 }
 
-Ngoài ra, 60\% lượt nghe là nghe lại bài đã nghe. Kịch bản A/B chỉ đánh giá trên bài mới nên kết quả không bị phần này thổi phồng; kịch bản C (protocol của bài báo) tính cả bài nghe lại (mục 6.2).
+Ngoài ra, 60\% lượt nghe là nghe lại bài đã nghe. Kịch bản A/B chỉ đánh giá trên bài mới nên kết quả không bị phần này thổi phồng; kịch bản C tính cả bài nghe lại như bài báo (mục 6.2).

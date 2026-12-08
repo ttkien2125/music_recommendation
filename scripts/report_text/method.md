@@ -10,11 +10,10 @@
 | L8 Đánh giá | Offline, online, bias | Chương 5 và 6 |
 | L6, L9–L10 Học sâu (RNN, SASRec, học tương phản) | Mô hình chuỗi nơ-ron | Chưa dùng; lý do và hướng tiếp ở chương 10 |
 
-Nguyên tắc lựa chọn: một thành phần chỉ được thêm khi số đo trên dữ liệu (chương 3) cho thấy có tín hiệu,
-và chỉ được giữ khi làm tăng NDCG@10 trên validation (Phụ lục A). Nhờ vậy, mô hình gồm các thành phần đơn
-giản, mỗi thành phần đều giải thích được và có thể dùng làm lý do gợi ý.
+Một thành phần chỉ được thêm khi số đo trên dữ liệu (chương 3) cho thấy có tín hiệu, và chỉ được giữ khi làm
+tăng NDCG@10 trên validation (Phụ lục A). Mỗi thành phần vì vậy đơn giản, giải thích được và dùng được làm lý
+do gợi ý.
 
-Nhóm chưa dùng học sâu vì ở giữa phiên, các thành phần đếm (ItemKNN, Markov) đã nắm được quy luật mạnh nhất
-là thứ tự album; các nghiên cứu so sánh cho thấy baseline đơn giản được tinh chỉnh tốt thường ngang bằng
-hoặc tốt hơn mạng nơ-ron trong gợi ý theo phiên (mục 6.9). Nhóm ưu tiên đánh giá kỹ mô hình hiện có thay vì
-thêm mô hình khi chưa chỉ ra được lỗ hổng cụ thể mà mô hình mới sẽ lấp.
+Nhóm chưa dùng học sâu vì ở giữa phiên, các thành phần đếm ItemKNN và Markov đã nắm được quy luật mạnh nhất là
+thứ tự album, và baseline đơn giản được tinh chỉnh tốt thường ngang bằng hoặc tốt hơn mạng nơ-ron trong gợi ý
+theo phiên (mục 6.9). Mô hình mới chỉ được thêm khi chỉ ra được lỗ hổng cụ thể mà nó lấp.

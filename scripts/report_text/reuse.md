@@ -19,8 +19,7 @@
 | pytest | 9.2.0 | 68 kiểm thử tự động |
 | Thư viện chuẩn Python (`http.server`) | 3.10 | API cho ứng dụng |
 
-Danh sách đầy đủ phiên bản nằm trong `requirements-benchmark.txt`. Toàn bộ mã nguồn trong `scripts/` do nhóm
-tự viết, không sao chép mã của dự án khác.
+Danh sách đầy đủ phiên bản nằm trong `requirements-benchmark.txt`. Toàn bộ mã nguồn do nhóm tự viết.
 
 ## Phương pháp của người khác
 

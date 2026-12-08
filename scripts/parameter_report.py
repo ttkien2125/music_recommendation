@@ -97,10 +97,10 @@ def section_step5(w, s5):
     bpr = pd.DataFrame([{**r["params"], "A": r["A"]["ndcg@10"], "B": r["B"]["ndcg@10"]}
                         for r in runs if r["model"] == "BPR"])
     mp = next(r for r in runs if r["model"] == "MostPop")
-    w("## Vòng 1 — Tham số ALS gốc (grid search đầy đủ)\n")
-    w(f"Lưới: factors {{32, 64, 128}} × reg {{0,01; 0,1}} × α {{5, 10, 40}} = {len(als)} cấu hình ALS, cùng "
-      f"{len(bpr)} cấu hình BPR và MostPop. Mỗi cấu hình được học một lần trên train và chấm trên validation của "
-      "cả A và B; cấu hình được chọn theo NDCG@10 riêng cho từng kịch bản.\n")
+    w("## Vòng 1: tham số ALS gốc\n")
+    w(f"Grid search đầy đủ trên lưới factors {{32, 64, 128}} × reg {{0,01; 0,1}} × α {{5, 10, 40}} = {len(als)} cấu hình ALS, cùng "
+      f"{len(bpr)} cấu hình BPR và MostPop; mỗi cấu hình học một lần trên train, chấm trên validation của A và B "
+      "và được chọn theo NDCG@10 riêng cho từng kịch bản.\n")
     w("| # | factors | reg | α | NDCG@10 A | NDCG@10 B | Recall@10 A | Recall@10 B | Thời gian học |")
     w("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     best_a, best_b = als["A"].idxmax(), als["B"].idxmax()
@@ -116,8 +116,8 @@ def section_step5(w, s5):
     ra, rb = als.loc[best_a], als.loc[best_b]
     w(f"**Kết quả vòng 1:** A chọn factors {v(ra['factors'])}, reg {v(ra['reg'])}, α {v(ra['alpha'])} "
       f"(NDCG@10 {f(ra['A'])}); B chọn factors {v(rb['factors'])}, reg {v(rb['reg'])}, α {v(rb['alpha'])} "
-      f"(NDCG@10 {f(rb['B'])}). Cả hai kịch bản chọn cùng một cấu hình, nên dùng chung một ALS gốc. Hai giá trị "
-      "reg 0,01 và 0,1 cho kết quả gần như trùng nhau (độ tin cậy 1 + α·log(1+r) lớn hơn reg rất nhiều).\n")
+      f"(NDCG@10 {f(rb['B'])}), nên hai kịch bản dùng chung một ALS gốc. Reg 0,01 và 0,1 cho kết quả gần như "
+      "trùng nhau vì độ tin cậy 1 + α·log(1+r) lớn hơn reg rất nhiều.\n")
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.2))
     for ax, sc in zip(axes, "AB"):
         pv = als.pivot_table(index="factors", columns="alpha", values=sc, aggfunc="max")
@@ -126,38 +126,26 @@ def section_step5(w, s5):
 
 
 def section_step6(w, s6):
-    w("## Vòng 2 — Thêm từng nguồn dữ liệu (grid search tuần tự)\n")
-    w("Mỗi dòng là một giai đoạn: thử mọi giá trị trong lưới của thành phần đó, giữ nguyên các tham số đã chọn "
-      "ở giai đoạn trước và chọn giá trị có NDCG@10 trên validation cao nhất. Giá trị 0 (tắt) đứng đầu lưới; khi "
-      "hòa điểm, giá trị đứng trước được giữ, nên thành phần không cải thiện kết quả sẽ tự tắt.\n")
+    w("## Vòng 2: thêm từng nguồn dữ liệu\n")
+    w("Grid search tuần tự: mỗi dòng là một giai đoạn, thử mọi giá trị của thành phần đó với tham số các giai đoạn "
+      "trước giữ nguyên và chọn giá trị có NDCG@10 validation cao nhất. Giá trị 0 đứng đầu lưới, khi hòa điểm giữ "
+      "giá trị đứng trước, nên thành phần không có ích tự tắt.\n")
     for sc in "ABC":
         d = s6[sc]
-        w(f"### Kịch bản {sc} ({d['queries']} truy vấn validation)\n")
+        w(f"### Kịch bản {sc}\n")
+        w(f"{d['queries']} truy vấn validation.\n")
         w("| Giai đoạn | Số giá trị thử | NDCG@10 tốt nhất | Giá trị chọn |")
         w("| --- | --- | --- | --- |")
         for r in d["ablation"]:
             w(f"| {r['stage']} | {len(r['grid'])} | {f(r['ndcg@10'])} | {fmt_params(r['chosen'])} |")
         w("")
-        w("<details><summary>Chi tiết mọi giá trị đã thử</summary>\n")
-        for r in d["ablation"]:
-            if len(r["grid"]) <= 1:
-                continue
-            rows = sorted(r["grid"], key=lambda g: -g["ndcg@10"])
-            w(f"**{r['stage']}** — {len(rows)} giá trị\n")
-            w("| Hạng | Giá trị | NDCG@10 |\n| --- | --- | --- |")
-            for i, g in enumerate(rows):
-                mark = " ✓" if g["params"] == r["chosen"] else ""
-                w(f"| {i + 1} | {fmt_params(g['params'])}{mark} | {f(g['ndcg@10'])} |")
-            w("")
-        w("</details>\n")
     w("Biểu đồ NDCG@10 sau từng giai đoạn được trình bày ở mục 6.3.\n")
 
 
 def section_step7(w, prm, grids):
-    w("## Vòng 3 — Tinh chỉnh đồng thời (grid search đầy đủ)\n")
-    w("Ablation tuần tự phụ thuộc thứ tự thêm thành phần (ví dụ ở C, ItemKNN được chốt trọng số 30 trước khi "
-      "có Markov). Vòng 3 thử mọi tổ hợp của các trọng số chính quanh kết quả vòng 2; các tham số khác giữ "
-      "nguyên. Bộ tham số được cố định trước khi chấm tập kiểm tra.\n")
+    w("## Vòng 3: tinh chỉnh đồng thời\n")
+    w("Ablation tuần tự phụ thuộc thứ tự thêm thành phần; chẳng hạn ở C, ItemKNN được chốt trọng số 30 trước khi "
+      "có Markov. Vòng 3 là grid search đầy đủ các trọng số chính quanh kết quả vòng 2, các tham số khác giữ nguyên.\n")
     w("| Kịch bản | Trục thử | Số tổ hợp | NDCG@10 vòng 2 | NDCG@10 vòng 3 | Số tổ hợp cách tốt nhất < 2% |")
     w("| --- | --- | --- | --- | --- | --- |")
     for sc in "ABC":
@@ -170,11 +158,10 @@ def section_step7(w, prm, grids):
         w(f"| {sc} | " + "; ".join(f"{k} ∈ {{{', '.join(v(x) for x in vals)}}}" for k, vals in axes.items())
           + f" | {prm[sc]['grid_size']} | {f(prm[sc]['val_ndcg@10_step6'])} | {f(prm[sc]['val_ndcg@10_step7'])} | {near} |")
     w("")
-    w("Về các trọng số “ở biên lưới”: điểm tổng là tổng có trọng số của các thành phần, nên nhân mọi trọng số "
-      "với cùng một hằng số sẽ cho đúng cùng thứ hạng; chỉ tỷ lệ giữa các trọng số có ý nghĩa. Vì vậy, một "
-      "trọng số nằm ở biên lưới không nhất thiết cho thấy lưới quá hẹp. Ví dụ ở A: các ô (ưa thích "
-      "nghệ sĩ 1; ALS 0,1), (2; 0,2), (4; 0,4) — cùng tỷ lệ 10:1 — đều cho NDCG@10 ≈ 0,0240 (bản đồ nhiệt "
-      "bên dưới). Trọng số Markov = 0 ở A là biên “tắt” tự nhiên (khi mở phiên chưa có bài vừa nghe).\n")
+    w("Điểm tổng là tổng có trọng số nên nhân mọi trọng số với cùng một hằng số cho đúng cùng thứ hạng; chỉ tỷ lệ "
+      "giữa các trọng số có ý nghĩa, và trọng số ở biên lưới không nhất thiết cho thấy lưới quá hẹp. Ở A, các ô "
+      "(ưa thích nghệ sĩ 1; ALS 0,1), (2; 0,2), (4; 0,4) cùng tỷ lệ 10:1 đều cho NDCG@10 ≈ 0,0240 trên bản đồ nhiệt "
+      "bên dưới. Trọng số Markov = 0 ở A là biên tắt tự nhiên vì khi mở phiên chưa có bài vừa nghe.\n")
     heat_axes = {"A": ("art_w", "als_w"), "B": ("art_prefix", "als_w"), "C": ("mk_w", "knn_w")}
     for sc in "ABC":
         g = grids.get(sc)
@@ -184,8 +171,8 @@ def section_step7(w, prm, grids):
         df = pd.DataFrame(g["rows"])
         axes = list(g["axes"])
         best = df["ndcg@10"].max()
-        w(f"### Kịch bản {sc} — {len(df)} tổ hợp\n")
-        w(f"Khi chạy lại lưới (chỉ trên validation), tổ hợp tốt nhất trùng với bộ tham số đã chốt: **{'có' if g['matches_locked_params'] else 'KHÔNG'}**.\n")
+        w(f"### Kịch bản {sc}\n")
+        w(f"{len(df)} tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng bộ tham số đã chốt: **{'có' if g['matches_locked_params'] else 'KHÔNG'}**.\n")
         w("**10 tổ hợp tốt nhất**\n")
         w("| Hạng | " + " | ".join(axes) + " | NDCG@10 | Recall@10 |")
         w("| --- | " + " | ".join("---" for _ in axes) + " | --- | --- |")
@@ -193,8 +180,8 @@ def section_step7(w, prm, grids):
             mark = " ✓" if i == 0 else ""
             w(f"| {i + 1}{mark} | " + " | ".join(v(r[a]) for a in axes) + f" | {f(r['ndcg@10'])} | {f(r['recall@10'])} |")
         w("")
-        w("**Ảnh hưởng của từng trục** (với mỗi giá trị: NDCG@10 tốt nhất và trung vị trên các tổ hợp còn lại)\n")
-        w("| Trục | Giá trị | Tốt nhất | Trung vị | Ở biên lưới? |")
+        w("**Ảnh hưởng của từng trục:** NDCG@10 tốt nhất và trung vị theo từng giá trị.\n")
+        w("| Trục | Giá trị | Tốt nhất | Trung vị | Ở biên lưới |")
         w("| --- | --- | --- | --- | --- |")
         for a in axes:
             vals = g["axes"][a]
@@ -226,12 +213,12 @@ def section_step7(w, prm, grids):
 
 
 def section_factors(w, sens):
-    w("## Phân tích bổ sung — Độ nhạy theo số chiều ALS (factors)\n")
+    w("## Độ nhạy theo số chiều ALS\n")
     if not sens:
         w("*Chưa có kết quả phân tích độ nhạy.*\n")
         return
-    w("Phân tích này được thực hiện sau khi đã chấm tập kiểm tra, chỉ trên validation, và không thay đổi kết quả "
-      "chính thức: mọi trọng số đã chốt được giữ nguyên, chỉ thay đổi factors của ALS.\n")
+    w("Phân tích bổ sung này chạy sau khi chấm tập kiểm tra, chỉ trên validation, và không thay đổi kết quả chính "
+      "thức; mọi trọng số đã chốt giữ nguyên, chỉ factors của ALS thay đổi.\n")
     w("| factors | A: ALS gốc | A: mô hình đầy đủ | B: ALS gốc | B: mô hình đầy đủ |")
     w("| --- | --- | --- | --- | --- |")
     for ra, rb in zip(sens["A"], sens["B"]):
@@ -257,7 +244,7 @@ def section_factors(w, sens):
 
 
 def section_final(w, prm):
-    w("## Bộ tham số cuối cùng (đã chốt trước khi chấm tập kiểm tra)\n")
+    w("## Bộ tham số cuối cùng\n")
     keys = sorted({k for sc in "ABC" for k in prm[sc]["params"]}, key=lambda k: list(NAMES).index(k) if k in NAMES else 99)
     w("| Tham số | Ý nghĩa | A | B | C |\n| --- | --- | --- | --- | --- |")
     w("| factors / reg / α | ALS gốc (vòng 1) | 64 / 0,01 / 10 | 64 / 0,01 / 10 | 64 / 0,01 / 10 (trọng số 0) |")
@@ -301,12 +288,12 @@ def section():
     section_final(w, prm)
     section_factors(w, sens)
     w("## Hạn chế của cách chọn\n")
-    w("- Grid search chỉ tìm giá trị tốt nhất trong lưới đã định; tham số được chọn ở biên lưới (đánh dấu ở vòng 3) "
-      "có thể còn tốt hơn nếu mở rộng lưới.")
+    w("- Grid search chỉ tìm giá trị tốt nhất trong lưới đã định; với tham số chọn ở biên lưới, đánh dấu ở vòng 3, "
+      "mở rộng lưới có thể cho giá trị tốt hơn.")
     w("- Vòng 2 là tìm kiếm tuần tự nên phụ thuộc thứ tự thêm thành phần; vòng 3 chỉ tinh chỉnh đồng thời các "
-      "trọng số chính, các tham số khác (τ, N, λ, γ) được giữ từ vòng 2.")
-    w("- Tập validation ở A/B chỉ có khoảng 600 truy vấn; nhiều tổ hợp cho kết quả gần bằng nhau (cột “cách tốt "
-      "nhất < 2%”), nên chênh lệch nhỏ giữa chúng nằm trong sai số thống kê.\n")
+      "trọng số chính, còn τ, N, λ, γ được giữ từ vòng 2.")
+    w("- Validation ở A/B chỉ có khoảng 600 truy vấn; nhiều tổ hợp cách tốt nhất dưới 2% nên chênh lệch nhỏ giữa "
+      "chúng nằm trong sai số thống kê.\n")
     return L
 
 
