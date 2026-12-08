@@ -16,7 +16,7 @@ mô hình lai có trọng số gồm Implicit ALS với time-decay, ưa thích n
 bổ sung nghệ sĩ tương tự và thể loại từ Deezer để hỗ trợ người dùng mới. Mô hình được đánh giá offline theo ba kịch
 bản với dữ liệu chia theo thời gian và tham số chọn trên tập validation. Ở kịch bản giữa phiên, NDCG@10 của mô hình
 gấp 2,4 lần baseline mạnh nhất; theo protocol của nghiên cứu [1], mô hình đạt NDCG@10 cao hơn mô hình ngôn ngữ lớn
-đa phương thức của nghiên cứu đó. Nhóm cũng xây dựng ứng dụng web gợi ý theo thời gian thực và thử nghiệm với 43
+đa phương thức của nghiên cứu đó. Nhóm cũng xây dựng ứng dụng web gợi ý theo thời gian thực và thử nghiệm với 53
 người dùng. Kết quả thử nghiệm cho thấy giới hạn lớn nhất nằm ở độ cũ của dữ liệu, còn giả thuyết so sánh mô hình
 chính với gợi ý nghệ sĩ mới chưa đủ bằng chứng để kết luận.
 
@@ -384,16 +384,16 @@ Chỉ sau một bài trong phiên, chất lượng gợi ý cho người dùng m
 | p ≥ 0,05, toàn bộ KTC 95% trong ±10 điểm %, từ 8 người | Nếu có khác biệt thì nhỏ; ủng hộ chế độ 7 + 3 |
 | Các trường hợp còn lại | Chưa đủ bằng chứng; không kết luận "không khác nhau" |
 
-*Người thử.* Dữ liệu được chốt lúc 21:20 ngày 08/12: 53 mã người thử đã được cấp, trong đó 43 người chấm ít nhất một bài và được đưa vào phân tích; 34 người hoàn thành từ 5 vòng, 18 người đủ 10 vòng; 33 người mở phiếu khảo sát, 32 người trả lời. Theo số nghệ sĩ kho cũ đã chọn ở biểu mẫu, có 25 người chọn 0 nghệ sĩ, 14 người chọn 1 nghệ sĩ và 4 người chọn từ 2 nghệ sĩ; H1 được kiểm định trên 18 người có ít nhất 1 nghệ sĩ kho cũ.
+*Người thử.* Dữ liệu được chốt lúc 02:04 ngày 09/12: 66 mã người thử đã được cấp, trong đó 53 người chấm ít nhất một bài và được đưa vào phân tích; 40 người hoàn thành từ 5 vòng, 21 người đủ 10 vòng; 39 người mở phiếu khảo sát, 38 người trả lời. Theo số nghệ sĩ kho cũ đã chọn ở biểu mẫu, có 29 người chọn 0 nghệ sĩ, 19 người chọn 1 nghệ sĩ và 5 người chọn từ 2 nghệ sĩ; H1 được kiểm định trên 24 người có ít nhất 1 nghệ sĩ kho cũ.
 
-**H1: chưa đủ bằng chứng.** Trên dữ liệu chốt lúc 21:20 ngày 08/12, ở 18 người thử có nghệ sĩ trong kho cũ, nghệ sĩ mới − mô hình chính = −6,5 điểm % (KTC 95% −18,8 … 5,8; p = 0,320). Nếu nghệ sĩ mới được ưa thích hơn thì mức chênh lệch không vượt quá khoảng 5,8 điểm %, nhưng chưa thể khẳng định mô hình chính tốt hơn; không tập con kiểm tra độ vững nào cho kết quả ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ; Phụ lục E).
+**H1: chưa đủ bằng chứng.** Trên dữ liệu chốt lúc 02:04 ngày 09/12, ở 24 người thử có nghệ sĩ trong kho cũ, nghệ sĩ mới − mô hình chính = −8,8 điểm % (KTC 95% −19,2 … 1,1; p = 0,117). Nếu nghệ sĩ mới được ưa thích hơn thì mức chênh lệch không vượt quá khoảng 1,1 điểm %, nhưng chưa thể khẳng định mô hình chính tốt hơn; không tập con kiểm tra độ vững nào cho kết quả ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ; Phụ lục E).
 
 ![Tỷ lệ ♥ theo nguồn bài và nhóm người thử](results/figures/online_like_by_group.png)
 
-**Độ hài lòng (M7)** ở mức vừa phải: 3,41/5 ở câu hài lòng chung, 3,56/5 ở câu tìm được bài hoặc nghệ sĩ mới (32 người), và có tương quan với tỷ lệ ♥ của từng người (Spearman ρ = 0,52, p = 0,002).
+**Độ hài lòng (M7)** ở mức vừa phải: 3,34/5 ở câu hài lòng chung, 3,53/5 ở câu tìm được bài hoặc nghệ sĩ mới (38 người), và có tương quan với tỷ lệ ♥ của từng người (Spearman ρ = 0,50, p = 0,002).
 
-- **Khoảng cách với kho mới chủ yếu do độ cũ của dữ liệu:** ở người thử không có nghệ sĩ nào trong kho cũ, tỷ lệ ♥ của bài kho mới cao hơn mô hình chính 34,8 điểm (22 người, p < 0,001), còn ở người thử có nghệ sĩ trong kho cũ chỉ cao hơn 9,0 điểm (p = 0,193), chưa xác định được chiều khác biệt.
-- **♥ phản ánh việc nhận ra bài quen nhiều hơn là khám phá:** trong kho mới, bài của nghệ sĩ đã biết có tỷ lệ ♥ cao hơn bài của nghệ sĩ chưa biết 15,7 điểm (p = 0,040); trung vị thời lượng mỗi lượt nghe là 3,5 giây.
+- **Khoảng cách với kho mới chủ yếu do độ cũ của dữ liệu:** ở người thử không có nghệ sĩ nào trong kho cũ, tỷ lệ ♥ của bài kho mới cao hơn mô hình chính 35,0 điểm (26 người, p < 0,001), còn ở người thử có nghệ sĩ trong kho cũ chỉ cao hơn 9,6 điểm (p = 0,076), chưa xác định được chiều khác biệt.
+- **♥ phản ánh việc nhận ra bài quen nhiều hơn là khám phá:** trong kho mới, bài của nghệ sĩ đã biết có tỷ lệ ♥ cao hơn bài của nghệ sĩ chưa biết 16,8 điểm (p = 0,007); trung vị thời lượng mỗi lượt nghe là 3,4 giây.
 - **Kết quả online không mâu thuẫn với offline:** ở người thử có sở thích âm nhạc được kho cũ bao phủ, không có dấu hiệu mô hình chính kém hơn nghệ sĩ mới. Do mẫu nhỏ, đây mới là dấu hiệu ban đầu.
 
 ## 5. Hệ thống thử nghiệm
@@ -550,10 +550,10 @@ Danh sách phiên bản đầy đủ có trong `requirements-benchmark.txt`. To�
 4. **Bias trong dữ liệu có tác động hai mặt.** Mô hình học được quy luật nghe theo album và vẫn dẫn đầu sau khi
    hiệu chỉnh popularity bias bằng IPS. Tuy nhiên, việc tối ưu offline khiến gợi ý bó hẹp trong các nghệ sĩ người
    dùng đã quen, vì vậy nhóm bổ sung chế độ khám phá và tiến hành thử nghiệm với người dùng.
-5. **Tri thức nội dung hỗ trợ người dùng mới, còn giới hạn lớn nhất là dữ liệu đã cũ.** Trong 43 người thử, ở
+5. **Tri thức nội dung hỗ trợ người dùng mới, còn giới hạn lớn nhất là dữ liệu đã cũ.** Trong 53 người thử, ở
    những người không có nghệ sĩ nào trong kho, bài hát hiện nay được ♥ nhiều hơn bài kho cũ khoảng 35 điểm phần
-   trăm. Giả thuyết H1, so sánh mô hình chính với nghệ sĩ mới, chưa đủ bằng chứng: KTC 95% −18,8 … 5,8 điểm %,
-   p = 0,320.
+   trăm. Giả thuyết H1, so sánh mô hình chính với nghệ sĩ mới, chưa đủ bằng chứng: KTC 95% −19,2 … 1,1 điểm %,
+   p = 0,117.
 
 ### 8.2 Giới hạn
 
@@ -566,7 +566,7 @@ Danh sách phiên bản đầy đủ có trong `requirements-benchmark.txt`. To�
   chọn trên validation và chỉ chấm một lần, nhưng đây vẫn là lần chấm thứ hai trên cùng tập kiểm tra.
 - Quan hệ nghệ sĩ và thể loại của Deezer là dữ liệu hiện nay, có thể đã hình thành sau năm 2009.
 - Đánh giá người dùng mới offline chỉ là mô phỏng, với lựa chọn ban đầu lấy từ phần lịch sử bị ẩn.
-- Thử nghiệm với người dùng chỉ cho tín hiệu sơ bộ: 43 người thử, trong đó 18 người được dùng cho H1, mỗi người
+- Thử nghiệm với người dùng chỉ cho tín hiệu sơ bộ: 53 người thử, trong đó 24 người được dùng cho H1, mỗi người
   thử một lần; kho bài mới còn lệch về nhạc Pháp.
 
 ### 8.3 Hướng phát triển
@@ -1096,7 +1096,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 
 | Đặc trưng | Thử nghiệm của nhóm |
 | --- | --- |
-| Đối tượng | Sinh viên 18–30 tuổi, không gồm thành viên nhóm; mẫu thuận tiện gồm bạn bè, người quen của nhóm; 43 người thử |
+| Đối tượng | Sinh viên 18–30 tuổi, không gồm thành viên nhóm; mẫu thuận tiện gồm bạn bè, người quen của nhóm; 53 người thử |
 | Phương pháp | Thực nghiệm trong cùng người thử (within-subject): mỗi người thấy cả ba nguồn trong cùng danh sách |
 | Bối cảnh | Trên thiết bị của người thử, có hướng dẫn ngắn; mã ẩn danh theo trình duyệt, không thu thông tin cá nhân |
 
@@ -1117,92 +1117,92 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 
 *Chọn bài kho mới trong danh sách.* 3 bài kho mới được chọn theo sở thích của người thử bằng công thức ở mục 5.5, mỗi nghệ sĩ 1 bài, lấy trong 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài). Một chỗ được dành cho nghệ sĩ mà người thử đã chọn ở biểu mẫu, với 5 bài ứng viên; nếu không, các nghệ sĩ tương tự với β = 4 luôn được xếp trên chính nghệ sĩ đó. Phiên bản đầu có một chỗ dành cho bài mới phổ biến, nhưng chỗ này đã bị loại vì khi thử với ba kiểu sở thích V-pop, K-pop, Âu Mỹ, bài đó lặp lại ở mọi vòng và không phù hợp với sở thích của người nghe.
 
-*Mức tham gia (M6).* Trung bình mỗi người thử hoàn thành 6,5 vòng; 34 người hoàn thành đủ 5 vòng và 18 người đủ 10 vòng. Các phân tích chỉ tính bài đã được đánh giá. Thiết kế không đăng ký trước quy tắc dừng hay cỡ mẫu. Việc thu thập dữ liệu dừng lại do hạn nộp báo cáo; vì H1 chưa lần nào có ý nghĩa thống kê trong các lần xem kết quả tạm thời, việc dừng không làm tăng sai lầm loại I.
+*Mức tham gia (M6).* Trung bình mỗi người thử hoàn thành 6,3 vòng; 40 người hoàn thành đủ 5 vòng và 21 người đủ 10 vòng. Các phân tích chỉ tính bài đã được đánh giá. Thiết kế không đăng ký trước quy tắc dừng hay cỡ mẫu. Việc thu thập dữ liệu dừng lại do hạn nộp báo cáo; vì H1 chưa lần nào có ý nghĩa thống kê trong các lần xem kết quả tạm thời, việc dừng không làm tăng sai lầm loại I.
 
 *Theo nguồn bài*, gộp mọi người thử:
 
 | Nguồn bài | Bài đã đánh giá | Tỷ lệ ♥ | Nghe ≥ 20 giây | Được chọn bằng + | ♥ mà không nghe đủ 20 giây (M5) |
 | --- | --- | --- | --- | --- | --- |
-| Mô hình chính (5 chỗ) | 1.392 | 48% | 3% | 6% | 96% |
-| Nghệ sĩ mới, kho cũ (2 chỗ) | 572 | 48% | 2% | 5% | 97% |
-| Kho mới (3 chỗ) | 857 | 73% | 2% | 17% | 97% |
-| · kho mới, nghệ sĩ đã biết | 326 | 82% | 1% | 19% | 99% |
-| · kho mới, nghệ sĩ chưa biết | 531 | 67% | 3% | 15% | 96% |
+| Mô hình chính (5 chỗ) | 1.669 | 47% | 2% | 6% | 96% |
+| Nghệ sĩ mới, kho cũ (2 chỗ) | 683 | 47% | 1% | 5% | 98% |
+| Kho mới (3 chỗ) | 1.023 | 73% | 2% | 17% | 98% |
+| · kho mới, nghệ sĩ đã biết | 392 | 83% | 1% | 21% | 98% |
+| · kho mới, nghệ sĩ chưa biết | 631 | 66% | 3% | 14% | 97% |
 
 *Theo số nghệ sĩ kho cũ trong biểu mẫu (M4).* Kho cũ gần như không có V-pop và có rất ít nghệ sĩ K-pop hiện nay (trong số 60 nghệ sĩ được kiểm tra: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24), nên với nhóm 0 nghệ sĩ, 7 bài kho cũ chỉ dựa trên các nghệ sĩ được ánh xạ.
 
 | Nhóm | Người thử | ♥ mô hình chính | ♥ nghệ sĩ mới | ♥ kho mới | Kho mới − mô hình chính (p) |
 | --- | --- | --- | --- | --- | --- |
-| 0 nghệ sĩ có trong kho cũ | 25 | 44% | 51% | 79% | 34,8 điểm % (p < 0,001) |
-| 1 nghệ sĩ có trong kho cũ | 14 | 47% | 41% | 65% | 11,7 điểm % (p = 0,156) |
-| Từ 2 nghệ sĩ có trong kho cũ | 4 | 67% | 56% | 60% | −0,2 điểm % (p = 1,000) |
-| Từ 1 nghệ sĩ, nhóm đánh giá mô hình chính | 18 | 52% | 45% | 64% | 9,0 điểm % (p = 0,193) |
+| 0 nghệ sĩ có trong kho cũ | 29 | 42% | 50% | 79% | 35,0 điểm % (p < 0,001) |
+| 1 nghệ sĩ có trong kho cũ | 19 | 47% | 38% | 65% | 12,2 điểm % (p = 0,048) |
+| Từ 2 nghệ sĩ có trong kho cũ | 5 | 73% | 64% | 67% | −0,2 điểm % (p = 1,000) |
+| Từ 1 nghệ sĩ, nhóm đánh giá mô hình chính | 24 | 53% | 44% | 65% | 9,6 điểm % (p = 0,076) |
 
 *So sánh trong từng người thử*, trên mọi người thử. KTC 95% được bootstrap theo người thử và chỉ báo cáo khi có từ 8 người; p là của kiểm định hoán vị dấu; cột cuối đếm số người có vế đầu cao hơn / thấp hơn. Vì mọi bài đều được đánh giá, tỷ lệ ⊘ là phần bù của tỷ lệ ♥.
 
 | Cặp | Metric | Số người | Hiệu (điểm %) | KTC 95% | p | Cao hơn / thấp hơn |
 | --- | --- | --- | --- | --- | --- | --- |
-| Nghệ sĩ mới − mô hình chính | tỷ lệ ♥ | 40 | −0,2 | −6,6 … 5,6 | 0,958 | 19 / 14 |
-| Kho mới − mô hình chính | tỷ lệ ♥ | 40 | 23,2 | 13,0 … 33,2 | < 0,001 | 25 / 9 |
-| Kho mới: nghệ sĩ đã biết − chưa biết | tỷ lệ ♥ | 39 | 8,8 | 0,7 … 16,6 | 0,037 | 20 / 9 |
-| Nghệ sĩ mới − mô hình chính | nghe ≥ 20 giây | 40 | 0,9 | −2,7 … 6,8 | 0,991 | 7 / 19 |
-| Kho mới − mô hình chính | nghe ≥ 20 giây | 40 | −0,5 | −1,7 … 0,6 | 0,387 | 13 / 16 |
-| Kho mới: nghệ sĩ đã biết − chưa biết | nghe ≥ 20 giây | 39 | −1,8 | −4,2 … 0,6 | 0,137 | 4 / 11 |
+| Nghệ sĩ mới − mô hình chính | tỷ lệ ♥ | 50 | −1,8 | −7,7 … 3,6 | 0,545 | 22 / 18 |
+| Kho mới − mô hình chính | tỷ lệ ♥ | 50 | 22,8 | 14,4 … 31,5 | < 0,001 | 32 / 9 |
+| Kho mới: nghệ sĩ đã biết − chưa biết | tỷ lệ ♥ | 48 | 10,6 | 3,9 … 16,9 | 0,003 | 25 / 9 |
+| Nghệ sĩ mới − mô hình chính | nghe ≥ 20 giây | 50 | −1,2 | −6,9 … 4,7 | 0,510 | 8 / 20 |
+| Kho mới − mô hình chính | nghe ≥ 20 giây | 50 | −2,0 | −6,5 … 1,0 | 0,513 | 15 / 18 |
+| Kho mới: nghệ sĩ đã biết − chưa biết | nghe ≥ 20 giây | 48 | −2,0 | −4,2 … 0,4 | 0,110 | 5 / 12 |
 
 *Độ vững của H1* trên ba tập con. Cột kho mới ứng với M1 và chỉ mang tính mô tả.
 
 | Tập con | Người thử | Nghệ sĩ mới − mô hình chính | Diễn giải | Kho mới − mô hình chính | Diễn giải |
 | --- | --- | --- | --- | --- | --- |
-| (a) Chỉ danh sách đầu | 18 | 3,3 điểm % (KTC 95% −10,6 … 17,2; p = 0,703) | chưa đủ bằng chứng | 16,3 điểm % (KTC 95% −0,2 … 33,0; p = 0,081) | chưa đủ bằng chứng |
-| (b) Chỉ bài nghe thử được | 18 | −6,6 điểm % (KTC 95% −19,2 … 5,8; p = 0,318) | chưa đủ bằng chứng | 8,8 điểm % (KTC 95% −4,2 … 21,5; p = 0,204) | chưa đủ bằng chứng |
-| (c) Mọi người thử | 40 | −0,2 điểm % (KTC 95% −6,6 … 5,6; p = 0,958) | khác biệt nhỏ | 23,2 điểm % (KTC 95% 13,0 … 33,2; p < 0,001) | kho mới cao hơn |
+| (a) Chỉ danh sách đầu | 24 | −4,3 điểm % (KTC 95% −18,3 … 9,5; p = 0,567) | chưa đủ bằng chứng | 14,3 điểm % (KTC 95% 1,2 … 27,5; p = 0,044) | kho mới cao hơn |
+| (b) Chỉ bài nghe thử được | 24 | −8,9 điểm % (KTC 95% −19,4 … 1,1; p = 0,117) | chưa đủ bằng chứng | 9,3 điểm % (KTC 95% −0,9 … 18,6; p = 0,082) | chưa đủ bằng chứng |
+| (c) Mọi người thử | 50 | −1,8 điểm % (KTC 95% −7,7 … 3,6; p = 0,545) | khác biệt nhỏ | 22,8 điểm % (KTC 95% 14,4 … 31,5; p < 0,001) | kho mới cao hơn |
 
-*M1:* kho mới − mô hình chính = 9,0 điểm % (KTC 95% −3,9 … 21,8; p = 0,193); chưa xác định được chiều khác biệt. *M2:* trong kho mới, nghệ sĩ đã biết − chưa biết = 15,7 điểm % (KTC 95% 2,6 … 28,0; p = 0,040), nghệ sĩ đã biết cao hơn.
+*M1:* kho mới − mô hình chính = 9,6 điểm % (KTC 95% −0,8 … 18,9; p = 0,076); chưa xác định được chiều khác biệt. *M2:* trong kho mới, nghệ sĩ đã biết − chưa biết = 16,8 điểm % (KTC 95% 5,6 … 27,1; p = 0,007), nghệ sĩ đã biết cao hơn.
 
 
 *M3, danh sách đầu so với các danh sách sau*, ở nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách sau − ♥ danh sách đầu của cùng người thử.
 
 | Nguồn | Số người | ♥ danh sách đầu | ♥ các danh sách sau | Hiệu (điểm %) | p |
 | --- | --- | --- | --- | --- | --- |
-| Mô hình chính | 15 | 53% | 58% | 5,1 | 0,386 |
-| Nghệ sĩ mới | 15 | 57% | 46% | −10,2 | 0,240 |
-| Kho mới | 15 | 73% | 68% | −5,3 | 0,446 |
+| Mô hình chính | 19 | 57% | 57% | −0,4 | 0,946 |
+| Nghệ sĩ mới | 19 | 55% | 47% | −8,0 | 0,391 |
+| Kho mới | 19 | 75% | 68% | −7,5 | 0,209 |
 
 *Tỷ lệ ♥ theo số bài đã có trong phiên*, phiên bản online của mục 4.4; dòng 0 là danh sách đầu tiên, chỉ dựa trên biểu mẫu.
 
 | Số bài trong phiên | mô hình chính | nghệ sĩ mới | kho mới | Bài đã đánh giá |
 | --- | --- | --- | --- | --- |
-| 0 | 54% | 62% | 82% | 423 |
-| 1 | 42% | 41% | 74% | 341 |
-| 2 | 49% | 46% | 74% | 341 |
-| 3 | 48% | 50% | 65% | 337 |
-| 4 | 46% | 44% | 73% | 337 |
-| 5 | 49% | 44% | 77% | 261 |
-| 6 | 50% | 52% | 72% | 221 |
-| 7 | 49% | 42% | 67% | 200 |
-| 8 | 43% | 44% | 72% | 180 |
-| 9 | 43% | 50% | 59% | 180 |
+| 0 | 58% | 61% | 83% | 526 |
+| 1 | 43% | 44% | 73% | 401 |
+| 2 | 48% | 45% | 73% | 401 |
+| 3 | 46% | 49% | 66% | 397 |
+| 4 | 44% | 42% | 74% | 397 |
+| 5 | 49% | 44% | 76% | 313 |
+| 6 | 50% | 50% | 71% | 261 |
+| 7 | 46% | 35% | 68% | 240 |
+| 8 | 41% | 45% | 68% | 220 |
+| 9 | 39% | 41% | 59% | 219 |
 
-*M7, độ hài lòng tự đánh giá:* phiếu khảo sát cuối buổi thử nghiệm dùng thang đồng ý 1–5 và đánh giá toàn bộ danh sách trộn; 32 người trả lời, 1 người bỏ qua.
+*M7, độ hài lòng tự đánh giá:* phiếu khảo sát cuối buổi thử nghiệm dùng thang đồng ý 1–5 và đánh giá toàn bộ danh sách trộn; 38 người trả lời, 1 người bỏ qua.
 
 | Câu | Số người | Trung bình (độ lệch chuẩn) | Đồng ý (4–5) | Phân bố 1 / 2 / 3 / 4 / 5 |
 | --- | --- | --- | --- | --- |
-| Nhìn chung hài lòng với các bài được gợi ý | 32 | 3,41 (0,95) | 41% | 0 / 5 / 14 / 8 / 5 |
-| Các bài hợp với gu nhạc của tôi | 32 | 3,31 (0,93) | 38% | 0 / 6 / 14 / 8 / 4 |
-| Tìm được bài hoặc nghệ sĩ mới mà tôi thích | 32 | 3,56 (1,16) | 56% | 3 / 1 / 10 / 11 / 7 |
-| Muốn dùng ứng dụng gợi ý như thế này để tìm nhạc | 32 | 3,47 (0,95) | 50% | 1 / 3 / 12 / 12 / 4 |
+| Nhìn chung hài lòng với các bài được gợi ý | 38 | 3,34 (0,97) | 39% | 1 / 5 / 17 / 10 / 5 |
+| Các bài hợp với gu nhạc của tôi | 38 | 3,24 (0,97) | 37% | 1 / 7 / 16 / 10 / 4 |
+| Tìm được bài hoặc nghệ sĩ mới mà tôi thích | 38 | 3,53 (1,13) | 53% | 3 / 2 / 13 / 12 / 8 |
+| Muốn dùng ứng dụng gợi ý như thế này để tìm nhạc | 38 | 3,53 (0,95) | 50% | 1 / 3 / 15 / 13 / 6 |
 
-Ngoài ra, điểm hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ là 3,50 (14 người), ở nhóm 0 nghệ sĩ là 3,33 (18 người); hệ số tương quan Spearman giữa điểm hài lòng chung và tỷ lệ ♥ của từng người là ρ = 0,52 (p = 0,002, 32 người); có 4 góp ý dạng văn bản, không được chấm điểm.
+Ngoài ra, điểm hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ là 3,33 (18 người), ở nhóm 0 nghệ sĩ là 3,35 (20 người); hệ số tương quan Spearman giữa điểm hài lòng chung và tỷ lệ ♥ của từng người là ρ = 0,50 (p = 0,002, 38 người); có 5 góp ý dạng văn bản, không được chấm điểm.
 
 
-*Phân tích khám phá*, được đặt ra sau khi xem dữ liệu nên chỉ mang tính mô tả. Trong 1.535 lượt bấm nghe có ghi thời lượng, 64% dưới 5 giây và chỉ 4% đủ 20 giây, nên metric nghe ≥ 20 giây đã chốt trước không phân biệt được các nguồn.
+*Phân tích khám phá*, được đặt ra sau khi xem dữ liệu nên chỉ mang tính mô tả. Trong 1.863 lượt bấm nghe có ghi thời lượng, 64% dưới 5 giây và chỉ 4% đủ 20 giây, nên metric nghe ≥ 20 giây đã chốt trước không phân biệt được các nguồn.
 
-*Bài được tương tác đầu tiên.* Vị trí 1 chiếm 72% số tương tác đầu tiên dù thứ tự đã được xáo, nên bảng chỉ xét 84 danh sách có tương tác đầu tiên ở vị trí khác, từ 31 người thử; hiệu được tính trong từng người thử:
+*Bài được tương tác đầu tiên.* Vị trí 1 chiếm 72% số tương tác đầu tiên dù thứ tự đã được xáo, nên bảng chỉ xét 100 danh sách có tương tác đầu tiên ở vị trí khác, từ 37 người thử; hiệu được tính trong từng người thử:
 
 | Nguồn | Tỷ lệ thực tế | Tỷ lệ kỳ vọng | Hiệu trong từng người |
 | --- | --- | --- | --- |
-| Mô hình chính | 26% | 49% | −25,3 điểm % (KTC 95% −36,4 … −13,5; p < 0,001) |
-| Nghệ sĩ mới | 18% | 20% | 5,0 điểm % (KTC 95% −6,8 … 17,2; p = 0,433) |
-| Kho mới | 56% | 31% | 20,3 điểm % (KTC 95% 5,8 … 34,8; p = 0,012) |
+| Mô hình chính | 25% | 49% | −25,2 điểm % (KTC 95% −35,8 … −13,6; p < 0,001) |
+| Nghệ sĩ mới | 17% | 20% | 4,0 điểm % (KTC 95% −6,4 … 15,4; p = 0,493) |
+| Kho mới | 58% | 31% | 21,2 điểm % (KTC 95% 7,9 … 34,1; p = 0,006) |
 
 

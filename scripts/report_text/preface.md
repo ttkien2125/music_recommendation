@@ -8,7 +8,7 @@ mô hình lai có trọng số gồm Implicit ALS với time-decay, ưa thích n
 bổ sung nghệ sĩ tương tự và thể loại từ Deezer để hỗ trợ người dùng mới. Mô hình được đánh giá offline theo ba kịch
 bản với dữ liệu chia theo thời gian và tham số chọn trên tập validation. Ở kịch bản giữa phiên, NDCG@10 của mô hình
 gấp 2,4 lần baseline mạnh nhất; theo protocol của nghiên cứu [1], mô hình đạt NDCG@10 cao hơn mô hình ngôn ngữ lớn
-đa phương thức của nghiên cứu đó. Nhóm cũng xây dựng ứng dụng web gợi ý theo thời gian thực và thử nghiệm với 43
+đa phương thức của nghiên cứu đó. Nhóm cũng xây dựng ứng dụng web gợi ý theo thời gian thực và thử nghiệm với 53
 người dùng. Kết quả thử nghiệm cho thấy giới hạn lớn nhất nằm ở độ cũ của dữ liệu, còn giả thuyết so sánh mô hình
 chính với gợi ý nghệ sĩ mới chưa đủ bằng chứng để kết luận.
 

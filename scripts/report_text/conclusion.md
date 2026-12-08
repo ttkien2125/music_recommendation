@@ -11,10 +11,10 @@
 4. **Bias trong dữ liệu có tác động hai mặt.** Mô hình học được quy luật nghe theo album và vẫn dẫn đầu sau khi
    hiệu chỉnh popularity bias bằng IPS. Tuy nhiên, việc tối ưu offline khiến gợi ý bó hẹp trong các nghệ sĩ người
    dùng đã quen, vì vậy nhóm bổ sung chế độ khám phá và tiến hành thử nghiệm với người dùng.
-5. **Tri thức nội dung hỗ trợ người dùng mới, còn giới hạn lớn nhất là dữ liệu đã cũ.** Trong 43 người thử, ở
+5. **Tri thức nội dung hỗ trợ người dùng mới, còn giới hạn lớn nhất là dữ liệu đã cũ.** Trong 53 người thử, ở
    những người không có nghệ sĩ nào trong kho, bài hát hiện nay được ♥ nhiều hơn bài kho cũ khoảng 35 điểm phần
-   trăm. Giả thuyết H1, so sánh mô hình chính với nghệ sĩ mới, chưa đủ bằng chứng: KTC 95% −18,8 … 5,8 điểm %,
-   p = 0,320.
+   trăm. Giả thuyết H1, so sánh mô hình chính với nghệ sĩ mới, chưa đủ bằng chứng: KTC 95% −19,2 … 1,1 điểm %,
+   p = 0,117.
 
 ## Giới hạn
 
@@ -27,7 +27,7 @@
   chọn trên validation và chỉ chấm một lần, nhưng đây vẫn là lần chấm thứ hai trên cùng tập kiểm tra.
 - Quan hệ nghệ sĩ và thể loại của Deezer là dữ liệu hiện nay, có thể đã hình thành sau năm 2009.
 - Đánh giá người dùng mới offline chỉ là mô phỏng, với lựa chọn ban đầu lấy từ phần lịch sử bị ẩn.
-- Thử nghiệm với người dùng chỉ cho tín hiệu sơ bộ: 43 người thử, trong đó 18 người được dùng cho H1, mỗi người
+- Thử nghiệm với người dùng chỉ cho tín hiệu sơ bộ: 53 người thử, trong đó 24 người được dùng cho H1, mỗi người
   thử một lần; kho bài mới còn lệch về nhạc Pháp.
 
 ## Hướng phát triển

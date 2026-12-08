@@ -1085,6 +1085,16 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - Dữ liệu sau mốc chốt (đến 02:04 ngày 09/12: 66 mã, 53 người đã chấm, 40 người từ 5 vòng, 22 người đủ 10 vòng, 39
   phiếu) chưa đưa vào báo cáo, chờ quyết định của nhóm.
 
+**09/12/2026 (sáng) — Cập nhật thử nghiệm với người dùng theo 53 người thử**
+- **Vì sao:** nhóm quyết định dùng toàn bộ dữ liệu thu được; trước khi quyết định, phân tích đã được chạy thử trên bản
+  sao log và cho cùng kết luận.
+- **Làm gì:** `interleave_report --until 2026-12-09T02:04:35` (bản ghi cuối cùng), dựng lại báo cáo; sửa tay số liệu
+  ghi cứng ở Lời nói đầu, 8.1 và 8.2.
+- **Kết quả:** 53 người được phân tích (66 mã đã cấp), 40 người từ 5 vòng, 21 người đủ 10 vòng, 38 phiếu trả lời; nhóm
+  0/1/từ 2 nghệ sĩ kho cũ 29/19/5. H1 trên 24 người: −8,8 điểm % (KTC 95% −19,2 … 1,1; p = 0,117), vẫn chưa đủ bằng
+  chứng; độ vững giữ nguyên. M1 +9,6 điểm % (p = 0,076), M2 +16,8 điểm % (p = 0,007), nhóm 0 nghệ sĩ +35,0 điểm %;
+  hài lòng chung 3,34/5, Spearman ρ = 0,50. Mọi kết luận không đổi. PDF 52 trang, 68 test qua.
+
 ---
 
 ## Việc tiếp theo
