@@ -4,12 +4,13 @@
 
 \subsection{A.1 Tóm tắt quy trình}\label{a.1-tuxf3m-tux1eaft-quy-truxecnh}
 
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-Vòng 1  grid search đầy đủ ALS gốc ──► factors 64, reg 0,01, α 10
-Vòng 2  grid search tuần tự, thêm từng nguồn dữ liệu ──► bộ tham số ban đầu + bảng ablation
-Vòng 3  grid search đầy đủ các trọng số chính quanh vòng 2 ──► bộ tham số cuối
-Cố định bộ tham số ──► chấm tập kiểm tra một lần duy nhất
-\end{Verbatim}
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Quy trình chọn tham số}]{image/flow_selection.png}}
+\caption{Quy trình chọn tham số}
+\end{figure}
+
+Vòng 1 chạy grid search đầy đủ cho ALS gốc và chọn factors 64, reg 0,01, α 10. Vòng 2 chạy grid search tuần tự, thêm lần lượt từng nguồn dữ liệu, cho bộ tham số ban đầu và bảng ablation. Vòng 3 chạy grid search đầy đủ các trọng số chính quanh kết quả vòng 2. Sau bước cuối, bộ tham số được cố định trước khi chấm tập kiểm tra.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -24,7 +25,7 @@ Quy tắc
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Dữ liệu dùng để chọn & \textbf{Chỉ validation} (A/B: học trên train, chấm phiên 08/06--30/11/2008; C: 78 người dùng validation) \\
+Dữ liệu dùng để chọn & Chỉ validation (A/B: học trên train, chấm phiên 08/06--30/11/2008; C: 78 người dùng validation) \\
 Tiêu chí & NDCG@10 (C: NDCG@10 trên Top-50K, đoán lượt cuối) \\
 Mỗi kịch bản & Một bộ tham số riêng \\
 Khi hòa điểm & Giữ giá trị đứng trước trong lưới; 0 (tắt) luôn đứng đầu \\
@@ -72,7 +73,7 @@ Thời gian học
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-1 & 64 & 0,01 & 10 & 0,0065 & 0,0039 & 0,0087 & 0,0052 & 7 s \textbf{✓ chọn} \\
+1 & 64 & 0,01 & 10 & 0,0065 & 0,0039 & 0,0087 & 0,0052 & 7 s ✓ chọn \\
 2 & 64 & 0,01 & 5 & 0,0064 & 0,0031 & 0,0088 & 0,0047 & 7 s \\
 3 & 64 & 0,1 & 10 & 0,0063 & 0,0039 & 0,0087 & 0,0052 & 7 s \\
 4 & 64 & 0,1 & 5 & 0,0063 & 0,0030 & 0,0085 & 0,0043 & 7 s \\
@@ -110,7 +111,7 @@ BPR: factors & lr & NDCG@10 A & NDCG@10 B \\
 
 MostPop: A 0,0006, B 0,0006.
 
-\textbf{Kết quả vòng 1:} A chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0065); B chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0039), nên hai kịch bản dùng chung một ALS gốc. Reg 0,01 và 0,1 cho kết quả gần như trùng nhau vì độ tin cậy 1 + α·log(1+r) lớn hơn reg rất nhiều.
+\emph{Kết quả vòng 1:} A chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0065); B chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0039), nên hai kịch bản dùng chung một ALS gốc. Reg 0,01 và 0,1 cho kết quả gần như trùng nhau vì độ tin cậy \(c_{ui} = 1 + \alpha \log(1 + r_{ui})\) lớn hơn reg rất nhiều.
 
 \begin{figure}
 \centering
@@ -261,9 +262,9 @@ C & mk\_w ∈ \{1, 3, 10, 30, 100\}; knn\_w ∈ \{0, 1, 3, 10, 30\}; als\_w ∈ 
 
 \subsubsection{Kịch bản A}\label{kux1ecbch-bux1ea3n-a-1}
 
-243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: \textbf{có}.
+243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: có.
 
-\textbf{10 tổ hợp tốt nhất}
+\emph{10 tổ hợp tốt nhất}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -310,7 +311,7 @@ Recall@10
 \end{longtable}
 }
 
-\textbf{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+\emph{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lllll@{}}
@@ -322,17 +323,17 @@ Trục & Giá trị & Tốt nhất & Trung vị & Ở biên lưới \\
 \endlastfoot
 trọng số ưa thích nghệ sĩ & 1 & 0,0240 & 0,0200 & \\
 trọng số ưa thích nghệ sĩ & 2 & 0,0240 & 0,0218 & \\
-trọng số ưa thích nghệ sĩ & 4 & 0,0240 & 0,0220 & chọn --- \textbf{ở biên} \\
+trọng số ưa thích nghệ sĩ & 4 & 0,0240 & 0,0220 & chọn --- ở biên \\
 nghệ sĩ phiên trước & 0,5 & 0,0233 & 0,0211 & \\
 nghệ sĩ phiên trước & 1 & 0,0240 & 0,0217 & \\
-nghệ sĩ phiên trước & 2 & 0,0240 & 0,0221 & chọn --- \textbf{ở biên} \\
+nghệ sĩ phiên trước & 2 & 0,0240 & 0,0221 & chọn --- ở biên \\
 trọng số ALS & 0,1 & 0,0240 & 0,0217 & \\
 trọng số ALS & 0,2 & 0,0240 & 0,0216 & \\
-trọng số ALS & 0,4 & 0,0240 & 0,0212 & chọn --- \textbf{ở biên} \\
-ItemKNN-phiên (D3b) & 3 & 0,0240 & 0,0220 & chọn --- \textbf{ở biên} \\
+trọng số ALS & 0,4 & 0,0240 & 0,0212 & chọn --- ở biên \\
+ItemKNN-phiên (D3b) & 3 & 0,0240 & 0,0220 & chọn --- ở biên \\
 ItemKNN-phiên (D3b) & 10 & 0,0240 & 0,0223 & \\
 ItemKNN-phiên (D3b) & 30 & 0,0220 & 0,0200 & \\
-Markov (D3c) & 0 & 0,0240 & 0,0214 & chọn --- \textbf{ở biên} \\
+Markov (D3c) & 0 & 0,0240 & 0,0214 & chọn --- ở biên \\
 Markov (D3c) & 0,3 & 0,0240 & 0,0217 & \\
 Markov (D3c) & 1 & 0,0239 & 0,0216 & \\
 \end{longtable}
@@ -346,9 +347,9 @@ Markov (D3c) & 1 & 0,0239 & 0,0216 & \\
 
 \subsubsection{Kịch bản B}\label{kux1ecbch-bux1ea3n-b-1}
 
-243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: \textbf{có}.
+243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: có.
 
-\textbf{10 tổ hợp tốt nhất}
+\emph{10 tổ hợp tốt nhất}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -395,7 +396,7 @@ Recall@10
 \end{longtable}
 }
 
-\textbf{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+\emph{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lllll@{}}
@@ -407,11 +408,11 @@ Trục & Giá trị & Tốt nhất & Trung vị & Ở biên lưới \\
 \endlastfoot
 trọng số ưa thích nghệ sĩ & 1 & 0,2081 & 0,1675 & \\
 trọng số ưa thích nghệ sĩ & 2 & 0,2173 & 0,1913 & \\
-trọng số ưa thích nghệ sĩ & 4 & 0,2184 & 0,2007 & chọn --- \textbf{ở biên} \\
+trọng số ưa thích nghệ sĩ & 4 & 0,2184 & 0,2007 & chọn --- ở biên \\
 nghệ sĩ 3 bài đầu phiên & 2 & 0,2149 & 0,1810 & \\
 nghệ sĩ 3 bài đầu phiên & 5 & 0,2184 & 0,1913 & chọn \\
 nghệ sĩ 3 bài đầu phiên & 10 & 0,2173 & 0,1940 & \\
-trọng số ALS & 0,1 & 0,2184 & 0,2011 & chọn --- \textbf{ở biên} \\
+trọng số ALS & 0,1 & 0,2184 & 0,2011 & chọn --- ở biên \\
 trọng số ALS & 0,2 & 0,2151 & 0,1902 & \\
 trọng số ALS & 0,4 & 0,2109 & 0,1689 & \\
 ItemKNN-phiên (D3b) & 0,3 & 0,2032 & 0,1864 & \\
@@ -431,9 +432,9 @@ Markov (D3c) & 3 & 0,2144 & 0,1929 & \\
 
 \subsubsection{Kịch bản C}\label{kux1ecbch-bux1ea3n-c-1}
 
-100 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: \textbf{có}.
+100 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: có.
 
-\textbf{10 tổ hợp tốt nhất}
+\emph{10 tổ hợp tốt nhất}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lllllll@{}}
@@ -456,7 +457,7 @@ Hạng & mk\_w & knn\_w & als\_w & pop\_w & NDCG@10 & Recall@10 \\
 \end{longtable}
 }
 
-\textbf{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+\emph{Ảnh hưởng của từng trục:} NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lllll@{}}

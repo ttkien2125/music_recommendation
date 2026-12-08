@@ -32,13 +32,13 @@
 
 ## Hướng phát triển
 
-1. **Cải thiện xếp hạng cho nghệ sĩ mới:** hiệu chỉnh tỷ lệ nghệ sĩ mới theo thói quen của người dùng và học dần
+1. *Cải thiện xếp hạng cho nghệ sĩ mới:* hiệu chỉnh tỷ lệ nghệ sĩ mới theo thói quen của người dùng và học dần
    vector bài mới bằng fold-in phía bài.
-2. **Mô hình chuỗi** như SASRec, GRU4Rec (bài giảng L6, L10) làm thêm một thành phần điểm cho giữa phiên; dùng đặc
+2. *Mô hình chuỗi* như SASRec, GRU4Rec (bài giảng L6, L10) làm thêm một thành phần điểm cho giữa phiên; dùng đặc
    trưng audio và lời bài hát cho các bài ít hoặc chưa có người nghe.
-3. **Đánh giá online dài hạn hơn:** mở rộng số người thử, đo thời gian nghe và việc quay lại; dùng multi-armed
+3. *Đánh giá online dài hạn hơn:* mở rộng số người thử, đo thời gian nghe và việc quay lại; dùng multi-armed
    bandit để điều chỉnh mức khám phá cho từng người.
-4. **Tránh gợi ý lại bài đã chọn**, vấn đề được nêu trong phiếu khảo sát: loại trừ bài theo cả nghệ sĩ và tên bài
+4. *Tránh gợi ý lại bài đã chọn*, vấn đề được nêu trong phiếu khảo sát: loại trừ bài theo cả nghệ sĩ và tên bài
    đã chuẩn hóa, không chỉ theo mã bài.
-5. **Đa dạng hóa nghệ sĩ trong gợi ý**, vì phiếu khảo sát cho thấy gợi ý chỉ xoay quanh 2–3 nghệ sĩ dù người dùng
+5. *Đa dạng hóa nghệ sĩ trong gợi ý*, vì phiếu khảo sát cho thấy gợi ý chỉ xoay quanh 2–3 nghệ sĩ dù người dùng
    đã bấm ⊘: dùng ⊘ làm phản hồi âm ở mức nghệ sĩ và giới hạn số lần một nghệ sĩ xuất hiện qua các vòng.

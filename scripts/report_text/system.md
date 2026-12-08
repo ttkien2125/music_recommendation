@@ -1,35 +1,34 @@
 ## Kiến trúc
 
-```
-[Ứng dụng web]  --HTTP/JSON-->  [API Python]
-                                  ├─ Máy chủ HTTP (thư viện chuẩn Python)
-                                  ├─ Bộ gợi ý (mô hình đã học sẵn)
-                                  └─ Kho bài mới + danh sách bài mới phát hành
-                                       └── Deezer API: đoạn nghe thử 30 giây khi bấm ▶
-```
+![Kiến trúc hệ thống](results/figures/flow_architecture.png)
+
+Ứng dụng web gửi yêu cầu tới API Python qua HTTP/JSON. API gồm máy chủ HTTP viết bằng thư viện chuẩn của Python,
+bộ gợi ý dùng mô hình đã học sẵn, và kho bài mới cùng danh sách bài mới phát hành; API cũng ghi nhật ký phản hồi.
 
 Hệ thống chạy trên một máy tính. Ứng dụng không lưu tệp nhạc; đoạn nghe thử được phát trực tiếp từ Deezer.
 
 ## Chức năng và cách sử dụng
 
-1. **Khai báo sở thích:** người dùng chọn nghệ sĩ yêu thích qua ô tìm kiếm hỗ trợ gõ không dấu hoặc từ lưới nghệ
+![Luồng sử dụng ứng dụng](results/figures/flow_userflow.png)
+
+1. *Khai báo sở thích:* người dùng chọn nghệ sĩ yêu thích qua ô tìm kiếm hỗ trợ gõ không dấu hoặc từ lưới nghệ
    sĩ phổ biến, sau đó chọn bài hát yêu thích.
-2. **Gợi ý đầu phiên:** hệ thống đề xuất 10 bài người dùng chưa nghe, kèm lý do gợi ý. Bài của nghệ sĩ người dùng
+2. *Gợi ý đầu phiên:* hệ thống đề xuất 10 bài người dùng chưa nghe, kèm lý do gợi ý. Bài của nghệ sĩ người dùng
    chưa biết được gắn nhãn "Nghệ sĩ mới".
-3. **Phản hồi:** nút ▶ phát đoạn nghe thử 30 giây, hoặc mở YouTube khi Deezer không có đoạn nghe thử. Nút ♥ / ⊘
-   dùng để đánh giá bài, và bài bị ⊘ không được gợi ý lại. Nút **+** đưa bài vào "Phiên đang nghe".
-4. **Cập nhật theo phiên:** sau mỗi bài được đưa vào phiên, danh sách gợi ý và lý do được tính lại ngay. Nút "Bắt
+3. *Phản hồi:* nút ▶ phát đoạn nghe thử 30 giây, hoặc mở YouTube khi Deezer không có đoạn nghe thử. Nút ♥ / ⊘
+   dùng để đánh giá bài, và bài bị ⊘ không được gợi ý lại. Nút + đưa bài vào "Phiên đang nghe".
+4. *Cập nhật theo phiên:* sau mỗi bài được đưa vào phiên, danh sách gợi ý và lý do được tính lại ngay. Nút "Bắt
    đầu phiên mới" xoá phiên hiện tại.
-5. **Đổi chế độ:** ba chế độ Chính xác, Cân bằng và Khám phá lần lượt dành 0, 3 và 8 vị trí cuối danh sách cho
+5. *Đổi chế độ:* ba chế độ Chính xác, Cân bằng và Khám phá lần lượt dành 0, 3 và 8 vị trí cuối danh sách cho
    nghệ sĩ người dùng chưa biết; chế độ mặc định là Cân bằng (mục 5.4).
-6. **Bài mới phát hành:** 5 bài phát hành gần đây lấy từ kho mới, hiển thị dưới danh sách chính và được cập nhật sau
+6. *Bài mới phát hành:* 5 bài phát hành gần đây lấy từ kho mới, hiển thị dưới danh sách chính và được cập nhật sau
    mỗi bài (mục 5.5).
 
 ![Bước chọn bài yêu thích sau khi chọn nghệ sĩ](app_screens/chon_bai.png)
 
 Phản hồi, sự kiện nghe và các danh sách đã hiển thị được ghi vào nhật ký (mục 4.7).
 
-**Gợi ý trực tuyến.**
+*Gợi ý trực tuyến.*
 
 - Ứng dụng dùng cùng công thức chấm điểm ở mục 3.6. Mô hình được học một lần trên toàn bộ nhật ký, sau đó chỉ
   fold-in vector người dùng; thời gian phản hồi là 0,03–0,08 giây.

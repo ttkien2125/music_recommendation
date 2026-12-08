@@ -1,19 +1,19 @@
 ## Định danh, truy vấn và đáp án ở kịch bản A và B
 
-- **Định danh.** Khóa của bài là `lower(strip(artist_name)) || lower(strip(track_name))`; khóa của nghệ sĩ là
+- *Định danh.* Khóa của bài là `lower(strip(artist_name)) || lower(strip(track_name))`; khóa của nghệ sĩ là
   `lower(strip(artist_name))`.
-- **Kịch bản A.** Phiên truy vấn là phiên đầu tiên trong đoạn đánh giá có ít nhất một bài mới. Thời điểm gợi ý t
+- *Kịch bản A.* Phiên truy vấn là phiên đầu tiên trong đoạn đánh giá có ít nhất một bài mới. Thời điểm gợi ý t
   là lúc bắt đầu phiên, và đáp án là các bài trong phiên mà người dùng chưa nghe trước t.
-- **Kịch bản B.** Phiên truy vấn là phiên đầu tiên có ít nhất một đáp án theo định nghĩa của B, được chọn độc lập
+- *Kịch bản B.* Phiên truy vấn là phiên đầu tiên có ít nhất một đáp án theo định nghĩa của B, được chọn độc lập
   với A. Thời điểm t là thời điểm của lượt nghe thứ 4 trong phiên; đáp án là các bài ở lượt 4–10 mà người dùng chưa
   nghe trước t và không xuất hiện ở lượt 1–3.
-- **Lịch sử của truy vấn** gồm mọi lượt nghe trước t, kể cả đoạn validation khi chấm tập kiểm tra; ở B, lịch sử có
+- *Lịch sử của truy vấn* gồm mọi lượt nghe trước t, kể cả đoạn validation khi chấm tập kiểm tra; ở B, lịch sử có
   thêm 3 lượt đầu phiên. Fold-in từ lịch sử không cập nhật vector bài nên không làm lộ đáp án.
-- **Ứng viên.** Bài không có trong dữ liệu học nhận điểm −∞ ở các mô hình không chấm điểm được bài đó; bộ lọc bài đã
+- *Ứng viên.* Bài không có trong dữ liệu học nhận điểm −∞ ở các mô hình không chấm điểm được bài đó; bộ lọc bài đã
   nghe của thư viện `implicit` được tắt để mọi mô hình loại bài đã nghe theo cùng một cách.
-- **Long tail.** Recall@10 được tính theo nhóm số người nghe trong dữ liệu học: 0, 1, 2–4, 5–9, ≥ 10. Catalog
+- *Long tail.* Recall@10 được tính theo nhóm số người nghe trong dữ liệu học: 0, 1, 2–4, 5–9, ≥ 10. Catalog
   coverage là số bài khác nhau được gợi ý chia cho kích thước kho.
-- **Chọn tham số.** Khi hai cấu hình bằng điểm, giá trị đứng trước trong lưới được giữ lại; seed ngẫu nhiên là 42.
+- *Chọn tham số.* Khi hai cấu hình bằng điểm, giá trị đứng trước trong lưới được giữ lại; seed ngẫu nhiên là 42.
 
 ## Quy tắc chống rò rỉ dữ liệu
 
@@ -27,11 +27,11 @@ tra không được chấm trước khi cố định tham số và chỉ đượ
 Protocol được xây dựng theo Kandagatla và cộng sự [1], mục 3.1, 4, 5.1 và Bảng 5; cách chia dữ liệu độc
 lập với T1 và T2.
 
-- **Chia dữ liệu:** các phiên bắt đầu từ T_C, tức phân vị 90% thời điểm các lượt nghe, thuộc tập kiểm tra.
+- *Chia dữ liệu:* các phiên bắt đầu từ T_C, tức phân vị 90% thời điểm các lượt nghe, thuộc tập kiểm tra.
   Validation gồm các phiên của 81 người dùng chọn ngẫu nhiên với seed 42, nằm sau phân vị 90% thời điểm nghe của
   chính người dùng đó và kết thúc trước T_C. Phiên cắt ngang mốc bị loại. Mô hình được huấn luyện trên mọi lượt
   trước T_C, trừ các phiên validation trong giai đoạn chọn tham số.
-- **Độ đo:** Recall@K và NDCG@K với K ∈ {5, 10, 20}; đáp án nằm ngoài danh sách xếp hạng được tính là dự đoán sai.
+- *Độ đo:* Recall@K và NDCG@K với K ∈ {5, 10, 20}; đáp án nằm ngoài danh sách xếp hạng được tính là dự đoán sai.
 
 | Chi tiết bài báo không nêu | Phương án chính | Phương án phụ |
 | --- | --- | --- |

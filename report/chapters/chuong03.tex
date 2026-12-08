@@ -4,7 +4,7 @@
 
 \subsection{3.1 Tổng quan}\label{tux1ed5ng-quan}
 
-\textbf{Mô hình lai có trọng số} của nhóm gồm các thành phần sau.
+\emph{Mô hình lai có trọng số} của nhóm gồm các thành phần sau.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -38,23 +38,31 @@ Lai ghép có trọng số & Kết hợp các thành phần trên & Tất cả &
 Mỗi thành phần chỉ được giữ lại khi có tín hiệu trong dữ liệu (mục 2.5) và làm tăng NDCG@10 trên validation
 (Phụ lục A).
 
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Luồng chấm điểm của mô hình lai}]{image/flow_pipeline.png}}
+\caption{Luồng chấm điểm của mô hình lai}
+\end{figure}
+
 \subsection{3.2 Implicit ALS với time-decay và ngữ cảnh khung giờ}\label{implicit-als-vux1edbi-time-decay-vuxe0-ngux1eef-cux1ea3nh-khung-giux1edd}
 
-Implicit ALS {[}2{]} học vector người dùng \emph{u} và vector bài \emph{v\_i} với độ tin cậy
-\texttt{c\_\allowbreak{}ui\ =\ 1\ +\ α·log(1\ +\ r\_\allowbreak{}ui)}, trong đó \emph{r\_ui} là số lượt nghe và mỗi lượt được nhân trọng số time-decay
-\texttt{exp(−tuổi/\allowbreak{}τ)} (D4). \textbf{Fold-in} tính vector người dùng từ một danh sách lượt nghe và giữ nguyên vector bài.
-\textbf{Lọc trước theo ngữ cảnh (D5):} \emph{u\_khung} là vector fold-in từ các lượt nghe trước đó thuộc cùng khung 6 giờ và
-cùng loại ngày với thời điểm gợi ý. Thành phần ALS đóng góp điểm \texttt{z(u\_\allowbreak{}t·v\_\allowbreak{}i)}, được chuẩn hóa z theo từng truy vấn;
+Implicit ALS {[}2{]} học vector người dùng \(\mathbf{u}\) và vector bài \(\mathbf{v}_i\) với độ tin cậy
+\(c_{ui} = 1 + \alpha \log(1 + r_{ui})\), trong đó \(r_{ui}\) là số lượt nghe và mỗi lượt được nhân trọng số time-decay
+\(\exp(-\Delta t / \tau)\), với \(\Delta t\) là tuổi của lượt nghe tính theo ngày (D4). Fold-in tính vector người dùng từ một danh sách lượt nghe và giữ nguyên vector bài.
+\emph{Lọc trước theo ngữ cảnh (D5):} \(\mathbf{u}_{\text{slot}}\) là vector fold-in từ các lượt nghe trước đó thuộc cùng khung 6 giờ và
+cùng loại ngày với thời điểm gợi ý. Thành phần ALS đóng góp điểm \(z(\mathbf{u}_t^\top \mathbf{v}_i)\), trong đó \(z(\cdot)\) là chuẩn hóa z theo từng truy vấn;
 thành phần này không chấm điểm được bài chưa có trong dữ liệu học.
 
 \subsection{3.3 Ưa thích nghệ sĩ}\label{ux1b0a-thuxedch-nghux1ec7-sux129}
 
-\textbf{Ưa thích nghệ sĩ (D2)} kết hợp phân bố nghệ sĩ \emph{P} trên ba cửa sổ thời gian, nhờ đó chấm điểm được cả những bài
+\emph{Ưa thích nghệ sĩ (D2)} kết hợp phân bố nghệ sĩ \(P\) trên ba cửa sổ thời gian, nhờ đó chấm điểm được cả những bài
 chưa có dữ liệu học của nghệ sĩ quen thuộc:
 
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-aff(a) = P_lịch sử(a) + w_gần·P_N phiên trước(a) + w_phiên·P_phiên hiện tại(a)
-\end{Verbatim}
+\[\text{aff}(a) = P_{\text{hist}}(a) + w_{\text{recent}}\, P_{\text{prev}}(a) + w_{\text{prefix}}\, P_{\text{sess}}(a)\]
+
+Trong đó \(P_{\text{hist}}\), \(P_{\text{prev}}\) và \(P_{\text{sess}}\) lần lượt là phân bố nghệ sĩ trong toàn bộ lịch sử,
+trong \(N\) phiên trước và trong phiên hiện tại; \(w_{\text{recent}}\) và \(w_{\text{prefix}}\) ứng với tham số \texttt{art\_\allowbreak{}recent}
+và \texttt{art\_\allowbreak{}prefix} ở Phụ lục A.
 
 \subsection{3.4 Gợi ý theo phiên}\label{gux1ee3i-uxfd-theo-phiuxean}
 
@@ -63,57 +71,55 @@ Ngữ cảnh phiên gồm các bài của phiên hiện tại và N phiên trư�
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Vector phiên (D3a):} \texttt{u\_\allowbreak{}t\ =\ (1−γ)·{[}(1−λ)·u\ +\ λ·u\_\allowbreak{}phiên{]}\ +\ γ·u\_\allowbreak{}khung}, trong đó \emph{u\_phiên} là vector fold-in
+  \emph{Vector phiên (D3a):} \(\mathbf{u}_t = (1-\gamma)\left[(1-\lambda)\,\mathbf{u} + \lambda\,\mathbf{u}_{\text{sess}}\right] + \gamma\,\mathbf{u}_{\text{slot}}\), trong đó \(\mathbf{u}_{\text{sess}}\) là vector fold-in
   từ ngữ cảnh phiên.
 \item
-  \textbf{ItemKNN theo phiên (D3b)} {[}3{]}, {[}4{]}: \texttt{knn(i)\ =\ Σ\_\allowbreak{}j\ sim(j,\ i)} lấy tổng
-  trên các bài \emph{j} của ngữ cảnh phiên; \emph{sim} là độ tương đồng cosine theo đồng xuất hiện trong các phiên của dữ liệu
+  \emph{ItemKNN theo phiên (D3b)} {[}3{]}, {[}4{]}: \(\text{knn}(i) = \sum_{j \in S} \text{sim}(j, i)\), lấy tổng
+  trên các bài \(j\) của ngữ cảnh phiên \(S\); \(\text{sim}\) là độ tương đồng cosine theo đồng xuất hiện trong các phiên của dữ liệu
   học, giữ 100 láng giềng cho mỗi bài.
 \item
-  \textbf{Xích Markov bậc 1 (D3c)} {[}5{]}: \emph{T{[}j, i{]}} là số lần bài \emph{i} được nghe ngay sau bài \emph{j}
+  \emph{Xích Markov bậc 1 (D3c)} {[}5{]}: \(T[j, i]\) là số lần bài \(i\) được nghe ngay sau bài \(j\)
   trong các phiên của dữ liệu học.
 \end{itemize}
 
 \subsection{3.5 Huấn luyện lại với dữ liệu mới}\label{huux1ea5n-luyux1ec7n-lux1ea1i-vux1edbi-dux1eef-liux1ec7u-mux1edbi}
 
-\textbf{D1:} trước khi chấm tập kiểm tra, ALS, ItemKNN và xích Markov được huấn luyện lại trên train + validation với bộ
+\emph{D1:} trước khi chấm tập kiểm tra, ALS, ItemKNN và xích Markov được huấn luyện lại trên train + validation với bộ
 tham số đã chọn (mục 4.3).
 
 \subsection{3.6 Lai ghép có trọng số}\label{lai-ghuxe9p-cuxf3-trux1ecdng-sux1ed1}
 
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-điểm(u, i) = w_ALS·z(u_t·v_i) + w_ns·log(aff(nghệ sĩ(i)) + ε) + w_knn·knn(i)
-           + w_mk·log(1 + T[bài vừa nghe, i]) + w_lặp·log(1 + n_ui) + w_pop·log(1 + pop(i))
-\end{Verbatim}
+\[\begin{aligned} \text{score}(u, i) ={}& w_{\text{als}}\, z(\mathbf{u}_t^\top \mathbf{v}_i) + w_{\text{art}} \log\big(\text{aff}(\text{artist}(i)) + \varepsilon\big) + w_{\text{knn}}\, \text{knn}(i) \\ &+ w_{\text{mk}} \log\big(1 + T[j_{\text{last}}, i]\big) + w_{\text{rep}} \log(1 + n_{ui}) + w_{\text{pop}} \log\big(1 + \text{pop}(i)\big) \end{aligned}\]
 
-Trong đó \emph{n\_ui} là số lần người dùng đã nghe bài \emph{i}, chỉ dùng ở kịch bản C, và \emph{pop(i)} là số lượt nghe của bài \emph{i}
-trong dữ liệu học. Mô hình áp dụng ba kiểu lai theo bài giảng L7 {[}6{]} và Burke {[}7{]}:
+Trong đó \(j_{\text{last}}\) là bài vừa nghe, \(n_{ui}\) là số lần người dùng đã nghe bài \(i\) (chỉ dùng ở kịch bản C) và
+\(\text{pop}(i)\) là số lượt nghe của bài \(i\) trong dữ liệu học; các trọng số \(w\) ứng với tham số \texttt{als\_\allowbreak{}w}, \texttt{art\_\allowbreak{}w},
+\texttt{knn\_\allowbreak{}w}, \texttt{mk\_\allowbreak{}w}, \texttt{rep\_\allowbreak{}w}, \texttt{pop\_\allowbreak{}w} ở Phụ lục A. Mô hình áp dụng ba kiểu lai theo bài giảng L7 {[}6{]} và Burke {[}7{]}:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Lai song song có trọng số:} một bộ trọng số chung, được chọn bằng tìm kiếm lưới trên validation
+  \emph{Lai song song có trọng số:} một bộ trọng số chung, được chọn bằng tìm kiếm lưới trên validation
   (Phụ lục A).
 \item
-  \textbf{Lai chuyển dịch:} dùng bộ trọng số A khi phiên chưa có bài nào và chuyển sang bộ B từ bài đầu tiên (mục 4.4).
+  \emph{Lai chuyển dịch:} dùng bộ trọng số A khi phiên chưa có bài nào và chuyển sang bộ B từ bài đầu tiên (mục 4.4).
 \item
-  \textbf{Lai kết hợp ở giao diện:} chế độ cân bằng và chế độ khám phá dành các vị trí cuối danh sách cho nghệ sĩ mới
+  \emph{Lai kết hợp ở giao diện:} chế độ cân bằng và chế độ khám phá dành các vị trí cuối danh sách cho nghệ sĩ mới
   (mục 5.4).
 \end{enumerate}
 
 \subsection{3.7 Nghệ sĩ tương tự và thể loại}\label{nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1-vuxe0-thux1ec3-loux1ea1i}
 
-Thành phần nghệ sĩ ở mục 3.3, \texttt{art\_\allowbreak{}w\ ·\ log(aff(a)\ +\ 10⁻⁵)}, phạt rất nặng các nghệ sĩ chưa nghe, nên người dùng mới chỉ nhận được bài của 2--3 nghệ sĩ đã chọn. Nhóm bổ sung hai nguồn tri thức nội dung (L4) lấy từ Deezer API:
+Thành phần nghệ sĩ ở mục 3.3, \(w_{\text{art}} \log\big(\text{aff}(a) + 10^{-5}\big)\), phạt rất nặng các nghệ sĩ chưa nghe, nên người dùng mới chỉ nhận được bài của 2--3 nghệ sĩ đã chọn. Nhóm bổ sung hai nguồn tri thức nội dung (L4) lấy từ Deezer API:
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Nghệ sĩ tương tự (β):} \texttt{aff′\ =\ aff\ +\ β\ ·\ aff·S}, với \texttt{S{[}a,\ b{]}\ =\ 1\ −\ (hạng\ −\ 1)/\allowbreak{}20} theo 20 nghệ sĩ ``related'' của Deezer, đối xứng hóa bằng max; \texttt{art\_\allowbreak{}eps} thay cho hằng số 10⁻⁵ và quy định mức phạt đối với nghệ sĩ chưa nghe.
+  \emph{Nghệ sĩ tương tự (β):} \(\text{aff}' = \text{aff} + \beta\, \text{aff}\, S\), với \(S[a, b] = 1 - (\text{rank}_a(b) - 1)/20\), trong đó \(\text{rank}_a(b)\) là thứ hạng của \(b\) trong 20 nghệ sĩ ``related'' của \(a\) trên Deezer; \(S\) được đối xứng hóa bằng max. Tham số \texttt{art\_\allowbreak{}eps} thay cho hằng số \(10^{-5}\) và quy định mức phạt đối với nghệ sĩ chưa nghe.
 \item
-  \textbf{Hồ sơ thể loại (gen\_w):} \texttt{gen\_\allowbreak{}w\ ·\ cos(aff·G,\ G{[}a{]})}, trong đó G là 20 thể loại gốc của Deezer (\emph{coarse}) hoặc các thể loại này ghép thêm genre/tag của bộ dữ liệu (\emph{fine}).
+  \emph{Hồ sơ thể loại (gen\_w):} \(w_{\text{gen}} \cos(\text{aff}\, G, G[a])\), trong đó \(G\) là ma trận nghệ sĩ -- thể loại theo 20 thể loại gốc của Deezer (\emph{coarse}) hoặc các thể loại này ghép thêm genre/tag của bộ dữ liệu (\emph{fine}).
 \item
-  \textbf{w\_song:} trọng số của bài được chọn ở biểu mẫu so với các bài nổi bật của nghệ sĩ được chọn, chỉ áp dụng cho người dùng mới.
+  \emph{w\_song:} trọng số của bài được chọn ở biểu mẫu so với các bài nổi bật của nghệ sĩ được chọn, chỉ áp dụng cho người dùng mới.
 \end{itemize}
 
 95,9\% trong số 16.145 nghệ sĩ có nhiều người nghe được khớp với Deezer. Tham số được chọn trên validation:

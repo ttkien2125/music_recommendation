@@ -165,8 +165,20 @@ details{margin:12px 0;padding:8px 14px;border:1px solid #dbe3ef;border-radius:6p
 
 
 def export_html():
+    from html import escape
     from markdown_it import MarkdownIt
-    html = MarkdownIt("commonmark", {"html": True}).enable("table").render(OUT.read_text(encoding="utf-8"))
+    # Formulas ($...$, $$...$$) are hidden from markdown-it, which would read _ and * as emphasis, then put back for
+    # MathJax as \(...\) and \[...\].
+    maths = []
+
+    def hide(m):
+        maths.append((m.group(1) is not None, m.group(1) if m.group(1) is not None else m.group(2)))
+        return f"MATHX{len(maths) - 1}X"
+
+    md = re.sub(r"\$\$(.+?)\$\$|(?<![\\$])\$([^$\n]+?)\$", hide, OUT.read_text(encoding="utf-8"), flags=re.S)
+    html = MarkdownIt("commonmark", {"html": True}).enable("table").render(md)
+    html = re.sub(r"MATHX(\d+)X", lambda m: (lambda d, t: f"\\[{escape(t)}\\]" if d else f"\\({escape(t)}\\)")(
+        *maths[int(m.group(1))]), html)
 
     def embed(m):
         p = MD / m.group(1)
@@ -178,7 +190,9 @@ def export_html():
     OUT.with_suffix(".html").write_text(
         '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="UTF-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>Báo cáo nhóm 3</title><style>{CSS}</style></head><body>{html}</body></html>",
+        f"<title>Báo cáo nhóm 3</title><style>{CSS}</style>"
+        '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>'
+        f"</head><body>{html}</body></html>",
         encoding="utf-8")
 
 

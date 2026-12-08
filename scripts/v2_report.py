@@ -118,11 +118,11 @@ SURVEY_TEXT = {"satisfaction": "Nhìn chung hài lòng với các bài được 
 def online_survey(sv):
     """M7: the end-of-pilot questionnaire (4 items, 1–5 agreement, short ResQue)."""
     if not sv or not sv.get("answered"):
-        return ("**M7, độ hài lòng:** chưa có phiếu khảo sát nào được trả lời"
+        return ("*M7, độ hài lòng:* chưa có phiếu khảo sát nào được trả lời"
                 + (f", {sv['skipped']} người bỏ qua" if sv and sv.get("skipped") else "") + ".\n")
     L = []
     w = L.append
-    w(f"**M7, độ hài lòng tự đánh giá:** phiếu khảo sát cuối buổi thử nghiệm dùng thang đồng ý 1–5 và đánh giá toàn "
+    w(f"*M7, độ hài lòng tự đánh giá:* phiếu khảo sát cuối buổi thử nghiệm dùng thang đồng ý 1–5 và đánh giá toàn "
       f"bộ danh sách trộn; {sv['answered']} người trả lời, {sv['skipped']} người bỏ qua.\n")
     w("| Câu | Số người | Trung bình (độ lệch chuẩn) | Đồng ý (4–5) | Phân bố 1 / 2 / 3 / 4 / 5 |")
     w("| --- | --- | --- | --- | --- |")
@@ -159,7 +159,7 @@ def online_exploratory(ex):
     L = []
     w = L.append
     slots = (("main", "Mô hình chính"), ("discover", "Nghệ sĩ mới"), ("new", "Kho mới"))
-    head = "**Phân tích khám phá**, được đặt ra sau khi xem dữ liệu nên chỉ mang tính mô tả."
+    head = "*Phân tích khám phá*, được đặt ra sau khi xem dữ liệu nên chỉ mang tính mô tả."
     sec = (ex.get("listening") or {}).get("seconds") or {}
     if sec.get("plays"):
         head += (f" Trong {num(sec['plays'])} lượt bấm nghe có ghi thời lượng, {pct(sec['under_5_share'], 0)} dưới 5 "
@@ -251,7 +251,7 @@ def online_robustness(oi):
     L = []
     w = L.append
     if rob:
-        w("**Độ vững của H1** trên ba tập con. Cột kho mới ứng với M1 và chỉ mang tính mô tả.\n")
+        w("*Độ vững của H1* trên ba tập con. Cột kho mới ứng với M1 và chỉ mang tính mô tả.\n")
         w("| Tập con | Người thử | Nghệ sĩ mới − mô hình chính | Diễn giải | Kho mới − mô hình chính | Diễn giải |")
         w("| --- | --- | --- | --- | --- | --- |")
         for k, lab in ROB_NAMES.items():
@@ -270,8 +270,8 @@ def online_robustness(oi):
     desc = oi.get("descriptive") or {}
     if desc.get("main_vs_new", {}).get("result", {}).get("testers"):
         m1, m2 = desc["main_vs_new"], desc.get("known_vs_unknown_new") or {}
-        w(f"**M1:** kho mới − mô hình chính = {_diff(m1['result'])}; {M1_READING[m1['reading']]}."
-          + (f" **M2:** trong kho mới, nghệ sĩ đã biết − chưa biết = {_diff(m2['result'])}, "
+        w(f"*M1:* kho mới − mô hình chính = {_diff(m1['result'])}; {M1_READING[m1['reading']]}."
+          + (f" *M2:* trong kho mới, nghệ sĩ đã biết − chưa biết = {_diff(m2['result'])}, "
              f"{_read('new_unknown_artist_vs_new_known_artist', m2['reading'])}."
              if m2.get("result", {}).get("testers") else "") + "\n")
     return "\n".join(L) + "\n" if L else ""
@@ -282,7 +282,7 @@ def online_appendix(oi, cat=None):
     from scripts.app.interleave_report import MIN_CI_TESTERS
     L = []
     w = L.append
-    w("**Chọn bài kho mới trong danh sách.** 3 bài kho mới được chọn theo sở thích của người thử bằng công thức ở mục "
+    w("*Chọn bài kho mới trong danh sách.* 3 bài kho mới được chọn theo sở thích của người thử bằng công thức ở mục "
       "5.5, mỗi nghệ sĩ 1 bài, lấy trong 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ"
       + (f" ({num(cat['shelf_candidates'])} bài)" if cat and cat.get("shelf_candidates") else "")
       + ". Một chỗ được dành cho nghệ sĩ mà người thử đã chọn ở biểu mẫu, với 5 bài ứng viên; nếu không, các nghệ sĩ "
@@ -293,7 +293,7 @@ def online_appendix(oi, cat=None):
     if not (mix and mix.get("testers")):
         return "\n".join(L) + "\n"
     rc = mix["rounds_completed"]
-    w(f"**Mức tham gia (M6).** Trung bình mỗi người thử hoàn thành {f(rc['mean'], 1)} vòng; {rc['at_least_5']} người "
+    w(f"*Mức tham gia (M6).* Trung bình mỗi người thử hoàn thành {f(rc['mean'], 1)} vòng; {rc['at_least_5']} người "
       f"hoàn thành đủ 5 vòng và {rc['at_least_10']} người đủ 10 vòng. Các phân tích chỉ tính bài đã được đánh giá."
       + (" Thiết kế không đăng ký trước quy tắc dừng hay cỡ mẫu. Việc thu thập dữ liệu dừng lại do hạn nộp báo cáo; "
          "vì H1 chưa lần nào có ý nghĩa thống kê trong các lần xem kết quả tạm thời, việc dừng không làm tăng sai lầm "
@@ -303,7 +303,7 @@ def online_appendix(oi, cat=None):
     kind_names = {"main": "Mô hình chính (5 chỗ)", "discover": "Nghệ sĩ mới, kho cũ (2 chỗ)",
                   "new": "Kho mới (3 chỗ)", "new_model": "· kho mới theo sở thích", "new_popular": "· kho mới phổ biến",
                   "new_known_artist": "· kho mới, nghệ sĩ đã biết", "new_unknown_artist": "· kho mới, nghệ sĩ chưa biết"}
-    w("**Theo nguồn bài**, gộp mọi người thử:\n")
+    w("*Theo nguồn bài*, gộp mọi người thử:\n")
     w("| Nguồn bài | Bài đã đánh giá | Tỷ lệ ♥ | Nghe ≥ 20 giây | Được chọn bằng + | ♥ mà không nghe đủ 20 giây (M5) |")
     w("| --- | --- | --- | --- | --- | --- |")
     no_popular = not (mix["totals"].get("new_popular") or {}).get("shown")
@@ -322,7 +322,7 @@ def online_appendix(oi, cat=None):
                    "unknown": "Chưa ghi số nghệ sĩ"}
     groups = {g: gr for g, gr in oi.get("groups", {}).items() if (gr.get("mix") or {}).get("testers")}
     if groups:
-        w("**Theo số nghệ sĩ kho cũ trong biểu mẫu (M4).** Kho cũ gần như không có V-pop và có rất ít nghệ sĩ K-pop "
+        w("*Theo số nghệ sĩ kho cũ trong biểu mẫu (M4).* Kho cũ gần như không có V-pop và có rất ít nghệ sĩ K-pop "
           "hiện nay (trong số 60 nghệ sĩ được kiểm tra: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24), nên với nhóm 0 nghệ sĩ, "
           "7 bài kho cũ chỉ dựa trên các nghệ sĩ được ánh xạ.\n")
         w("| Nhóm | Người thử | ♥ mô hình chính | ♥ nghệ sĩ mới | ♥ kho mới | Kho mới − mô hình chính (p) |")
@@ -341,7 +341,7 @@ def online_appendix(oi, cat=None):
     pair_names = {"main_vs_discover": "Nghệ sĩ mới − mô hình chính", "main_vs_new": "Kho mới − mô hình chính",
                   "new_model_vs_new_popular": "Phổ biến − theo sở thích (kho mới)",
                   "new_unknown_artist_vs_new_known_artist": "Kho mới: nghệ sĩ đã biết − chưa biết"}
-    w(f"**So sánh trong từng người thử**, trên mọi người thử. KTC 95% được bootstrap theo người thử và chỉ báo cáo "
+    w(f"*So sánh trong từng người thử*, trên mọi người thử. KTC 95% được bootstrap theo người thử và chỉ báo cáo "
       f"khi có từ {MIN_CI_TESTERS} người; p là của kiểm định hoán vị dấu; cột cuối đếm số người có vế đầu cao hơn / "
       "thấp hơn. Vì mọi bài đều được đánh giá, tỷ lệ ⊘ là phần bù của tỷ lệ ♥.\n")
     w("| Cặp | Metric | Số người | Hiệu (điểm %) | KTC 95% | p | Cao hơn / thấp hơn |")
@@ -360,7 +360,7 @@ def online_appendix(oi, cat=None):
     w(online_robustness(oi))
     trend = (oi.get("descriptive") or {}).get("first_vs_later") or {}
     if any(v["result"]["testers"] for v in trend.values()):
-        w("**M3, danh sách đầu so với các danh sách sau**, ở nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách "
+        w("*M3, danh sách đầu so với các danh sách sau*, ở nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách "
           "sau − ♥ danh sách đầu của cùng người thử.\n")
         w("| Nguồn | Số người | ♥ danh sách đầu | ♥ các danh sách sau | Hiệu (điểm %) | p |")
         w("| --- | --- | --- | --- | --- | --- |")
@@ -374,7 +374,7 @@ def online_appendix(oi, cat=None):
     names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "new": "kho mới"}
     rounds = mix.get("by_round", {})
     if rounds:
-        w("**Tỷ lệ ♥ theo số bài đã có trong phiên**, phiên bản online của mục 4.4; dòng 0 là danh sách đầu tiên, chỉ "
+        w("*Tỷ lệ ♥ theo số bài đã có trong phiên*, phiên bản online của mục 4.4; dòng 0 là danh sách đầu tiên, chỉ "
           "dựa trên biểu mẫu.\n")
         w("| Số bài trong phiên | " + " | ".join(names.values()) + " | Bài đã đánh giá |")
         w("| --- |" + " --- |" * (len(names) + 1))
@@ -455,15 +455,16 @@ def parts():
     # ------------------------------------------------------------------ 3.7 method
     L = []
     w = L.append
-    w("Thành phần nghệ sĩ ở mục 3.3, `art_w · log(aff(a) + 10⁻⁵)`, phạt rất nặng các nghệ sĩ chưa nghe, nên người "
+    w(r"Thành phần nghệ sĩ ở mục 3.3, $w_{\text{art}} \log\big(\text{aff}(a) + 10^{-5}\big)$, phạt rất nặng các nghệ sĩ chưa nghe, nên người "
       "dùng mới chỉ nhận được bài của 2–3 nghệ sĩ đã chọn. Nhóm bổ sung hai nguồn tri thức nội dung (L4) lấy từ "
       "Deezer API:\n")
-    w("- **Nghệ sĩ tương tự (β):** `aff′ = aff + β · aff·S`, với `S[a, b] = 1 − (hạng − 1)/20` theo 20 nghệ sĩ "
-      "\"related\" của Deezer, đối xứng hóa bằng max; `art_eps` thay cho hằng số 10⁻⁵ và quy định mức phạt đối với "
-      "nghệ sĩ chưa nghe.")
-    w("- **Hồ sơ thể loại (gen_w):** `gen_w · cos(aff·G, G[a])`, trong đó G là 20 thể loại gốc của Deezer (*coarse*) "
-      "hoặc các thể loại này ghép thêm genre/tag của bộ dữ liệu (*fine*).")
-    w("- **w_song:** trọng số của bài được chọn ở biểu mẫu so với các bài nổi bật của nghệ sĩ được chọn, chỉ áp dụng "
+    w(r"- *Nghệ sĩ tương tự (β):* $\text{aff}' = \text{aff} + \beta\, \text{aff}\, S$, với $S[a, b] = 1 - "
+      r"(\text{rank}_a(b) - 1)/20$, trong đó $\text{rank}_a(b)$ là thứ hạng của $b$ trong 20 nghệ sĩ “related” của "
+      r"$a$ trên Deezer; $S$ được đối xứng hóa bằng max. Tham số `art_eps` thay cho hằng số $10^{-5}$ và quy định "
+      "mức phạt đối với nghệ sĩ chưa nghe.")
+    w(r"- *Hồ sơ thể loại (gen_w):* $w_{\text{gen}} \cos(\text{aff}\, G, G[a])$, trong đó $G$ là ma trận nghệ sĩ "
+      "– thể loại theo 20 thể loại gốc của Deezer (*coarse*) hoặc các thể loại này ghép thêm genre/tag của bộ dữ liệu (*fine*).")
+    w("- *w_song:* trọng số của bài được chọn ở biểu mẫu so với các bài nổi bật của nghệ sĩ được chọn, chỉ áp dụng "
       "cho người dùng mới.\n")
     w("95,9% trong số 16.145 nghệ sĩ có nhiều người nghe được khớp với Deezer. Tham số được chọn trên validation:\n")
     w("| Tình huống | β | gen_w | art_eps |")
@@ -481,9 +482,10 @@ def parts():
     L = []
     w = L.append
     w("Bài kho mới chưa có lượt nghe nên được chấm điểm theo mục 3.7 với tham số của Acold:\n")
-    w("`điểm(bài) = art_w · log(P[X] + β · Σ_Y S[X, Y]·P[Y] + art_eps) + gen_w · cos(hồ sơ thể loại, G[X]) + "
-      "0,1 · log(1 + rank Deezer)`\n")
-    w("Trong đó X là nghệ sĩ của bài, P là hồ sơ nghệ sĩ của người dùng, với mỗi nghệ sĩ trong phiên được cộng 2 lần; "
+    w(r"$$\text{score}(i) = w_{\text{art}} \log\Big(P[X] + \beta \sum_{Y} S[X, Y]\, P[Y] + \varepsilon_{\text{art}}\Big) "
+      r"+ w_{\text{gen}} \cos(\mathbf{g}_u, G[X]) + 0{,}1 \log\big(1 + \text{rank}_{\text{Deezer}}(i)\big)$$" "\n")
+    w(r"Trong đó $X$ là nghệ sĩ của bài $i$, $\varepsilon_{\text{art}}$ ứng với `art_eps`, $\mathbf{g}_u$ là hồ sơ "
+      r"thể loại của người dùng và $P$ là hồ sơ nghệ sĩ của người dùng, với mỗi nghệ sĩ trong phiên được cộng 2 lần; "
       "số hạng cuối dùng để xếp hạng các bài của cùng một nghệ sĩ, và mỗi nghệ sĩ có tối đa 1 bài. Nghệ sĩ người dùng "
       "chọn nếu chỉ có trong kho mới sẽ được ánh xạ sang tối đa 3 nghệ sĩ tương tự trong kho cũ; nếu không có nghệ sĩ "
       "tương tự thì ánh xạ theo thể loại.\n")
@@ -492,7 +494,7 @@ def parts():
     # ------------------------------------------------------------------ 4.1 protocol (v2, cold start)
     L = []
     w = L.append
-    w("**Người dùng mới và bước chọn tham số cuối.** Acold và Bcold dùng truy vấn và đáp án của A và B nhưng ẩn lịch "
+    w("*Người dùng mới và bước chọn tham số cuối.* Acold và Bcold dùng truy vấn và đáp án của A và B nhưng ẩn lịch "
       "sử nghe, thay bằng biểu mẫu gồm 3 nghệ sĩ và 3 bài được nghe nhiều nhất trong phần lịch sử đã ẩn; vector ALS "
       "của người dùng được tính bằng fold-in từ các lựa chọn này. Bước cuối chọn tham số nghệ sĩ tương tự, thể loại "
       "và các trọng số khác cho từng tình huống, chỉ dựa trên validation.")
@@ -597,7 +599,7 @@ def parts():
     if cat:
         n = num
         sr, tr = cat["songs_by_region"], cat["songs_by_region_tier"]
-        w(f"**Kho bài mới** được thu thập từ Deezer, phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm "
+        w(f"*Kho bài mới* được thu thập từ Deezer, phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm "
           f"(mục 4.7). Kho gồm {n(cat['songs'])} bài của {n(cat['artists'])} nghệ sĩ, trong đó "
           f"{pct(cat['readable_share'])} số bài nghe thử được, chia thành ba tầng head, mid, tail theo số người hâm "
           "mộ trên Deezer.\n")

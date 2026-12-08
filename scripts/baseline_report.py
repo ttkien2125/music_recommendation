@@ -217,10 +217,10 @@ def parts():
       "vấn, đáp án và danh sách ứng viên.\n")
     w("| Kịch bản | Thời điểm gợi ý | Đáp án | Danh sách ứng viên | Độ đo |")
     w("| --- | --- | --- | --- | --- |")
-    w("| **A — đầu phiên** | Khi người dùng mở phiên mới | Các bài trong phiên mà người dùng chưa từng nghe "
+    w("| A — đầu phiên | Khi người dùng mở phiên mới | Các bài trong phiên mà người dùng chưa từng nghe "
       "| Toàn kho 382.727 bài trừ bài đã nghe | Recall@10, NDCG@10 |")
-    w("| **B — giữa phiên** | Sau 3 lượt đầu phiên | Các bài chưa từng nghe ở lượt 4–10 | Như A | Như A |")
-    w("| **C — protocol bài báo** | Trước một lượt trong phiên | Bài kế tiếp, có thể là bài đã nghe "
+    w("| B — giữa phiên | Sau 3 lượt đầu phiên | Các bài chưa từng nghe ở lượt 4–10 | Như A | Như A |")
+    w("| C — protocol bài báo | Trước một lượt trong phiên | Bài kế tiếp, có thể là bài đã nghe "
       "| Top-50K bài phổ biến hoặc toàn kho | Recall@K, NDCG@K, K ∈ {5, 10, 20} |")
     w("")
 
@@ -283,7 +283,7 @@ def parts():
     fA, fB, fC = fin["A"], fin["B"], fin["C"]
     assert fprm["A"]["params"]["beta"] == fprm["A"]["params"]["gen_w"] == 0 == \
         fprm["B"]["params"]["beta"] == fprm["B"]["params"]["gen_w"]
-    w(f"**Nghệ sĩ tương tự và thể loại** được thêm ở bước cuối, sau khi bộ trọng số trước đó đã được đánh giá trên "
+    w(f"*Nghệ sĩ tương tự và thể loại* được thêm ở bước cuối, sau khi bộ trọng số trước đó đã được đánh giá trên "
       "tập kiểm tra. Ở A và B, validation chọn trọng số bằng 0 cho cả hai thành phần; so với bộ trọng số trước đó, "
       f"NDCG@10 trên tập kiểm tra ở A thay đổi {d(fA['diff_ndcg@10'])} {dci(fA['diff_ndcg@10_ci95'])}, còn ở B tăng "
       f"{d(fB['diff_ndcg@10'])} {dci(fB['diff_ndcg@10_ci95'])} nhờ giảm trọng số xích Markov từ "
@@ -309,7 +309,7 @@ def parts():
     start("appendix")
     w("Bộ tham số của mô hình cho từng tình huống, trong đó Acold và Bcold ứng với người dùng mới:\n")
     for sc in ("A", "B", "Acold", "Bcold", "C"):
-        w(f"- **{sc}:** `{json.dumps(fprm[sc]['params'], ensure_ascii=False)}`")
+        w(f"- *{sc}:* `{json.dumps(fprm[sc]['params'], ensure_ascii=False)}`")
     w("\nALS dùng factors 64, reg 0,01, α 10, 15 vòng lặp, seed 42, được chọn ở vòng 1 (Phụ lục A.2) với "
       f"NDCG@10 trên validation là {f(s5['best']['A']['ALS']['ndcg@10'])} ở A và "
       f"{f(s5['best']['B']['ALS']['ndcg@10'])} ở B.\n")
@@ -324,7 +324,7 @@ def parts():
       ".venv\\Scripts\\python -m scripts.v2_c lock\n"
       ".venv\\Scripts\\python -m scripts.v2_c test\n"
       ".venv\\Scripts\\python -m scripts.build_report\n```\n")
-    w("**Kiểm soát chất lượng.**\n")
+    w("*Kiểm soát chất lượng.*\n")
     w("- 68 kiểm thử tự động xác nhận rằng lịch sử và dữ liệu học chỉ gồm các lượt trước mốc thời gian, ngữ cảnh "
       "không đọc lượt cần dự đoán, mô hình trùng với ALS gốc khi mọi trọng số phụ bằng 0, và cách tính nhanh ở C cho "
       "kết quả khớp với cách tính đầy đủ.")

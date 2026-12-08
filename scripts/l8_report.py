@@ -133,19 +133,19 @@ def parts():
 
     # ------------------------------------------------------------------ 2.4 data limitations
     start("data_bias")
-    w(f"- **Popularity bias:** 10% số bài chiếm {pct(pop['play_share_top10pct_items'])} lượt nghe, Gini "
+    w(f"- *Popularity bias:* 10% số bài chiếm {pct(pop['play_share_top10pct_items'])} lượt nghe, Gini "
       f"{f(pop['gini_item_plays'], 2)}; {pct(pop['items_with_1_listener'])} số bài chỉ có 1 người nghe.")
-    w("- **Exposure bias:** dữ liệu không có phản hồi âm hay nhật ký hiển thị, nên một bài chưa được nghe có thể do "
+    w("- *Exposure bias:* dữ liệu không có phản hồi âm hay nhật ký hiển thị, nên một bài chưa được nghe có thể do "
       "người dùng chưa thấy hoặc không thích.")
-    w(f"- **Position bias, nghe theo album:** {pct(order['consecutive_same_artist'])} cặp lượt nghe liền nhau thuộc "
+    w(f"- *Position bias, nghe theo album:* {pct(order['consecutive_same_artist'])} cặp lượt nghe liền nhau thuộc "
       f"cùng nghệ sĩ; bài kế tiếp phổ biến nhất chiếm trung bình {pct(order['mean_top_successor_share'])} lượt chuyển "
       "tiếp.")
-    w("- **Phiên cắt cố định:** mọi phiên có đúng 10 lượt, không phản ánh độ dài thật của phiên nghe.")
-    w(f"- **Nghe lại:** {pct(d['repeat']['share_plays_of_already_heard_song'])} lượt nghe là bài đã từng nghe.")
-    w("- **Feedback loop:** một phần lượt nghe đến từ radio và gợi ý của Last.fm thời đó.")
-    w(f"- **Mức hoạt động lệch:** 10% người dùng chiếm {pct(ua['play_share_top10pct_users'])} lượt nghe, trong khi "
+    w("- *Phiên cắt cố định:* mọi phiên có đúng 10 lượt, không phản ánh độ dài thật của phiên nghe.")
+    w(f"- *Nghe lại:* {pct(d['repeat']['share_plays_of_already_heard_song'])} lượt nghe là bài đã từng nghe.")
+    w("- *Feedback loop:* một phần lượt nghe đến từ radio và gợi ý của Last.fm thời đó.")
+    w(f"- *Mức hoạt động lệch:* 10% người dùng chiếm {pct(ua['play_share_top10pct_users'])} lượt nghe, trong khi "
       f"50% người dùng ít nghe nhất chỉ chiếm {pct(ua['play_share_bottom50pct_users'])}.")
-    w(f"- **Dữ liệu cũ và nhỏ:** chỉ có {users} người dùng; nhật ký thuộc giai đoạn 2005–2009, với {pct(mid, 0)} lượt "
+    w(f"- *Dữ liệu cũ và nhỏ:* chỉ có {users} người dùng; nhật ký thuộc giai đoạn 2005–2009, với {pct(mid, 0)} lượt "
       "nghe nằm trong 2006–2008.\n")
 
     # ------------------------------------------------------------------ 4.4 session curve
@@ -165,16 +165,16 @@ def parts():
 
     # ------------------------------------------------------------------ 4.5 (second part) IPS and the two sides of bias
     start("ips")
-    w("**Hiệu chỉnh popularity bias của metric.** Recall SNIPS [8] gán cho mỗi đáp án trọng số 1/pᵢ "
-      "với pᵢ ∝ (số người nghe + 1)^γ; xác suất hiển thị được xấp xỉ theo độ phổ biến vì dữ liệu không có nhật ký "
-      "hiển thị. Khi γ = 0, độ đo trở về Recall thông thường.\n")
+    w("*Hiệu chỉnh popularity bias của metric.* Recall SNIPS [8] gán cho mỗi đáp án trọng số $1/p_i$ "
+      r"với $p_i \propto (n_i + 1)^{\gamma}$, trong đó $n_i$ là số người nghe bài $i$ trong dữ liệu học; xác suất hiển thị được xấp xỉ theo độ phổ biến vì dữ liệu không có nhật ký "
+      "hiển thị. Khi $\\gamma = 0$, độ đo trở về Recall thông thường.\n")
     w("![Recall@10 hiệu chỉnh IPS](results/figures/l8_ips_bias.png)\n")
     drop = lambda m: neg(pct(m["ips_recall@10"]["1.0"] / m["ips_recall@10"]["0.0"] - 1, 0))
     w(f"Thứ hạng các mô hình không đổi khi γ tăng, nên vị trí dẫn đầu của {MAIN_LABEL.lower()} không đến từ popularity "
       f"bias của metric. ALS gốc giảm mạnh nhất, {drop(mA['ALS gốc'])} ở A và {drop(mB['ALS gốc'])} ở B, so với "
       f"{drop(mA[MAIN])} và {drop(mB[MAIN])} của mô hình lai.\n")
     pB = load("step7_params.json")["B"]["params"]
-    w(f"**Hai mặt của bias.** Nghe theo album là hành vi thật nên mô hình cần học, nhưng hệ quả là xu hướng chỉ gợi ý "
+    w(f"*Hai mặt của bias.* Nghe theo album là hành vi thật nên mô hình cần học, nhưng hệ quả là xu hướng chỉ gợi ý "
       f"nghệ sĩ quen. Trên tập kiểm tra, {pct(mA[MAIN]['known_artist'], 0)} gợi ý của "
       f"{MAIN_LABEL.lower()} thuộc nghệ sĩ đã nghe, trong khi {pct(newA, 0)} (A) và {pct(newB, 0)} (B) đáp án là nghệ "
       f"sĩ mới; bài long tail chiếm {pct(mA[MAIN]['longtail_share'], 0)} và {pct(mB[MAIN]['longtail_share'], 0)} "
@@ -194,13 +194,14 @@ def parts():
 
     # ------------------------------------------------------------------ 4.7 (first part) user study design
     start("online")
-    w("**Thiết kế.** Người thử là sinh viên 18–30 tuổi ngoài nhóm. Mỗi người chọn 3 nghệ sĩ và 3 bài yêu thích, rồi "
+    w("*Thiết kế.* Người thử là sinh viên 18–30 tuổi ngoài nhóm. Mỗi người chọn 3 nghệ sĩ và 3 bài yêu thích, rồi "
       "trải qua 5–10 vòng. Ở mỗi vòng, người thử đánh giá 10 bài bằng thích (♥) hoặc không thích (⊘), có thể nghe thử "
-      "30 giây, và bấm **+** để đưa một bài vào phiên và nhận danh sách mới; cuối buổi là phiếu hài lòng 4 câu. Mỗi "
+      "30 giây, và bấm + để đưa một bài vào phiên và nhận danh sách mới; cuối buổi là phiếu hài lòng 4 câu. Mỗi "
       "danh sách 5 + 2 + 3 được xáo ngẫu nhiên và không hiển thị nguồn: 5 bài đầu của mô hình chính từ kho 2005–2009, "
       "2 bài kho cũ của nghệ sĩ chưa biết (mục 3.7) và 3 bài kho mới từ 2010 (mục 5.5).\n")
+    w("![Quy trình một buổi thử nghiệm](results/figures/flow_study.png)\n")
     w("![Một vòng chấm bài ở chế độ thử nghiệm](app_screens/thu_nghiem_danh_sach.png)\n")
-    w("**Giả thuyết H1**, chốt trước khi thu dữ liệu: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong biểu mẫu, tỷ lệ ♥ "
+    w("*Giả thuyết H1*, chốt trước khi thu dữ liệu: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong biểu mẫu, tỷ lệ ♥ "
       "của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới. Hiệu được tính trong từng người thử và kiểm định "
       "bằng kiểm định hoán vị dấu hai phía với α = 0,05, kèm KTC 95% bootstrap theo người thử.\n")
     w("| Kết quả H1 | Diễn giải |")
@@ -208,13 +209,13 @@ def parts():
     w("| p < 0,05, mô hình chính cao hơn | Đánh giá offline phản ánh đúng; ưu tiên độ chính xác |")
     w("| p < 0,05, nghệ sĩ mới cao hơn | Đánh giá offline đánh giá thấp khám phá do exposure bias |")
     w("| p ≥ 0,05, toàn bộ KTC 95% trong ±10 điểm %, từ 8 người | Nếu có khác biệt thì nhỏ; ủng hộ chế độ 7 + 3 |")
-    w("| Các trường hợp còn lại | Chưa đủ bằng chứng; **không** kết luận \"không khác nhau\" |\n")
+    w("| Các trường hợp còn lại | Chưa đủ bằng chứng; không kết luận \"không khác nhau\" |\n")
 
     # ------------------------------------------------------------------ appendix E (first part)
     start("online_appendix")
     oi = (lambda q: json.loads(q.read_text(encoding="utf-8")) if q.exists() else {})(RES / "online_interleave.json")
     n = (oi.get("mix") or {}).get("testers")
-    w("**Mô tả nghiên cứu** theo khung \"Nghiên cứu thực nghiệm\" của bài giảng L8 [6]:\n")
+    w("*Mô tả nghiên cứu* theo khung \"Nghiên cứu thực nghiệm\" của bài giảng L8 [6]:\n")
     w("| Đặc trưng | Thử nghiệm của nhóm |")
     w("| --- | --- |")
     w("| Đối tượng | Sinh viên 18–30 tuổi, không gồm thành viên nhóm; mẫu thuận tiện gồm bạn bè, người quen của nhóm"
@@ -223,12 +224,12 @@ def parts():
       "sách |")
     w("| Bối cảnh | Trên thiết bị của người thử, có hướng dẫn ngắn; mã ẩn danh theo trình duyệt, không thu thông tin "
       "cá nhân |\n")
-    w("**Cỡ mẫu.** Với α = 0,05 và lực kiểm định 80%, phép kiểm định t cặp trên hiệu theo từng người phát hiện được "
+    w("*Cỡ mẫu.* Với α = 0,05 và lực kiểm định 80%, phép kiểm định t cặp trên hiệu theo từng người phát hiện được "
       "hiệu ứng chuẩn hóa nhỏ nhất d = " + "; ".join(f(paired_d80(k), 2) for k in (10, 15, 20, 30)) + " lần lượt với "
       f"10, 15, 20, 30 người. A/B testing với hai nhóm 15 người cần d khoảng {f(two_group_d80(15), 2)}, trong khi so "
       "sánh cặp trên cả 30 người chỉ cần khoảng một nửa. Vì vậy, kết quả chỉ là dấu hiệu ban đầu, nhất là khi phân "
       "tích theo nhóm.\n")
-    w("**Chi tiết thiết kế.**\n")
+    w("*Chi tiết thiết kế.*\n")
     w("- Mỗi bài chỉ hiển thị tên bài, nghệ sĩ, nút nghe thử và ảnh bìa, không có lý do gợi ý hay nhãn kho. Thứ tự "
       "được xáo để ba nguồn có cùng vị trí trung bình, nhằm tránh position bias (L8 tr.7); phần mô hình chính có tối đa "
       "2 bài cho mỗi nghệ sĩ.")
@@ -241,15 +242,15 @@ def parts():
     w("- Chỉ dùng danh sách của chế độ thử nghiệm; mã của thành viên nhóm được loại trước khi phân tích. Giả thuyết và "
       "quy tắc diễn giải kết quả được lưu trong lịch sử phiên bản của mã nguồn trước khi thu dữ liệu và được áp dụng "
       "tự động khi phân tích.\n")
-    w("**Độ vững của H1** trên ba tập con: (a) chỉ danh sách đầu, (b) chỉ bài nghe thử được, (c) mọi người thử. Kết "
+    w("*Độ vững của H1* trên ba tập con: (a) chỉ danh sách đầu, (b) chỉ bài nghe thử được, (c) mọi người thử. Kết "
       "luận về H1 chỉ được coi là vững khi cả ba tập con cho hiệu cùng chiều và không tập con nào có ý nghĩa theo chiều "
       "ngược lại; với kết luận \"khác biệt nhỏ\", không tập con nào được phép có ý nghĩa thống kê.\n")
-    w("**Phân tích mô tả** có báo cáo p nhưng không dùng làm kiểm định, vì có nhiều phép so sánh mà không hiệu chỉnh: "
+    w("*Phân tích mô tả* có báo cáo p nhưng không dùng làm kiểm định, vì có nhiều phép so sánh mà không hiệu chỉnh: "
       "M1 so sánh mô hình chính với kho mới, đo độ lệch thời đại của dữ liệu; M2 so sánh trong kho mới giữa nghệ sĩ "
       "đã biết và chưa biết; M3 so sánh danh sách đầu với các danh sách sau; M4 phân tích theo nhóm 0, 1, từ 2 nghệ sĩ "
       "kho cũ; M5 là tỷ lệ ♥ mà không nghe đủ 20 giây; M6 là số vòng mỗi người hoàn thành; M7 là phiếu hài lòng 4 câu "
       "thang 1–5 rút gọn từ ResQue [12].\n")
-    w("**Giới hạn.** Danh sách 5 + 2 + 3 không trùng với chế độ nào của ứng dụng, nên chỉ đo mức ưa thích tương đối "
+    w("*Giới hạn.* Danh sách 5 + 2 + 3 không trùng với chế độ nào của ứng dụng, nên chỉ đo mức ưa thích tương đối "
       "giữa các nguồn. Phép so sánh với kho mới lẫn độ lệch thời đại với lợi thế quen thuộc của bài mới, và không hoàn "
       "toàn mù. Tín hiệu thu được là ngắn hạn, chịu hiệu ứng mới lạ, trên mẫu nhỏ và thuận tiện; tỷ lệ ♥ tương tự "
       "precision và không đo được recall. Vì không lặp bài, phần kho cũ có thể kém dần qua các vòng, nên nhóm phân tích "

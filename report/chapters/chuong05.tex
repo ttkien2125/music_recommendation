@@ -4,38 +4,45 @@
 
 \subsection{5.1 Kiến trúc}\label{kiux1ebfn-truxfac}
 
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-[Ứng dụng web]  --HTTP/JSON-->  [API Python]
-                                  ├─ Máy chủ HTTP (thư viện chuẩn Python)
-                                  ├─ Bộ gợi ý (mô hình đã học sẵn)
-                                  └─ Kho bài mới + danh sách bài mới phát hành
-                                       └── Deezer API: đoạn nghe thử 30 giây khi bấm ▶
-\end{Verbatim}
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Kiến trúc hệ thống}]{image/flow_architecture.png}}
+\caption{Kiến trúc hệ thống}
+\end{figure}
+
+Ứng dụng web gửi yêu cầu tới API Python qua HTTP/JSON. API gồm máy chủ HTTP viết bằng thư viện chuẩn của Python,
+bộ gợi ý dùng mô hình đã học sẵn, và kho bài mới cùng danh sách bài mới phát hành; API cũng ghi nhật ký phản hồi.
 
 Hệ thống chạy trên một máy tính. Ứng dụng không lưu tệp nhạc; đoạn nghe thử được phát trực tiếp từ Deezer.
 
 \subsection{5.2 Chức năng và cách sử dụng}\label{chux1ee9c-nux103ng-vuxe0-cuxe1ch-sux1eed-dux1ee5ng}
 
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Luồng sử dụng ứng dụng}]{image/flow_userflow.png}}
+\caption{Luồng sử dụng ứng dụng}
+\end{figure}
+
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Khai báo sở thích:} người dùng chọn nghệ sĩ yêu thích qua ô tìm kiếm hỗ trợ gõ không dấu hoặc từ lưới nghệ
+  \emph{Khai báo sở thích:} người dùng chọn nghệ sĩ yêu thích qua ô tìm kiếm hỗ trợ gõ không dấu hoặc từ lưới nghệ
   sĩ phổ biến, sau đó chọn bài hát yêu thích.
 \item
-  \textbf{Gợi ý đầu phiên:} hệ thống đề xuất 10 bài người dùng chưa nghe, kèm lý do gợi ý. Bài của nghệ sĩ người dùng
+  \emph{Gợi ý đầu phiên:} hệ thống đề xuất 10 bài người dùng chưa nghe, kèm lý do gợi ý. Bài của nghệ sĩ người dùng
   chưa biết được gắn nhãn ``Nghệ sĩ mới''.
 \item
-  \textbf{Phản hồi:} nút ▶ phát đoạn nghe thử 30 giây, hoặc mở YouTube khi Deezer không có đoạn nghe thử. Nút ♥ / ⊘
-  dùng để đánh giá bài, và bài bị ⊘ không được gợi ý lại. Nút \textbf{+} đưa bài vào ``Phiên đang nghe''.
+  \emph{Phản hồi:} nút ▶ phát đoạn nghe thử 30 giây, hoặc mở YouTube khi Deezer không có đoạn nghe thử. Nút ♥ / ⊘
+  dùng để đánh giá bài, và bài bị ⊘ không được gợi ý lại. Nút + đưa bài vào ``Phiên đang nghe''.
 \item
-  \textbf{Cập nhật theo phiên:} sau mỗi bài được đưa vào phiên, danh sách gợi ý và lý do được tính lại ngay. Nút ``Bắt
+  \emph{Cập nhật theo phiên:} sau mỗi bài được đưa vào phiên, danh sách gợi ý và lý do được tính lại ngay. Nút ``Bắt
   đầu phiên mới'' xoá phiên hiện tại.
 \item
-  \textbf{Đổi chế độ:} ba chế độ Chính xác, Cân bằng và Khám phá lần lượt dành 0, 3 và 8 vị trí cuối danh sách cho
+  \emph{Đổi chế độ:} ba chế độ Chính xác, Cân bằng và Khám phá lần lượt dành 0, 3 và 8 vị trí cuối danh sách cho
   nghệ sĩ người dùng chưa biết; chế độ mặc định là Cân bằng (mục 5.4).
 \item
-  \textbf{Bài mới phát hành:} 5 bài phát hành gần đây lấy từ kho mới, hiển thị dưới danh sách chính và được cập nhật sau
+  \emph{Bài mới phát hành:} 5 bài phát hành gần đây lấy từ kho mới, hiển thị dưới danh sách chính và được cập nhật sau
   mỗi bài (mục 5.5).
 \end{enumerate}
 
@@ -47,7 +54,7 @@ Hệ thống chạy trên một máy tính. Ứng dụng không lưu tệp nhạ
 
 Phản hồi, sự kiện nghe và các danh sách đã hiển thị được ghi vào nhật ký (mục 4.7).
 
-\textbf{Gợi ý trực tuyến.}
+\emph{Gợi ý trực tuyến.}
 
 \begin{itemize}
 \tightlist
@@ -108,7 +115,7 @@ Hình dưới đây đo trên tập validation, với danh sách gồm tối đa
 
 \subsection{5.5 Kho bài mới và khối bài mới phát hành}\label{kho-buxe0i-mux1edbi-vuxe0-khux1ed1i-buxe0i-mux1edbi-phuxe1t-huxe0nh}
 
-\textbf{Kho bài mới} được thu thập từ Deezer, phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm (mục 4.7). Kho gồm 127.694 bài của 10.716 nghệ sĩ, trong đó 98,8\% số bài nghe thử được, chia thành ba tầng head, mid, tail theo số người hâm mộ trên Deezer.
+\emph{Kho bài mới} được thu thập từ Deezer, phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm (mục 4.7). Kho gồm 127.694 bài của 10.716 nghệ sĩ, trong đó 98,8\% số bài nghe thử được, chia thành ba tầng head, mid, tail theo số người hâm mộ trên Deezer.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llllll@{}}
@@ -130,6 +137,6 @@ Kho lệch về nhạc Pháp và có ít V-pop; kho này không được dùng t
 
 Bài kho mới chưa có lượt nghe nên được chấm điểm theo mục 3.7 với tham số của Acold:
 
-\texttt{điểm(bài)\ =\ art\_\allowbreak{}w\ ·\ log(P{[}X{]}\ +\ β\ ·\ Σ\_\allowbreak{}Y\ S{[}X,\ Y{]}·P{[}Y{]}\ +\ art\_\allowbreak{}eps)\ +\ gen\_\allowbreak{}w\ ·\ cos(hồ\ sơ\ thể\ loại,\ G{[}X{]})\ +\ 0,1\ ·\ log(1\ +\ rank\ Deezer)}
+\[\text{score}(i) = w_{\text{art}} \log\Big(P[X] + \beta \sum_{Y} S[X, Y]\, P[Y] + \varepsilon_{\text{art}}\Big) + w_{\text{gen}} \cos(\mathbf{g}_u, G[X]) + 0{,}1 \log\big(1 + \text{rank}_{\text{Deezer}}(i)\big)\]
 
-Trong đó X là nghệ sĩ của bài, P là hồ sơ nghệ sĩ của người dùng, với mỗi nghệ sĩ trong phiên được cộng 2 lần; số hạng cuối dùng để xếp hạng các bài của cùng một nghệ sĩ, và mỗi nghệ sĩ có tối đa 1 bài. Nghệ sĩ người dùng chọn nếu chỉ có trong kho mới sẽ được ánh xạ sang tối đa 3 nghệ sĩ tương tự trong kho cũ; nếu không có nghệ sĩ tương tự thì ánh xạ theo thể loại.
+Trong đó \(X\) là nghệ sĩ của bài \(i\), \(\varepsilon_{\text{art}}\) ứng với \texttt{art\_\allowbreak{}eps}, \(\mathbf{g}_u\) là hồ sơ thể loại của người dùng và \(P\) là hồ sơ nghệ sĩ của người dùng, với mỗi nghệ sĩ trong phiên được cộng 2 lần; số hạng cuối dùng để xếp hạng các bài của cùng một nghệ sĩ, và mỗi nghệ sĩ có tối đa 1 bài. Nghệ sĩ người dùng chọn nếu chỉ có trong kho mới sẽ được ánh xạ sang tối đa 3 nghệ sĩ tương tự trong kho cũ; nếu không có nghệ sĩ tương tự thì ánh xạ theo thể loại.

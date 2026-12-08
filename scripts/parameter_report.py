@@ -105,7 +105,7 @@ def section_step5(w, s5):
     w("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     best_a, best_b = als["A"].idxmax(), als["B"].idxmax()
     for i, r in als.sort_values("A", ascending=False).reset_index().iterrows():
-        mark = " **✓ chọn**" if r["index"] in (best_a, best_b) else ""
+        mark = " ✓ chọn" if r["index"] in (best_a, best_b) else ""
         w(f"| {i + 1} | {v(r['factors'])} | {v(r['reg'])} | {v(r['alpha'])} | {f(r['A'])} | {f(r['B'])} | "
           f"{f(r['A_rec'])} | {f(r['B_rec'])} | {r['fit_s']:.0f} s{mark} |".replace(".0 s", " s"))
     w("")
@@ -114,10 +114,10 @@ def section_step5(w, s5):
         w(f"| {v(r['factors'])} | {v(r['lr'])} | {f(r['A'])} | {f(r['B'])} |")
     w(f"\nMostPop: A {f(mp['A']['ndcg@10'])}, B {f(mp['B']['ndcg@10'])}.\n")
     ra, rb = als.loc[best_a], als.loc[best_b]
-    w(f"**Kết quả vòng 1:** A chọn factors {v(ra['factors'])}, reg {v(ra['reg'])}, α {v(ra['alpha'])} "
+    w(f"*Kết quả vòng 1:* A chọn factors {v(ra['factors'])}, reg {v(ra['reg'])}, α {v(ra['alpha'])} "
       f"(NDCG@10 {f(ra['A'])}); B chọn factors {v(rb['factors'])}, reg {v(rb['reg'])}, α {v(rb['alpha'])} "
       f"(NDCG@10 {f(rb['B'])}), nên hai kịch bản dùng chung một ALS gốc. Reg 0,01 và 0,1 cho kết quả gần như "
-      "trùng nhau vì độ tin cậy 1 + α·log(1+r) lớn hơn reg rất nhiều.\n")
+      r"trùng nhau vì độ tin cậy $c_{ui} = 1 + \alpha \log(1 + r_{ui})$ lớn hơn reg rất nhiều." "\n")
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.2))
     for ax, sc in zip(axes, "AB"):
         pv = als.pivot_table(index="factors", columns="alpha", values=sc, aggfunc="max")
@@ -174,15 +174,15 @@ def section_step7(w, prm, grids):
         axes = list(g["axes"])
         best = df["ndcg@10"].max()
         w(f"### Kịch bản {sc}\n")
-        w(f"{len(df)} tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: **{'có' if g['matches_locked_params'] else 'KHÔNG'}**.\n")
-        w("**10 tổ hợp tốt nhất**\n")
+        w(f"{len(df)} tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: {'có' if g['matches_locked_params'] else 'KHÔNG'}.\n")
+        w("*10 tổ hợp tốt nhất*\n")
         w("| Hạng | " + " | ".join(axes) + " | NDCG@10 | Recall@10 |")
         w("| --- | " + " | ".join("---" for _ in axes) + " | --- | --- |")
         for i, (_, r) in enumerate(df.sort_values("ndcg@10", ascending=False).head(10).iterrows()):
             mark = " ✓" if i == 0 else ""
             w(f"| {i + 1}{mark} | " + " | ".join(v(r[a]) for a in axes) + f" | {f(r['ndcg@10'])} | {f(r['recall@10'])} |")
         w("")
-        w("**Ảnh hưởng của từng trục:** NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.\n")
+        w("*Ảnh hưởng của từng trục:* NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.\n")
         w("| Trục | Giá trị | Tốt nhất | Trung vị | Ở biên lưới |")
         w("| --- | --- | --- | --- | --- |")
         for a in axes:
@@ -192,7 +192,7 @@ def section_step7(w, prm, grids):
                 sub = df[df[a] == x]["ndcg@10"]
                 edge = ""
                 if x == chosen:
-                    edge = "chọn" + (" — **ở biên**" if x in (min(vals), max(vals)) and len(vals) > 2 else "")
+                    edge = "chọn" + (" — ở biên" if x in (min(vals), max(vals)) and len(vals) > 2 else "")
                 w(f"| {NAMES.get(a, a)} | {v(x)} | {f(sub.max())} | {f(sub.median())} | {edge} |")
         w("")
         x_ax, y_ax = heat_axes[sc]
@@ -275,12 +275,12 @@ def section():
     n6 = sum(len(r["grid"]) for sc in "ABC" for r in s6[sc]["ablation"])
     n7 = sum(prm[sc]["grid_size"] for sc in "ABC")
     w("## Tóm tắt quy trình\n")
-    w("```\nVòng 1  grid search đầy đủ ALS gốc ──► factors 64, reg 0,01, α 10\n"
-      "Vòng 2  grid search tuần tự, thêm từng nguồn dữ liệu ──► bộ tham số ban đầu + bảng ablation\n"
-      "Vòng 3  grid search đầy đủ các trọng số chính quanh vòng 2 ──► bộ tham số cuối\n"
-      "Cố định bộ tham số ──► chấm tập kiểm tra một lần duy nhất\n```\n")
+    w("![Quy trình chọn tham số](results/figures/flow_selection.png)\n")
+    w("Vòng 1 chạy grid search đầy đủ cho ALS gốc và chọn factors 64, reg 0,01, α 10. Vòng 2 chạy grid search tuần "
+      "tự, thêm lần lượt từng nguồn dữ liệu, cho bộ tham số ban đầu và bảng ablation. Vòng 3 chạy grid search đầy đủ "
+      "các trọng số chính quanh kết quả vòng 2. Sau bước cuối, bộ tham số được cố định trước khi chấm tập kiểm tra.\n")
     w("| Quy tắc | |\n| --- | --- |")
-    w("| Dữ liệu dùng để chọn | **Chỉ validation** (A/B: học trên train, chấm phiên 08/06–30/11/2008; C: 78 người dùng validation) |")
+    w("| Dữ liệu dùng để chọn | Chỉ validation (A/B: học trên train, chấm phiên 08/06–30/11/2008; C: 78 người dùng validation) |")
     w("| Tiêu chí | NDCG@10 (C: NDCG@10 trên Top-50K, đoán lượt cuối) |")
     w("| Mỗi kịch bản | Một bộ tham số riêng |")
     w("| Khi hòa điểm | Giữ giá trị đứng trước trong lưới; 0 (tắt) luôn đứng đầu |")

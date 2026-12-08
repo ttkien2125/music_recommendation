@@ -7,26 +7,26 @@
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Định danh.} Khóa của bài là \texttt{lower(strip(artist\_\allowbreak{}name))\ \textbar{}\textbar{}\ lower(strip(track\_\allowbreak{}name))}; khóa của nghệ sĩ là
+  \emph{Định danh.} Khóa của bài là \texttt{lower(strip(artist\_\allowbreak{}name))\ \textbar{}\textbar{}\ lower(strip(track\_\allowbreak{}name))}; khóa của nghệ sĩ là
   \texttt{lower(strip(artist\_\allowbreak{}name))}.
 \item
-  \textbf{Kịch bản A.} Phiên truy vấn là phiên đầu tiên trong đoạn đánh giá có ít nhất một bài mới. Thời điểm gợi ý t
+  \emph{Kịch bản A.} Phiên truy vấn là phiên đầu tiên trong đoạn đánh giá có ít nhất một bài mới. Thời điểm gợi ý t
   là lúc bắt đầu phiên, và đáp án là các bài trong phiên mà người dùng chưa nghe trước t.
 \item
-  \textbf{Kịch bản B.} Phiên truy vấn là phiên đầu tiên có ít nhất một đáp án theo định nghĩa của B, được chọn độc lập
+  \emph{Kịch bản B.} Phiên truy vấn là phiên đầu tiên có ít nhất một đáp án theo định nghĩa của B, được chọn độc lập
   với A. Thời điểm t là thời điểm của lượt nghe thứ 4 trong phiên; đáp án là các bài ở lượt 4--10 mà người dùng chưa
   nghe trước t và không xuất hiện ở lượt 1--3.
 \item
-  \textbf{Lịch sử của truy vấn} gồm mọi lượt nghe trước t, kể cả đoạn validation khi chấm tập kiểm tra; ở B, lịch sử có
+  \emph{Lịch sử của truy vấn} gồm mọi lượt nghe trước t, kể cả đoạn validation khi chấm tập kiểm tra; ở B, lịch sử có
   thêm 3 lượt đầu phiên. Fold-in từ lịch sử không cập nhật vector bài nên không làm lộ đáp án.
 \item
-  \textbf{Ứng viên.} Bài không có trong dữ liệu học nhận điểm −∞ ở các mô hình không chấm điểm được bài đó; bộ lọc bài đã
+  \emph{Ứng viên.} Bài không có trong dữ liệu học nhận điểm −∞ ở các mô hình không chấm điểm được bài đó; bộ lọc bài đã
   nghe của thư viện \texttt{implicit} được tắt để mọi mô hình loại bài đã nghe theo cùng một cách.
 \item
-  \textbf{Long tail.} Recall@10 được tính theo nhóm số người nghe trong dữ liệu học: 0, 1, 2--4, 5--9, ≥ 10. Catalog
+  \emph{Long tail.} Recall@10 được tính theo nhóm số người nghe trong dữ liệu học: 0, 1, 2--4, 5--9, ≥ 10. Catalog
   coverage là số bài khác nhau được gợi ý chia cho kích thước kho.
 \item
-  \textbf{Chọn tham số.} Khi hai cấu hình bằng điểm, giá trị đứng trước trong lưới được giữ lại; seed ngẫu nhiên là 42.
+  \emph{Chọn tham số.} Khi hai cấu hình bằng điểm, giá trị đứng trước trong lưới được giữ lại; seed ngẫu nhiên là 42.
 \end{itemize}
 
 \subsection{D.2 Quy tắc chống rò rỉ dữ liệu}\label{d.2-quy-tux1eafc-chux1ed1ng-ruxf2-rux1ec9-dux1eef-liux1ec7u}
@@ -44,12 +44,12 @@ lập với T1 và T2.
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Chia dữ liệu:} các phiên bắt đầu từ T\_C, tức phân vị 90\% thời điểm các lượt nghe, thuộc tập kiểm tra.
+  \emph{Chia dữ liệu:} các phiên bắt đầu từ T\_C, tức phân vị 90\% thời điểm các lượt nghe, thuộc tập kiểm tra.
   Validation gồm các phiên của 81 người dùng chọn ngẫu nhiên với seed 42, nằm sau phân vị 90\% thời điểm nghe của
   chính người dùng đó và kết thúc trước T\_C. Phiên cắt ngang mốc bị loại. Mô hình được huấn luyện trên mọi lượt
   trước T\_C, trừ các phiên validation trong giai đoạn chọn tham số.
 \item
-  \textbf{Độ đo:} Recall@K và NDCG@K với K ∈ \{5, 10, 20\}; đáp án nằm ngoài danh sách xếp hạng được tính là dự đoán sai.
+  \emph{Độ đo:} Recall@K và NDCG@K với K ∈ \{5, 10, 20\}; đáp án nằm ngoài danh sách xếp hạng được tính là dự đoán sai.
 \end{itemize}
 
 {\def\LTcaptype{none} % do not increment counter

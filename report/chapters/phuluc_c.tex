@@ -167,7 +167,7 @@ lời bài hát & 11,5\% & 54,0\% & 49,3\% & 48,6\% & 18,0\% & 4,6\% \\
 \item
   Dữ liệu nội dung chủ yếu phủ các bài phổ biến; ở các bài ít người nghe, nơi CF yếu, độ phủ thấp.
 \item
-  \textbf{Rủi ro rò rỉ:} Top-50K được chọn theo lượt nghe trên toàn bộ nhật ký, kể cả giai đoạn kiểm tra, nên việc một bài có dữ liệu nội dung đã báo trước rằng bài đó sẽ phổ biến: đáp án chưa ai nghe trong train có dữ liệu nội dung nhiều hơn đáp án có 1 người nghe. Nếu sử dụng nguồn này, chỉ được dùng giá trị của đặc trưng nội dung, không được dùng thông tin bài có dữ liệu nội dung hay không.
+  \emph{Rủi ro rò rỉ:} Top-50K được chọn theo lượt nghe trên toàn bộ nhật ký, kể cả giai đoạn kiểm tra, nên việc một bài có dữ liệu nội dung đã báo trước rằng bài đó sẽ phổ biến: đáp án chưa ai nghe trong train có dữ liệu nội dung nhiều hơn đáp án có 1 người nghe. Nếu sử dụng nguồn này, chỉ được dùng giá trị của đặc trưng nội dung, không được dùng thông tin bài có dữ liệu nội dung hay không.
 \end{itemize}
 
 \subsection{C.8 D7: thể loại và nghệ sĩ tương tự}\label{c.8-d7-thux1ec3-loux1ea1i-vuxe0-nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1}
@@ -195,13 +195,13 @@ C --- bài kế tiếp & 0 & 4 (coarse) \\
 \begin{itemize}
 \tightlist
 \item
-  \textbf{A và B, người dùng có lịch sử:} validation chọn β = 0 và trọng số thể loại = 0, vì lịch sử nghệ sĩ ở D2 đã phản ánh sở thích của người dùng.
+  \emph{A và B, người dùng có lịch sử:} validation chọn β = 0 và trọng số thể loại = 0, vì lịch sử nghệ sĩ ở D2 đã phản ánh sở thích của người dùng.
 \item
-  \textbf{Acold và Bcold, người dùng mới:} cả hai tín hiệu đều được chọn, chủ yếu để mở rộng sang nghệ sĩ người dùng chưa chọn (mục 4.6).
+  \emph{Acold và Bcold, người dùng mới:} cả hai tín hiệu đều được chọn, chủ yếu để mở rộng sang nghệ sĩ người dùng chưa chọn (mục 4.6).
 \item
-  \textbf{C, bài kế tiếp:} thể loại là tín hiệu Deezer duy nhất được chọn, với trọng số 4 và β = 0; NDCG@10 trên validation tăng từ 0,206 lên 0,209 (KTC 95\% của hiệu 0,0015 \ldots{} 0,0048). Bước chọn này đồng thời thay đổi một số trọng số khác, nên phần chênh lệch không hoàn toàn do thể loại; kết quả trên tập kiểm tra được trình bày ở mục 4.3.
+  \emph{C, bài kế tiếp:} thể loại là tín hiệu Deezer duy nhất được chọn, với trọng số 4 và β = 0; NDCG@10 trên validation tăng từ 0,206 lên 0,209 (KTC 95\% của hiệu 0,0015 \ldots{} 0,0048). Bước chọn này đồng thời thay đổi một số trọng số khác, nên phần chênh lệch không hoàn toàn do thể loại; kết quả trên tập kiểm tra được trình bày ở mục 4.3.
 \item
-  \textbf{Rò rỉ nhỏ:} dữ liệu Deezer được lấy ở thời điểm hiện tại nên chứa cả các quan hệ hình thành sau 2009, nhưng không chứa lượt nghe của người dùng Last.fm.
+  \emph{Rò rỉ nhỏ:} dữ liệu Deezer được lấy ở thời điểm hiện tại nên chứa cả các quan hệ hình thành sau 2009, nhưng không chứa lượt nghe của người dùng Last.fm.
 \end{itemize}
 
 \subsection{C.9 Cách tính}\label{c.9-cuxe1ch-tuxednh}

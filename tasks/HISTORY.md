@@ -1067,6 +1067,17 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   theo mẫu của lớp (Nhóm 03, mã lớp 172917); bảng phân công một dòng mỗi thành viên, có cột MSSV, bỏ tỷ lệ.
 - **Kết quả:** PDF 50 trang, không có overfull; 68 test qua (một test cập nhật theo câu chữ mới của M1).
 
+**09/12/2026 (chiều) — Bỏ in đậm tràn lan, công thức LaTeX ký hiệu tiếng Anh, sơ đồ luồng**
+- **In đậm:** chỉ giữ ở dòng kết quả tốt nhất trong bảng so sánh, các câu kết quả ở 4.2 và 4.7, năm kết luận ở 8.1 và
+  "Từ khóa"; nhãn đầu đoạn ở các phần khác chuyển sang in nghiêng, in đậm giữa câu bị bỏ.
+- **Công thức:** các công thức trước đây viết trong khối mã (`điểm(u, i) = ...`, `aff(a) = ...`) chuyển sang LaTeX
+  ($...$, $$...$$) với ký hiệu tiếng Anh (score, aff, knn, w_als, w_art, ...), có giải thích từng ký hiệu và tham số
+  tương ứng ở Phụ lục A; HTML dùng MathJax. Đã kiểm tra hiển thị trong PDF.
+- **Sơ đồ:** `scripts/flow_diagrams.py` (matplotlib) vẽ 6 sơ đồ: luồng chấm điểm (3.1), chia dữ liệu và quy trình
+  đánh giá (4.1), một buổi thử nghiệm (4.7), kiến trúc (5.1, thay sơ đồ ký tự), luồng sử dụng (5.2), quy trình chọn
+  tham số (A.1, thay sơ đồ ký tự).
+- **Kết quả:** PDF 52 trang, không có overfull; số liệu không đổi; 68 test qua.
+
 ---
 
 ## Việc tiếp theo

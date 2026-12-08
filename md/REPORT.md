@@ -41,7 +41,7 @@ long tail, thử nghiệm với người dùng.
 
 Người dùng dịch vụ nghe nhạc trực tuyến thường chỉ nghe một phần rất nhỏ của kho bài hát, và phần lớn là nghe lại
 các bài quen thuộc: trong bộ dữ liệu của nhóm, 59,56% lượt nghe là nghe lại. Vì vậy, giá trị chính của hệ gợi ý là
-giúp người dùng tìm được những **bài chưa từng nghe** nhưng vẫn phù hợp với sở thích. Bài toán này khó vì ba lý do.
+giúp người dùng tìm được những bài chưa từng nghe nhưng vẫn phù hợp với sở thích. Bài toán này khó vì ba lý do.
 Thứ nhất, dữ liệu chỉ có phản hồi ngầm dưới dạng lượt nghe. Thứ hai, lượt nghe tập trung vào số ít bài phổ biến,
 trong khi phần lớn kho bài nằm ở long tail, nơi lọc cộng tác thiếu dữ liệu. Thứ ba, sở thích thay đổi theo thời gian
 và theo từng phiên nghe.
@@ -61,7 +61,7 @@ sử, hệ thống gợi ý dựa trên một vài nghệ sĩ hoặc bài hát d
 | Đầu vào | Lịch sử nghe của người dùng gồm bài, nghệ sĩ, thời điểm và các bài đã nghe trong phiên hiện tại; hoặc các nghệ sĩ, bài hát do người dùng mới chọn |
 | Đầu ra | 10 bài người dùng chưa nghe, đã được xếp hạng, mỗi bài kèm lý do gợi ý |
 
-**Ràng buộc.**
+*Ràng buộc.*
 
 - Chỉ dùng phản hồi ngầm. Dữ liệu được chia theo thời gian, chỉ dùng dữ liệu quá khứ để dự đoán tương lai.
 - Tập ứng viên là toàn bộ kho 382.727 bài, trừ các bài người dùng đã nghe.
@@ -89,7 +89,7 @@ Mọi thống kê trong chương này được tính trên toàn bộ bộ dữ 
 | Người dùng / bài / nghệ sĩ | 814 / 382.727 / 43.405 |
 | Lượt nghe / cặp người dùng–bài khác nhau | 4.213.960 / 1.704.234 |
 | Độ thưa ma trận người dùng × bài | 99,45% (người dùng × nghệ sĩ: 98,99%) |
-| Phiên | 421.396; tác giả bộ dữ liệu cắt cố định **10 lượt mỗi phiên**, hai phiên cách nhau > 20 phút |
+| Phiên | 421.396; tác giả bộ dữ liệu cắt cố định 10 lượt mỗi phiên, hai phiên cách nhau > 20 phút |
 | Lượt nghe lại bài đã nghe | 59,56% |
 | Thời gian | 14/02/2005 – 19/06/2009 |
 | Dòng thiếu giá trị / dòng trùng lặp | 0 / 0 |
@@ -104,7 +104,7 @@ dụng.
 
 ![Số bài mỗi người dùng nghe và số người nghe mỗi bài](statistics/fig/distributions.png)
 
-- **39,7% số bài chỉ có 1 người nghe**; hệ số Gini của số lượt nghe mỗi bài là 0,64, và 10% bài phổ biến nhất
+- *39,7% số bài chỉ có 1 người nghe*; hệ số Gini của số lượt nghe mỗi bài là 0,64, và 10% bài phổ biến nhất
   chiếm 54,4% lượt nghe.
 - 54,6% cặp người dùng–bài chỉ có 1 lượt nghe.
 
@@ -116,7 +116,7 @@ dụng.
 
 - 23,8% phiên không có bài mới; các phiên còn lại có trung vị 3 bài mới.
 - Chỉ 4,45% đáp án thuộc 1.000 bài phổ biến nhất trong train, nên MostPop cho kết quả thấp.
-- **64,4% đáp án thuộc nghệ sĩ người dùng đã nghe** (mục 2.5).
+- *64,4% đáp án thuộc nghệ sĩ người dùng đã nghe* (mục 2.5).
 - Sở thích thay đổi theo thời gian: trung vị hệ số Jaccard giữa tập nghệ sĩ của người dùng trong train và trong tập
   kiểm tra là 0,157.
 - Nếu chỉ giữ các bài có ≥ 5 người nghe thì chỉ còn 48% đáp án có thể được gợi ý, vì vậy tập ứng viên là toàn bộ
@@ -124,14 +124,14 @@ dụng.
 
 ### 2.4 Hạn chế và bias của dữ liệu
 
-- **Popularity bias:** 10% số bài chiếm 54,4% lượt nghe, Gini 0,64; 39,7% số bài chỉ có 1 người nghe.
-- **Exposure bias:** dữ liệu không có phản hồi âm hay nhật ký hiển thị, nên một bài chưa được nghe có thể do người dùng chưa thấy hoặc không thích.
-- **Position bias, nghe theo album:** 51,7% cặp lượt nghe liền nhau thuộc cùng nghệ sĩ; bài kế tiếp phổ biến nhất chiếm trung bình 35,7% lượt chuyển tiếp.
-- **Phiên cắt cố định:** mọi phiên có đúng 10 lượt, không phản ánh độ dài thật của phiên nghe.
-- **Nghe lại:** 59,6% lượt nghe là bài đã từng nghe.
-- **Feedback loop:** một phần lượt nghe đến từ radio và gợi ý của Last.fm thời đó.
-- **Mức hoạt động lệch:** 10% người dùng chiếm 32,2% lượt nghe, trong khi 50% người dùng ít nghe nhất chỉ chiếm 17,1%.
-- **Dữ liệu cũ và nhỏ:** chỉ có 814 người dùng; nhật ký thuộc giai đoạn 2005–2009, với 82% lượt nghe nằm trong 2006–2008.
+- *Popularity bias:* 10% số bài chiếm 54,4% lượt nghe, Gini 0,64; 39,7% số bài chỉ có 1 người nghe.
+- *Exposure bias:* dữ liệu không có phản hồi âm hay nhật ký hiển thị, nên một bài chưa được nghe có thể do người dùng chưa thấy hoặc không thích.
+- *Position bias, nghe theo album:* 51,7% cặp lượt nghe liền nhau thuộc cùng nghệ sĩ; bài kế tiếp phổ biến nhất chiếm trung bình 35,7% lượt chuyển tiếp.
+- *Phiên cắt cố định:* mọi phiên có đúng 10 lượt, không phản ánh độ dài thật của phiên nghe.
+- *Nghe lại:* 59,6% lượt nghe là bài đã từng nghe.
+- *Feedback loop:* một phần lượt nghe đến từ radio và gợi ý của Last.fm thời đó.
+- *Mức hoạt động lệch:* 10% người dùng chiếm 32,2% lượt nghe, trong khi 50% người dùng ít nghe nhất chỉ chiếm 17,1%.
+- *Dữ liệu cũ và nhỏ:* chỉ có 814 người dùng; nhật ký thuộc giai đoạn 2005–2009, với 82% lượt nghe nằm trong 2006–2008.
 
 ### 2.5 Phân tích tín hiệu cho lọc cộng tác
 
@@ -140,9 +140,9 @@ Mỗi nguồn dữ liệu được kiểm tra bằng một số đo cho biết n
 | Nguồn | Số đo chính trên validation | Tín hiệu | Thành phần |
 | --- | --- | --- | --- |
 | D1 dữ liệu mới | 17,8% đáp án A chưa có trong dữ liệu học | Có | Huấn luyện lại (3.5) |
-| D2 nghệ sĩ | 59,3% (A) / 75,2% (B) đáp án thuộc nghệ sĩ người dùng đã nghe | **Mạnh** | Ưa thích nghệ sĩ (3.3) |
-| D3 phiên | 46,7% đáp án B cùng nghệ sĩ với 3 bài đầu phiên; 7,7% đáp án A cùng nghệ sĩ với phiên trước | **Mạnh ở B** | ItemKNN theo phiên (3.4) |
-| D3c thứ tự | 22,5% bài kế tiếp trùng với bài đi sau phổ biến nhất trong train | **Mạnh** | Xích Markov bậc 1 (3.4) |
+| D2 nghệ sĩ | 59,3% (A) / 75,2% (B) đáp án thuộc nghệ sĩ người dùng đã nghe | Mạnh | Ưa thích nghệ sĩ (3.3) |
+| D3 phiên | 46,7% đáp án B cùng nghệ sĩ với 3 bài đầu phiên; 7,7% đáp án A cùng nghệ sĩ với phiên trước | Mạnh ở B | ItemKNN theo phiên (3.4) |
+| D3c thứ tự | 22,5% bài kế tiếp trùng với bài đi sau phổ biến nhất trong train | Mạnh | Xích Markov bậc 1 (3.4) |
 | D4 độ mới | 32,1% đáp án A thuộc nghệ sĩ nghe trong 90 ngày gần nhất, 59,3% trong toàn bộ lịch sử | Vừa | Time-decay (3.2) |
 | D5 giờ nghe | Cosine phân bố nghệ sĩ cùng khung giờ 0,590, khác khung 0,545 | Yếu | Lọc trước theo khung giờ (3.2) |
 | D6 nội dung | Phủ 13,0% số bài, 21,1% đáp án B chưa có dữ liệu học | Hẹp, rủi ro rò rỉ | Không dùng |
@@ -154,7 +154,7 @@ Hai tín hiệu mạnh nhất là nghệ sĩ người dùng đã nghe và ngữ 
 
 ### 3.1 Tổng quan
 
-**Mô hình lai có trọng số** của nhóm gồm các thành phần sau.
+*Mô hình lai có trọng số* của nhóm gồm các thành phần sau.
 
 | Phương pháp | Vấn đề giải quyết | Nguồn dữ liệu | Bài giảng |
 | --- | --- | --- | --- |
@@ -168,64 +168,66 @@ Hai tín hiệu mạnh nhất là nghệ sĩ người dùng đã nghe và ngữ 
 Mỗi thành phần chỉ được giữ lại khi có tín hiệu trong dữ liệu (mục 2.5) và làm tăng NDCG@10 trên validation
 (Phụ lục A).
 
+![Luồng chấm điểm của mô hình lai](results/figures/flow_pipeline.png)
+
 ### 3.2 Implicit ALS với time-decay và ngữ cảnh khung giờ
 
-Implicit ALS [2] học vector người dùng *u* và vector bài *v_i* với độ tin cậy
-`c_ui = 1 + α·log(1 + r_ui)`, trong đó *r_ui* là số lượt nghe và mỗi lượt được nhân trọng số time-decay
-`exp(−tuổi/τ)` (D4). **Fold-in** tính vector người dùng từ một danh sách lượt nghe và giữ nguyên vector bài.
-**Lọc trước theo ngữ cảnh (D5):** *u_khung* là vector fold-in từ các lượt nghe trước đó thuộc cùng khung 6 giờ và
-cùng loại ngày với thời điểm gợi ý. Thành phần ALS đóng góp điểm `z(u_t·v_i)`, được chuẩn hóa z theo từng truy vấn;
+Implicit ALS [2] học vector người dùng $\mathbf{u}$ và vector bài $\mathbf{v}_i$ với độ tin cậy
+$c_{ui} = 1 + \alpha \log(1 + r_{ui})$, trong đó $r_{ui}$ là số lượt nghe và mỗi lượt được nhân trọng số time-decay
+$\exp(-\Delta t / \tau)$, với $\Delta t$ là tuổi của lượt nghe tính theo ngày (D4). Fold-in tính vector người dùng từ một danh sách lượt nghe và giữ nguyên vector bài.
+*Lọc trước theo ngữ cảnh (D5):* $\mathbf{u}_{\text{slot}}$ là vector fold-in từ các lượt nghe trước đó thuộc cùng khung 6 giờ và
+cùng loại ngày với thời điểm gợi ý. Thành phần ALS đóng góp điểm $z(\mathbf{u}_t^\top \mathbf{v}_i)$, trong đó $z(\cdot)$ là chuẩn hóa z theo từng truy vấn;
 thành phần này không chấm điểm được bài chưa có trong dữ liệu học.
 
 ### 3.3 Ưa thích nghệ sĩ
 
-**Ưa thích nghệ sĩ (D2)** kết hợp phân bố nghệ sĩ *P* trên ba cửa sổ thời gian, nhờ đó chấm điểm được cả những bài
+*Ưa thích nghệ sĩ (D2)* kết hợp phân bố nghệ sĩ $P$ trên ba cửa sổ thời gian, nhờ đó chấm điểm được cả những bài
 chưa có dữ liệu học của nghệ sĩ quen thuộc:
 
-```
-aff(a) = P_lịch sử(a) + w_gần·P_N phiên trước(a) + w_phiên·P_phiên hiện tại(a)
-```
+$$\text{aff}(a) = P_{\text{hist}}(a) + w_{\text{recent}}\, P_{\text{prev}}(a) + w_{\text{prefix}}\, P_{\text{sess}}(a)$$
+
+Trong đó $P_{\text{hist}}$, $P_{\text{prev}}$ và $P_{\text{sess}}$ lần lượt là phân bố nghệ sĩ trong toàn bộ lịch sử,
+trong $N$ phiên trước và trong phiên hiện tại; $w_{\text{recent}}$ và $w_{\text{prefix}}$ ứng với tham số `art_recent`
+và `art_prefix` ở Phụ lục A.
 
 ### 3.4 Gợi ý theo phiên
 
 Ngữ cảnh phiên gồm các bài của phiên hiện tại và N phiên trước đó (D3).
 
-- **Vector phiên (D3a):** `u_t = (1−γ)·[(1−λ)·u + λ·u_phiên] + γ·u_khung`, trong đó *u_phiên* là vector fold-in
+- *Vector phiên (D3a):* $\mathbf{u}_t = (1-\gamma)\left[(1-\lambda)\,\mathbf{u} + \lambda\,\mathbf{u}_{\text{sess}}\right] + \gamma\,\mathbf{u}_{\text{slot}}$, trong đó $\mathbf{u}_{\text{sess}}$ là vector fold-in
   từ ngữ cảnh phiên.
-- **ItemKNN theo phiên (D3b)** [3], [4]: `knn(i) = Σ_j sim(j, i)` lấy tổng
-  trên các bài *j* của ngữ cảnh phiên; *sim* là độ tương đồng cosine theo đồng xuất hiện trong các phiên của dữ liệu
+- *ItemKNN theo phiên (D3b)* [3], [4]: $\text{knn}(i) = \sum_{j \in S} \text{sim}(j, i)$, lấy tổng
+  trên các bài $j$ của ngữ cảnh phiên $S$; $\text{sim}$ là độ tương đồng cosine theo đồng xuất hiện trong các phiên của dữ liệu
   học, giữ 100 láng giềng cho mỗi bài.
-- **Xích Markov bậc 1 (D3c)** [5]: *T[j, i]* là số lần bài *i* được nghe ngay sau bài *j*
+- *Xích Markov bậc 1 (D3c)* [5]: $T[j, i]$ là số lần bài $i$ được nghe ngay sau bài $j$
   trong các phiên của dữ liệu học.
 
 ### 3.5 Huấn luyện lại với dữ liệu mới
 
-**D1:** trước khi chấm tập kiểm tra, ALS, ItemKNN và xích Markov được huấn luyện lại trên train + validation với bộ
+*D1:* trước khi chấm tập kiểm tra, ALS, ItemKNN và xích Markov được huấn luyện lại trên train + validation với bộ
 tham số đã chọn (mục 4.3).
 
 ### 3.6 Lai ghép có trọng số
 
-```
-điểm(u, i) = w_ALS·z(u_t·v_i) + w_ns·log(aff(nghệ sĩ(i)) + ε) + w_knn·knn(i)
-           + w_mk·log(1 + T[bài vừa nghe, i]) + w_lặp·log(1 + n_ui) + w_pop·log(1 + pop(i))
-```
+$$\begin{aligned} \text{score}(u, i) ={}& w_{\text{als}}\, z(\mathbf{u}_t^\top \mathbf{v}_i) + w_{\text{art}} \log\big(\text{aff}(\text{artist}(i)) + \varepsilon\big) + w_{\text{knn}}\, \text{knn}(i) \\ &+ w_{\text{mk}} \log\big(1 + T[j_{\text{last}}, i]\big) + w_{\text{rep}} \log(1 + n_{ui}) + w_{\text{pop}} \log\big(1 + \text{pop}(i)\big) \end{aligned}$$
 
-Trong đó *n_ui* là số lần người dùng đã nghe bài *i*, chỉ dùng ở kịch bản C, và *pop(i)* là số lượt nghe của bài *i*
-trong dữ liệu học. Mô hình áp dụng ba kiểu lai theo bài giảng L7 [6] và Burke [7]:
+Trong đó $j_{\text{last}}$ là bài vừa nghe, $n_{ui}$ là số lần người dùng đã nghe bài $i$ (chỉ dùng ở kịch bản C) và
+$\text{pop}(i)$ là số lượt nghe của bài $i$ trong dữ liệu học; các trọng số $w$ ứng với tham số `als_w`, `art_w`,
+`knn_w`, `mk_w`, `rep_w`, `pop_w` ở Phụ lục A. Mô hình áp dụng ba kiểu lai theo bài giảng L7 [6] và Burke [7]:
 
-1. **Lai song song có trọng số:** một bộ trọng số chung, được chọn bằng tìm kiếm lưới trên validation
+1. *Lai song song có trọng số:* một bộ trọng số chung, được chọn bằng tìm kiếm lưới trên validation
    (Phụ lục A).
-2. **Lai chuyển dịch:** dùng bộ trọng số A khi phiên chưa có bài nào và chuyển sang bộ B từ bài đầu tiên (mục 4.4).
-3. **Lai kết hợp ở giao diện:** chế độ cân bằng và chế độ khám phá dành các vị trí cuối danh sách cho nghệ sĩ mới
+2. *Lai chuyển dịch:* dùng bộ trọng số A khi phiên chưa có bài nào và chuyển sang bộ B từ bài đầu tiên (mục 4.4).
+3. *Lai kết hợp ở giao diện:* chế độ cân bằng và chế độ khám phá dành các vị trí cuối danh sách cho nghệ sĩ mới
    (mục 5.4).
 
 ### 3.7 Nghệ sĩ tương tự và thể loại
 
-Thành phần nghệ sĩ ở mục 3.3, `art_w · log(aff(a) + 10⁻⁵)`, phạt rất nặng các nghệ sĩ chưa nghe, nên người dùng mới chỉ nhận được bài của 2–3 nghệ sĩ đã chọn. Nhóm bổ sung hai nguồn tri thức nội dung (L4) lấy từ Deezer API:
+Thành phần nghệ sĩ ở mục 3.3, $w_{\text{art}} \log\big(\text{aff}(a) + 10^{-5}\big)$, phạt rất nặng các nghệ sĩ chưa nghe, nên người dùng mới chỉ nhận được bài của 2–3 nghệ sĩ đã chọn. Nhóm bổ sung hai nguồn tri thức nội dung (L4) lấy từ Deezer API:
 
-- **Nghệ sĩ tương tự (β):** `aff′ = aff + β · aff·S`, với `S[a, b] = 1 − (hạng − 1)/20` theo 20 nghệ sĩ "related" của Deezer, đối xứng hóa bằng max; `art_eps` thay cho hằng số 10⁻⁵ và quy định mức phạt đối với nghệ sĩ chưa nghe.
-- **Hồ sơ thể loại (gen_w):** `gen_w · cos(aff·G, G[a])`, trong đó G là 20 thể loại gốc của Deezer (*coarse*) hoặc các thể loại này ghép thêm genre/tag của bộ dữ liệu (*fine*).
-- **w_song:** trọng số của bài được chọn ở biểu mẫu so với các bài nổi bật của nghệ sĩ được chọn, chỉ áp dụng cho người dùng mới.
+- *Nghệ sĩ tương tự (β):* $\text{aff}' = \text{aff} + \beta\, \text{aff}\, S$, với $S[a, b] = 1 - (\text{rank}_a(b) - 1)/20$, trong đó $\text{rank}_a(b)$ là thứ hạng của $b$ trong 20 nghệ sĩ “related” của $a$ trên Deezer; $S$ được đối xứng hóa bằng max. Tham số `art_eps` thay cho hằng số $10^{-5}$ và quy định mức phạt đối với nghệ sĩ chưa nghe.
+- *Hồ sơ thể loại (gen_w):* $w_{\text{gen}} \cos(\text{aff}\, G, G[a])$, trong đó $G$ là ma trận nghệ sĩ – thể loại theo 20 thể loại gốc của Deezer (*coarse*) hoặc các thể loại này ghép thêm genre/tag của bộ dữ liệu (*fine*).
+- *w_song:* trọng số của bài được chọn ở biểu mẫu so với các bài nổi bật của nghệ sĩ được chọn, chỉ áp dụng cho người dùng mới.
 
 95,9% trong số 16.145 nghệ sĩ có nhiều người nghe được khớp với Deezer. Tham số được chọn trên validation:
 
@@ -247,29 +249,31 @@ Kết quả của ba kịch bản được báo cáo riêng. Trong mỗi kịch 
 
 | Kịch bản | Thời điểm gợi ý | Đáp án | Danh sách ứng viên | Độ đo |
 | --- | --- | --- | --- | --- |
-| **A — đầu phiên** | Khi người dùng mở phiên mới | Các bài trong phiên mà người dùng chưa từng nghe | Toàn kho 382.727 bài trừ bài đã nghe | Recall@10, NDCG@10 |
-| **B — giữa phiên** | Sau 3 lượt đầu phiên | Các bài chưa từng nghe ở lượt 4–10 | Như A | Như A |
-| **C — protocol bài báo** | Trước một lượt trong phiên | Bài kế tiếp, có thể là bài đã nghe | Top-50K bài phổ biến hoặc toàn kho | Recall@K, NDCG@K, K ∈ {5, 10, 20} |
+| A — đầu phiên | Khi người dùng mở phiên mới | Các bài trong phiên mà người dùng chưa từng nghe | Toàn kho 382.727 bài trừ bài đã nghe | Recall@10, NDCG@10 |
+| B — giữa phiên | Sau 3 lượt đầu phiên | Các bài chưa từng nghe ở lượt 4–10 | Như A | Như A |
+| C — protocol bài báo | Trước một lượt trong phiên | Bài kế tiếp, có thể là bài đã nghe | Top-50K bài phổ biến hoặc toàn kho | Recall@K, NDCG@K, K ∈ {5, 10, 20} |
 
-**Chia dữ liệu.** Các phiên được sắp theo thời điểm bắt đầu và được gán trọn vẹn vào một phần theo hai mốc
+*Chia dữ liệu.* Các phiên được sắp theo thời điểm bắt đầu và được gán trọn vẹn vào một phần theo hai mốc
 T1 = 08/06/2008 và T2 = 30/11/2008 (phân vị 70% và 85%): train gồm 294.971 phiên, validation 63.194 phiên, tập
 kiểm tra 63.210 phiên; 21 phiên cắt ngang mốc bị loại. Tham số của mỗi kịch bản được chọn theo NDCG@10 trên
 validation (Phụ lục A); sau đó mô hình được huấn luyện lại trên train + validation và chấm trên tập kiểm tra đúng
 một lần. Mọi thống kê chỉ được tính từ dữ liệu học trước mốc, và các quy tắc chống rò rỉ dữ liệu được kiểm thử tự
 động (Phụ lục D.2).
 
-**Truy vấn và độ đo.** Mỗi người dùng có một truy vấn ở kịch bản A và một truy vấn ở kịch bản B, ứng với phiên đầu
+![Chia dữ liệu theo thời gian và quy trình đánh giá](results/figures/flow_split.png)
+
+*Truy vấn và độ đo.* Mỗi người dùng có một truy vấn ở kịch bản A và một truy vấn ở kịch bản B, ứng với phiên đầu
 tiên trong đoạn đánh giá có ít nhất một đáp án (Phụ lục D.1). Độ đo chính là Recall@10 và NDCG@10, lấy trung bình
 theo truy vấn, với IDCG tính trên toàn bộ đáp án; HitRate@10, MRR@10 và catalog coverage là độ đo phụ. KTC 95% được
 ước lượng bằng bootstrap theo người dùng. Do mỗi truy vấn chỉ có vài đáp án giữa hàng trăm nghìn ứng viên, NDCG@10
 có giá trị nhỏ và chỉ nên so sánh trong cùng một kịch bản.
 
-**Kịch bản C** tái hiện protocol của Kandagatla và cộng sự [1]: mốc kiểm tra là phân vị 90% thời điểm
+*Kịch bản C* tái hiện protocol của Kandagatla và cộng sự [1]: mốc kiểm tra là phân vị 90% thời điểm
 các lượt nghe (26/01/2009), validation gồm 81 người dùng chọn ngẫu nhiên. Bài báo không nêu rõ vị trí cần dự đoán
 và tập ứng viên; phương án chính của nhóm dự đoán lượt cuối phiên trên Top-50K bài nhiều lượt nghe nhất trong dữ
 liệu học (Phụ lục D.3), nên phép so sánh với Bảng 5 của bài báo chỉ mang tính gần đúng.
 
-**Người dùng mới và bước chọn tham số cuối.** Acold và Bcold dùng truy vấn và đáp án của A và B nhưng ẩn lịch sử nghe, thay bằng biểu mẫu gồm 3 nghệ sĩ và 3 bài được nghe nhiều nhất trong phần lịch sử đã ẩn; vector ALS của người dùng được tính bằng fold-in từ các lựa chọn này. Bước cuối chọn tham số nghệ sĩ tương tự, thể loại và các trọng số khác cho từng tình huống, chỉ dựa trên validation. Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887, C 171.
+*Người dùng mới và bước chọn tham số cuối.* Acold và Bcold dùng truy vấn và đáp án của A và B nhưng ẩn lịch sử nghe, thay bằng biểu mẫu gồm 3 nghệ sĩ và 3 bài được nghe nhiều nhất trong phần lịch sử đã ẩn; vector ALS của người dùng được tính bằng fold-in từ các lựa chọn này. Bước cuối chọn tham số nghệ sĩ tương tự, thể loại và các trọng số khác cho từng tình huống, chỉ dựa trên validation. Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887, C 171.
 
 ### 4.2 So sánh với baseline
 
@@ -319,7 +323,7 @@ Các thành phần được thêm lần lượt vào Implicit ALS, mỗi thành 
 
 Ở A và B, thành phần ưa thích nghệ sĩ mang lại mức tăng lớn nhất, tiếp theo là ItemKNN theo phiên. Ở C, xích Markov bậc 1 là thành phần đóng góp chính.
 
-**Nghệ sĩ tương tự và thể loại** được thêm ở bước cuối, sau khi bộ trọng số trước đó đã được đánh giá trên tập kiểm tra. Ở A và B, validation chọn trọng số bằng 0 cho cả hai thành phần; so với bộ trọng số trước đó, NDCG@10 trên tập kiểm tra ở A thay đổi −0,0001 [−0,0008; 0,0005], còn ở B tăng +0,0064 [0,0027; 0,0104] nhờ giảm trọng số xích Markov từ 1 xuống 0,5. Ở C, thể loại nhận trọng số 4, NDCG@10 tăng +0,0026 [0,0021; 0,0031] trên Top-50K và +0,0077 [0,0069; 0,0085] trên toàn kho. Các KTC này được lấy mẫu lại theo truy vấn nên có thể hẹp hơn thực tế.
+*Nghệ sĩ tương tự và thể loại* được thêm ở bước cuối, sau khi bộ trọng số trước đó đã được đánh giá trên tập kiểm tra. Ở A và B, validation chọn trọng số bằng 0 cho cả hai thành phần; so với bộ trọng số trước đó, NDCG@10 trên tập kiểm tra ở A thay đổi −0,0001 [−0,0008; 0,0005], còn ở B tăng +0,0064 [0,0027; 0,0104] nhờ giảm trọng số xích Markov từ 1 xuống 0,5. Ở C, thể loại nhận trọng số 4, NDCG@10 tăng +0,0026 [0,0021; 0,0031] trên Top-50K và +0,0077 [0,0069; 0,0085] trên toàn kho. Các KTC này được lấy mẫu lại theo truy vấn nên có thể hẹp hơn thực tế.
 
 Với bộ trọng số trước bước cuối, việc huấn luyện lại trên train + validation nâng NDCG@10 trên tập kiểm tra từ 0,0166 lên 0,0200 ở A và từ 0,1699 lên 0,2174 ở B, một phần do số truy vấn tăng từ 580 lên 646.
 
@@ -339,13 +343,13 @@ Chỉ một bài đầu phiên đã làm NDCG@10 tăng khoảng 8 lần; các b�
 
 ALS gốc chỉ gợi ý đúng các bài có từ 10 người nghe trở lên, trong khi mô hình lai gợi ý đúng cả bài có 1–9 người nghe và một phần bài chưa có ai nghe nhờ chấm điểm thông qua nghệ sĩ.
 
-**Hiệu chỉnh popularity bias của metric.** Recall SNIPS [8] gán cho mỗi đáp án trọng số 1/pᵢ với pᵢ ∝ (số người nghe + 1)^γ; xác suất hiển thị được xấp xỉ theo độ phổ biến vì dữ liệu không có nhật ký hiển thị. Khi γ = 0, độ đo trở về Recall thông thường.
+*Hiệu chỉnh popularity bias của metric.* Recall SNIPS [8] gán cho mỗi đáp án trọng số $1/p_i$ với $p_i \propto (n_i + 1)^{\gamma}$, trong đó $n_i$ là số người nghe bài $i$ trong dữ liệu học; xác suất hiển thị được xấp xỉ theo độ phổ biến vì dữ liệu không có nhật ký hiển thị. Khi $\gamma = 0$, độ đo trở về Recall thông thường.
 
 ![Recall@10 hiệu chỉnh IPS](results/figures/l8_ips_bias.png)
 
 Thứ hạng các mô hình không đổi khi γ tăng, nên vị trí dẫn đầu của mô hình lai của nhóm không đến từ popularity bias của metric. ALS gốc giảm mạnh nhất, −28% ở A và −45% ở B, so với −16% và −9% của mô hình lai.
 
-**Hai mặt của bias.** Nghe theo album là hành vi thật nên mô hình cần học, nhưng hệ quả là xu hướng chỉ gợi ý nghệ sĩ quen. Trên tập kiểm tra, 100% gợi ý của mô hình lai của nhóm thuộc nghệ sĩ đã nghe, trong khi 36% (A) và 25% (B) đáp án là nghệ sĩ mới; bài long tail chiếm 41% và 47% số gợi ý so với 58% và 57% số đáp án. Nguyên nhân là thành phần nghệ sĩ (mục 3.3) trừ khoảng 46 điểm đối với nghệ sĩ chưa nghe; chế độ khám phá (mục 5.4) được thiết kế để bù đắp hạn chế này.
+*Hai mặt của bias.* Nghe theo album là hành vi thật nên mô hình cần học, nhưng hệ quả là xu hướng chỉ gợi ý nghệ sĩ quen. Trên tập kiểm tra, 100% gợi ý của mô hình lai của nhóm thuộc nghệ sĩ đã nghe, trong khi 36% (A) và 25% (B) đáp án là nghệ sĩ mới; bài long tail chiếm 41% và 47% số gợi ý so với 58% và 57% số đáp án. Nguyên nhân là thành phần nghệ sĩ (mục 3.3) trừ khoảng 46 điểm đối với nghệ sĩ chưa nghe; chế độ khám phá (mục 5.4) được thiết kế để bù đắp hạn chế này.
 
 ### 4.6 Người dùng mới
 
@@ -365,18 +369,20 @@ Chỉ sau một bài trong phiên, chất lượng gợi ý cho người dùng m
 
 ### 4.7 Thử nghiệm với người dùng
 
-**Thiết kế.** Người thử là sinh viên 18–30 tuổi ngoài nhóm. Mỗi người chọn 3 nghệ sĩ và 3 bài yêu thích, rồi trải qua 5–10 vòng. Ở mỗi vòng, người thử đánh giá 10 bài bằng thích (♥) hoặc không thích (⊘), có thể nghe thử 30 giây, và bấm **+** để đưa một bài vào phiên và nhận danh sách mới; cuối buổi là phiếu hài lòng 4 câu. Mỗi danh sách 5 + 2 + 3 được xáo ngẫu nhiên và không hiển thị nguồn: 5 bài đầu của mô hình chính từ kho 2005–2009, 2 bài kho cũ của nghệ sĩ chưa biết (mục 3.7) và 3 bài kho mới từ 2010 (mục 5.5).
+*Thiết kế.* Người thử là sinh viên 18–30 tuổi ngoài nhóm. Mỗi người chọn 3 nghệ sĩ và 3 bài yêu thích, rồi trải qua 5–10 vòng. Ở mỗi vòng, người thử đánh giá 10 bài bằng thích (♥) hoặc không thích (⊘), có thể nghe thử 30 giây, và bấm + để đưa một bài vào phiên và nhận danh sách mới; cuối buổi là phiếu hài lòng 4 câu. Mỗi danh sách 5 + 2 + 3 được xáo ngẫu nhiên và không hiển thị nguồn: 5 bài đầu của mô hình chính từ kho 2005–2009, 2 bài kho cũ của nghệ sĩ chưa biết (mục 3.7) và 3 bài kho mới từ 2010 (mục 5.5).
+
+![Quy trình một buổi thử nghiệm](results/figures/flow_study.png)
 
 ![Một vòng chấm bài ở chế độ thử nghiệm](app_screens/thu_nghiem_danh_sach.png)
 
-**Giả thuyết H1**, chốt trước khi thu dữ liệu: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong biểu mẫu, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới. Hiệu được tính trong từng người thử và kiểm định bằng kiểm định hoán vị dấu hai phía với α = 0,05, kèm KTC 95% bootstrap theo người thử.
+*Giả thuyết H1*, chốt trước khi thu dữ liệu: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong biểu mẫu, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới. Hiệu được tính trong từng người thử và kiểm định bằng kiểm định hoán vị dấu hai phía với α = 0,05, kèm KTC 95% bootstrap theo người thử.
 
 | Kết quả H1 | Diễn giải |
 | --- | --- |
 | p < 0,05, mô hình chính cao hơn | Đánh giá offline phản ánh đúng; ưu tiên độ chính xác |
 | p < 0,05, nghệ sĩ mới cao hơn | Đánh giá offline đánh giá thấp khám phá do exposure bias |
 | p ≥ 0,05, toàn bộ KTC 95% trong ±10 điểm %, từ 8 người | Nếu có khác biệt thì nhỏ; ủng hộ chế độ 7 + 3 |
-| Các trường hợp còn lại | Chưa đủ bằng chứng; **không** kết luận "không khác nhau" |
+| Các trường hợp còn lại | Chưa đủ bằng chứng; không kết luận "không khác nhau" |
 
 **H1: chưa đủ bằng chứng.** Trên dữ liệu chốt lúc 21:20 ngày 08/12, ở 18 người thử có nghệ sĩ trong kho cũ, nghệ sĩ mới − mô hình chính = −6,5 điểm % (KTC 95% −18,8 … 5,8; p = 0,320). Nếu nghệ sĩ mới được ưa thích hơn thì mức chênh lệch không vượt quá khoảng 5,8 điểm %, nhưng chưa thể khẳng định mô hình chính tốt hơn; không tập con kiểm tra độ vững nào cho kết quả ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ; Phụ lục E).
 
@@ -392,36 +398,35 @@ Chỉ sau một bài trong phiên, chất lượng gợi ý cho người dùng m
 
 ### 5.1 Kiến trúc
 
-```
-[Ứng dụng web]  --HTTP/JSON-->  [API Python]
-                                  ├─ Máy chủ HTTP (thư viện chuẩn Python)
-                                  ├─ Bộ gợi ý (mô hình đã học sẵn)
-                                  └─ Kho bài mới + danh sách bài mới phát hành
-                                       └── Deezer API: đoạn nghe thử 30 giây khi bấm ▶
-```
+![Kiến trúc hệ thống](results/figures/flow_architecture.png)
+
+Ứng dụng web gửi yêu cầu tới API Python qua HTTP/JSON. API gồm máy chủ HTTP viết bằng thư viện chuẩn của Python,
+bộ gợi ý dùng mô hình đã học sẵn, và kho bài mới cùng danh sách bài mới phát hành; API cũng ghi nhật ký phản hồi.
 
 Hệ thống chạy trên một máy tính. Ứng dụng không lưu tệp nhạc; đoạn nghe thử được phát trực tiếp từ Deezer.
 
 ### 5.2 Chức năng và cách sử dụng
 
-1. **Khai báo sở thích:** người dùng chọn nghệ sĩ yêu thích qua ô tìm kiếm hỗ trợ gõ không dấu hoặc từ lưới nghệ
+![Luồng sử dụng ứng dụng](results/figures/flow_userflow.png)
+
+1. *Khai báo sở thích:* người dùng chọn nghệ sĩ yêu thích qua ô tìm kiếm hỗ trợ gõ không dấu hoặc từ lưới nghệ
    sĩ phổ biến, sau đó chọn bài hát yêu thích.
-2. **Gợi ý đầu phiên:** hệ thống đề xuất 10 bài người dùng chưa nghe, kèm lý do gợi ý. Bài của nghệ sĩ người dùng
+2. *Gợi ý đầu phiên:* hệ thống đề xuất 10 bài người dùng chưa nghe, kèm lý do gợi ý. Bài của nghệ sĩ người dùng
    chưa biết được gắn nhãn "Nghệ sĩ mới".
-3. **Phản hồi:** nút ▶ phát đoạn nghe thử 30 giây, hoặc mở YouTube khi Deezer không có đoạn nghe thử. Nút ♥ / ⊘
-   dùng để đánh giá bài, và bài bị ⊘ không được gợi ý lại. Nút **+** đưa bài vào "Phiên đang nghe".
-4. **Cập nhật theo phiên:** sau mỗi bài được đưa vào phiên, danh sách gợi ý và lý do được tính lại ngay. Nút "Bắt
+3. *Phản hồi:* nút ▶ phát đoạn nghe thử 30 giây, hoặc mở YouTube khi Deezer không có đoạn nghe thử. Nút ♥ / ⊘
+   dùng để đánh giá bài, và bài bị ⊘ không được gợi ý lại. Nút + đưa bài vào "Phiên đang nghe".
+4. *Cập nhật theo phiên:* sau mỗi bài được đưa vào phiên, danh sách gợi ý và lý do được tính lại ngay. Nút "Bắt
    đầu phiên mới" xoá phiên hiện tại.
-5. **Đổi chế độ:** ba chế độ Chính xác, Cân bằng và Khám phá lần lượt dành 0, 3 và 8 vị trí cuối danh sách cho
+5. *Đổi chế độ:* ba chế độ Chính xác, Cân bằng và Khám phá lần lượt dành 0, 3 và 8 vị trí cuối danh sách cho
    nghệ sĩ người dùng chưa biết; chế độ mặc định là Cân bằng (mục 5.4).
-6. **Bài mới phát hành:** 5 bài phát hành gần đây lấy từ kho mới, hiển thị dưới danh sách chính và được cập nhật sau
+6. *Bài mới phát hành:* 5 bài phát hành gần đây lấy từ kho mới, hiển thị dưới danh sách chính và được cập nhật sau
    mỗi bài (mục 5.5).
 
 ![Bước chọn bài yêu thích sau khi chọn nghệ sĩ](app_screens/chon_bai.png)
 
 Phản hồi, sự kiện nghe và các danh sách đã hiển thị được ghi vào nhật ký (mục 4.7).
 
-**Gợi ý trực tuyến.**
+*Gợi ý trực tuyến.*
 
 - Ứng dụng dùng cùng công thức chấm điểm ở mục 3.6. Mô hình được học một lần trên toàn bộ nhật ký, sau đó chỉ
   fold-in vector người dùng; thời gian phản hồi là 0,03–0,08 giây.
@@ -462,7 +467,7 @@ Hình dưới đây đo trên tập validation, với danh sách gồm tối đa
 
 ### 5.5 Kho bài mới và khối bài mới phát hành
 
-**Kho bài mới** được thu thập từ Deezer, phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm (mục 4.7). Kho gồm 127.694 bài của 10.716 nghệ sĩ, trong đó 98,8% số bài nghe thử được, chia thành ba tầng head, mid, tail theo số người hâm mộ trên Deezer.
+*Kho bài mới* được thu thập từ Deezer, phục vụ khối bài mới phát hành và phần kho mới trong thử nghiệm (mục 4.7). Kho gồm 127.694 bài của 10.716 nghệ sĩ, trong đó 98,8% số bài nghe thử được, chia thành ba tầng head, mid, tail theo số người hâm mộ trên Deezer.
 
 | Vùng | Bài | Nghệ sĩ | Head | Mid | Tail |
 | --- | --- | --- | --- | --- | --- |
@@ -476,9 +481,9 @@ Kho lệch về nhạc Pháp và có ít V-pop; kho này không được dùng t
 
 Bài kho mới chưa có lượt nghe nên được chấm điểm theo mục 3.7 với tham số của Acold:
 
-`điểm(bài) = art_w · log(P[X] + β · Σ_Y S[X, Y]·P[Y] + art_eps) + gen_w · cos(hồ sơ thể loại, G[X]) + 0,1 · log(1 + rank Deezer)`
+$$\text{score}(i) = w_{\text{art}} \log\Big(P[X] + \beta \sum_{Y} S[X, Y]\, P[Y] + \varepsilon_{\text{art}}\Big) + w_{\text{gen}} \cos(\mathbf{g}_u, G[X]) + 0{,}1 \log\big(1 + \text{rank}_{\text{Deezer}}(i)\big)$$
 
-Trong đó X là nghệ sĩ của bài, P là hồ sơ nghệ sĩ của người dùng, với mỗi nghệ sĩ trong phiên được cộng 2 lần; số hạng cuối dùng để xếp hạng các bài của cùng một nghệ sĩ, và mỗi nghệ sĩ có tối đa 1 bài. Nghệ sĩ người dùng chọn nếu chỉ có trong kho mới sẽ được ánh xạ sang tối đa 3 nghệ sĩ tương tự trong kho cũ; nếu không có nghệ sĩ tương tự thì ánh xạ theo thể loại.
+Trong đó $X$ là nghệ sĩ của bài $i$, $\varepsilon_{\text{art}}$ ứng với `art_eps`, $\mathbf{g}_u$ là hồ sơ thể loại của người dùng và $P$ là hồ sơ nghệ sĩ của người dùng, với mỗi nghệ sĩ trong phiên được cộng 2 lần; số hạng cuối dùng để xếp hạng các bài của cùng một nghệ sĩ, và mỗi nghệ sĩ có tối đa 1 bài. Nghệ sĩ người dùng chọn nếu chỉ có trong kho mới sẽ được ánh xạ sang tối đa 3 nghệ sĩ tương tự trong kho cũ; nếu không có nghệ sĩ tương tự thì ánh xạ theo thể loại.
 
 ## 6. Dữ liệu, thư viện và phương pháp tham khảo
 
@@ -564,15 +569,15 @@ Danh sách phiên bản đầy đủ có trong `requirements-benchmark.txt`. To�
 
 ### 8.3 Hướng phát triển
 
-1. **Cải thiện xếp hạng cho nghệ sĩ mới:** hiệu chỉnh tỷ lệ nghệ sĩ mới theo thói quen của người dùng và học dần
+1. *Cải thiện xếp hạng cho nghệ sĩ mới:* hiệu chỉnh tỷ lệ nghệ sĩ mới theo thói quen của người dùng và học dần
    vector bài mới bằng fold-in phía bài.
-2. **Mô hình chuỗi** như SASRec, GRU4Rec (bài giảng L6, L10) làm thêm một thành phần điểm cho giữa phiên; dùng đặc
+2. *Mô hình chuỗi* như SASRec, GRU4Rec (bài giảng L6, L10) làm thêm một thành phần điểm cho giữa phiên; dùng đặc
    trưng audio và lời bài hát cho các bài ít hoặc chưa có người nghe.
-3. **Đánh giá online dài hạn hơn:** mở rộng số người thử, đo thời gian nghe và việc quay lại; dùng multi-armed
+3. *Đánh giá online dài hạn hơn:* mở rộng số người thử, đo thời gian nghe và việc quay lại; dùng multi-armed
    bandit để điều chỉnh mức khám phá cho từng người.
-4. **Tránh gợi ý lại bài đã chọn**, vấn đề được nêu trong phiếu khảo sát: loại trừ bài theo cả nghệ sĩ và tên bài
+4. *Tránh gợi ý lại bài đã chọn*, vấn đề được nêu trong phiếu khảo sát: loại trừ bài theo cả nghệ sĩ và tên bài
    đã chuẩn hóa, không chỉ theo mã bài.
-5. **Đa dạng hóa nghệ sĩ trong gợi ý**, vì phiếu khảo sát cho thấy gợi ý chỉ xoay quanh 2–3 nghệ sĩ dù người dùng
+5. *Đa dạng hóa nghệ sĩ trong gợi ý*, vì phiếu khảo sát cho thấy gợi ý chỉ xoay quanh 2–3 nghệ sĩ dù người dùng
    đã bấm ⊘: dùng ⊘ làm phản hồi âm ở mức nghệ sĩ và giới hạn số lần một nghệ sĩ xuất hiện qua các vòng.
 
 ## Tài liệu tham khảo
@@ -616,16 +621,13 @@ Conf. Recommender Systems (RecSys)*, 2011, pp. 157–164.
 
 ### A.1 Tóm tắt quy trình
 
-```
-Vòng 1  grid search đầy đủ ALS gốc ──► factors 64, reg 0,01, α 10
-Vòng 2  grid search tuần tự, thêm từng nguồn dữ liệu ──► bộ tham số ban đầu + bảng ablation
-Vòng 3  grid search đầy đủ các trọng số chính quanh vòng 2 ──► bộ tham số cuối
-Cố định bộ tham số ──► chấm tập kiểm tra một lần duy nhất
-```
+![Quy trình chọn tham số](results/figures/flow_selection.png)
+
+Vòng 1 chạy grid search đầy đủ cho ALS gốc và chọn factors 64, reg 0,01, α 10. Vòng 2 chạy grid search tuần tự, thêm lần lượt từng nguồn dữ liệu, cho bộ tham số ban đầu và bảng ablation. Vòng 3 chạy grid search đầy đủ các trọng số chính quanh kết quả vòng 2. Sau bước cuối, bộ tham số được cố định trước khi chấm tập kiểm tra.
 
 | Quy tắc | |
 | --- | --- |
-| Dữ liệu dùng để chọn | **Chỉ validation** (A/B: học trên train, chấm phiên 08/06–30/11/2008; C: 78 người dùng validation) |
+| Dữ liệu dùng để chọn | Chỉ validation (A/B: học trên train, chấm phiên 08/06–30/11/2008; C: 78 người dùng validation) |
 | Tiêu chí | NDCG@10 (C: NDCG@10 trên Top-50K, đoán lượt cuối) |
 | Mỗi kịch bản | Một bộ tham số riêng |
 | Khi hòa điểm | Giữ giá trị đứng trước trong lưới; 0 (tắt) luôn đứng đầu |
@@ -638,7 +640,7 @@ Grid search đầy đủ trên lưới factors {32, 64, 128} × reg {0,01; 0,1} 
 
 | # | factors | reg | α | NDCG@10 A | NDCG@10 B | Recall@10 A | Recall@10 B | Thời gian học |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 64 | 0,01 | 10 | 0,0065 | 0,0039 | 0,0087 | 0,0052 | 7 s **✓ chọn** |
+| 1 | 64 | 0,01 | 10 | 0,0065 | 0,0039 | 0,0087 | 0,0052 | 7 s ✓ chọn |
 | 2 | 64 | 0,01 | 5 | 0,0064 | 0,0031 | 0,0088 | 0,0047 | 7 s |
 | 3 | 64 | 0,1 | 10 | 0,0063 | 0,0039 | 0,0087 | 0,0052 | 7 s |
 | 4 | 64 | 0,1 | 5 | 0,0063 | 0,0030 | 0,0085 | 0,0043 | 7 s |
@@ -666,7 +668,7 @@ Grid search đầy đủ trên lưới factors {32, 64, 128} × reg {0,01; 0,1} 
 
 MostPop: A 0,0006, B 0,0006.
 
-**Kết quả vòng 1:** A chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0065); B chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0039), nên hai kịch bản dùng chung một ALS gốc. Reg 0,01 và 0,1 cho kết quả gần như trùng nhau vì độ tin cậy 1 + α·log(1+r) lớn hơn reg rất nhiều.
+*Kết quả vòng 1:* A chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0065); B chọn factors 64, reg 0,01, α 10 (NDCG@10 0,0039), nên hai kịch bản dùng chung một ALS gốc. Reg 0,01 và 0,1 cho kết quả gần như trùng nhau vì độ tin cậy $c_{ui} = 1 + \alpha \log(1 + r_{ui})$ lớn hơn reg rất nhiều.
 
 ![Vòng 1: tham số ALS gốc](results/figures/select_step5.png)
 
@@ -739,9 +741,9 @@ Ablation tuần tự phụ thuộc vào thứ tự thêm thành phần; chẳng 
 
 #### Kịch bản A
 
-243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: **có**.
+243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: có.
 
-**10 tổ hợp tốt nhất**
+*10 tổ hợp tốt nhất*
 
 | Hạng | art_w | art_recent | als_w | knn_w | mk_w | NDCG@10 | Recall@10 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -756,23 +758,23 @@ Ablation tuần tự phụ thuộc vào thứ tự thêm thành phần; chẳng 
 | 9 | 4 | 2 | 0,4 | 3 | 1 | 0,0239 | 0,0334 |
 | 10 | 4 | 1 | 0,4 | 10 | 1 | 0,0239 | 0,0328 |
 
-**Ảnh hưởng của từng trục:** NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+*Ảnh hưởng của từng trục:* NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
 
 | Trục | Giá trị | Tốt nhất | Trung vị | Ở biên lưới |
 | --- | --- | --- | --- | --- |
 | trọng số ưa thích nghệ sĩ | 1 | 0,0240 | 0,0200 |  |
 | trọng số ưa thích nghệ sĩ | 2 | 0,0240 | 0,0218 |  |
-| trọng số ưa thích nghệ sĩ | 4 | 0,0240 | 0,0220 | chọn — **ở biên** |
+| trọng số ưa thích nghệ sĩ | 4 | 0,0240 | 0,0220 | chọn — ở biên |
 | nghệ sĩ phiên trước | 0,5 | 0,0233 | 0,0211 |  |
 | nghệ sĩ phiên trước | 1 | 0,0240 | 0,0217 |  |
-| nghệ sĩ phiên trước | 2 | 0,0240 | 0,0221 | chọn — **ở biên** |
+| nghệ sĩ phiên trước | 2 | 0,0240 | 0,0221 | chọn — ở biên |
 | trọng số ALS | 0,1 | 0,0240 | 0,0217 |  |
 | trọng số ALS | 0,2 | 0,0240 | 0,0216 |  |
-| trọng số ALS | 0,4 | 0,0240 | 0,0212 | chọn — **ở biên** |
-| ItemKNN-phiên (D3b) | 3 | 0,0240 | 0,0220 | chọn — **ở biên** |
+| trọng số ALS | 0,4 | 0,0240 | 0,0212 | chọn — ở biên |
+| ItemKNN-phiên (D3b) | 3 | 0,0240 | 0,0220 | chọn — ở biên |
 | ItemKNN-phiên (D3b) | 10 | 0,0240 | 0,0223 |  |
 | ItemKNN-phiên (D3b) | 30 | 0,0220 | 0,0200 |  |
-| Markov (D3c) | 0 | 0,0240 | 0,0214 | chọn — **ở biên** |
+| Markov (D3c) | 0 | 0,0240 | 0,0214 | chọn — ở biên |
 | Markov (D3c) | 0,3 | 0,0240 | 0,0217 |  |
 | Markov (D3c) | 1 | 0,0239 | 0,0216 |  |
 
@@ -780,9 +782,9 @@ Ablation tuần tự phụ thuộc vào thứ tự thêm thành phần; chẳng 
 
 #### Kịch bản B
 
-243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: **có**.
+243 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: có.
 
-**10 tổ hợp tốt nhất**
+*10 tổ hợp tốt nhất*
 
 | Hạng | art_w | art_prefix | als_w | knn_w | mk_w | NDCG@10 | Recall@10 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -797,17 +799,17 @@ Ablation tuần tự phụ thuộc vào thứ tự thêm thành phần; chẳng 
 | 9 | 4 | 2 | 0,1 | 1 | 1 | 0,2149 | 0,2409 |
 | 10 | 4 | 2 | 0,1 | 1 | 0,3 | 0,2145 | 0,2418 |
 
-**Ảnh hưởng của từng trục:** NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+*Ảnh hưởng của từng trục:* NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
 
 | Trục | Giá trị | Tốt nhất | Trung vị | Ở biên lưới |
 | --- | --- | --- | --- | --- |
 | trọng số ưa thích nghệ sĩ | 1 | 0,2081 | 0,1675 |  |
 | trọng số ưa thích nghệ sĩ | 2 | 0,2173 | 0,1913 |  |
-| trọng số ưa thích nghệ sĩ | 4 | 0,2184 | 0,2007 | chọn — **ở biên** |
+| trọng số ưa thích nghệ sĩ | 4 | 0,2184 | 0,2007 | chọn — ở biên |
 | nghệ sĩ 3 bài đầu phiên | 2 | 0,2149 | 0,1810 |  |
 | nghệ sĩ 3 bài đầu phiên | 5 | 0,2184 | 0,1913 | chọn |
 | nghệ sĩ 3 bài đầu phiên | 10 | 0,2173 | 0,1940 |  |
-| trọng số ALS | 0,1 | 0,2184 | 0,2011 | chọn — **ở biên** |
+| trọng số ALS | 0,1 | 0,2184 | 0,2011 | chọn — ở biên |
 | trọng số ALS | 0,2 | 0,2151 | 0,1902 |  |
 | trọng số ALS | 0,4 | 0,2109 | 0,1689 |  |
 | ItemKNN-phiên (D3b) | 0,3 | 0,2032 | 0,1864 |  |
@@ -821,9 +823,9 @@ Ablation tuần tự phụ thuộc vào thứ tự thêm thành phần; chẳng 
 
 #### Kịch bản C
 
-100 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: **có**.
+100 tổ hợp. Tổ hợp tốt nhất khi chạy lại lưới trên validation trùng với bộ tham số đã chốt: có.
 
-**10 tổ hợp tốt nhất**
+*10 tổ hợp tốt nhất*
 
 | Hạng | mk_w | knn_w | als_w | pop_w | NDCG@10 | Recall@10 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -838,7 +840,7 @@ Ablation tuần tự phụ thuộc vào thứ tự thêm thành phần; chẳng 
 | 9 | 30 | 10 | 0,5 | 0,25 | 0,2056 | 0,2425 |
 | 10 | 30 | 10 | 0,5 | 0 | 0,2055 | 0,2422 |
 
-**Ảnh hưởng của từng trục:** NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
+*Ảnh hưởng của từng trục:* NDCG@10 tốt nhất và trung vị theo từng giá trị của trục.
 
 | Trục | Giá trị | Tốt nhất | Trung vị | Ở biên lưới |
 | --- | --- | --- | --- | --- |
@@ -910,11 +912,11 @@ Phân tích bổ sung này được thực hiện sau khi chấm tập kiểm tr
 
 Bộ tham số của mô hình cho từng tình huống, trong đó Acold và Bcold ứng với người dùng mới:
 
-- **A:** `{"tau": 90, "w_artist": 0, "delta": 0, "N": 1, "lam": 0.5, "art_w": 4, "art_recent": 4, "art_prefix": 0, "als_w": 0.8, "cfart_w": 0, "knn_w": 6, "mk_w": 0, "gamma": 0.2, "pop_w": 0, "beta": 0, "gen_w": 0, "gen_var": "coarse", "art_eps": 1e-05, "max_per_artist": 0}`
-- **B:** `{"tau": 90, "w_artist": 0, "delta": 0, "N": 3, "lam": 0.7, "art_w": 4, "art_recent": 1, "art_prefix": 5, "als_w": 0.1, "cfart_w": 0, "knn_w": 1, "mk_w": 0.5, "gamma": 0.1, "pop_w": 0, "beta": 0, "gen_w": 0, "gen_var": "coarse", "art_eps": 1e-05, "max_per_artist": 0}`
-- **Acold:** `{"tau": 90, "w_artist": 0, "delta": 0, "N": 1, "lam": 0.5, "art_w": 4, "art_recent": 1.0, "art_prefix": 0, "als_w": 0.8, "cfart_w": 0, "knn_w": 6, "mk_w": 0, "gamma": 0.2, "pop_w": 0, "beta": 4, "gen_w": 0.5, "gen_var": "fine", "art_eps": 0.001, "max_per_artist": 0, "w_song": 1}`
-- **Bcold:** `{"tau": 90, "w_artist": 0, "delta": 0, "N": 3, "lam": 0.7, "art_w": 4, "art_recent": 1, "art_prefix": 10, "als_w": 0.1, "cfart_w": 0, "knn_w": 2, "mk_w": 1, "gamma": 0.1, "pop_w": 0, "beta": 0.25, "gen_w": 0.5, "gen_var": "coarse", "art_eps": 1e-05, "max_per_artist": 0, "w_song": 3}`
-- **C:** `{"N": 0, "knn_w": 1.5, "mk_w": 10, "rep_w": 0.2, "art_w": 1.0, "art_prefix": 5, "als_w": 0, "pop_w": 0, "beta": 0, "gen_w": 4, "art_eps": 1e-05, "gen_var": "coarse"}`
+- *A:* `{"tau": 90, "w_artist": 0, "delta": 0, "N": 1, "lam": 0.5, "art_w": 4, "art_recent": 4, "art_prefix": 0, "als_w": 0.8, "cfart_w": 0, "knn_w": 6, "mk_w": 0, "gamma": 0.2, "pop_w": 0, "beta": 0, "gen_w": 0, "gen_var": "coarse", "art_eps": 1e-05, "max_per_artist": 0}`
+- *B:* `{"tau": 90, "w_artist": 0, "delta": 0, "N": 3, "lam": 0.7, "art_w": 4, "art_recent": 1, "art_prefix": 5, "als_w": 0.1, "cfart_w": 0, "knn_w": 1, "mk_w": 0.5, "gamma": 0.1, "pop_w": 0, "beta": 0, "gen_w": 0, "gen_var": "coarse", "art_eps": 1e-05, "max_per_artist": 0}`
+- *Acold:* `{"tau": 90, "w_artist": 0, "delta": 0, "N": 1, "lam": 0.5, "art_w": 4, "art_recent": 1.0, "art_prefix": 0, "als_w": 0.8, "cfart_w": 0, "knn_w": 6, "mk_w": 0, "gamma": 0.2, "pop_w": 0, "beta": 4, "gen_w": 0.5, "gen_var": "fine", "art_eps": 0.001, "max_per_artist": 0, "w_song": 1}`
+- *Bcold:* `{"tau": 90, "w_artist": 0, "delta": 0, "N": 3, "lam": 0.7, "art_w": 4, "art_recent": 1, "art_prefix": 10, "als_w": 0.1, "cfart_w": 0, "knn_w": 2, "mk_w": 1, "gamma": 0.1, "pop_w": 0, "beta": 0.25, "gen_w": 0.5, "gen_var": "coarse", "art_eps": 1e-05, "max_per_artist": 0, "w_song": 3}`
+- *C:* `{"N": 0, "knn_w": 1.5, "mk_w": 10, "rep_w": 0.2, "art_w": 1.0, "art_prefix": 5, "als_w": 0, "pop_w": 0, "beta": 0, "gen_w": 4, "art_eps": 1e-05, "gen_var": "coarse"}`
 
 ALS dùng factors 64, reg 0,01, α 10, 15 vòng lặp, seed 42, được chọn ở vòng 1 (Phụ lục A.2) với NDCG@10 trên validation là 0,0065 ở A và 0,0039 ở B.
 
@@ -932,7 +934,7 @@ ALS dùng factors 64, reg 0,01, α 10, 15 vòng lặp, seed 42, được chọn 
 .venv\Scripts\python -m scripts.build_report
 ```
 
-**Kiểm soát chất lượng.**
+*Kiểm soát chất lượng.*
 
 - 68 kiểm thử tự động xác nhận rằng lịch sử và dữ liệu học chỉ gồm các lượt trước mốc thời gian, ngữ cảnh không đọc lượt cần dự đoán, mô hình trùng với ALS gốc khi mọi trọng số phụ bằng 0, và cách tính nhanh ở C cho kết quả khớp với cách tính đầy đủ.
 - Tham số của A, B, Acold, Bcold được cố định lúc 2026-12-07 17:08:13, của C lúc 2026-12-07 21:58:08; tập kiểm tra được chấm lúc 2026-12-07 17:08:53, 2026-12-07 17:09:22, 2026-12-07 22:07:37. Chương trình chấm từ chối chạy lại khi đã có kết quả.
@@ -1010,7 +1012,7 @@ Sở thích có thay đổi theo giờ nhưng phần lớn nghệ sĩ vẫn gi�
 | lời bài hát | 11,5% | 54,0% | 49,3% | 48,6% | 18,0% | 4,6% |
 
 - Dữ liệu nội dung chủ yếu phủ các bài phổ biến; ở các bài ít người nghe, nơi CF yếu, độ phủ thấp.
-- **Rủi ro rò rỉ:** Top-50K được chọn theo lượt nghe trên toàn bộ nhật ký, kể cả giai đoạn kiểm tra, nên việc một bài có dữ liệu nội dung đã báo trước rằng bài đó sẽ phổ biến: đáp án chưa ai nghe trong train có dữ liệu nội dung nhiều hơn đáp án có 1 người nghe. Nếu sử dụng nguồn này, chỉ được dùng giá trị của đặc trưng nội dung, không được dùng thông tin bài có dữ liệu nội dung hay không.
+- *Rủi ro rò rỉ:* Top-50K được chọn theo lượt nghe trên toàn bộ nhật ký, kể cả giai đoạn kiểm tra, nên việc một bài có dữ liệu nội dung đã báo trước rằng bài đó sẽ phổ biến: đáp án chưa ai nghe trong train có dữ liệu nội dung nhiều hơn đáp án có 1 người nghe. Nếu sử dụng nguồn này, chỉ được dùng giá trị của đặc trưng nội dung, không được dùng thông tin bài có dữ liệu nội dung hay không.
 
 ### C.8 D7: thể loại và nghệ sĩ tương tự
 
@@ -1026,10 +1028,10 @@ Nguồn này không có số đo riêng; tín hiệu được đánh giá qua tr
 | Bcold — người dùng mới, giữa phiên | 0,25 | 0,5 (coarse) |
 | C — bài kế tiếp | 0 | 4 (coarse) |
 
-- **A và B, người dùng có lịch sử:** validation chọn β = 0 và trọng số thể loại = 0, vì lịch sử nghệ sĩ ở D2 đã phản ánh sở thích của người dùng.
-- **Acold và Bcold, người dùng mới:** cả hai tín hiệu đều được chọn, chủ yếu để mở rộng sang nghệ sĩ người dùng chưa chọn (mục 4.6).
-- **C, bài kế tiếp:** thể loại là tín hiệu Deezer duy nhất được chọn, với trọng số 4 và β = 0; NDCG@10 trên validation tăng từ 0,206 lên 0,209 (KTC 95% của hiệu 0,0015 … 0,0048). Bước chọn này đồng thời thay đổi một số trọng số khác, nên phần chênh lệch không hoàn toàn do thể loại; kết quả trên tập kiểm tra được trình bày ở mục 4.3.
-- **Rò rỉ nhỏ:** dữ liệu Deezer được lấy ở thời điểm hiện tại nên chứa cả các quan hệ hình thành sau 2009, nhưng không chứa lượt nghe của người dùng Last.fm.
+- *A và B, người dùng có lịch sử:* validation chọn β = 0 và trọng số thể loại = 0, vì lịch sử nghệ sĩ ở D2 đã phản ánh sở thích của người dùng.
+- *Acold và Bcold, người dùng mới:* cả hai tín hiệu đều được chọn, chủ yếu để mở rộng sang nghệ sĩ người dùng chưa chọn (mục 4.6).
+- *C, bài kế tiếp:* thể loại là tín hiệu Deezer duy nhất được chọn, với trọng số 4 và β = 0; NDCG@10 trên validation tăng từ 0,206 lên 0,209 (KTC 95% của hiệu 0,0015 … 0,0048). Bước chọn này đồng thời thay đổi một số trọng số khác, nên phần chênh lệch không hoàn toàn do thể loại; kết quả trên tập kiểm tra được trình bày ở mục 4.3.
+- *Rò rỉ nhỏ:* dữ liệu Deezer được lấy ở thời điểm hiện tại nên chứa cả các quan hệ hình thành sau 2009, nhưng không chứa lượt nghe của người dùng Last.fm.
 
 
 ### C.9 Cách tính
@@ -1044,20 +1046,20 @@ Nguồn này không có số đo riêng; tín hiệu được đánh giá qua tr
 
 ### D.1 Định danh, truy vấn và đáp án ở kịch bản A và B
 
-- **Định danh.** Khóa của bài là `lower(strip(artist_name)) || lower(strip(track_name))`; khóa của nghệ sĩ là
+- *Định danh.* Khóa của bài là `lower(strip(artist_name)) || lower(strip(track_name))`; khóa của nghệ sĩ là
   `lower(strip(artist_name))`.
-- **Kịch bản A.** Phiên truy vấn là phiên đầu tiên trong đoạn đánh giá có ít nhất một bài mới. Thời điểm gợi ý t
+- *Kịch bản A.* Phiên truy vấn là phiên đầu tiên trong đoạn đánh giá có ít nhất một bài mới. Thời điểm gợi ý t
   là lúc bắt đầu phiên, và đáp án là các bài trong phiên mà người dùng chưa nghe trước t.
-- **Kịch bản B.** Phiên truy vấn là phiên đầu tiên có ít nhất một đáp án theo định nghĩa của B, được chọn độc lập
+- *Kịch bản B.* Phiên truy vấn là phiên đầu tiên có ít nhất một đáp án theo định nghĩa của B, được chọn độc lập
   với A. Thời điểm t là thời điểm của lượt nghe thứ 4 trong phiên; đáp án là các bài ở lượt 4–10 mà người dùng chưa
   nghe trước t và không xuất hiện ở lượt 1–3.
-- **Lịch sử của truy vấn** gồm mọi lượt nghe trước t, kể cả đoạn validation khi chấm tập kiểm tra; ở B, lịch sử có
+- *Lịch sử của truy vấn* gồm mọi lượt nghe trước t, kể cả đoạn validation khi chấm tập kiểm tra; ở B, lịch sử có
   thêm 3 lượt đầu phiên. Fold-in từ lịch sử không cập nhật vector bài nên không làm lộ đáp án.
-- **Ứng viên.** Bài không có trong dữ liệu học nhận điểm −∞ ở các mô hình không chấm điểm được bài đó; bộ lọc bài đã
+- *Ứng viên.* Bài không có trong dữ liệu học nhận điểm −∞ ở các mô hình không chấm điểm được bài đó; bộ lọc bài đã
   nghe của thư viện `implicit` được tắt để mọi mô hình loại bài đã nghe theo cùng một cách.
-- **Long tail.** Recall@10 được tính theo nhóm số người nghe trong dữ liệu học: 0, 1, 2–4, 5–9, ≥ 10. Catalog
+- *Long tail.* Recall@10 được tính theo nhóm số người nghe trong dữ liệu học: 0, 1, 2–4, 5–9, ≥ 10. Catalog
   coverage là số bài khác nhau được gợi ý chia cho kích thước kho.
-- **Chọn tham số.** Khi hai cấu hình bằng điểm, giá trị đứng trước trong lưới được giữ lại; seed ngẫu nhiên là 42.
+- *Chọn tham số.* Khi hai cấu hình bằng điểm, giá trị đứng trước trong lưới được giữ lại; seed ngẫu nhiên là 42.
 
 ### D.2 Quy tắc chống rò rỉ dữ liệu
 
@@ -1071,11 +1073,11 @@ tra không được chấm trước khi cố định tham số và chỉ đượ
 Protocol được xây dựng theo Kandagatla và cộng sự [1], mục 3.1, 4, 5.1 và Bảng 5; cách chia dữ liệu độc
 lập với T1 và T2.
 
-- **Chia dữ liệu:** các phiên bắt đầu từ T_C, tức phân vị 90% thời điểm các lượt nghe, thuộc tập kiểm tra.
+- *Chia dữ liệu:* các phiên bắt đầu từ T_C, tức phân vị 90% thời điểm các lượt nghe, thuộc tập kiểm tra.
   Validation gồm các phiên của 81 người dùng chọn ngẫu nhiên với seed 42, nằm sau phân vị 90% thời điểm nghe của
   chính người dùng đó và kết thúc trước T_C. Phiên cắt ngang mốc bị loại. Mô hình được huấn luyện trên mọi lượt
   trước T_C, trừ các phiên validation trong giai đoạn chọn tham số.
-- **Độ đo:** Recall@K và NDCG@K với K ∈ {5, 10, 20}; đáp án nằm ngoài danh sách xếp hạng được tính là dự đoán sai.
+- *Độ đo:* Recall@K và NDCG@K với K ∈ {5, 10, 20}; đáp án nằm ngoài danh sách xếp hạng được tính là dự đoán sai.
 
 | Chi tiết bài báo không nêu | Phương án chính | Phương án phụ |
 | --- | --- | --- |
@@ -1088,7 +1090,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 
 ## Phụ lục E. Chi tiết thử nghiệm với người dùng
 
-**Mô tả nghiên cứu** theo khung "Nghiên cứu thực nghiệm" của bài giảng L8 [6]:
+*Mô tả nghiên cứu* theo khung "Nghiên cứu thực nghiệm" của bài giảng L8 [6]:
 
 | Đặc trưng | Thử nghiệm của nhóm |
 | --- | --- |
@@ -1096,26 +1098,26 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 | Phương pháp | Thực nghiệm trong cùng người thử (within-subject): mỗi người thấy cả ba nguồn trong cùng danh sách |
 | Bối cảnh | Trên thiết bị của người thử, có hướng dẫn ngắn; mã ẩn danh theo trình duyệt, không thu thông tin cá nhân |
 
-**Cỡ mẫu.** Với α = 0,05 và lực kiểm định 80%, phép kiểm định t cặp trên hiệu theo từng người phát hiện được hiệu ứng chuẩn hóa nhỏ nhất d = 1,00; 0,78; 0,67; 0,53 lần lượt với 10, 15, 20, 30 người. A/B testing với hai nhóm 15 người cần d khoảng 1,06, trong khi so sánh cặp trên cả 30 người chỉ cần khoảng một nửa. Vì vậy, kết quả chỉ là dấu hiệu ban đầu, nhất là khi phân tích theo nhóm.
+*Cỡ mẫu.* Với α = 0,05 và lực kiểm định 80%, phép kiểm định t cặp trên hiệu theo từng người phát hiện được hiệu ứng chuẩn hóa nhỏ nhất d = 1,00; 0,78; 0,67; 0,53 lần lượt với 10, 15, 20, 30 người. A/B testing với hai nhóm 15 người cần d khoảng 1,06, trong khi so sánh cặp trên cả 30 người chỉ cần khoảng một nửa. Vì vậy, kết quả chỉ là dấu hiệu ban đầu, nhất là khi phân tích theo nhóm.
 
-**Chi tiết thiết kế.**
+*Chi tiết thiết kế.*
 
 - Mỗi bài chỉ hiển thị tên bài, nghệ sĩ, nút nghe thử và ảnh bìa, không có lý do gợi ý hay nhãn kho. Thứ tự được xáo để ba nguồn có cùng vị trí trung bình, nhằm tránh position bias (L8 tr.7); phần mô hình chính có tối đa 2 bài cho mỗi nghệ sĩ.
 - Metric theo từng nguồn (L8 tr.16) gồm tỷ lệ ♥, tỷ lệ nghe ≥ 20 giây, tỷ lệ được chọn bằng + và số vòng hoàn thành; bài được chọn bằng + được tính là ♥. Chỉ tính bài đã được đánh giá, và đơn vị phân tích là người thử. Kiểm định hoán vị dấu được tính chính xác với tối đa 16 người; cần ít nhất 6 người thì p mới có thể nhỏ hơn 0,05.
 - Người thử được chia theo số nghệ sĩ thuộc kho 2005–2009 trong biểu mẫu: 0, 1, từ 2. Với nhóm 0, 7 bài kho cũ chỉ dựa trên các nghệ sĩ được ánh xạ, gần như luôn theo thể loại, nên H1 chỉ xét nhóm có ít nhất 1 nghệ sĩ.
 - Chỉ dùng danh sách của chế độ thử nghiệm; mã của thành viên nhóm được loại trước khi phân tích. Giả thuyết và quy tắc diễn giải kết quả được lưu trong lịch sử phiên bản của mã nguồn trước khi thu dữ liệu và được áp dụng tự động khi phân tích.
 
-**Độ vững của H1** trên ba tập con: (a) chỉ danh sách đầu, (b) chỉ bài nghe thử được, (c) mọi người thử. Kết luận về H1 chỉ được coi là vững khi cả ba tập con cho hiệu cùng chiều và không tập con nào có ý nghĩa theo chiều ngược lại; với kết luận "khác biệt nhỏ", không tập con nào được phép có ý nghĩa thống kê.
+*Độ vững của H1* trên ba tập con: (a) chỉ danh sách đầu, (b) chỉ bài nghe thử được, (c) mọi người thử. Kết luận về H1 chỉ được coi là vững khi cả ba tập con cho hiệu cùng chiều và không tập con nào có ý nghĩa theo chiều ngược lại; với kết luận "khác biệt nhỏ", không tập con nào được phép có ý nghĩa thống kê.
 
-**Phân tích mô tả** có báo cáo p nhưng không dùng làm kiểm định, vì có nhiều phép so sánh mà không hiệu chỉnh: M1 so sánh mô hình chính với kho mới, đo độ lệch thời đại của dữ liệu; M2 so sánh trong kho mới giữa nghệ sĩ đã biết và chưa biết; M3 so sánh danh sách đầu với các danh sách sau; M4 phân tích theo nhóm 0, 1, từ 2 nghệ sĩ kho cũ; M5 là tỷ lệ ♥ mà không nghe đủ 20 giây; M6 là số vòng mỗi người hoàn thành; M7 là phiếu hài lòng 4 câu thang 1–5 rút gọn từ ResQue [12].
+*Phân tích mô tả* có báo cáo p nhưng không dùng làm kiểm định, vì có nhiều phép so sánh mà không hiệu chỉnh: M1 so sánh mô hình chính với kho mới, đo độ lệch thời đại của dữ liệu; M2 so sánh trong kho mới giữa nghệ sĩ đã biết và chưa biết; M3 so sánh danh sách đầu với các danh sách sau; M4 phân tích theo nhóm 0, 1, từ 2 nghệ sĩ kho cũ; M5 là tỷ lệ ♥ mà không nghe đủ 20 giây; M6 là số vòng mỗi người hoàn thành; M7 là phiếu hài lòng 4 câu thang 1–5 rút gọn từ ResQue [12].
 
-**Giới hạn.** Danh sách 5 + 2 + 3 không trùng với chế độ nào của ứng dụng, nên chỉ đo mức ưa thích tương đối giữa các nguồn. Phép so sánh với kho mới lẫn độ lệch thời đại với lợi thế quen thuộc của bài mới, và không hoàn toàn mù. Tín hiệu thu được là ngắn hạn, chịu hiệu ứng mới lạ, trên mẫu nhỏ và thuận tiện; tỷ lệ ♥ tương tự precision và không đo được recall. Vì không lặp bài, phần kho cũ có thể kém dần qua các vòng, nên nhóm phân tích thêm tập con (a) và M3.
+*Giới hạn.* Danh sách 5 + 2 + 3 không trùng với chế độ nào của ứng dụng, nên chỉ đo mức ưa thích tương đối giữa các nguồn. Phép so sánh với kho mới lẫn độ lệch thời đại với lợi thế quen thuộc của bài mới, và không hoàn toàn mù. Tín hiệu thu được là ngắn hạn, chịu hiệu ứng mới lạ, trên mẫu nhỏ và thuận tiện; tỷ lệ ♥ tương tự precision và không đo được recall. Vì không lặp bài, phần kho cũ có thể kém dần qua các vòng, nên nhóm phân tích thêm tập con (a) và M3.
 
-**Chọn bài kho mới trong danh sách.** 3 bài kho mới được chọn theo sở thích của người thử bằng công thức ở mục 5.5, mỗi nghệ sĩ 1 bài, lấy trong 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài). Một chỗ được dành cho nghệ sĩ mà người thử đã chọn ở biểu mẫu, với 5 bài ứng viên; nếu không, các nghệ sĩ tương tự với β = 4 luôn được xếp trên chính nghệ sĩ đó. Phiên bản đầu có một chỗ dành cho bài mới phổ biến, nhưng chỗ này đã bị loại vì khi thử với ba kiểu sở thích V-pop, K-pop, Âu Mỹ, bài đó lặp lại ở mọi vòng và không phù hợp với sở thích của người nghe.
+*Chọn bài kho mới trong danh sách.* 3 bài kho mới được chọn theo sở thích của người thử bằng công thức ở mục 5.5, mỗi nghệ sĩ 1 bài, lấy trong 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài). Một chỗ được dành cho nghệ sĩ mà người thử đã chọn ở biểu mẫu, với 5 bài ứng viên; nếu không, các nghệ sĩ tương tự với β = 4 luôn được xếp trên chính nghệ sĩ đó. Phiên bản đầu có một chỗ dành cho bài mới phổ biến, nhưng chỗ này đã bị loại vì khi thử với ba kiểu sở thích V-pop, K-pop, Âu Mỹ, bài đó lặp lại ở mọi vòng và không phù hợp với sở thích của người nghe.
 
-**Mức tham gia (M6).** Trung bình mỗi người thử hoàn thành 6,5 vòng; 34 người hoàn thành đủ 5 vòng và 18 người đủ 10 vòng. Các phân tích chỉ tính bài đã được đánh giá. Thiết kế không đăng ký trước quy tắc dừng hay cỡ mẫu. Việc thu thập dữ liệu dừng lại do hạn nộp báo cáo; vì H1 chưa lần nào có ý nghĩa thống kê trong các lần xem kết quả tạm thời, việc dừng không làm tăng sai lầm loại I.
+*Mức tham gia (M6).* Trung bình mỗi người thử hoàn thành 6,5 vòng; 34 người hoàn thành đủ 5 vòng và 18 người đủ 10 vòng. Các phân tích chỉ tính bài đã được đánh giá. Thiết kế không đăng ký trước quy tắc dừng hay cỡ mẫu. Việc thu thập dữ liệu dừng lại do hạn nộp báo cáo; vì H1 chưa lần nào có ý nghĩa thống kê trong các lần xem kết quả tạm thời, việc dừng không làm tăng sai lầm loại I.
 
-**Theo nguồn bài**, gộp mọi người thử:
+*Theo nguồn bài*, gộp mọi người thử:
 
 | Nguồn bài | Bài đã đánh giá | Tỷ lệ ♥ | Nghe ≥ 20 giây | Được chọn bằng + | ♥ mà không nghe đủ 20 giây (M5) |
 | --- | --- | --- | --- | --- | --- |
@@ -1125,7 +1127,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 | · kho mới, nghệ sĩ đã biết | 326 | 82% | 1% | 19% | 99% |
 | · kho mới, nghệ sĩ chưa biết | 531 | 67% | 3% | 15% | 96% |
 
-**Theo số nghệ sĩ kho cũ trong biểu mẫu (M4).** Kho cũ gần như không có V-pop và có rất ít nghệ sĩ K-pop hiện nay (trong số 60 nghệ sĩ được kiểm tra: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24), nên với nhóm 0 nghệ sĩ, 7 bài kho cũ chỉ dựa trên các nghệ sĩ được ánh xạ.
+*Theo số nghệ sĩ kho cũ trong biểu mẫu (M4).* Kho cũ gần như không có V-pop và có rất ít nghệ sĩ K-pop hiện nay (trong số 60 nghệ sĩ được kiểm tra: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24), nên với nhóm 0 nghệ sĩ, 7 bài kho cũ chỉ dựa trên các nghệ sĩ được ánh xạ.
 
 | Nhóm | Người thử | ♥ mô hình chính | ♥ nghệ sĩ mới | ♥ kho mới | Kho mới − mô hình chính (p) |
 | --- | --- | --- | --- | --- | --- |
@@ -1134,7 +1136,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 | Từ 2 nghệ sĩ có trong kho cũ | 4 | 67% | 56% | 60% | −0,2 điểm % (p = 1,000) |
 | Từ 1 nghệ sĩ, nhóm đánh giá mô hình chính | 18 | 52% | 45% | 64% | 9,0 điểm % (p = 0,193) |
 
-**So sánh trong từng người thử**, trên mọi người thử. KTC 95% được bootstrap theo người thử và chỉ báo cáo khi có từ 8 người; p là của kiểm định hoán vị dấu; cột cuối đếm số người có vế đầu cao hơn / thấp hơn. Vì mọi bài đều được đánh giá, tỷ lệ ⊘ là phần bù của tỷ lệ ♥.
+*So sánh trong từng người thử*, trên mọi người thử. KTC 95% được bootstrap theo người thử và chỉ báo cáo khi có từ 8 người; p là của kiểm định hoán vị dấu; cột cuối đếm số người có vế đầu cao hơn / thấp hơn. Vì mọi bài đều được đánh giá, tỷ lệ ⊘ là phần bù của tỷ lệ ♥.
 
 | Cặp | Metric | Số người | Hiệu (điểm %) | KTC 95% | p | Cao hơn / thấp hơn |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1145,7 +1147,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 | Kho mới − mô hình chính | nghe ≥ 20 giây | 40 | −0,5 | −1,7 … 0,6 | 0,387 | 13 / 16 |
 | Kho mới: nghệ sĩ đã biết − chưa biết | nghe ≥ 20 giây | 39 | −1,8 | −4,2 … 0,6 | 0,137 | 4 / 11 |
 
-**Độ vững của H1** trên ba tập con. Cột kho mới ứng với M1 và chỉ mang tính mô tả.
+*Độ vững của H1* trên ba tập con. Cột kho mới ứng với M1 và chỉ mang tính mô tả.
 
 | Tập con | Người thử | Nghệ sĩ mới − mô hình chính | Diễn giải | Kho mới − mô hình chính | Diễn giải |
 | --- | --- | --- | --- | --- | --- |
@@ -1153,10 +1155,10 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 | (b) Chỉ bài nghe thử được | 18 | −6,6 điểm % (KTC 95% −19,2 … 5,8; p = 0,318) | chưa đủ bằng chứng | 8,8 điểm % (KTC 95% −4,2 … 21,5; p = 0,204) | chưa đủ bằng chứng |
 | (c) Mọi người thử | 40 | −0,2 điểm % (KTC 95% −6,6 … 5,6; p = 0,958) | khác biệt nhỏ | 23,2 điểm % (KTC 95% 13,0 … 33,2; p < 0,001) | kho mới cao hơn |
 
-**M1:** kho mới − mô hình chính = 9,0 điểm % (KTC 95% −3,9 … 21,8; p = 0,193); chưa xác định được chiều khác biệt. **M2:** trong kho mới, nghệ sĩ đã biết − chưa biết = 15,7 điểm % (KTC 95% 2,6 … 28,0; p = 0,040), nghệ sĩ đã biết cao hơn.
+*M1:* kho mới − mô hình chính = 9,0 điểm % (KTC 95% −3,9 … 21,8; p = 0,193); chưa xác định được chiều khác biệt. *M2:* trong kho mới, nghệ sĩ đã biết − chưa biết = 15,7 điểm % (KTC 95% 2,6 … 28,0; p = 0,040), nghệ sĩ đã biết cao hơn.
 
 
-**M3, danh sách đầu so với các danh sách sau**, ở nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách sau − ♥ danh sách đầu của cùng người thử.
+*M3, danh sách đầu so với các danh sách sau*, ở nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách sau − ♥ danh sách đầu của cùng người thử.
 
 | Nguồn | Số người | ♥ danh sách đầu | ♥ các danh sách sau | Hiệu (điểm %) | p |
 | --- | --- | --- | --- | --- | --- |
@@ -1164,7 +1166,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 | Nghệ sĩ mới | 15 | 57% | 46% | −10,2 | 0,240 |
 | Kho mới | 15 | 73% | 68% | −5,3 | 0,446 |
 
-**Tỷ lệ ♥ theo số bài đã có trong phiên**, phiên bản online của mục 4.4; dòng 0 là danh sách đầu tiên, chỉ dựa trên biểu mẫu.
+*Tỷ lệ ♥ theo số bài đã có trong phiên*, phiên bản online của mục 4.4; dòng 0 là danh sách đầu tiên, chỉ dựa trên biểu mẫu.
 
 | Số bài trong phiên | mô hình chính | nghệ sĩ mới | kho mới | Bài đã đánh giá |
 | --- | --- | --- | --- | --- |
@@ -1179,7 +1181,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 | 8 | 43% | 44% | 72% | 180 |
 | 9 | 43% | 50% | 59% | 180 |
 
-**M7, độ hài lòng tự đánh giá:** phiếu khảo sát cuối buổi thử nghiệm dùng thang đồng ý 1–5 và đánh giá toàn bộ danh sách trộn; 32 người trả lời, 1 người bỏ qua.
+*M7, độ hài lòng tự đánh giá:* phiếu khảo sát cuối buổi thử nghiệm dùng thang đồng ý 1–5 và đánh giá toàn bộ danh sách trộn; 32 người trả lời, 1 người bỏ qua.
 
 | Câu | Số người | Trung bình (độ lệch chuẩn) | Đồng ý (4–5) | Phân bố 1 / 2 / 3 / 4 / 5 |
 | --- | --- | --- | --- | --- |
@@ -1191,7 +1193,7 @@ với 60; Top-50K của bài báo được chọn trên toàn bộ nhật ký.
 Ngoài ra, điểm hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ là 3,50 (14 người), ở nhóm 0 nghệ sĩ là 3,33 (18 người); hệ số tương quan Spearman giữa điểm hài lòng chung và tỷ lệ ♥ của từng người là ρ = 0,52 (p = 0,002, 32 người); có 4 góp ý dạng văn bản, không được chấm điểm.
 
 
-**Phân tích khám phá**, được đặt ra sau khi xem dữ liệu nên chỉ mang tính mô tả. Trong 1.535 lượt bấm nghe có ghi thời lượng, 64% dưới 5 giây và chỉ 4% đủ 20 giây, nên metric nghe ≥ 20 giây đã chốt trước không phân biệt được các nguồn.
+*Phân tích khám phá*, được đặt ra sau khi xem dữ liệu nên chỉ mang tính mô tả. Trong 1.535 lượt bấm nghe có ghi thời lượng, 64% dưới 5 giây và chỉ 4% đủ 20 giây, nên metric nghe ≥ 20 giây đã chốt trước không phân biệt được các nguồn.
 
 *Bài được tương tác đầu tiên.* Vị trí 1 chiếm 72% số tương tác đầu tiên dù thứ tự đã được xáo, nên bảng chỉ xét 84 danh sách có tương tác đầu tiên ở vị trí khác, từ 31 người thử; hiệu được tính trong từng người thử:
 

@@ -2,7 +2,7 @@
 
 Người dùng dịch vụ nghe nhạc trực tuyến thường chỉ nghe một phần rất nhỏ của kho bài hát, và phần lớn là nghe lại
 các bài quen thuộc: trong bộ dữ liệu của nhóm, 59,56% lượt nghe là nghe lại. Vì vậy, giá trị chính của hệ gợi ý là
-giúp người dùng tìm được những **bài chưa từng nghe** nhưng vẫn phù hợp với sở thích. Bài toán này khó vì ba lý do.
+giúp người dùng tìm được những bài chưa từng nghe nhưng vẫn phù hợp với sở thích. Bài toán này khó vì ba lý do.
 Thứ nhất, dữ liệu chỉ có phản hồi ngầm dưới dạng lượt nghe. Thứ hai, lượt nghe tập trung vào số ít bài phổ biến,
 trong khi phần lớn kho bài nằm ở long tail, nơi lọc cộng tác thiếu dữ liệu. Thứ ba, sở thích thay đổi theo thời gian
 và theo từng phiên nghe.
@@ -22,7 +22,7 @@ sử, hệ thống gợi ý dựa trên một vài nghệ sĩ hoặc bài hát d
 | Đầu vào | Lịch sử nghe của người dùng gồm bài, nghệ sĩ, thời điểm và các bài đã nghe trong phiên hiện tại; hoặc các nghệ sĩ, bài hát do người dùng mới chọn |
 | Đầu ra | 10 bài người dùng chưa nghe, đã được xếp hạng, mỗi bài kèm lý do gợi ý |
 
-**Ràng buộc.**
+*Ràng buộc.*
 
 - Chỉ dùng phản hồi ngầm. Dữ liệu được chia theo thời gian, chỉ dùng dữ liệu quá khứ để dự đoán tương lai.
 - Tập ứng viên là toàn bộ kho 382.727 bài, trừ các bài người dùng đã nghe.
