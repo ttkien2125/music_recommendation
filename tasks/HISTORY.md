@@ -916,6 +916,23 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   bài / khác bài, tỷ lệ kỳ vọng khi bỏ vị trí 1); chạy trên bản sao log trong thư mục tạm, không ghi vào
   `md/results`.
 
+**08/12/2026 (21:20) — Chốt dữ liệu buổi thử và viết kết luận**
+- **Quyết định:** chốt dữ liệu lúc 21:20:05 ngày 08/12 (dòng log cuối lúc 20:46); app và đường hầm vẫn mở để demo.
+  Thiết kế không đặt trước mốc dừng hay cỡ mẫu tối thiểu; dừng vì hạn nộp báo cáo (sáng 09/12), không vì kết quả.
+  Nhóm có xem kết quả tạm vài lần trong lúc thu (16:33, 16:45, 17:11, 17:56, 21:08); H1 chưa lần nào có ý nghĩa, nên
+  dừng lúc này không làm tăng sai lầm loại I.
+- **Code:** `interleave_report --until <giờ>`: mọi log (feedback, nghe, hiển thị, nghe thử, phiếu, mã) bỏ dòng ghi sau
+  giờ chốt; ghi `cutoff` vào kết quả. Báo cáo: câu giờ chốt và lý do dừng ở 5.13, khối "Kết luận buổi thử"
+  (`v2_report.online_conclusion`), gạch đầu dòng buổi thử ở 1.2, số người trong bảng mô tả nghiên cứu (`l8_report`),
+  p < 0,001 thay cho "0,000", kết luận 6 và giới hạn ở chương 10 (`report_text/conclusion.md`).
+- **Kết quả (43 người thử, 318 danh sách; 32 phiếu):** H1 (18 người có nghệ sĩ kho cũ) ♥ mô hình chính 61%, nghệ sĩ
+  mới 54%, hiệu −6,5 điểm (KTC −18,8 … 5,8; p = 0,32) → **chưa đủ bằng chứng**; không tập con độ vững nào ngược
+  chiều. Kho mới hơn mô hình chính +34,8 điểm (p < 0,001) ở người không có nghệ sĩ kho cũ, +9,0 (p = 0,19) ở người
+  có. Kho mới: nghệ sĩ đã biết hơn chưa biết +15,7 (p = 0,04). Hài lòng chung 3,41/5, tương quan với tỷ lệ ♥ ρ = 0,52.
+- **Kiểm tra:** 67 test qua (thêm test giờ chốt, khối kết luận, định dạng p); `online_interleave.json` chạy trên log
+  thật với `--until`, báo cáo dựng lại. Log gốc `online_*.jsonl` không commit (đã sao lưu trong
+  `cache/logs/backup_pilot_0812_toi`).
+
 ---
 
 ## Việc tiếp theo

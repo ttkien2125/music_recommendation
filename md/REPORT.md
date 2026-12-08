@@ -55,6 +55,7 @@ nhất. Nhóm xây dựng hệ gợi ý **bài hát người dùng chưa từng 
 - **v2 (07/12): thêm nghệ sĩ tương tự và thể loại từ Deezer, và tham số riêng cho người dùng mới.** Chọn tham số chỉ trên validation, chấm test một lần. Có lịch sử: A không đổi (0,0200 → 0,0198); B 0,2174 → 0,2238 (+2,9%, có ý nghĩa), nhưng phần tăng đến từ chọn lại trọng số Markov chứ không từ Deezer (β = 0, thể loại = 0 ở A và B). Người mới giữa phiên (Bcold): 0,2169 → 0,2223 (có ý nghĩa). Người mới đầu phiên (Acold): độ chính xác tăng không có ý nghĩa thống kê, nhưng số nghệ sĩ khác nhau trong top-10 tăng từ 1,95 lên 3,66 và 56% bài là nghệ sĩ người dùng chưa chọn.
 - **Kịch bản C với v2** (đo lại vì sản phẩm dùng v2): NDCG@10 Top-50K 0,184 → 0,186, toàn kho 0,298 → 0,306 (bài báo 0,158; biến thể đoán bài cuối phiên, dùng để so v1 với v2). Mục 6.2.
 - **Kho bài mới cho thử nghiệm online:** 127.694 bài phát hành từ 2010 của 10.716 nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; trong buổi thử 3 trên 10 bài mỗi danh sách lấy từ kho mới, chọn theo gu (mục 5.13); dùng bình thường là kệ 5 bài trộn theo gu với bài mới phổ biến (interleaving).
+- **Buổi thử online với người thật** (08/12, 43 người, 318 danh sách, mục 5.13): ở 18 người có nghệ sĩ trong kho cũ, bài mô hình chính được ♥ 61%, bài nghệ sĩ mới 54%; chênh lệch nghiêng về mô hình chính nhưng chưa đủ bằng chứng (H1). Bài kho mới được ♥ nhiều hơn bài kho cũ chủ yếu ở người không có nghệ sĩ nào trong kho cũ (+34,8 điểm): giới hạn là độ cũ của dữ liệu 2005–2009.
 
 ### 1.3 Ba kịch bản đánh giá
 
@@ -649,7 +650,7 @@ Các số trên test ngoài bảng chính (mục 6) là **chạy lại mô hình
 
 | Đặc trưng | Pilot của nhóm |
 | --- | --- |
-| Đối tượng | Sinh viên 18–30 tuổi, **không** gồm thành viên nhóm; số người chốt sau buổi thử |
+| Đối tượng | Sinh viên 18–30 tuổi, **không** gồm thành viên nhóm; 43 người thử (tối 08/12, chốt dữ liệu lúc 21:20) |
 | Phương pháp | Thực nghiệm trong cùng người thử (within-subject): mỗi người thấy cả ba nguồn bài, trộn và xáo trong cùng danh sách |
 | Bối cảnh | Có hướng dẫn ngắn, trên máy của người thử, qua một link chung; mỗi trình duyệt nhận một mã ẩn danh tự cấp (`tester_01`, …), không thu thông tin cá nhân |
 
@@ -663,7 +664,7 @@ Với A/B hai nhóm, mỗi nhóm 15 người cần d khoảng 1,06; so cặp tr�
 
 **Giới hạn (theo L8).** So trong cùng danh sách đo **ưa thích tương đối** giữa các nguồn, không phải giá trị của một chế độ dùng riêng (danh sách 5 + 2 + 3 không phải chế độ nào của app); bài kho mới có lợi thế quen thuộc và mới phát hành nên so mô hình chính với kho mới lẫn cả độ lệch thời đại của kho (2005–2009), không chỉ chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline, và buổi thử không có mốc bài mới phổ biến để so; danh sách theo gu hay gợi ý bài mới của chính nghệ sĩ người thử đã chọn, nên tách thêm theo nghệ sĩ đã biết / chưa biết. Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ ♥ (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với app dùng bình thường. Ở người có ít nhất 1 nghệ sĩ kho cũ, bấm + bài của nghệ sĩ chỉ có ở kho mới không đổi 7 bài kho cũ, và vì không lặp bài nên mỗi vòng lấy bài xếp thấp hơn của cùng một bảng xếp hạng: phần kho cũ có thể kém dần theo vòng vì thiết kế (lý do có phân tích (a) và M3). Người thử nhận ra thời đại của bài qua tên bài và nghệ sĩ, nên so mô hình chính với kho mới không hoàn toàn mù.
 
-Kết quả ở cuối mục này; tự điền từ `md/results/online_interleave.json` sau khi chạy `scripts/app/interleave_report.py`.
+Kết quả và kết luận ở cuối mục này, điền từ `md/results/online_interleave.json` (`scripts/app/interleave_report.py --until <giờ chốt>`).
 
 **3 bài kho mới trong danh sách.** Cả 3 chọn **theo gu** (công thức mục 4.6, mỗi nghệ sĩ 1 bài), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu. Một trong 3 chỗ dành cho bài mới của một nghệ sĩ người thử đã chọn ở form (nghệ sĩ đó có 5 bài ứng viên thay vì 2): không có chỗ này, nghệ sĩ tương tự (β = 4) luôn xếp trên chính nghệ sĩ đã chọn và bài của aespa, wave to earth không bao giờ hiện. Log ghi `known_artist` nên vẫn tách được bài của nghệ sĩ quen khi so sánh.
 
@@ -672,12 +673,124 @@ Kết quả ở cuối mục này; tự điền từ `md/results/online_interlea
 - Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài), để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.
 - Mọi danh sách đã hiển thị được ghi lại (`md/results/online_impressions.jsonl`): người thử, vị trí, nguồn bài, nghệ sĩ quen hay mới, lựa chọn ở form, phiên, phiên bản mô hình; mỗi lần tìm đoạn nghe thử ghi bài đó có nghe thử / ảnh bìa hay không (`online_preview.jsonl`).
 
-**Kết quả buổi thử.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*
+**Kết quả buổi thử.** 43 người thử, 318 danh sách đã hiển thị; trung bình 6,5 vòng mỗi người (vòng = danh sách đã chấm đủ 10/10; chỉ tính bài đã được chấm, bài của danh sách bỏ dở không vào mẫu số), 34 người đủ 5 vòng, 18 người đủ 10 vòng (M6). Dữ liệu chốt lúc 21:20 ngày 08/12 (mọi dòng log ghi sau mốc này không được tính; app vẫn mở để demo). Thiết kế không đặt trước mốc dừng hay cỡ mẫu tối thiểu; nhóm dừng vì hạn nộp báo cáo. Trong lúc thu, nhóm có xem kết quả tạm vài lần; H1 chưa lần nào có ý nghĩa, và dừng khi kết quả chưa có ý nghĩa không làm tăng sai lầm loại I.
+
+**Giả thuyết chính H1** (nghệ sĩ quen với nghệ sĩ mới; người thử có ít nhất 1 nghệ sĩ kho cũ, 18 người): ♥ mô hình chính 61%, ♥ nghệ sĩ mới 54%; nghệ sĩ mới − mô hình chính = −6,5 điểm % (KTC 95% −18,8 … 5,8; p = 0,320); 9 người có mô hình chính cao hơn, 5 người có nghệ sĩ mới cao hơn, 4 người bằng nhau. **Đọc theo quy tắc định trước: chưa đủ bằng chứng** (p ≥ 0,05, KTC rộng). Không kết luận được loại nào được thích hơn, cũng không kết luận là như nhau.
+
+**Độ vững** (cùng phép so trên ba tập con; cột kho mới là M1, chỉ để mô tả).
+
+| Tập con | Người thử | Nghệ sĩ mới − mô hình chính | Đọc | Kho mới − mô hình chính | Đọc |
+| --- | --- | --- | --- | --- | --- |
+| (a) Chỉ danh sách đầu | 18 | 3,3 điểm % (KTC 95% −10,6 … 17,2; p = 0,703) | chưa đủ bằng chứng | 16,3 điểm % (KTC 95% −0,2 … 33,0; p = 0,081) | chưa đủ bằng chứng |
+| (b) Chỉ bài nghe thử được | 18 | −6,6 điểm % (KTC 95% −19,2 … 5,8; p = 0,318) | chưa đủ bằng chứng | 8,8 điểm % (KTC 95% −4,2 … 21,5; p = 0,204) | chưa đủ bằng chứng |
+| (c) Mọi người thử | 40 | −0,2 điểm % (KTC 95% −6,6 … 5,6; p = 0,958) | khác biệt nhỏ | 23,2 điểm % (KTC 95% 13,0 … 33,2; p < 0,001) | kho mới cao hơn |
+
+**M1 (mô tả):** kho mới − mô hình chính = 9,0 điểm % (KTC 95% −3,9 … 21,8; p = 0,193); chưa rõ chiều. **M2 (mô tả):** trong kho mới, nghệ sĩ đã biết − chưa biết = 15,7 điểm % (KTC 95% 2,6 … 28,0; p = 0,040) (nghệ sĩ đã biết cao hơn).
+
+
+| Nguồn bài | Bài đã chấm | Tỷ lệ ♥ | Tỷ lệ ⊘ | Nghe ≥ 20 giây | Được chọn bằng + | ♥ mà không nghe đủ 20 giây (M5) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mô hình chính (5 chỗ) | 1.392 | 48% | 52% | 3% | 6% | 96% |
+| Nghệ sĩ mới, kho cũ (2 chỗ) | 572 | 48% | 52% | 2% | 5% | 97% |
+| Kho mới (3 chỗ) | 857 | 73% | 27% | 2% | 17% | 97% |
+| · kho mới, nghệ sĩ đã biết | 326 | 82% | 18% | 1% | 19% | 99% |
+| · kho mới, nghệ sĩ chưa biết | 531 | 67% | 33% | 3% | 15% | 96% |
+
+**So trong từng người thử** (hiệu tỷ lệ của mỗi người, trung bình qua người thử; KTC 95% bootstrap theo người thử, chỉ hiện khi có từ 8 người; p của kiểm định hoán vị dấu, chính xác trên mọi cách đổi dấu khi có đến 16 người; số người có vế đầu cao hơn / thấp hơn).
+
+| Cặp | Metric | Số người | Hiệu (điểm %) | KTC 95% | p | Cao hơn / thấp hơn |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nghệ sĩ mới − mô hình chính | tỷ lệ ♥ | 40 | −0,2 | −6,6 … 5,6 | 0,958 | 19 / 14 |
+| Kho mới − mô hình chính | tỷ lệ ♥ | 40 | 23,2 | 13,0 … 33,2 | < 0,001 | 25 / 9 |
+| Kho mới: nghệ sĩ đã biết − chưa biết | tỷ lệ ♥ | 39 | 8,8 | 0,7 … 16,6 | 0,037 | 20 / 9 |
+| Nghệ sĩ mới − mô hình chính | nghe ≥ 20 giây | 40 | 0,9 | −2,7 … 6,8 | 0,991 | 7 / 19 |
+| Kho mới − mô hình chính | nghe ≥ 20 giây | 40 | −0,5 | −1,7 … 0,6 | 0,387 | 13 / 16 |
+| Kho mới: nghệ sĩ đã biết − chưa biết | nghe ≥ 20 giây | 39 | −1,8 | −4,2 … 0,6 | 0,137 | 4 / 11 |
+| Nghệ sĩ mới − mô hình chính | tỷ lệ ⊘ | 40 | 0,2 | −5,6 … 6,6 | 0,958 | 14 / 19 |
+| Kho mới − mô hình chính | tỷ lệ ⊘ | 40 | −23,2 | −33,2 … −13,0 | < 0,001 | 9 / 25 |
+| Kho mới: nghệ sĩ đã biết − chưa biết | tỷ lệ ⊘ | 39 | −8,8 | −16,6 … −0,7 | 0,037 | 9 / 20 |
+
+**M3 — danh sách đầu với các danh sách sau** (nhóm có ít nhất 1 nghệ sĩ kho cũ; hiệu = ♥ các danh sách sau − ♥ danh sách đầu của cùng người thử).
+
+| Nguồn | Số người | ♥ danh sách đầu | ♥ các danh sách sau | Hiệu (điểm %) | p |
+| --- | --- | --- | --- | --- | --- |
+| Mô hình chính | 15 | 53% | 58% | 5,1 | 0,386 |
+| Nghệ sĩ mới | 15 | 57% | 46% | −10,2 | 0,240 |
+| Kho mới | 15 | 73% | 68% | −5,3 | 0,446 |
+
+**M7 — độ hài lòng tự đánh giá** (phiếu cuối buổi, thang 1 = hoàn toàn không đồng ý … 5 = hoàn toàn đồng ý; 32 người trả lời, 1 người bỏ qua; đánh giá cả danh sách trộn, không tách nguồn bài).
+
+| Câu | Số người | Trung bình (độ lệch chuẩn) | Đồng ý (4–5) | Phân bố 1 / 2 / 3 / 4 / 5 |
+| --- | --- | --- | --- | --- |
+| Nhìn chung hài lòng với các bài được gợi ý | 32 | 3,41 (0,95) | 41% | 0 / 5 / 14 / 8 / 5 |
+| Các bài hợp với gu nhạc của tôi | 32 | 3,31 (0,93) | 38% | 0 / 6 / 14 / 8 / 4 |
+| Tìm được bài hoặc nghệ sĩ mới mà tôi thích | 32 | 3,56 (1,16) | 56% | 3 / 1 / 10 / 11 / 7 |
+| Muốn dùng ứng dụng gợi ý như thế này để tìm nhạc | 32 | 3,47 (0,95) | 50% | 1 / 3 / 12 / 12 / 4 |
+
+Thêm: hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ 3,50 (14 người), nhóm 0 nghệ sĩ 3,33 (18 người); tương quan Spearman giữa hài lòng chung và tỷ lệ ♥ của từng người ρ = 0,52 (p = 0,002, 32 người); 4 góp ý bằng chữ (đọc riêng, không chấm điểm).
+
+
+**Phân tích khám phá (đặt ra sau khi đã xem dữ liệu, không nằm trong phần chốt trước; chỉ để mô tả, không dùng để kết luận H1).**
+
+*Cách người thử nghe.* 1.535 lượt bấm nghe có ghi thời lượng; trung vị 3,5 giây, 64% lượt dưới 5 giây, chỉ 4% lượt đủ 20 giây. Người thử nghe vài giây để nhận ra bài rồi chấm, và bấm ♥ thẳng cho bài đã biết mà không bấm nghe. Vì thế metric "nghe ≥ 20 giây" chốt trước (theo ngưỡng của bài báo, đặt cho người nghe cả bài) rất thấp ở mọi nguồn và không phân biệt được các nguồn; ♥ ở đây phản ánh việc nhận ra và thích bài hơn là thời gian nghe. Metric này vẫn giữ trong bảng như đã chốt; lần sau nên chốt trước "có bấm nghe" thay cho ngưỡng 20 giây.
+
+| Nguồn | Bài đã chấm | Có bấm nghe | ♥ không bấm nghe (trong số ♥) | Trung vị giây nghe |
+| --- | --- | --- | --- | --- |
+| Mô hình chính | 1.392 | 56% | 53% | 3,6 |
+| Nghệ sĩ mới | 572 | 53% | 60% | 3,4 |
+| Kho mới | 857 | 53% | 49% | 3,4 |
+
+*Bài được tương tác đầu tiên* (bấm nghe, ♥ hoặc ⊘ đầu tiên của mỗi danh sách; log ghi đến giây, thứ tự trong một log là thứ tự thật; 301 danh sách, bỏ 1 danh sách mà ♥/⊘ đầu và lần nghe đầu cùng giây trên hai bài khác nhau). Lần đầu là bấm nghe ở 165 danh sách, ♥ ở 110, ⊘ ở 21. Bài ở vị trí 1 được chạm đầu tiên ở 72% danh sách: người thử đi từ trên xuống, nên bảng "mọi danh sách" chủ yếu đo vị trí (thứ tự đã trộn ngẫu nhiên nên vẫn so được với tỷ lệ chỗ); bảng "bỏ qua vị trí 1" chỉ giữ danh sách mà người thử bỏ bài đầu để chạm một bài khác, là dấu hiệu sạch hơn của bài thu hút sự chú ý. Kỳ vọng = tỷ lệ chỗ của nguồn đó trong danh sách (bảng sau không tính bài ở vị trí 1); hiệu = thực tế − kỳ vọng, tính trong từng người thử.
+
+| Tập | Nguồn | Lần đầu | Tỷ lệ thực tế | Tỷ lệ kỳ vọng | Hiệu trong từng người |
+| --- | --- | --- | --- | --- | --- |
+| Mọi danh sách (301 danh sách, 46 người) | Mô hình chính | 120 | 40% | 49% | −14,9 điểm % (KTC 95% −22,4 … −7,1; p < 0,001) |
+| Mọi danh sách (301 danh sách, 46 người) | Nghệ sĩ mới | 63 | 21% | 20% | 2,1 điểm % (KTC 95% −4,5 … 9,8; p = 0,582) |
+| Mọi danh sách (301 danh sách, 46 người) | Kho mới | 118 | 39% | 30% | 12,8 điểm % (KTC 95% 3,7 … 22,0; p = 0,008) |
+| Bỏ qua vị trí 1 (84 danh sách, 31 người) | Mô hình chính | 22 | 26% | 49% | −25,3 điểm % (KTC 95% −36,4 … −13,5; p < 0,001) |
+| Bỏ qua vị trí 1 (84 danh sách, 31 người) | Nghệ sĩ mới | 15 | 18% | 20% | 5,0 điểm % (KTC 95% −6,8 … 17,2; p = 0,433) |
+| Bỏ qua vị trí 1 (84 danh sách, 31 người) | Kho mới | 47 | 56% | 31% | 20,3 điểm % (KTC 95% 5,8 … 34,8; p = 0,012) |
+
+Đọc: bài kho mới (bài hiện nay, thường đã quen) được chạm trước nhiều hơn tỷ lệ chỗ của nó thì cùng chiều với M1; vì đặt ra sau khi xem dữ liệu và có nhiều phép so, các p ở đây chỉ để tham khảo.
+
+
+**Kết luận buổi thử** (dữ liệu chốt lúc 21:20 ngày 08/12).
+
+1. **H1 — chưa đủ bằng chứng.** Ở 18 người có ít nhất 1 nghệ sĩ kho cũ, bài mô hình chính được ♥ 61%, bài nghệ sĩ mới 54%. Chênh lệch nghiêng về mô hình chính (9 người so với 5) nhưng KTC 95% (−18,8 … 5,8 điểm) còn chứa 0. Điều nói được: nếu bài nghệ sĩ mới có được thích hơn thì hơn không quá khoảng 5,8 điểm; chưa nói được mô hình chính hơn. Không tập con kiểm tra độ vững nào ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ). Với 18 người, phép so chỉ thấy được hiệu ứng khá lớn (bảng cỡ mẫu): cần thêm người có gu nằm trong kho cũ.
+2. **Khoảng cách với bài hiện nay chủ yếu đến từ độ cũ của dữ liệu.** Ở người không có nghệ sĩ nào trong kho cũ (22 người), bài kho mới được ♥ hơn bài mô hình chính 34,8 điểm (p < 0,001); ở người có nghệ sĩ trong kho cũ chỉ hơn 9,0 điểm (p = 0,193; chưa rõ chiều). Đây là cold-start do dữ liệu (L8): đúng lý do nhóm thêm kho bài mới.
+3. **♥ trong buổi thử phản ánh việc nhận ra bài nhiều hơn việc khám phá.** Trong kho mới, bài của nghệ sĩ người thử đã biết được ♥ hơn nghệ sĩ chưa biết 15,7 điểm; gần như mọi ♥ không kèm nghe đủ 20 giây (M5), trung vị chỉ 3,5 giây mỗi lượt nghe; bài kho mới được chạm đầu tiên nhiều hơn tỷ lệ chỗ (phân tích khám phá). Phản hồi trực tiếp trong một buổi thiên về bài quen, nên giá trị của khám phá cần đo dài hơn (quay lại, nghe hết bài).
+4. **Hài lòng ở mức vừa phải:** hài lòng chung 3,41/5 (32 người); người ♥ nhiều hơn thì hài lòng hơn (ρ = 0,52, p = 0,002), nên tỷ lệ ♥ là thước đo hợp lý cho trải nghiệm.
+5. **Với dự án:** kết quả online không mâu thuẫn với offline. Ở người có gu nằm trong kho, không có dấu hiệu mô hình chính thua bài nghệ sĩ mới, và chênh lệch với bài hiện nay không có ý nghĩa; giới hạn lớn nhất với người dùng 2026 là kho 2005–2009. Đây là chỉ dấu từ một pilot nhỏ, không phải kết luận chắc chắn.
+
+
+**Tỷ lệ ♥ theo số bài đã có trong phiên** (bản online của mục 6.4; 0 = danh sách đầu, chỉ dựa trên nghệ sĩ và bài đã chọn; offline chỉ đo được đến 5 bài).
+
+| Số bài trong phiên | mô hình chính | nghệ sĩ mới | kho mới | Bài đã chấm |
+| --- | --- | --- | --- | --- |
+| 0 | 54% | 62% | 82% | 423 |
+| 1 | 42% | 41% | 74% | 341 |
+| 2 | 49% | 46% | 74% | 341 |
+| 3 | 48% | 50% | 65% | 337 |
+| 4 | 46% | 44% | 73% | 337 |
+| 5 | 49% | 44% | 77% | 261 |
+| 6 | 50% | 52% | 72% | 221 |
+| 7 | 49% | 42% | 67% | 200 |
+| 8 | 43% | 44% | 72% | 180 |
+| 9 | 43% | 50% | 59% | 180 |
+
+**Tách theo số nghệ sĩ kho cũ trong lựa chọn ở form** (nghệ sĩ đã chọn và nghệ sĩ của bài đã chọn). Kho cũ 2005–2009 gần như không có V-pop và có rất ít K-pop hiện nay (đo trên 60 nghệ sĩ: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24). Người thử không có nghệ sĩ nào trong kho cũ thì 7 bài kho cũ chỉ bám nghệ sĩ được "dịch" sang (gần như luôn theo thể loại, trừ K-pop dịch sang BoA / Lee Hyori / Se7en), kể cả khi bấm + bài kho mới; với người có ít nhất 1 nghệ sĩ, bài kho mới của nghệ sĩ chỉ có ở kho mới không lái 7 bài này, để phần dịch không lấn át nghệ sĩ thật. Vì vậy kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ.
+
+| Nhóm | Người thử | ♥ mô hình chính | ♥ nghệ sĩ mới | ♥ kho mới | Hiệu kho mới − mô hình chính (p) |
+| --- | --- | --- | --- | --- | --- |
+| 0 nghệ sĩ có trong kho cũ | 25 | 44% | 51% | 79% | 34,8 điểm % (p < 0,001) |
+| 1 nghệ sĩ có trong kho cũ | 14 | 47% | 41% | 65% | 11,7 điểm % (p = 0,156) |
+| Từ 2 nghệ sĩ có trong kho cũ | 4 | 67% | 56% | 60% | −0,2 điểm % (p = 1,000) |
+| Từ 1 nghệ sĩ có trong kho cũ (nhóm dùng để đánh giá mô hình chính) | 18 | 52% | 45% | 64% | 9,0 điểm % (p = 0,193) |
 
 
 ### 5.14 Kiểm soát chất lượng
 
-- 65 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).
+- 67 test tự động: không rò rỉ tương lai (lịch sử < thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).
 - Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.
 - Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.
 - Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.
@@ -1157,7 +1270,7 @@ Computer*: hệ thống học được thói quen nghe theo album (mục 2.4).
 | pandas | 2.3.3 | Đọc và xử lý log |
 | matplotlib | 3.10.9 | Biểu đồ |
 | markdown-it-py | 4.3.0 | Xuất báo cáo HTML |
-| pytest | 9.2.0 | 65 test tự động |
+| pytest | 9.2.0 | 67 test tự động |
 | Thư viện chuẩn Python (`http.server`) | 3.10 | API cho app |
 | *Thư viện giao diện* | | *(bổ sung theo danh sách của thành viên làm giao diện)* |
 
@@ -1186,7 +1299,7 @@ không sao chép mã của dự án khác.
 | --- | --- | --- |
 | Không có dữ liệu để làm lọc cộng tác | Tự thu thập bảng xếp hạng (`music_scraper.py`) không có lịch sử nghe theo user | Chuyển sang bộ MMMR-Data-LLM (log LastFM-1K), kiểm tra MD5 với Zenodo |
 | ALS gốc điểm rất thấp (NDCG@10 validation 0,0065) | Bài toán khó: chỉ bài mới, chia theo thời gian, 383 nghìn bài, 18% đáp án chưa ai nghe | Kiểm tra code bằng cách chia ngẫu nhiên kiểu thông thường (Recall@10 0,21, đúng mức quen thuộc) → code đúng; mở rộng lưới ALS lên 35 cấu hình (tốt nhất 0,0068 → ALS đã chạm trần); chuyển hướng sang khai thác dữ liệu phiên và nghệ sĩ |
-| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 65 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
+| Dễ rò rỉ tương lai | Lịch sử, độ phổ biến, đồng xuất hiện, giờ địa phương đều có thể vô tình dùng dữ liệu sau thời điểm gợi ý | Chốt protocol trước khi chạy mô hình; 67 test tự động; test chỉ chấm một lần và script từ chối chấm lại |
 | Bài báo gốc không ghi rõ protocol | Không nói vị trí cần đoán và tập ứng viên | Chạy cả hai phương án (lượt cuối / mọi vị trí × Top-50K / toàn kho), báo cáo đủ 4 cách |
 | Số C bản thử đầu bị phồng | Đáp án ngoài Top-50K bị bỏ nhầm thay vì tính là trượt | Đính chính trước khi chấm test; ghi trong lịch sử |
 | Lỗi mặc định ngữ cảnh ở đường tính nhanh của C | Mặc định N = 1 thay vì N = 0 | Phát hiện nhờ đối chiếu với kết quả Bước 6; sửa trước khi chấm test |
@@ -1225,6 +1338,11 @@ không sao chép mã của dự án khác.
    đánh đổi đo được, và thiết kế đánh giá online cho phần offline không đo được.
 5. **Tri thức nội dung giúp đúng chỗ thiếu dữ liệu.** Nghệ sĩ tương tự và thể loại (v2) không giúp user có lịch
    sử dài, nhưng giúp người dùng mới: chính xác hơn ở giữa phiên và đa dạng nghệ sĩ hơn nhiều ở đầu phiên.
+6. **Người thật xác nhận giới hạn là độ cũ của dữ liệu, chưa đủ để phân định mô hình chính và nghệ sĩ mới.**
+   Buổi thử 08/12 (43 người, mục 5.13): ở 18 người có gu nằm trong kho cũ, bài mô hình chính được ♥ 61%, bài
+   nghệ sĩ mới 54%, nhưng chưa đủ bằng chứng (H1, quy tắc đọc chốt trước). Bài hiện nay được ♥ hơn bài kho cũ
+   khoảng 35 điểm ở người không có nghệ sĩ nào trong kho, chỉ khoảng 9 điểm (không có ý nghĩa) ở người có. ♥
+   trong một buổi thiên về bài quen (người thử nghe vài giây rồi chấm), nên giá trị của khám phá cần đo dài hơn.
 
 ### 10.2 Giới hạn
 
@@ -1234,7 +1352,8 @@ không sao chép mã của dự án khác.
 - Bài mà cả nghệ sĩ cũng chưa ai nghe gần như không gợi ý được.
 - Tái hiện protocol bài báo chưa giống hệt (số user, Top-50K tính từ dữ liệu học).
 - IPS dùng độ phổ biến làm xấp xỉ xác suất được thấy vì không có log hiển thị.
-- Offline không đo được giá trị của khám phá; thử nghiệm online quy mô nhỏ chỉ cho chỉ dấu.
+- Offline không đo được giá trị của khám phá; thử nghiệm online quy mô nhỏ chỉ cho chỉ dấu (43 người, nhóm
+  dùng cho H1 18 người; không có nhóm đối chứng dùng riêng từng chế độ; tín hiệu chỉ trong một buổi).
 - Chỗ dành cho nghệ sĩ mới được chọn theo nghệ sĩ tương tự và thể loại (Deezer); offline gần như không trúng
   đáp án (6.11), nên giá trị thật của chúng chỉ đo được online.
 - v2 là thí nghiệm sau khi đã chấm test v1; chỉ chọn trên validation và chấm test một lần, nhưng vẫn là lần

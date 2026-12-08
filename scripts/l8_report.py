@@ -241,7 +241,11 @@ def parts():
     w("**Mô tả nghiên cứu** (L8, \"Nghiên cứu thực nghiệm\"):\n")
     w("| Đặc trưng | Pilot của nhóm |")
     w("| --- | --- |")
-    w("| Đối tượng | Sinh viên 18–30 tuổi, **không** gồm thành viên nhóm; số người chốt sau buổi thử |")
+    oi = (lambda q: json.loads(q.read_text(encoding="utf-8")) if q.exists() else {})(RES / "online_interleave.json")
+    n = (oi.get("mix") or {}).get("testers")
+    w("| Đối tượng | Sinh viên 18–30 tuổi, **không** gồm thành viên nhóm; "
+      + (f"{n} người thử (tối 08/12" + (f", chốt dữ liệu lúc {oi['cutoff'][11:16]}" if oi.get("cutoff") else "") + ")"
+         if n else "số người chốt sau buổi thử") + " |")
     w("| Phương pháp | Thực nghiệm trong cùng người thử (within-subject): mỗi người thấy cả ba nguồn bài, trộn và xáo "
       "trong cùng danh sách |")
     w("| Bối cảnh | Có hướng dẫn ngắn, trên máy của người thử, qua một link chung; mỗi trình duyệt nhận một mã ẩn "
@@ -266,8 +270,8 @@ def parts():
       "kho cũ, và vì không lặp bài nên mỗi vòng lấy bài xếp thấp hơn của cùng một bảng xếp hạng: phần kho cũ có thể "
       "kém dần theo vòng vì thiết kế (lý do có phân tích (a) và M3). Người thử nhận ra thời đại của bài qua tên bài "
       "và nghệ sĩ, nên so mô hình chính với kho mới không hoàn toàn mù.\n")
-    w("Kết quả ở cuối mục này; tự điền từ `md/results/online_interleave.json` sau khi chạy "
-      "`scripts/app/interleave_report.py`.\n")
+    w("Kết quả và kết luận ở cuối mục này, điền từ `md/results/online_interleave.json` "
+      "(`scripts/app/interleave_report.py --until <giờ chốt>`).\n")
 
     # ------------------------------------------------------------------ accuracy (chapter 6.1)
     start("accuracy")

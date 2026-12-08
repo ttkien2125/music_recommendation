@@ -290,8 +290,12 @@ người. Kho mới vào thẳng danh sách để bù chuyện kho chính là nh
    có chỗ này thì nghệ sĩ tương tự (β = 4) luôn xếp trên chính nghệ sĩ đó.
    Log hiển thị ghi thêm `translated_session` (bản dịch đã dùng) và `old_seed_artists` (số nghệ sĩ kho cũ trong lựa
    chọn ở form; không trả cho app).
-5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report` → `md/results/online_interleave.json`, phần
-   `mix`:
+5. Phân tích: `.venv\Scripts\python -m scripts.app.interleave_report --until 2026-12-08T21:20:05` →
+   `md/results/online_interleave.json` (`--until`: giờ chốt dữ liệu; mọi dòng log có `received_at` / `at` /
+   `created_at` sau mốc này bị bỏ, nên app mở tiếp để demo cũng không làm đổi kết quả; ghi lại ở khoá `cutoff`;
+   buổi thử 08/12 chốt lúc 21:20:05). Khoá `exploratory` (đặt ra sau khi xem dữ liệu): `listening` (có bấm nghe,
+   ♥ không bấm nghe, giây nghe) và `first_interaction` (bài được bấm nghe / ♥ / ⊘ đầu tiên của mỗi danh sách so với
+   tỷ lệ chỗ). Phần `mix`:
    - `totals`: theo loại bài (`main`, `discover`, `new`, `new_model`, `new_popular`) số bài hiển thị, ♥, ⊘, nghe
      ≥ 20 giây, được chọn bằng + (bài cuối của `session` ở danh sách kế tiếp), và các tỷ lệ;
    - `comparisons`: với `like_rate`, `listened_rate`, `dislike_rate`, so từng cặp `main_vs_discover`, `main_vs_new`,

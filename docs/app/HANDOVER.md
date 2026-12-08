@@ -177,7 +177,8 @@ cloudflared tunnel --url http://localhost:4173
 Laptop cắm sạc, không cho ngủ (`powercfg /change standby-timeout-ac 0`); không tắt cửa sổ 3 (tắt rồi mở lại thì
 link đổi). Thử trước bằng điện thoại dùng 4G. Khi nhóm tự thử, chạy cửa sổ 1 với `--logs cache\logs\thu` để không
 lẫn vào log thật. Sau buổi thử: sao lưu `md\results\online_*.jsonl`, chạy
-`.venv\Scripts\python -m scripts.app.interleave_report`.
+`.venv\Scripts\python -m scripts.app.interleave_report --until <giờ chốt, ví dụ 2026-12-08T21:20:05>` (log ghi
+sau giờ chốt không được tính, nên app có thể mở tiếp để demo).
 
 ### Không cần
 

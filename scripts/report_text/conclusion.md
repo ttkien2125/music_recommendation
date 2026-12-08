@@ -13,6 +13,11 @@
    đánh đổi đo được, và thiết kế đánh giá online cho phần offline không đo được.
 5. **Tri thức nội dung giúp đúng chỗ thiếu dữ liệu.** Nghệ sĩ tương tự và thể loại (v2) không giúp user có lịch
    sử dài, nhưng giúp người dùng mới: chính xác hơn ở giữa phiên và đa dạng nghệ sĩ hơn nhiều ở đầu phiên.
+6. **Người thật xác nhận giới hạn là độ cũ của dữ liệu, chưa đủ để phân định mô hình chính và nghệ sĩ mới.**
+   Buổi thử 08/12 (43 người, mục 5.13): ở 18 người có gu nằm trong kho cũ, bài mô hình chính được ♥ 61%, bài
+   nghệ sĩ mới 54%, nhưng chưa đủ bằng chứng (H1, quy tắc đọc chốt trước). Bài hiện nay được ♥ hơn bài kho cũ
+   khoảng 35 điểm ở người không có nghệ sĩ nào trong kho, chỉ khoảng 9 điểm (không có ý nghĩa) ở người có. ♥
+   trong một buổi thiên về bài quen (người thử nghe vài giây rồi chấm), nên giá trị của khám phá cần đo dài hơn.
 
 ## Giới hạn
 
@@ -22,7 +27,8 @@
 - Bài mà cả nghệ sĩ cũng chưa ai nghe gần như không gợi ý được.
 - Tái hiện protocol bài báo chưa giống hệt (số user, Top-50K tính từ dữ liệu học).
 - IPS dùng độ phổ biến làm xấp xỉ xác suất được thấy vì không có log hiển thị.
-- Offline không đo được giá trị của khám phá; thử nghiệm online quy mô nhỏ chỉ cho chỉ dấu.
+- Offline không đo được giá trị của khám phá; thử nghiệm online quy mô nhỏ chỉ cho chỉ dấu (43 người, nhóm
+  dùng cho H1 18 người; không có nhóm đối chứng dùng riêng từng chế độ; tín hiệu chỉ trong một buổi).
 - Chỗ dành cho nghệ sĩ mới được chọn theo nghệ sĩ tương tự và thể loại (Deezer); offline gần như không trúng
   đáp án (6.11), nên giá trị thật của chúng chỉ đo được online.
 - v2 là thí nghiệm sau khi đã chấm test v1; chỉ chọn trên validation và chấm test một lần, nhưng vẫn là lần

@@ -469,3 +469,31 @@ def test_first_interaction_order_ties_and_jump():
     j = out["jump"]
     assert j["lists"] == 2 and j["slots"]["new"]["first"] == 1 and j["slots"]["discover"]["first"] == 1
     assert abs(j["slots"]["new"]["expected_share"] - 1 / 3) < 1e-9     # rank-1 (main) left out: 1 of 3 places
+
+
+def test_until_cuts_every_log_at_the_cutoff(tmp_path, monkeypatch):
+    import scripts.app.interleave_report as ir
+    p = tmp_path / "x.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in (
+        {"received_at": "2026-12-08T21:00:00"}, {"at": "2026-12-08T21:20:05"},
+        {"created_at": "2026-12-08T21:20:06"}, {"no_time": 1})), encoding="utf-8")
+    assert len(ir._jsonl(p)) == 4
+    monkeypatch.setattr(ir, "UNTIL", "2026-12-08T21:20:05")
+    assert ir._jsonl(p) == [{"received_at": "2026-12-08T21:00:00"}, {"at": "2026-12-08T21:20:05"}, {"no_time": 1}]
+
+
+def test_online_conclusion_reads_h1_and_groups():
+    from scripts.v2_report import online_conclusion, _pp
+    cmp_ = lambda d, p: {"testers": 18, "diff_b_minus_a": d, "permutation_p": p, "a_higher": 9, "b_higher": 5,
+                         "equal": 4, "mean_a": 0.61, "mean_b": 0.54, "diff_ci95_bootstrap_testers": [-0.19, 0.06]}
+    oi = {"cutoff": "2026-12-08T21:20:05",
+          "primary": {"reading": "inconclusive", "result": cmp_(-0.065, 0.32), "disagreeing_subsets": []},
+          "robustness": {"all_testers": {"main_vs_discover": {"reading": "small"}}},
+          "descriptive": {"main_vs_new": {"reading": "inconclusive", "result": cmp_(0.09, 0.19)},
+                          "known_vs_unknown_new": {"result": cmp_(0.157, 0.04)}},
+          "groups": {"old_artists_0": {"mix": {"comparisons": {"like_rate": {"main_vs_new": cmp_(0.348, 0.0002)}}}}}}
+    text = online_conclusion(oi)
+    assert "21:20 ngày 08/12" in text and "chưa đủ bằng chứng" in text and "6,0 điểm" in text
+    assert "mọi người thử: khác biệt nhỏ" in text and "p < 0,001" in text and "chưa rõ chiều" in text
+    assert _pp(0.0004) == "p < 0,001" and _pp(0.1234) == "p = 0,123"
+    assert online_conclusion({}) == ""

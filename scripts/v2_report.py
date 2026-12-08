@@ -80,8 +80,24 @@ def _diff(c):
     band = c.get("diff_ci95_bootstrap_testers") if c["testers"] >= MIN_CI_TESTERS else None
     s = f"{_pt(c['diff_b_minus_a'])} điểm %"
     extra = ([f"KTC 95% {_pt(band[0])} … {_pt(band[1])}"] if band else []) + (
-        [f"p = {f(c['permutation_p'], 3)}"] if "permutation_p" in c else [])
+        [_pp(c["permutation_p"])] if "permutation_p" in c else [])
     return s + (f" ({'; '.join(extra)})" if extra else "")
+
+
+def _p(x):
+    """A p-value: three decimals, "< 0,001" below that."""
+    return "< 0,001" if x < 0.001 else f(x, 3)
+
+
+def _pp(x):
+    """'p = 0,123' or 'p < 0,001'."""
+    return "p < 0,001" if x < 0.001 else f"p = {f(x, 3)}"
+
+
+def _cutoff(oi):
+    """'21:20 ngày 08/12' from the cut-off of the scoring run, or None."""
+    c = oi.get("cutoff")
+    return f"{c[11:16]} ngày {c[8:10]}/{c[5:7]}" if c and len(c) >= 16 else None
 
 
 def _pt(x):
@@ -125,7 +141,7 @@ def online_survey(sv):
     cor = sv.get("satisfaction_vs_like_rate") or {}
     if "spearman_rho" in cor:
         extra.append(f"tương quan Spearman giữa hài lòng chung và tỷ lệ ♥ của từng người ρ = "
-                     f"{f(cor['spearman_rho'], 2)} (p = {f(cor['p'], 3)}, {cor['testers']} người)".replace("= -", "= −"))
+                     f"{f(cor['spearman_rho'], 2)} ({_pp(cor['p'])}, {cor['testers']} người)".replace("= -", "= −"))
     if sv.get("comments"):
         extra.append(f"{len(sv['comments'])} góp ý bằng chữ (đọc riêng, không chấm điểm)")
     if extra:
@@ -187,6 +203,73 @@ def online_exploratory(ex):
         w("")
         w("Đọc: bài kho mới (bài hiện nay, thường đã quen) được chạm trước nhiều hơn tỷ lệ chỗ của nó thì cùng chiều "
           "với M1; vì đặt ra sau khi xem dữ liệu và có nhiều phép so, các p ở đây chỉ để tham khảo.\n")
+    return "\n".join(L) + "\n"
+
+
+H1_SHORT = {"inconclusive": "chênh lệch nghiêng về mô hình chính nhưng chưa đủ bằng chứng (H1)",
+            "small": "khác biệt nhỏ (trong ±10 điểm, H1)", "a_higher": "mô hình chính cao hơn có ý nghĩa (H1)",
+            "b_higher": "nghệ sĩ mới cao hơn có ý nghĩa (H1)", "no_data": "chưa đủ dữ liệu (H1)"}
+
+
+ROB_SHORT = {"first_list": "danh sách đầu", "preview_ok": "bài nghe thử được", "all_testers": "mọi người thử"}
+
+
+def _group_new_vs_main(oi, g):
+    c = ((((oi.get("groups") or {}).get(g) or {}).get("mix") or {}).get("comparisons") or {})
+    c = (c.get("like_rate") or {}).get("main_vs_new") or {}
+    return c if c.get("testers") else None
+
+
+def online_conclusion(oi):
+    """What the pilot shows, read with the rules fixed before the data (H1) and as description (the rest)."""
+    p, d = oi.get("primary") or {}, oi.get("descriptive") or {}
+    c = p.get("result") or {}
+    if not c.get("testers"):
+        return ""
+    L = []
+    w = L.append
+    w(f"**Kết luận buổi thử**" + (f" (dữ liệu chốt lúc {_cutoff(oi)})" if _cutoff(oi) else "") + ".\n")
+    lo, hi = c.get("diff_ci95_bootstrap_testers") or (None, None)
+    rob = oi.get("robustness") or {}
+    if p["reading"] == "inconclusive" and hi is not None:
+        w(f"1. **H1 — chưa đủ bằng chứng.** Ở {c['testers']} người có ít nhất 1 nghệ sĩ kho cũ, bài mô hình chính được "
+          f"♥ {pct(c['mean_a'], 0)}, bài nghệ sĩ mới {pct(c['mean_b'], 0)}. Chênh lệch nghiêng về mô hình chính "
+          f"({c['a_higher']} người so với {c['b_higher']}) nhưng KTC 95% ({_pt(lo)} … {_pt(hi)} điểm) còn chứa 0. "
+          f"Điều nói được: nếu bài nghệ sĩ mới có được thích hơn thì hơn không quá khoảng {_pt(max(hi, 0))} điểm; "
+          "chưa nói được mô hình chính hơn. "
+          + (("Không tập con kiểm tra độ vững nào ngược chiều có ý nghĩa ("
+              + ", ".join(f"{ROB_SHORT.get(k, k)}: {_read('main_vs_discover', r['main_vs_discover']['reading'])}"
+                          for k, r in rob.items()) + "). ") if rob and not p.get("disagreeing_subsets") else "")
+          + f"Với {c['testers']} người, phép so chỉ thấy được hiệu ứng khá lớn (bảng cỡ mẫu): cần thêm người có gu "
+          "nằm trong kho cũ.")
+    else:
+        w(f"1. **H1:** {H1_READING.get(p['reading'], p['reading'])}")
+    g0, g1 = _group_new_vs_main(oi, "old_artists_0"), (d.get("main_vs_new") or {}).get("result") or {}
+    if g0 and g1.get("testers"):
+        w(f"2. **Khoảng cách với bài hiện nay chủ yếu đến từ độ cũ của dữ liệu.** Ở người không có "
+          f"nghệ sĩ nào trong kho cũ ({g0['testers']} người), bài kho mới được ♥ hơn bài mô hình chính "
+          f"{_pt(g0['diff_b_minus_a'])} điểm ({_pp(g0['permutation_p'])}); ở người có nghệ sĩ trong kho cũ "
+          f"chỉ hơn {_pt(g1['diff_b_minus_a'])} điểm ({_pp(g1['permutation_p'])}; "
+          f"{M1_READING[d['main_vs_new']['reading']].split(':')[0]}). Đây là cold-start "
+          "do dữ liệu (L8): đúng lý do nhóm thêm kho bài mới.")
+    m2 = (d.get("known_vs_unknown_new") or {}).get("result") or {}
+    ls = ((oi.get("exploratory") or {}).get("listening") or {}).get("seconds") or {}
+    if m2.get("testers"):
+        w(f"3. **♥ trong buổi thử phản ánh việc nhận ra bài nhiều hơn việc khám phá.** Trong kho mới, bài của nghệ sĩ "
+          f"người thử đã biết được ♥ hơn nghệ sĩ chưa biết {_pt(m2['diff_b_minus_a'])} điểm; gần như mọi ♥ không kèm "
+          "nghe đủ 20 giây (M5)"
+          + (f", trung vị chỉ {f(ls['median'], 1)} giây mỗi lượt nghe" if ls.get("median") is not None else "")
+          + "; bài kho mới được chạm đầu tiên nhiều hơn tỷ lệ chỗ (phân tích khám phá). Phản hồi trực tiếp trong một "
+          "buổi thiên về bài quen, nên giá trị của khám phá cần đo dài hơn (quay lại, nghe hết bài).")
+    sv = oi.get("survey") or {}
+    it, cor = (sv.get("items") or {}).get("satisfaction") or {}, sv.get("satisfaction_vs_like_rate") or {}
+    if it.get("n"):
+        w(f"4. **Hài lòng ở mức vừa phải:** hài lòng chung {f(it['mean'], 2)}/5 ({it['n']} người)"
+          + (f"; người ♥ nhiều hơn thì hài lòng hơn (ρ = {f(cor['spearman_rho'], 2)}, {_pp(cor['p'])}), nên tỷ lệ ♥ "
+             "là thước đo hợp lý cho trải nghiệm" if "spearman_rho" in cor else "") + ".")
+    w("5. **Với dự án:** kết quả online không mâu thuẫn với offline. Ở người có gu nằm trong kho, không có dấu hiệu "
+      "mô hình chính thua bài nghệ sĩ mới, và chênh lệch với bài hiện nay không có ý nghĩa; giới hạn lớn nhất với "
+      "người dùng 2026 là kho 2005–2009. Đây là chỉ dấu từ một pilot nhỏ, không phải kết luận chắc chắn.\n")
     return "\n".join(L) + "\n"
 
 
@@ -265,6 +348,16 @@ def parts():
         w(f"- **Kho bài mới cho thử nghiệm online:** {num(cat['songs'])} bài phát hành từ 2010 của {num(cat['artists'])} "
           f"nghệ sĩ (Âu Mỹ, K-pop, V-pop, quốc tế), thu từ Deezer; trong buổi thử 3 trên 10 bài mỗi danh sách lấy từ kho "
           f"mới, chọn theo gu (mục 5.13); dùng bình thường là kệ 5 bài trộn theo gu với bài mới phổ biến (interleaving).")
+    oi_s = _j("online_interleave.json") or {}
+    h1 = (oi_s.get("primary") or {}).get("result") or {}
+    if h1.get("testers") and (oi_s.get("mix") or {}).get("testers"):
+        g0 = _group_new_vs_main(oi_s, "old_artists_0")
+        w(f"- **Buổi thử online với người thật** (08/12, {oi_s['mix']['testers']} người, "
+          f"{num(oi_s['mix']['lists'])} danh sách, mục 5.13): ở {h1['testers']} người có nghệ sĩ trong kho cũ, bài mô "
+          f"hình chính được ♥ {pct(h1['mean_a'], 0)}, bài nghệ sĩ mới {pct(h1['mean_b'], 0)}; "
+          f"{H1_SHORT.get(oi_s['primary']['reading'], '')}. Bài kho mới được ♥ nhiều hơn bài kho cũ chủ yếu ở người "
+          "không có nghệ sĩ nào trong kho cũ"
+          + (f" (+{_pt(g0['diff_b_minus_a'])} điểm)" if g0 else "") + ": giới hạn là độ cũ của dữ liệu 2005–2009.")
     out["summary"] = "\n".join(L) + "\n" if L else ""
 
     # ------------------------------------------------------------------ 4.5 method
@@ -547,6 +640,10 @@ def parts():
           f"{f(rc['mean'], 1)} vòng mỗi người (vòng = danh sách đã chấm đủ 10/10; chỉ tính bài đã được chấm, bài của "
           f"danh sách bỏ dở không vào mẫu số), {rc['at_least_5']} người đủ 5 vòng, {rc['at_least_10']} người đủ 10 "
           "vòng (M6)."
+          + (f" Dữ liệu chốt lúc {_cutoff(oi)} (mọi dòng log ghi sau mốc này không được tính; app vẫn mở để demo). "
+             "Thiết kế không đặt trước mốc dừng hay cỡ mẫu tối thiểu; nhóm dừng vì hạn nộp báo cáo. Trong lúc thu, "
+             "nhóm có xem kết quả tạm vài lần; H1 chưa lần nào có ý nghĩa, và dừng khi kết quả chưa có ý nghĩa không "
+             "làm tăng sai lầm loại I." if _cutoff(oi) else "")
           + (f" Đã bỏ {len(oi['excluded_testers'])} mã của thành viên nhóm thử link "
              f"({', '.join(oi['excluded_testers'])})." if oi.get("excluded_testers") else "") + "\n")
         w(online_h1(oi))
@@ -575,7 +672,7 @@ def parts():
                 band = c.get("diff_ci95_bootstrap_testers") if c["testers"] >= MIN_CI_TESTERS else None
                 w((f"| {pn} | {lab} | {c['testers']} | {f(c['diff_b_minus_a'] * 100, 1)} | "
                    + (f"{f(band[0] * 100, 1)} … {f(band[1] * 100, 1)}" if band else "—") + " | "
-                   + (f(c["permutation_p"], 3) if "permutation_p" in c else "—")
+                   + (_p(c["permutation_p"]) if "permutation_p" in c else "—")
                    + f" | {c['b_higher']} / {c['a_higher']} |").replace("-", "−"))
         w("")
         trend = (oi.get("descriptive") or {}).get("first_vs_later") or {}
@@ -589,10 +686,11 @@ def parts():
                 if c["testers"]:
                     w((f"| {lab} | {c['testers']} | {pct(c['mean_a'], 0)} | {pct(c['mean_b'], 0)} | "
                        f"{f(c['diff_b_minus_a'] * 100, 1)} | "
-                       + (f(c["permutation_p"], 3) if "permutation_p" in c else "—") + " |").replace("-", "−"))
+                       + (_p(c["permutation_p"]) if "permutation_p" in c else "—") + " |").replace("-", "−"))
             w("")
         w(online_survey(oi.get("survey")))
         w(online_exploratory(oi.get("exploratory")))
+        w(online_conclusion(oi))
     else:
         w("**Kết quả buổi thử.** *Chưa chạy; tự điền từ `md/results/online_interleave.json` sau buổi thử.*\n")
     names = {"main": "mô hình chính", "discover": "nghệ sĩ mới", "new": "kho mới"}
@@ -628,7 +726,7 @@ def parts():
                 continue
             c = gm["comparisons"]["like_rate"]["main_vs_new"]
             diff = (f"{f(c['diff_b_minus_a'] * 100, 1)} điểm %".replace("-", "−")
-                    + (f" (p = {f(c['permutation_p'], 3)})" if "permutation_p" in c else "")) if c["testers"] else "—"
+                    + (f" ({_pp(c['permutation_p'])})" if "permutation_p" in c else "")) if c["testers"] else "—"
             w(f"| {group_names.get(g, g)} | {gm['testers']} | " + " | ".join(
                 pct(gm["totals"][k]["like_rate"], 0) if gm["totals"][k]["shown"] else "—"
                 for k in ("main", "discover", "new")) + f" | {diff} |")

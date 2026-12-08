@@ -44,7 +44,9 @@ judged on the testers with at least 1, since with 0 its 7 songs follow artists t
 
 Input: md/results/online_feedback.jsonl (one JSON per like/dislike, written by scripts/app/api_server.py).
 Run:
-    .venv\\Scripts\\python -m scripts.app.interleave_report [path.jsonl]
+    .venv\\Scripts\\python -m scripts.app.interleave_report [path.jsonl] [--until 2026-12-08T21:20:05]
+--until: the data cut-off; every log line written after it (received_at / at / created_at) is left out, so the
+result does not move while the app stays open after the pilot.
 Result: online_interleave.json next to the feedback log (md/results/ by default)
 """
 
@@ -70,6 +72,8 @@ MIX_LISTS = ("main", "discover", "model", "popular")    # design "mix": `list` o
 EXPERIMENTS = {"shelf": ("model", "popular")}           # interleaved experiments
 OUT = ROOT / "md" / "results" / "online_interleave.json"
 LISTS = ("accurate", "explore")
+UNTIL = None                                            # data cut-off (--until), ISO time to the second
+TIME_KEYS = ("received_at", "at", "created_at")
 
 
 def sign_test(wins_a, wins_b):
@@ -89,9 +93,12 @@ def _jsonl(path):
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             try:
-                out.append(json.loads(line))
+                row = json.loads(line)
             except json.JSONDecodeError:
-                pass
+                continue
+            t = next((row[k] for k in TIME_KEYS if k in row), None) if UNTIL and isinstance(row, dict) else None
+            if t is None or t <= UNTIL:
+                out.append(row)
     return out
 
 
@@ -666,7 +673,13 @@ def preregistered(imps, feedback, listens, sets, ok_songs):
 
 
 def main():
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else LOG
+    global UNTIL
+    args = sys.argv[1:]
+    if "--until" in args:
+        i = args.index("--until")
+        UNTIL = args[i + 1]
+        del args[i:i + 2]
+    path = Path(args[0]) if args else LOG
     if not path.exists():
         print(f"Chưa có log: {path}")
         return
@@ -716,6 +729,7 @@ def main():
     survey = [r for r in _jsonl(d / SURVEY.name) if r.get("tester") not in excluded]
     if survey:
         res["survey"] = survey_summary(survey, (res.get("mix") or {}).get("per_tester"), groups)
+    res["cutoff"] = UNTIL
     res["source"] = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
     out = d / OUT.name
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
