@@ -50,7 +50,7 @@ def text(name):
     return (TEXT / name).read_text(encoding="utf-8").rstrip() + "\n"
 
 
-CHAPTERS = ["1. Giới thiệu bài toán", "2. Dữ liệu và bias", "3. Tín hiệu khai thác cho lọc cộng tác (D1–D6)",
+CHAPTERS = ["1. Giới thiệu bài toán", "2. Dữ liệu và bias", "3. Tín hiệu khai thác cho lọc cộng tác (D1–D7)",
             "4. Phương pháp", "5. Thiết kế đánh giá offline và online", "6. Kết quả và thảo luận",
             "7. Hệ thống thử nghiệm", "8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại",
             "9. Khó khăn và cách giải quyết", "10. Kết luận và hướng phát triển"]

@@ -4,7 +4,7 @@ Nhóm 3 · IT4613 Hệ gợi ý · Đỗ Đức Thành, Lưu Trọng Nghĩa, Tr�
 
 Dữ liệu MMMR-Data-LLM (LastFM-1K). Số liệu sinh tự động từ `md/results/*.json` bằng `scripts/build_report.py`. Lịch sử quá trình làm: [tasks/HISTORY.md](../tasks/HISTORY.md).
 
-**Mục lục:** 1. Giới thiệu bài toán · 2. Dữ liệu và bias · 3. Tín hiệu khai thác cho lọc cộng tác (D1–D6) · 4. Phương pháp · 5. Thiết kế đánh giá offline và online · 6. Kết quả và thảo luận · 7. Hệ thống thử nghiệm · 8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại · 9. Khó khăn và cách giải quyết · 10. Kết luận và hướng phát triển · Phụ lục A. Quy trình chọn tham số · Phụ lục B. Tham số đã chốt và cách chạy lại
+**Mục lục:** 1. Giới thiệu bài toán · 2. Dữ liệu và bias · 3. Tín hiệu khai thác cho lọc cộng tác (D1–D7) · 4. Phương pháp · 5. Thiết kế đánh giá offline và online · 6. Kết quả và thảo luận · 7. Hệ thống thử nghiệm · 8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại · 9. Khó khăn và cách giải quyết · 10. Kết luận và hướng phát triển · Phụ lục A. Quy trình chọn tham số · Phụ lục B. Tham số đã chốt và cách chạy lại
 
 ## 1. Giới thiệu bài toán
 
@@ -143,7 +143,7 @@ Bài giảng L8 nêu năm loại bias của dữ liệu hệ gợi ý. Bảng d�
 
 Ngoài ra **60% lượt nghe là nghe lại bài đã nghe**. Kịch bản A/B chỉ chấm bài mới nên không bị phần này thổi phồng; kịch bản C (protocol bài báo) tính cả bài nghe lại, xem mục 6.2.
 
-## 3. Tín hiệu khai thác cho lọc cộng tác (D1–D6)
+## 3. Tín hiệu khai thác cho lọc cộng tác (D1–D7)
 
 Mỗi nguồn dữ liệu có một số đo trả lời “có tín hiệu không?”, chỉ dùng dữ liệu học (train, trước 08/06/2008) và truy vấn **validation** (A: 596, B: 595); không đọc đáp án test. Mức cải thiện tương ứng khi đưa vào mô hình: mục 6.3.
 
@@ -158,6 +158,7 @@ Mỗi nguồn dữ liệu có một số đo trả lời “có tín hiệu khô
 | D4 độ mới | 32,1% đáp án A thuộc nghệ sĩ nghe trong 90 ngày gần nhất / 59,3% toàn bộ lịch sử | Vừa | +24% (A) |
 | D5 giờ nghe | cosine phân bố nghệ sĩ cùng khung giờ 0,590 so với khác khung 0,545 | Yếu | +2% (A) |
 | D6 nội dung | phủ 13,0% số bài, nhưng chỉ 21,1% đáp án B chưa có dữ liệu học | Hẹp, có rủi ro rò rỉ | Giai đoạn 2 |
+| D7 thể loại, nghệ sĩ tương tự (Deezer, v2) | 95,9% trong 16.145 nghệ sĩ kho cũ đã tra khớp Deezer; ở mức nghệ sĩ nên phủ cả bài ít người nghe | Yếu khi có lịch sử, có ích khi thiếu | β = thể loại = 0 ở A, B; dùng cho người mới (mục 6.11) và ở C (trọng số thể loại 4) |
 
 ### 3.2 D1 — Dữ liệu mới (học lại trước khi chấm test)
 
@@ -256,7 +257,27 @@ Hai nửa được chia theo **phiên** (không theo lượt) để không so m�
 - Nội dung phủ khoảng 13% số bài nhưng phần lớn lượt nghe (bài phổ biến). Với bài ít người nghe — nơi CF yếu — độ phủ thấp, nên nghệ sĩ (D2) hữu ích hơn nội dung ở giai đoạn 1.
 - **Cảnh báo rò rỉ:** Top-50K được chọn theo lượt nghe trên toàn bộ log (kể cả giai đoạn test); một bài *có* nội dung ngầm cho biết nó sẽ phổ biến. Dấu hiệu thấy ngay trong bảng: đáp án *chưa ai nghe* trong train lại có nội dung nhiều hơn đáp án *1 người nghe* — vì chúng trở nên phổ biến về sau. Giai đoạn 2 chỉ được dùng *giá trị* nội dung, không dùng việc bài có nội dung hay không.
 
-### 3.9 Cách tính
+### 3.9 D7 — Thể loại và nghệ sĩ tương tự (nguồn ngoài, bổ sung v2 07/12)
+
+Bộ dữ liệu gần như không có thể loại: genre/tag chỉ nằm trong metadata, phủ khoảng 13% số bài (D6). v2 lấy thêm từ Deezer theo **tên nghệ sĩ**: 20 thể loại gốc (theo album) và danh sách 20 nghệ sĩ "related" của mỗi nghệ sĩ; 95,9% trong 16.145 tên nghệ sĩ kho cũ đã tra (các nghệ sĩ nhiều người nghe) khớp được một nghệ sĩ Deezer. Thông tin ở mức nghệ sĩ nên phủ cả bài ít người nghe, nơi D6 hụt. Biến thể *fine* ghép thêm genre/tag của metadata bộ dữ liệu; *coarse* chỉ dùng 20 thể loại Deezer. Công thức ở mục 4.5.
+
+Không có số đo riêng như D1–D6: tín hiệu được đọc từ trọng số mà validation chọn cho từng kịch bản (0 = không giúp được gì đo được).
+
+| Kịch bản | Nghệ sĩ tương tự (β) | Thể loại (gen_w) |
+| --- | --- | --- |
+| A — đầu phiên, có lịch sử | 0 | 0 |
+| B — giữa phiên, có lịch sử | 0 | 0 |
+| Acold — người mới, đầu phiên | 4 | 0,5 (fine) |
+| Bcold — người mới, giữa phiên | 0,25 | 0,5 (coarse) |
+| C — bài kế tiếp (protocol bài báo) | 0 | 4 (coarse) |
+
+- **Có lịch sử (A, B):** validation chọn β = 0 và trọng số thể loại = 0. Lịch sử nghệ sĩ dài (D2) đã cho biết user thích gì; thể loại và nghệ sĩ tương tự không thêm được gì đo được.
+- **Người mới (Acold, Bcold):** cả hai được chọn; tác dụng chủ yếu là mở rộng ra nghệ sĩ người dùng chưa chọn (đa dạng nghệ sĩ ở đầu phiên, chính xác hơn ở giữa phiên; mục 6.11).
+- **Bài kế tiếp (C):** thể loại là tín hiệu Deezer duy nhất được chọn (trọng số 4, β = 0); NDCG@10 validation của bộ v2 so với v1: 0,206 → 0,209 (KTC 95% của hiệu 0,0015 … 0,0048); bộ v2 còn chọn lại vài trọng số khác (mục 4.5), nên hiệu này không chỉ do thể loại. Kết quả test ở mục 6.2.
+- **Rò rỉ nhỏ:** thể loại và nghệ sĩ tương tự của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009 (không chứa lượt nghe của user Last.fm). Chỉ tên nghệ sĩ được gửi lên Deezer.
+
+
+### 3.10 Cách tính
 
 - Đáp án = bài mới với user trong phiên truy vấn validation (A) hoặc ở lượt 4–10 (B), như protocol.
 - “Chưa có dữ liệu học” = 0 người nghe trong train. ItemKNN: top-100 láng giềng mỗi bài, học trên train.

@@ -957,6 +957,17 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - **Kiểm tra:** pdflatex và xelatex đều biên dịch được (77 trang), không thiếu ký tự; còn vài ô bảng tràn dưới 5 mm;
   68 test qua (thêm test tách chương, ngắt tên file, độ rộng cột).
 
+**08/12/2026 (~22:50) — Chương 3 thêm D7: thể loại và nghệ sĩ tương tự**
+- **Vì sao:** chương 3 ("tín hiệu khai thác cho lọc cộng tác", trả lời góp ý tận dụng hết dữ liệu) viết ở giai đoạn 1
+  nên chỉ có D1–D6; thể loại và nghệ sĩ tương tự (Deezer, v2 07/12) chỉ nằm ở 4.5 và 6.11, dù thể loại có trọng số
+  lớn nhất ở kịch bản C. Không đo thêm gì; chỉ dùng số đã có.
+- **Nội dung:** dòng D7 trong bảng 3.1; mục 3.9 D7 (nguồn: Deezer theo tên nghệ sĩ, 95,9% trong 16.145 tên khớp,
+  biến thể fine/coarse; bảng β và trọng số thể loại validation chọn cho A, B, Acold, Bcold, C đọc từ
+  `v2_params.json`; A/B chọn 0; người mới dùng cả hai; C chọn thể loại 4, NDCG@10 validation 0,206 → 0,209, ghi rõ
+  bộ v2 còn đổi trọng số khác; rò rỉ nhỏ do dữ liệu Deezer hiện nay). "Cách tính" thành 3.10; tên chương "(D1–D7)".
+- **Code:** `signal_statistics.d7_section`, dòng D7 trong `section()`; `build_report.CHAPTERS`. Dựng lại REPORT.md/html
+  và LaTeX (78 trang). Slide chưa sửa (chỉ sửa khi được duyệt).
+
 ---
 
 ## Việc tiếp theo

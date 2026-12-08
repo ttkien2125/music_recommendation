@@ -354,6 +354,63 @@ def main():
     print(OUT)
 
 
+V2_PARAMS = ROOT / "md" / "results" / "v2_params.json"
+DEEZER_MATCH = "95,9% trong 16.145"        # as in report 4.5 (v2_report): old-catalogue artist names matched on Deezer
+V2_SC = (("A", "A — đầu phiên, có lịch sử"), ("B", "B — giữa phiên, có lịch sử"),
+         ("Acold", "Acold — người mới, đầu phiên"), ("Bcold", "Bcold — người mới, giữa phiên"),
+         ("C", "C — bài kế tiếp (protocol bài báo)"))
+
+
+def _v2_params():
+    if not V2_PARAMS.exists():
+        return None
+    p = json.loads(V2_PARAMS.read_text(encoding="utf-8"))
+    return {k: (p.get(k) or {}).get("params", {}) | {"_val": p.get(k) or {}} for k, _ in V2_SC} if "C" in p else None
+
+
+def _pv(x):
+    return f"{x:g}".replace(".", ",")
+
+
+def d7_section():
+    """D7 (added with v2, 07/12): genres and similar artists from Deezer. No stand-alone statistic like D1–D6: the
+    signal is read from the weights validation chose for each scenario (md/results/v2_params.json)."""
+    v2 = _v2_params()
+    if not v2:
+        return ""
+    L = []
+    w = L.append
+    w("## D7 — Thể loại và nghệ sĩ tương tự (nguồn ngoài, bổ sung v2 07/12)\n")
+    w("Bộ dữ liệu gần như không có thể loại: genre/tag chỉ nằm trong metadata, phủ khoảng 13% số bài (D6). v2 lấy "
+      "thêm từ Deezer theo **tên nghệ sĩ**: 20 thể loại gốc (theo album) và danh sách 20 nghệ sĩ \"related\" của mỗi "
+      f"nghệ sĩ; {DEEZER_MATCH} tên nghệ sĩ kho cũ đã tra (các nghệ sĩ nhiều người nghe) khớp được một nghệ sĩ "
+      "Deezer. Thông tin ở mức nghệ sĩ nên phủ cả bài ít người nghe, nơi D6 hụt. Biến thể *fine* ghép thêm "
+      "genre/tag của metadata bộ dữ liệu; *coarse* chỉ dùng 20 thể loại Deezer. Công thức ở mục 4.5.\n")
+    w("Không có số đo riêng như D1–D6: tín hiệu được đọc từ trọng số mà validation chọn cho từng kịch bản "
+      "(0 = không giúp được gì đo được).\n")
+    w("| Kịch bản | Nghệ sĩ tương tự (β) | Thể loại (gen_w) |")
+    w("| --- | --- | --- |")
+    for k, lab in V2_SC:
+        p = v2[k]
+        g = p.get("gen_w", 0)
+        w(f"| {lab} | {_pv(p.get('beta', 0))} | {_pv(g)}" + (f" ({p.get('gen_var', '')})" if g else "") + " |")
+    w("")
+    c = v2["C"]["_val"]
+    w("- **Có lịch sử (A, B):** validation chọn β = 0 và trọng số thể loại = 0. Lịch sử nghệ sĩ dài (D2) đã cho biết "
+      "user thích gì; thể loại và nghệ sĩ tương tự không thêm được gì đo được.")
+    w("- **Người mới (Acold, Bcold):** cả hai được chọn; tác dụng chủ yếu là mở rộng ra nghệ sĩ người dùng chưa chọn "
+      "(đa dạng nghệ sĩ ở đầu phiên, chính xác hơn ở giữa phiên; mục 6.11).")
+    if c.get("val_v1") is not None and c.get("val_diff_ci95"):
+        lo, hi = c["val_diff_ci95"]
+        w(f"- **Bài kế tiếp (C):** thể loại là tín hiệu Deezer duy nhất được chọn (trọng số "
+          f"{_pv(v2['C'].get('gen_w', 0))}, β = 0); NDCG@10 validation của bộ v2 so với v1: {num(c['val_v1'])} → "
+          f"{num(c['val_v2'])} (KTC 95% của hiệu {num(lo, 4)} … {num(hi, 4)}); bộ v2 còn chọn lại vài trọng số khác "
+          "(mục 4.5), nên hiệu này không chỉ do thể loại. Kết quả test ở mục 6.2.")
+    w("- **Rò rỉ nhỏ:** thể loại và nghệ sĩ tương tự của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009 "
+      "(không chứa lượt nghe của user Last.fm). Chỉ tên nghệ sĩ được gửi lên Deezer.\n")
+    return "\n".join(L) + "\n"
+
+
 def section(S=None):
     """Markdown lines for REPORT.md chapter 4 (headings at ##; the caller shifts them)."""
     S = S or json.loads(OUT.read_text(encoding="utf-8"))
@@ -374,6 +431,11 @@ def section(S=None):
     w(f"| D4 độ mới | {pct(r4['nghệ sĩ đáp án đã nghe trong 90 ngày trước'])} đáp án A thuộc nghệ sĩ nghe trong 90 ngày gần nhất / {pct(r4['nghệ sĩ đáp án đã nghe (bất kỳ lúc nào)'])} toàn bộ lịch sử | Vừa | +24% (A) |")
     w(f"| D5 giờ nghe | cosine phân bố nghệ sĩ cùng khung giờ {num(r5['slot_same'])} so với khác khung {num(r5['slot_diff'])} | Yếu | +2% (A) |")
     w(f"| D6 nội dung | phủ {pct(r6['audio']['bài'])} số bài, nhưng chỉ {pct(r6['audio']['đáp án val B chưa có dữ liệu học'])} đáp án B chưa có dữ liệu học | Hẹp, có rủi ro rò rỉ | Giai đoạn 2 |")
+    v2 = _v2_params()
+    if v2:
+        w(f"| D7 thể loại, nghệ sĩ tương tự (Deezer, v2) | {DEEZER_MATCH} nghệ sĩ kho cũ đã tra khớp Deezer; ở mức nghệ sĩ "
+          "nên phủ cả bài ít người nghe | Yếu khi có lịch sử, có ích khi thiếu | β = thể loại = 0 ở A, B; dùng cho "
+          f"người mới (mục 6.11) và ở C (trọng số thể loại {_pv(v2['C'].get('gen_w', 0))}) |")
     w("")
 
     w("## D1 — Dữ liệu mới (học lại trước khi chấm test)\n")
@@ -455,6 +517,8 @@ def section(S=None):
       "*có* nội dung ngầm cho biết nó sẽ phổ biến. Dấu hiệu thấy ngay trong bảng: đáp án *chưa ai nghe* trong "
       "train lại có nội dung nhiều hơn đáp án *1 người nghe* — vì chúng trở nên phổ biến về sau. Giai đoạn 2 "
       "chỉ được dùng *giá trị* nội dung, không dùng việc bài có nội dung hay không.\n")
+
+    w(d7_section())
 
     w("## Cách tính\n")
     w("- Đáp án = bài mới với user trong phiên truy vấn validation (A) hoặc ở lượt 4–10 (B), như protocol.")

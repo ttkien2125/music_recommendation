@@ -10,7 +10,7 @@ details{margin:12px 0;padding:8px 14px;border:1px solid #dbe3ef;border-radius:6p
 @media print{body{max-width:none;margin:0;font-size:10pt}table{font-size:8pt;display:table}th,td{padding:4px;white-space:normal}h2,h3{break-after:avoid}img{break-inside:avoid}details{border:none}}</style></head><body><h1>Gợi ý bài hát bằng lọc cộng tác khai thác dữ liệu nghe nhạc</h1>
 <p>Nhóm 3 · IT4613 Hệ gợi ý · Đỗ Đức Thành, Lưu Trọng Nghĩa, Trần Trung Kiên · báo cáo ngày 10/12/2026</p>
 <p>Dữ liệu MMMR-Data-LLM (LastFM-1K). Số liệu sinh tự động từ <code>md/results/*.json</code> bằng <code>scripts/build_report.py</code>. Lịch sử quá trình làm: <a href="../tasks/HISTORY.md">tasks/HISTORY.md</a>.</p>
-<p><strong>Mục lục:</strong> 1. Giới thiệu bài toán · 2. Dữ liệu và bias · 3. Tín hiệu khai thác cho lọc cộng tác (D1–D6) · 4. Phương pháp · 5. Thiết kế đánh giá offline và online · 6. Kết quả và thảo luận · 7. Hệ thống thử nghiệm · 8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại · 9. Khó khăn và cách giải quyết · 10. Kết luận và hướng phát triển · Phụ lục A. Quy trình chọn tham số · Phụ lục B. Tham số đã chốt và cách chạy lại</p>
+<p><strong>Mục lục:</strong> 1. Giới thiệu bài toán · 2. Dữ liệu và bias · 3. Tín hiệu khai thác cho lọc cộng tác (D1–D7) · 4. Phương pháp · 5. Thiết kế đánh giá offline và online · 6. Kết quả và thảo luận · 7. Hệ thống thử nghiệm · 8. Dữ liệu, gói phần mềm và phương pháp sử dụng lại · 9. Khó khăn và cách giải quyết · 10. Kết luận và hướng phát triển · Phụ lục A. Quy trình chọn tham số · Phụ lục B. Tham số đã chốt và cách chạy lại</p>
 <h2>1. Giới thiệu bài toán</h2>
 <h3>1.1 Bài toán thực tế</h3>
 <p>Một dịch vụ nghe nhạc trực tuyến có hàng trăm nghìn bài, nhưng mỗi người chỉ nghe vài nghìn bài. Phần lớn
@@ -323,7 +323,7 @@ gợi ý được) → <strong>không lọc</strong>, catalog là toàn kho.</li
 </tbody>
 </table>
 <p>Ngoài ra <strong>60% lượt nghe là nghe lại bài đã nghe</strong>. Kịch bản A/B chỉ chấm bài mới nên không bị phần này thổi phồng; kịch bản C (protocol bài báo) tính cả bài nghe lại, xem mục 6.2.</p>
-<h2>3. Tín hiệu khai thác cho lọc cộng tác (D1–D6)</h2>
+<h2>3. Tín hiệu khai thác cho lọc cộng tác (D1–D7)</h2>
 <p>Mỗi nguồn dữ liệu có một số đo trả lời “có tín hiệu không?”, chỉ dùng dữ liệu học (train, trước 08/06/2008) và truy vấn <strong>validation</strong> (A: 596, B: 595); không đọc đáp án test. Mức cải thiện tương ứng khi đưa vào mô hình: mục 6.3.</p>
 <h3>3.1 Tóm tắt</h3>
 <table>
@@ -377,6 +377,12 @@ gợi ý được) → <strong>không lọc</strong>, catalog là toàn kho.</li
 <td>phủ 13,0% số bài, nhưng chỉ 21,1% đáp án B chưa có dữ liệu học</td>
 <td>Hẹp, có rủi ro rò rỉ</td>
 <td>Giai đoạn 2</td>
+</tr>
+<tr>
+<td>D7 thể loại, nghệ sĩ tương tự (Deezer, v2)</td>
+<td>95,9% trong 16.145 nghệ sĩ kho cũ đã tra khớp Deezer; ở mức nghệ sĩ nên phủ cả bài ít người nghe</td>
+<td>Yếu khi có lịch sử, có ích khi thiếu</td>
+<td>β = thể loại = 0 ở A, B; dùng cho người mới (mục 6.11) và ở C (trọng số thể loại 4)</td>
 </tr>
 </tbody>
 </table>
@@ -696,7 +702,52 @@ gợi ý được) → <strong>không lọc</strong>, catalog là toàn kho.</li
 <li>Nội dung phủ khoảng 13% số bài nhưng phần lớn lượt nghe (bài phổ biến). Với bài ít người nghe — nơi CF yếu — độ phủ thấp, nên nghệ sĩ (D2) hữu ích hơn nội dung ở giai đoạn 1.</li>
 <li><strong>Cảnh báo rò rỉ:</strong> Top-50K được chọn theo lượt nghe trên toàn bộ log (kể cả giai đoạn test); một bài <em>có</em> nội dung ngầm cho biết nó sẽ phổ biến. Dấu hiệu thấy ngay trong bảng: đáp án <em>chưa ai nghe</em> trong train lại có nội dung nhiều hơn đáp án <em>1 người nghe</em> — vì chúng trở nên phổ biến về sau. Giai đoạn 2 chỉ được dùng <em>giá trị</em> nội dung, không dùng việc bài có nội dung hay không.</li>
 </ul>
-<h3>3.9 Cách tính</h3>
+<h3>3.9 D7 — Thể loại và nghệ sĩ tương tự (nguồn ngoài, bổ sung v2 07/12)</h3>
+<p>Bộ dữ liệu gần như không có thể loại: genre/tag chỉ nằm trong metadata, phủ khoảng 13% số bài (D6). v2 lấy thêm từ Deezer theo <strong>tên nghệ sĩ</strong>: 20 thể loại gốc (theo album) và danh sách 20 nghệ sĩ &quot;related&quot; của mỗi nghệ sĩ; 95,9% trong 16.145 tên nghệ sĩ kho cũ đã tra (các nghệ sĩ nhiều người nghe) khớp được một nghệ sĩ Deezer. Thông tin ở mức nghệ sĩ nên phủ cả bài ít người nghe, nơi D6 hụt. Biến thể <em>fine</em> ghép thêm genre/tag của metadata bộ dữ liệu; <em>coarse</em> chỉ dùng 20 thể loại Deezer. Công thức ở mục 4.5.</p>
+<p>Không có số đo riêng như D1–D6: tín hiệu được đọc từ trọng số mà validation chọn cho từng kịch bản (0 = không giúp được gì đo được).</p>
+<table>
+<thead>
+<tr>
+<th>Kịch bản</th>
+<th>Nghệ sĩ tương tự (β)</th>
+<th>Thể loại (gen_w)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A — đầu phiên, có lịch sử</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>B — giữa phiên, có lịch sử</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Acold — người mới, đầu phiên</td>
+<td>4</td>
+<td>0,5 (fine)</td>
+</tr>
+<tr>
+<td>Bcold — người mới, giữa phiên</td>
+<td>0,25</td>
+<td>0,5 (coarse)</td>
+</tr>
+<tr>
+<td>C — bài kế tiếp (protocol bài báo)</td>
+<td>0</td>
+<td>4 (coarse)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Có lịch sử (A, B):</strong> validation chọn β = 0 và trọng số thể loại = 0. Lịch sử nghệ sĩ dài (D2) đã cho biết user thích gì; thể loại và nghệ sĩ tương tự không thêm được gì đo được.</li>
+<li><strong>Người mới (Acold, Bcold):</strong> cả hai được chọn; tác dụng chủ yếu là mở rộng ra nghệ sĩ người dùng chưa chọn (đa dạng nghệ sĩ ở đầu phiên, chính xác hơn ở giữa phiên; mục 6.11).</li>
+<li><strong>Bài kế tiếp (C):</strong> thể loại là tín hiệu Deezer duy nhất được chọn (trọng số 4, β = 0); NDCG@10 validation của bộ v2 so với v1: 0,206 → 0,209 (KTC 95% của hiệu 0,0015 … 0,0048); bộ v2 còn chọn lại vài trọng số khác (mục 4.5), nên hiệu này không chỉ do thể loại. Kết quả test ở mục 6.2.</li>
+<li><strong>Rò rỉ nhỏ:</strong> thể loại và nghệ sĩ tương tự của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009 (không chứa lượt nghe của user Last.fm). Chỉ tên nghệ sĩ được gửi lên Deezer.</li>
+</ul>
+<h3>3.10 Cách tính</h3>
 <ul>
 <li>Đáp án = bài mới với user trong phiên truy vấn validation (A) hoặc ở lượt 4–10 (B), như protocol.</li>
 <li>“Chưa có dữ liệu học” = 0 người nghe trong train. ItemKNN: top-100 láng giềng mỗi bài, học trên train.</li>

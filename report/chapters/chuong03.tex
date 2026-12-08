@@ -1,6 +1,6 @@
 % Sinh tự động từ md/REPORT.md bằng scripts/build_latex.py; không sửa tay (sửa nguồn rồi chạy lại).
 
-\section{3. Tín hiệu khai thác cho lọc cộng tác (D1--D6)}\label{tuxedn-hiux1ec7u-khai-thuxe1c-cho-lux1ecdc-cux1ed9ng-tuxe1c-d1d6}
+\section{3. Tín hiệu khai thác cho lọc cộng tác (D1--D7)}\label{tuxedn-hiux1ec7u-khai-thuxe1c-cho-lux1ecdc-cux1ed9ng-tuxe1c-d1d7}
 
 Mỗi nguồn dữ liệu có một số đo trả lời ``có tín hiệu không?'', chỉ dùng dữ liệu học (train, trước 08/06/2008) và truy vấn \textbf{validation} (A: 596, B: 595); không đọc đáp án test. Mức cải thiện tương ứng khi đưa vào mô hình: mục 6.3.
 
@@ -8,10 +8,10 @@ Mỗi nguồn dữ liệu có một số đo trả lời ``có tín hiệu khôn
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1613}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3871}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1935}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2581}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2080}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3120}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1920}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2880}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Nguồn
@@ -33,6 +33,7 @@ D3c thứ tự & 22,5\% bài kế tiếp đúng là ``bài hay đi sau nhất'' 
 D4 độ mới & 32,1\% đáp án A thuộc nghệ sĩ nghe trong 90 ngày gần nhất / 59,3\% toàn bộ lịch sử & Vừa & +24\% (A) \\
 D5 giờ nghe & cosine phân bố nghệ sĩ cùng khung giờ 0,590 so với khác khung 0,545 & Yếu & +2\% (A) \\
 D6 nội dung & phủ 13,0\% số bài, nhưng chỉ 21,1\% đáp án B chưa có dữ liệu học & Hẹp, có rủi ro rò rỉ & Giai đoạn 2 \\
+D7 thể loại, nghệ sĩ tương tự (Deezer, v2) & 95,9\% trong 16.145 nghệ sĩ kho cũ đã tra khớp Deezer; ở mức nghệ sĩ nên phủ cả bài ít người nghe & Yếu khi có lịch sử, có ích khi thiếu & β = thể loại = 0 ở A, B; dùng cho người mới (mục 6.11) và ở C (trọng số thể loại 4) \\
 \end{longtable}
 }
 
@@ -277,7 +278,41 @@ lời bài hát & 11,5\% & 54,0\% & 49,3\% & 17,9\% & 5,7\% & 16,5\% & 48,6\% & 
   \textbf{Cảnh báo rò rỉ:} Top-50K được chọn theo lượt nghe trên toàn bộ log (kể cả giai đoạn test); một bài \emph{có} nội dung ngầm cho biết nó sẽ phổ biến. Dấu hiệu thấy ngay trong bảng: đáp án \emph{chưa ai nghe} trong train lại có nội dung nhiều hơn đáp án \emph{1 người nghe} --- vì chúng trở nên phổ biến về sau. Giai đoạn 2 chỉ được dùng \emph{giá trị} nội dung, không dùng việc bài có nội dung hay không.
 \end{itemize}
 
-\subsection{3.9 Cách tính}\label{cuxe1ch-tuxednh}
+\subsection{3.9 D7 --- Thể loại và nghệ sĩ tương tự (nguồn ngoài, bổ sung v2 07/12)}\label{d7-thux1ec3-loux1ea1i-vuxe0-nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1-nguux1ed3n-ngouxe0i-bux1ed5-sung-v2-0712}
+
+Bộ dữ liệu gần như không có thể loại: genre/tag chỉ nằm trong metadata, phủ khoảng 13\% số bài (D6). v2 lấy thêm từ Deezer theo \textbf{tên nghệ sĩ}: 20 thể loại gốc (theo album) và danh sách 20 nghệ sĩ ``related'' của mỗi nghệ sĩ; 95,9\% trong 16.145 tên nghệ sĩ kho cũ đã tra (các nghệ sĩ nhiều người nghe) khớp được một nghệ sĩ Deezer. Thông tin ở mức nghệ sĩ nên phủ cả bài ít người nghe, nơi D6 hụt. Biến thể \emph{fine} ghép thêm genre/tag của metadata bộ dữ liệu; \emph{coarse} chỉ dùng 20 thể loại Deezer. Công thức ở mục 4.5.
+
+Không có số đo riêng như D1--D6: tín hiệu được đọc từ trọng số mà validation chọn cho từng kịch bản (0 = không giúp được gì đo được).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Kịch bản & Nghệ sĩ tương tự (β) & Thể loại (gen\_w) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A --- đầu phiên, có lịch sử & 0 & 0 \\
+B --- giữa phiên, có lịch sử & 0 & 0 \\
+Acold --- người mới, đầu phiên & 4 & 0,5 (fine) \\
+Bcold --- người mới, giữa phiên & 0,25 & 0,5 (coarse) \\
+C --- bài kế tiếp (protocol bài báo) & 0 & 4 (coarse) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Có lịch sử (A, B):} validation chọn β = 0 và trọng số thể loại = 0. Lịch sử nghệ sĩ dài (D2) đã cho biết user thích gì; thể loại và nghệ sĩ tương tự không thêm được gì đo được.
+\item
+  \textbf{Người mới (Acold, Bcold):} cả hai được chọn; tác dụng chủ yếu là mở rộng ra nghệ sĩ người dùng chưa chọn (đa dạng nghệ sĩ ở đầu phiên, chính xác hơn ở giữa phiên; mục 6.11).
+\item
+  \textbf{Bài kế tiếp (C):} thể loại là tín hiệu Deezer duy nhất được chọn (trọng số 4, β = 0); NDCG@10 validation của bộ v2 so với v1: 0,206 → 0,209 (KTC 95\% của hiệu 0,0015 \ldots{} 0,0048); bộ v2 còn chọn lại vài trọng số khác (mục 4.5), nên hiệu này không chỉ do thể loại. Kết quả test ở mục 6.2.
+\item
+  \textbf{Rò rỉ nhỏ:} thể loại và nghệ sĩ tương tự của Deezer là dữ liệu hiện nay, chứa quan hệ hình thành sau 2009 (không chứa lượt nghe của user Last.fm). Chỉ tên nghệ sĩ được gửi lên Deezer.
+\end{itemize}
+
+\subsection{3.10 Cách tính}\label{cuxe1ch-tuxednh}
 
 \begin{itemize}
 \tightlist
