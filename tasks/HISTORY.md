@@ -1078,6 +1078,13 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   tham số (A.1, thay sơ đồ ký tự).
 - **Kết quả:** PDF 52 trang, không có overfull; số liệu không đổi; 68 test qua.
 
+**09/12/2026 (03:30) — Ghi rõ số người thử trong mục 4.7**
+- Thêm đoạn *Người thử* ở đầu phần kết quả 4.7, sinh từ `online_interleave.json` và `online_testers.jsonl` theo mốc
+  chốt 21:20 ngày 08/12: 53 mã được cấp, 43 người chấm ít nhất một bài, 34 người từ 5 vòng, 18 người đủ 10 vòng, 33
+  người mở phiếu (32 trả lời); nhóm 0/1/từ 2 nghệ sĩ kho cũ: 25/14/4; H1 trên 18 người.
+- Dữ liệu sau mốc chốt (đến 02:04 ngày 09/12: 66 mã, 53 người đã chấm, 40 người từ 5 vòng, 22 người đủ 10 vòng, 39
+  phiếu) chưa đưa vào báo cáo, chờ quyết định của nhóm.
+
 ---
 
 ## Việc tiếp theo

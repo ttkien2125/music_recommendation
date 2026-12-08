@@ -384,6 +384,8 @@ Chỉ sau một bài trong phiên, chất lượng gợi ý cho người dùng m
 | p ≥ 0,05, toàn bộ KTC 95% trong ±10 điểm %, từ 8 người | Nếu có khác biệt thì nhỏ; ủng hộ chế độ 7 + 3 |
 | Các trường hợp còn lại | Chưa đủ bằng chứng; không kết luận "không khác nhau" |
 
+*Người thử.* Dữ liệu được chốt lúc 21:20 ngày 08/12: 53 mã người thử đã được cấp, trong đó 43 người chấm ít nhất một bài và được đưa vào phân tích; 34 người hoàn thành từ 5 vòng, 18 người đủ 10 vòng; 33 người mở phiếu khảo sát, 32 người trả lời. Theo số nghệ sĩ kho cũ đã chọn ở biểu mẫu, có 25 người chọn 0 nghệ sĩ, 14 người chọn 1 nghệ sĩ và 4 người chọn từ 2 nghệ sĩ; H1 được kiểm định trên 18 người có ít nhất 1 nghệ sĩ kho cũ.
+
 **H1: chưa đủ bằng chứng.** Trên dữ liệu chốt lúc 21:20 ngày 08/12, ở 18 người thử có nghệ sĩ trong kho cũ, nghệ sĩ mới − mô hình chính = −6,5 điểm % (KTC 95% −18,8 … 5,8; p = 0,320). Nếu nghệ sĩ mới được ưa thích hơn thì mức chênh lệch không vượt quá khoảng 5,8 điểm %, nhưng chưa thể khẳng định mô hình chính tốt hơn; không tập con kiểm tra độ vững nào cho kết quả ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ; Phụ lục E).
 
 ![Tỷ lệ ♥ theo nguồn bài và nhóm người thử](results/figures/online_like_by_group.png)

@@ -192,6 +192,15 @@ def _group_new_vs_main(oi, g):
     return c if c.get("testers") else None
 
 
+def _issued_codes(cutoff, excluded):
+    """Tester codes issued up to the cut-off, team codes left out; None when the local log is not there."""
+    p = Path(__file__).resolve().parents[1] / "md" / "results" / "online_testers.jsonl"
+    if not (cutoff and p.exists()):
+        return None
+    rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return len({r["tester"] for r in rows if r.get("created_at", "") <= cutoff} - excluded) or None
+
+
 def online_conclusion(oi, fig=None):
     """Main-body results of the pilot (report 4.7): H1 read with the rules fixed before the data, one figure, the
     satisfaction result and the conclusions. Detail goes to online_appendix (Phụ lục E)."""
@@ -203,6 +212,22 @@ def online_conclusion(oi, fig=None):
     w = L.append
     cut = _cutoff(oi)
     where = (f"Trên dữ liệu chốt lúc {cut}, ở" if cut else "Ở") + f" {c['testers']} người thử có nghệ sĩ trong kho cũ"
+    mix, groups = oi.get("mix") or {}, oi.get("groups") or {}
+    rc, sv = mix.get("rounds_completed") or {}, oi.get("survey") or {}
+    n_g = {g: ((groups.get(g) or {}).get("mix") or {}).get("testers") for g in
+           ("old_artists_0", "old_artists_1", "old_artists_2_plus")}
+    codes = _issued_codes(oi.get("cutoff"), set(oi.get("excluded_testers") or []))
+    if mix.get("testers"):
+        w(f"*Người thử.* Dữ liệu được chốt lúc {cut or 'thời điểm phân tích'}"
+          + (f": {codes} mã người thử đã được cấp, trong đó" if codes else ":")
+          + f" {mix['testers']} người chấm ít nhất một bài và được đưa vào phân tích"
+          + (f"; {rc['at_least_5']} người hoàn thành từ 5 vòng, {rc['at_least_10']} người đủ 10 vòng" if rc else "")
+          + (f"; {sv['answered'] + sv.get('skipped', 0)} người mở phiếu khảo sát, {sv['answered']} người trả lời"
+             if sv.get("answered") else "")
+          + (f". Theo số nghệ sĩ kho cũ đã chọn ở biểu mẫu, có {n_g['old_artists_0']} người chọn 0 nghệ sĩ, "
+             f"{n_g['old_artists_1']} người chọn 1 nghệ sĩ và {n_g['old_artists_2_plus']} người chọn từ 2 nghệ sĩ; "
+             f"H1 được kiểm định trên {c['testers']} người có ít nhất 1 nghệ sĩ kho cũ" if all(n_g.values()) else "")
+          + ".\n")
     lo, hi = c.get("diff_ci95_bootstrap_testers") or (None, None)
     rob = oi.get("robustness") or {}
     rob_txt = ("; không tập con kiểm tra độ vững nào cho kết quả ngược chiều có ý nghĩa ("
