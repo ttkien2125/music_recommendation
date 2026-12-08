@@ -2,18 +2,15 @@
 
 \section{5. Thiết kế đánh giá offline và online}\label{thiux1ebft-kux1ebf-ux111uxe1nh-giuxe1-offline-vuxe0-online}
 
-Protocol chốt ngày 10/11/2026 (trước khi chạy mô hình); \textbf{bổ sung kịch bản B (giữa phiên) ngày 17/11/2026;
-kịch bản C (tái hiện protocol bài báo gốc) ngày 19/11/2026} --- luật của C ở mục 5.11.
-Kế hoạch đầy đủ: \href{../tasks/plan.md}{tasks/plan.md}.
-Mọi mô hình (MostPop, BPR, ItemKNN-phiên, Markov-phiên, ALS gốc, ALS + D1--D5) dùng \textbf{cùng} protocol
-này trong từng kịch bản.
-Các con số ghi ``(xác nhận ở Bước 2)'' được tính lại bằng code trước khi chạy mô hình.
+Giao thức đánh giá (protocol) được cố định trước khi chạy bất kỳ mô hình nào. Kịch bản B (giữa phiên) và
+kịch bản C (tái hiện protocol của bài báo gốc, luật ở mục 5.11) được bổ sung sau. Mọi mô hình (MostPop, BPR,
+ItemKNN-phiên, Markov-phiên, ALS gốc, ALS + D1--D5) dùng cùng một protocol trong từng kịch bản.
 
 \subsection{5.1 Bài toán}\label{buxe0i-touxe1n}
 
-Ba kịch bản, đánh giá và báo cáo \textbf{tách riêng}. Phần bổ sung ngày 17/11 và 19/11 không thay đổi luật
-của kịch bản A.
-- \textbf{A --- đầu phiên}, \textbf{B --- giữa phiên}: chỉ gợi ý bài mới với user (mục 5.1--5.10).
+Ba kịch bản được đánh giá và báo cáo tách riêng. Hai kịch bản bổ sung (B và C) không thay đổi luật của
+kịch bản A.
+- \textbf{A --- đầu phiên}, \textbf{B --- giữa phiên}: chỉ gợi ý bài mới với người dùng (mục 5.1--5.10).
 - \textbf{C --- tái hiện protocol bài báo gốc} (arXiv:2606.00125, mục 5.11): đoán bài kế tiếp, cho phép bài
 nghe lại; dùng để so sánh ngang hàng với bảng kết quả của bài báo.
 
@@ -21,33 +18,33 @@ nghe lại; dùng để so sánh ngang hàng với bảng kết quả của bài
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2623}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7377}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2581}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7419}}@{}}
 \toprule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Kịch bản} & User mở một phiên nghe mới; hệ thống đưa ra 10 bài trước khi user nghe bài nào trong phiên \\
-\textbf{Input} & \texttt{user\_\allowbreak{}id}; mọi lượt nghe của user \textbf{trước} thời điểm bắt đầu phiên (nghệ sĩ, tên bài, thời điểm, phiên); thời điểm bắt đầu phiên \\
-\textbf{Output} & Danh sách 10 bài xếp hạng, \textbf{không chứa bài user đã nghe} trước thời điểm đó \\
-\textbf{Đáp án (nhãn)} & Các bài khác nhau trong phiên đó mà user \textbf{chưa từng nghe} trước khi phiên bắt đầu \\
+\textbf{Kịch bản} & Người dùng mở một phiên nghe mới; hệ thống đưa ra 10 bài trước khi người dùng nghe bài nào trong phiên \\
+\textbf{Đầu vào} & \texttt{user\_\allowbreak{}id}; mọi lượt nghe của người dùng \textbf{trước} thời điểm bắt đầu phiên (nghệ sĩ, tên bài, thời điểm, phiên); thời điểm bắt đầu phiên \\
+\textbf{Đầu ra} & Danh sách 10 bài xếp hạng, không chứa bài người dùng đã nghe trước thời điểm đó \\
+\textbf{Đáp án (nhãn)} & Các bài khác nhau trong phiên đó mà người dùng \textbf{chưa từng nghe} trước khi phiên bắt đầu \\
 \end{longtable}
 }
 
-\subsubsection{Kịch bản B --- giữa phiên (bổ sung 17/11)}\label{kux1ecbch-bux1ea3n-b-giux1eefa-phiuxean-bux1ed5-sung-1711}
+\subsubsection{Kịch bản B --- giữa phiên}\label{kux1ecbch-bux1ea3n-b-giux1eefa-phiuxean}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2462}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7538}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2424}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7576}}@{}}
 \toprule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Kịch bản} & User đã nghe \textbf{3 lượt đầu} của phiên; hệ thống đưa ra 10 bài cho phần còn lại của phiên \\
-\textbf{Input} & Như A, cộng thêm 3 lượt đầu của phiên hiện tại; thời điểm gợi ý là lúc bắt đầu lượt thứ 4 \\
-\textbf{Output} & Danh sách 10 bài xếp hạng, không chứa bài user đã nghe, \textbf{kể cả 3 lượt đầu phiên} \\
-\textbf{Đáp án (nhãn)} & Các bài khác nhau ở \textbf{lượt 4--10} của phiên mà user chưa từng nghe trước lượt thứ 4 (bài nghe lần đầu ở lượt 1--3 rồi nghe lại \textbf{không} phải đáp án) \\
+\textbf{Kịch bản} & Người dùng đã nghe \textbf{3 lượt đầu} của phiên; hệ thống đưa ra 10 bài cho phần còn lại của phiên \\
+\textbf{Đầu vào} & Như A, cộng thêm 3 lượt đầu của phiên hiện tại; thời điểm gợi ý là lúc bắt đầu lượt thứ 4 \\
+\textbf{Đầu ra} & Danh sách 10 bài xếp hạng, không chứa bài người dùng đã nghe, kể cả 3 lượt đầu phiên \\
+\textbf{Đáp án (nhãn)} & Các bài khác nhau ở \textbf{lượt 4--10} của phiên mà người dùng chưa từng nghe trước lượt thứ 4 (bài nghe lần đầu ở lượt 1--3 rồi nghe lại \textbf{không} phải đáp án) \\
 \end{longtable}
 }
 
@@ -56,19 +53,19 @@ nghe lại; dùng để so sánh ngang hàng với bảng kết quả của bài
 \begin{itemize}
 \tightlist
 \item
-  Nguồn: \texttt{Completion\ Ratio/\allowbreak{}user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv} (MMMR-Data-LLM, LastFM-1K): 4.213.960 lượt,
-  814 user, 421.396 phiên (mỗi phiên đúng 10 lượt, các phiên cách nhau \textgreater{} 20 phút).
+  Nguồn: bộ MMMR-Data-LLM (LastFM-1K, chương 2): 4.213.960 lượt, 814 người dùng, 421.396 phiên (mỗi phiên
+  đúng 10 lượt, các phiên cách nhau \textgreater{} 20 phút).
 \item
-  \textbf{Bài} = \texttt{lower(strip(artist\_\allowbreak{}name))\ \textbar{}\textbar{}\ lower(strip(track\_\allowbreak{}name))} → 382.727 bài.
+  \textbf{Bài} = \texttt{lower(strip(artist\_\allowbreak{}name))\ \textbar{}\textbar{}\ lower(strip(track\_\allowbreak{}name))}, tổng cộng 382.727 bài.
 \item
-  \textbf{Nghệ sĩ} = \texttt{lower(strip(artist\_\allowbreak{}name))} → 43.405 nghệ sĩ.
+  \textbf{Nghệ sĩ} = \texttt{lower(strip(artist\_\allowbreak{}name))}, tổng cộng 43.405 nghệ sĩ.
 \item
-  Giữ mọi dòng (0 dòng thiếu user/nghệ sĩ/tên bài, 0 bản ghi trùng).
+  Giữ mọi dòng (0 dòng thiếu người dùng/nghệ sĩ/tên bài, 0 bản ghi trùng).
 \item
-  \textbf{Không dùng} \texttt{track\_\allowbreak{}id} (không nhất quán), \texttt{track\_\allowbreak{}index} (trống 24,97\%), \texttt{song\_\allowbreak{}duration\_\allowbreak{}seconds},
+  Không dùng \texttt{track\_\allowbreak{}id} (không nhất quán), \texttt{track\_\allowbreak{}index} (trống 24,97\%), \texttt{song\_\allowbreak{}duration\_\allowbreak{}seconds},
   \texttt{user\_\allowbreak{}listening\_\allowbreak{}duration\_\allowbreak{}seconds}, \texttt{completion\_\allowbreak{}ratio} (thiếu 32,36\%, không đo thời gian nghe thật).
 \item
-  Metadata / embedding: không dùng ở giai đoạn 1.
+  Metadata / embedding: không dùng trong mô hình v1.
 \end{itemize}
 
 \subsection{5.3 Chia dữ liệu theo thời gian}\label{chia-dux1eef-liux1ec7u-theo-thux1eddi-gian}
@@ -79,35 +76,47 @@ nghe lại; dùng để so sánh ngang hàng với bảng kết quả của bài
 \item
   Xếp 421.396 phiên theo thời điểm bắt đầu.
 \item
-  \textbf{T1 = 08/06/2008} (phân vị 70\%), \textbf{T2 = 30/11/2008} (phân vị 85\%) --- mốc chung cho mọi user.
+  \textbf{T1 = 08/06/2008} (phân vị 70\%), \textbf{T2 = 30/11/2008} (phân vị 85\%), là mốc chung cho mọi người dùng.
 \item
-  Gán từng phiên, \textbf{không cắt đôi phiên}:
+  Gán từng phiên vào một phần, không cắt đôi phiên:
 \end{enumerate}
 
 {\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2969}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3438}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1875}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1719}}@{}}
 \toprule\noalign{}
-Phần & Điều kiện & Lượt & Phiên \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Phần
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Điều kiện
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lượt
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Phiên
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Train & phiên kết thúc trước T1 & 2.949.710 & 294.971 \\
-Validation & bắt đầu ≥ T1 và kết thúc \textless{} T2 & 631.940 & 63.194 \\
-Test & bắt đầu ≥ T2 & 632.100 & 63.210 \\
+Train (huấn luyện) & phiên kết thúc trước T1 & 2.949.710 & 294.971 \\
+Validation (kiểm định) & bắt đầu ≥ T1 và kết thúc \textless{} T2 & 631.940 & 63.194 \\
+Test (kiểm tra) & bắt đầu ≥ T2 & 632.100 & 63.210 \\
 Loại & phiên vắt qua T1 hoặc T2 & 210 & 21 \\
 \end{longtable}
 }
 
-Mốc được chốt trước khi chạy bất kỳ mô hình nào và không chỉnh theo kết quả.
+Hai mốc được cố định trước khi chạy bất kỳ mô hình nào và không điều chỉnh theo kết quả.
 
 \subsection{5.4 Hai chế độ học}\label{hai-chux1ebf-ux111ux1ed9-hux1ecdc}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2833}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2833}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4333}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2656}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2656}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4688}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Chế độ
@@ -121,15 +130,15 @@ Dùng để
 \bottomrule\noalign{}
 \endlastfoot
 \textbf{Tinh chỉnh} & Train & Chấm validation, chọn mọi tham số \\
-\textbf{Cuối cùng (D1)} & Train + validation & Chấm test \textbf{một lần}, với tham số đã chọn \\
+\textbf{Cuối cùng (D1)} & Train + validation & Chấm trên tập kiểm tra \textbf{một lần}, với tham số đã chọn \\
 \end{longtable}
 }
 
-``Dữ liệu học'' quyết định: ma trận user×bài, user×nghệ sĩ, độ phổ biến \texttt{pop(i)}, ma trận đồng xuất hiện
-phiên, giờ địa phương ước lượng của user. Không thành phần nào được dùng lượt nghe sau mốc tương ứng (T1
-khi tinh chỉnh, T2 khi chấm test).
+``Dữ liệu học'' quyết định: ma trận người dùng × bài, người dùng × nghệ sĩ, độ phổ biến \texttt{pop(i)}, ma trận đồng
+xuất hiện trong phiên và giờ địa phương ước lượng của người dùng. Không thành phần nào được dùng lượt nghe
+sau mốc tương ứng (T1 khi tinh chỉnh, T2 khi chấm trên tập kiểm tra).
 
-Để đo riêng đóng góp của D1, test cũng được chấm thêm với mô hình chỉ học trên train (cùng tham số).
+Để đo riêng đóng góp của D1, tập kiểm tra được chấm thêm với mô hình chỉ học trên train (cùng tham số).
 
 \subsection{5.5 Truy vấn}\label{truy-vux1ea5n}
 
@@ -138,38 +147,41 @@ khi tinh chỉnh, T2 khi chấm test).
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Một truy vấn cho mỗi user:} phiên \textbf{đầu tiên} của user trong đoạn validation (hoặc test) có ít nhất
-  một bài mới.
+  \textbf{Một truy vấn cho mỗi người dùng:} phiên đầu tiên của người dùng trong đoạn validation (hoặc test) có
+  ít nhất một bài mới.
 \item
-  \textbf{User đủ điều kiện:} có ít nhất một lượt nghe trong dữ liệu học của chế độ tương ứng. Đã đo: 582 user
-  có lịch sử train xuất hiện trong test; 107 user trong test không có lịch sử train (xác nhận ở Bước 2,
-  kể cả số user được bổ sung khi học trên train + validation).
+  \textbf{Người dùng đủ điều kiện:} có ít nhất một lượt nghe trong dữ liệu học của chế độ tương ứng. Số đo: 582
+  người dùng có lịch sử train xuất hiện trong test; 107 người dùng trong test không có lịch sử train (đã kiểm
+  tra lại bằng mã nguồn trước khi chạy mô hình, kể cả số người dùng được bổ sung khi học trên train +
+  validation).
 \item
-  User không đủ điều kiện: không chấm, chỉ đếm và báo cáo riêng (cold-start user --- giai đoạn 2).
+  Người dùng không đủ điều kiện: không chấm, chỉ đếm và báo cáo riêng (người dùng cold-start, nằm ngoài
+  phạm vi kịch bản A/B).
 \item
   \textbf{Thời điểm gợi ý t} = thời điểm bắt đầu phiên truy vấn.
 \item
-  \textbf{Lịch sử của truy vấn} = mọi lượt nghe của user có thời điểm \textless{} t (gồm cả đoạn validation khi chấm
-  test). Dùng để: loại bài đã nghe; tính vector phiên gần nhất (D3a) và vector khung giờ (D5) bằng
-  fold-in; tìm bài trong phiên gần nhất (D3b). Fold-in không cập nhật vector bài, nên không làm lộ đáp
-  án.
+  \textbf{Lịch sử của truy vấn} = mọi lượt nghe của người dùng có thời điểm \textless{} t (gồm cả đoạn validation khi chấm
+  trên tập kiểm tra). Lịch sử dùng để: loại bài đã nghe; tính vector phiên gần nhất (D3a) và vector khung giờ
+  (D5) bằng fold-in; tìm bài trong phiên gần nhất (D3b). Fold-in không cập nhật vector bài, nên không làm lộ
+  đáp án.
 \item
   \textbf{Ngữ cảnh của truy vấn:} khung giờ địa phương và ngày thường/cuối tuần tại t (D5).
 \end{itemize}
 
 \subsubsection{5.5.2 Kịch bản B}\label{kux1ecbch-bux1ea3n-b}
 
-Giống 3.5.1 (một truy vấn mỗi user, cùng điều kiện user, cùng cách loại bài đã nghe), chỉ khác:
+Giống 5.5.1 (một truy vấn mỗi người dùng, cùng điều kiện người dùng, cùng cách loại bài đã nghe), chỉ khác:
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Phiên truy vấn:} phiên \textbf{đầu tiên} của user trong đoạn validation (hoặc test) có ít nhất một đáp
+  \textbf{Phiên truy vấn:} phiên đầu tiên của người dùng trong đoạn validation (hoặc test) có ít nhất một đáp
   án theo định nghĩa của B. Phiên này được chọn độc lập với A nên có thể khác phiên truy vấn của A; số
   truy vấn của B được đếm và báo cáo riêng.
 \item
-  \textbf{Phần đầu phiên} = 3 lượt đầu của phiên, xác định theo \textbf{thứ tự} lượt nghe (không theo so sánh
-  timestamp, để không phụ thuộc lượt trùng thời điểm). Luôn tồn tại vì mỗi phiên có đúng 10 lượt.
+  \textbf{Phần đầu phiên} = 3 lượt đầu của phiên, xác định theo thứ tự lượt nghe (không theo so sánh
+  timestamp, để không phụ thuộc vào các lượt trùng thời điểm). Phần này luôn tồn tại vì mỗi phiên có đúng
+  10 lượt.
 \item
   \textbf{Thời điểm gợi ý t} = thời điểm của lượt thứ 4.
 \item
@@ -229,40 +241,39 @@ Catalog coverage & Số bài khác nhau xuất hiện trong mọi R / số bài 
 \end{longtable}
 }
 
-Báo cáo thêm: số truy vấn, số user bị loại, thời gian huấn luyện và chấm điểm.
+Báo cáo thêm: số truy vấn, số người dùng bị loại, thời gian huấn luyện và chấm điểm.
 
 \subsection{5.8 Chọn tham số}\label{chux1ecdn-tham-sux1ed1}
 
 \begin{itemize}
 \tightlist
 \item
-  Metric chọn: \textbf{NDCG@10 trên validation}.
+  Metric dùng để chọn: \textbf{NDCG@10 trên validation}.
 \item
-  Tìm theo lưới đã định trong \texttt{tasks/\allowbreak{}plan.\allowbreak{}md} mục 3.3; ablation thêm từng thành phần (Bước 6), sau đó
-  tinh chỉnh tổng hợp quanh giá trị tốt nhất (Bước 7).
+  Tìm theo lưới giá trị định trước (Phụ lục A): ablation thêm lần lượt từng thành phần (Phụ lục A.3), sau đó
+  tinh chỉnh đồng thời quanh giá trị tốt nhất (Phụ lục A.4).
 \item
   β (trừ điểm phổ biến) báo cáo thành đường đánh đổi; giá trị dùng cho bảng chính là β tốt nhất theo
   NDCG@10 validation.
 \item
   \textbf{Mỗi kịch bản chọn tham số riêng} trên truy vấn validation của chính nó (cùng lưới; với B, lưới
   λ thêm giá trị 0,7 và N thêm giá trị 0 = chỉ dùng 3 lượt đầu phiên). Mô hình đã huấn luyện (vector
-  user/bài) được dùng chung cho cả hai kịch bản khi cấu hình trùng nhau.
+  người dùng/bài) được dùng chung cho cả hai kịch bản khi cấu hình trùng nhau.
 \item
-  Seed 42 cho mọi mô hình ngẫu nhiên; ghi lại cấu hình của mỗi lần chạy trong \texttt{md/\allowbreak{}results/}.
+  Seed 42 cho mọi mô hình ngẫu nhiên; cấu hình của mỗi lần chạy được lưu cùng kết quả.
 \item
-  Bổ sung 19/11: lưới thêm cho ưa thích nghệ sĩ, D3c (Markov) và lưới D3b mở rộng --- chi tiết
-  \texttt{tasks/\allowbreak{}plan.\allowbreak{}md} mục 3.3. Ablation chọn tham số lần lượt từng thành phần (giữ giá trị tốt nhất của
-  thành phần trước); khi hai giá trị bằng điểm, giữ giá trị đứng trước trong lưới (giá trị 0 đứng
-  đầu, nên thành phần không giúp sẽ bị tắt).
+  Lưới được mở rộng thêm cho ưa thích nghệ sĩ, D3c (Markov) và D3b (chi tiết ở Phụ lục A). Ablation chọn
+  tham số lần lượt từng thành phần (giữ giá trị tốt nhất của thành phần trước); khi hai giá trị bằng điểm,
+  giữ giá trị đứng trước trong lưới (giá trị 0 đứng đầu, nên thành phần không giúp sẽ bị tắt).
 \end{itemize}
 
-\subsection{5.9 Quy tắc chống rò rỉ (kiểm tra bằng test tự động)}\label{quy-tux1eafc-chux1ed1ng-ruxf2-rux1ec9-kiux1ec3m-tra-bux1eb1ng-test-tux1ef1-ux111ux1ed9ng}
+\subsection{5.9 Quy tắc chống rò rỉ (kiểm tra bằng kiểm thử tự động)}\label{quy-tux1eafc-chux1ed1ng-ruxf2-rux1ec9-kiux1ec3m-tra-bux1eb1ng-kiux1ec3m-thux1eed-tux1ef1-ux111ux1ed9ng}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Đáp án không chứa bài user đã nghe trước t.
+  Đáp án không chứa bài người dùng đã nghe trước t.
 \item
   Mọi lượt trong lịch sử truy vấn có thời điểm \textless{} t.
 \item
@@ -270,7 +281,7 @@ Báo cáo thêm: số truy vấn, số user bị loại, thời gian huấn luy�
 \item
   \texttt{pop(i)}, ma trận đồng xuất hiện, giờ địa phương chỉ tính từ dữ liệu học.
 \item
-  Test không được chấm trước khi chốt tham số; chỉ chấm một lần \textbf{cho mỗi kịch bản}.
+  Tập kiểm tra không được chấm trước khi cố định tham số và chỉ được chấm một lần cho mỗi kịch bản.
 \item
   Tổng lượt train + validation + test + bị loại = 4.213.960.
 \item
@@ -285,24 +296,24 @@ Báo cáo thêm: số truy vấn, số user bị loại, thời gian huấn luy�
 \begin{itemize}
 \tightlist
 \item
-  Giờ địa phương là \textbf{ước lượng} (giờ ít nghe nhất ≈ 5h sáng); sai với user đổi múi giờ.
+  Giờ địa phương là ước lượng (giờ ít nghe nhất ≈ 5 giờ sáng), sai với người dùng đổi múi giờ.
 \item
-  Bài mà cả nghệ sĩ cũng chưa ai nghe trong dữ liệu học vẫn không gợi ý được (để giai đoạn 2).
+  Bài mà cả nghệ sĩ cũng chưa ai nghe trong dữ liệu học vẫn không gợi ý được (hướng phát triển, chương 10).
 \item
-  Mỗi user chỉ có một truy vấn → khoảng 580--700 truy vấn; khác biệt nhỏ giữa mô hình cần được nêu kèm
-  khoảng tin cậy (bootstrap theo user).
+  Mỗi người dùng chỉ có một truy vấn, tổng cộng khoảng 580--700 truy vấn; khác biệt nhỏ giữa các mô hình cần
+  được nêu kèm khoảng tin cậy (bootstrap theo người dùng).
 \item
   Phiên trong dữ liệu đã được tác giả cắt cố định 10 lượt; không suy luận về độ dài phiên thật.
 \item
-  Kịch bản B dễ hơn A (đo nhanh 10/11: 43,8\% bài mới ở lượt 4--10 cùng nghệ sĩ với 3 lượt đầu phiên),
+  Kịch bản B dễ hơn A (phép đo sơ bộ: 43,8\% bài mới ở lượt 4--10 cùng nghệ sĩ với 3 lượt đầu phiên),
   nên điểm B cao hơn A không có nghĩa là mô hình tốt hơn. Độ dài phần đầu phiên cố định là 3; chưa
-  khảo sát độ dài khác. Mô hình chuỗi (GRU4Rec/SASRec) để giai đoạn 2.
+  khảo sát độ dài khác. Mô hình chuỗi (GRU4Rec/SASRec) thuộc hướng phát triển (chương 10).
 \item
-  T1 và T2 đều rơi vào Chủ nhật → truy vấn validation lệch về cuối tuần (39,8\%), test thì ít (18,3\%);
-  ảnh hưởng tới việc chọn tham số D5.
+  T1 và T2 đều rơi vào Chủ nhật, nên truy vấn validation lệch về cuối tuần (39,8\%) trong khi test có ít
+  truy vấn cuối tuần (18,3\%); điều này ảnh hưởng tới việc chọn tham số D5.
 \end{itemize}
 
-\subsection{5.11 Kịch bản C --- tái hiện protocol bài báo gốc (bổ sung 19/11)}\label{kux1ecbch-bux1ea3n-c-tuxe1i-hiux1ec7n-protocol-buxe0i-buxe1o-gux1ed1c-bux1ed5-sung-1911}
+\subsection{5.11 Kịch bản C --- tái hiện protocol bài báo gốc}\label{kux1ecbch-bux1ea3n-c-tuxe1i-hiux1ec7n-protocol-buxe0i-buxe1o-gux1ed1c}
 
 Nguồn: Kandagatla et al., \emph{Multimodal Music Recommendation System using LLMs}, arXiv:2606.00125 ---
 mục 3.1 (dữ liệu), 4 (bài toán), 5.1 (chia dữ liệu, metric), Bảng 5 (kết quả). Mục đích: đặt kết quả
@@ -313,8 +324,8 @@ liệu riêng, độc lập với T1/T2 của A và B.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1711}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8289}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1605}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8395}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Hạng mục
@@ -325,23 +336,23 @@ Luật
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Dữ liệu & Cùng log 4.213.960 lượt, 814 user, phiên 10 lượt (giống A/B) \\
+Dữ liệu & Cùng nhật ký 4.213.960 lượt, 814 người dùng, phiên 10 lượt (giống A/B) \\
 Bài toán & Biết các lượt trước trong phiên (và lịch sử trước phiên), \textbf{đoán bài kế tiếp} \\
 Đáp án & \textbf{1 bài} = bài ở lượt cần đoán; \textbf{được phép là bài đã nghe} (không loại bài đã nghe khỏi danh sách) \\
-Mốc test & \textbf{T\_C = phân vị 90\% thời điểm của các lượt nghe} (toàn bộ log). Phiên bắt đầu ≥ T\_C là test \\
-Validation & Chọn ngẫu nhiên \textasciitilde10\% user (81 user, seed 42); với mỗi user, cắt tại phân vị 90\% thời điểm các lượt \textbf{trước T\_C} của user đó; phiên của user này bắt đầu sau mốc cá nhân (và kết thúc trước T\_C) là validation. Bài báo ghi 60 user có validation khác rỗng \\
-Học mô hình & Chọn tham số: học trên mọi lượt trước T\_C trừ các phiên validation. Chấm test: học lại trên mọi lượt trước T\_C \\
+Mốc test & \textbf{T\_C = phân vị 90\% thời điểm của các lượt nghe} (toàn bộ nhật ký). Phiên bắt đầu ≥ T\_C là test \\
+Validation & Chọn ngẫu nhiên \textasciitilde10\% người dùng (81 người dùng, seed 42); với mỗi người dùng, cắt tại phân vị 90\% thời điểm các lượt \textbf{trước T\_C} của người dùng đó; phiên của người dùng này bắt đầu sau mốc cá nhân (và kết thúc trước T\_C) là validation. Bài báo ghi 60 người dùng có validation khác rỗng \\
+Học mô hình & Chọn tham số: học trên mọi lượt trước T\_C trừ các phiên validation. Chấm trên tập kiểm tra: học lại trên mọi lượt trước T\_C \\
 Metric & Recall@K và NDCG@K, K ∈ \{5, 10, 20\}; với 1 đáp án, Recall@K = 1 nếu đáp án nằm trong top-K; NDCG@K = 1/log₂(hạng+1) nếu trúng \\
 \end{longtable}
 }
 
-\subsubsection{5.11.2 Điểm bài báo không ghi rõ --- nhóm chạy cả hai phương án}\label{ux111iux1ec3m-buxe0i-buxe1o-khuxf4ng-ghi-ruxf5-nhuxf3m-chux1ea1y-cux1ea3-hai-phux1b0ux1a1ng-uxe1n}
+\subsubsection{5.11.2 Các điểm bài báo không ghi rõ và hai phương án tương ứng}\label{cuxe1c-ux111iux1ec3m-buxe0i-buxe1o-khuxf4ng-ghi-ruxf5-vuxe0-hai-phux1b0ux1a1ng-uxe1n-tux1b0ux1a1ng-ux1ee9ng}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1889}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5111}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3000}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1868}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5165}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2967}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Điểm chưa rõ
@@ -355,7 +366,7 @@ Phương án phụ
 \bottomrule\noalign{}
 \endlastfoot
 Lượt cần đoán & \textbf{Lượt cuối} (biết lượt 1--9, đoán lượt 10) & \textbf{Mọi vị trí} 2--10 (mỗi phiên cho 9 lần đoán) \\
-Danh sách xếp hạng & \textbf{Top-50K}: 50.029 bài nhiều lượt nghe nhất trong dữ liệu học (bài báo chọn trên toàn log; nhóm chỉ dùng dữ liệu học để không rò rỉ) & \textbf{Toàn kho} 382.727 bài \\
+Danh sách xếp hạng & \textbf{Top-50K}: 50.029 bài nhiều lượt nghe nhất trong dữ liệu học (bài báo chọn trên toàn bộ nhật ký; nhóm chỉ dùng dữ liệu học để không rò rỉ) & \textbf{Toàn kho} 382.727 bài \\
 \end{longtable}
 }
 
@@ -366,7 +377,7 @@ Danh sách xếp hạng & \textbf{Top-50K}: 50.029 bài nhiều lượt nghe nh�
 \item
   Phiên vắt qua mốc bị loại (giống A/B). Lượt thuộc phiên vắt qua mốc không dùng để học.
 \item
-  Không lọc thêm user/bài; dữ liệu MMMR đã được tác giả lọc (user ≥ 1.000 lượt, bài ≥ 7 lượt).
+  Không lọc thêm người dùng/bài; dữ liệu MMMR đã được tác giả lọc (người dùng ≥ 1.000 lượt, bài ≥ 7 lượt).
 \end{itemize}
 
 \subsubsection{5.11.3 Quy tắc riêng của C}\label{quy-tux1eafc-riuxeang-cux1ee7a-c}
@@ -381,18 +392,19 @@ Danh sách xếp hạng & \textbf{Top-50K}: 50.029 bài nhiều lượt nghe nh�
   Ma trận học (ALS), đồng xuất hiện (ItemKNN-phiên), chuyển tiếp (Markov), độ phổ biến, Top-50K chỉ tính
   từ dữ liệu học của chế độ tương ứng.
 \item
-  Tham số chọn theo NDCG@10 trên validation C (phương án chính); test C chấm \textbf{một lần}.
+  Tham số được chọn theo NDCG@10 trên validation C (phương án chính); tập kiểm tra của C chỉ được chấm
+  một lần.
 \item
   Bảng C đặt cạnh Bảng 5 của bài báo, ghi rõ: cùng dữ liệu và luật chia; khác ở hai điểm chưa rõ (mục
-  3.11.2) và việc Top-50K tính từ dữ liệu học. Không gộp C với A/B.
+  5.11.2) và việc Top-50K tính từ dữ liệu học. Không gộp C với A/B.
 \end{enumerate}
 
 \subsection{5.12 Đối chiếu thiết kế đánh giá với bài giảng L8}\label{ux111ux1ed1i-chiux1ebfu-thiux1ebft-kux1ebf-ux111uxe1nh-giuxe1-vux1edbi-buxe0i-giux1ea3ng-l8}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.3684}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6316}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.3544}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6456}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Khuyến nghị của L8
@@ -403,58 +415,58 @@ Nhóm đã làm
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Chia theo thời gian, không chia ngẫu nhiên & Mốc T1, T2 theo phân vị thời gian; dữ liệu học luôn trước thời điểm gợi ý (test tự động) \\
-Loại bài trong tập huấn luyện khỏi danh sách & Loại mọi bài user đã nghe trước thời điểm gợi ý; A/B chỉ chấm bài mới \\
+Chia theo thời gian, không chia ngẫu nhiên & Mốc T1, T2 theo phân vị thời gian; dữ liệu học luôn trước thời điểm gợi ý (kiểm thử tự động) \\
+Loại bài trong tập huấn luyện khỏi danh sách & Loại mọi bài người dùng đã nghe trước thời điểm gợi ý; A/B chỉ đánh giá trên bài mới \\
 Chọn tập ứng viên & A/B: toàn kho 382.727 bài; C: Top-50K và toàn kho như bài báo \\
 Nhiều metric, tránh một metric duy nhất & Precision, Recall, MAP, NDCG, MRR, HitRate @10 \\
 Ngoài độ chính xác & Độ mới, đa dạng, bất ngờ, độ phủ, độ phổ biến, tỷ lệ nghệ sĩ quen \\
 Bias và metric hiệu chỉnh & 5 loại bias đo trên dữ liệu (mục 2.4) và trên gợi ý; Recall hiệu chỉnh IPS \\
-Không chỉ nhìn trung bình & Theo nhóm user (mức độ nghe), nhóm bài (long tail), loại đáp án (C) \\
-Khoảng tin cậy & Bootstrap theo user (mỗi user một truy vấn) \\
-Đánh giá online: A/B testing, bandit, interleaving & So trong từng người thử trên danh sách trộn 5 + 2 + 3, interleaving theo gu / phổ biến cho kệ khi dùng bình thường, công cụ phân tích (mục 5.13) \\
+Không chỉ nhìn trung bình & Theo nhóm người dùng (mức độ nghe), nhóm bài (long tail), loại đáp án (C) \\
+Khoảng tin cậy & Bootstrap theo người dùng (mỗi người dùng một truy vấn) \\
+Đánh giá online: A/B testing, bandit, interleaving & So sánh trong từng người thử trên danh sách trộn 5 + 2 + 3; interleaving theo gu / phổ biến cho khối gợi ý bài mới phát hành khi sử dụng thông thường (mục 5.13) \\
 \end{longtable}
 }
 
-Các số trên test ngoài bảng chính (mục 6) là \textbf{chạy lại mô hình đã chốt tham số, chỉ đo thêm, không chọn lại tham số}. Script kiểm tra trước rằng NDCG@10 của lần chạy lại trùng kết quả chấm test 19/11 ở mọi mô hình (\textbar Δ\textbar{} \textless{} 10⁻⁶). Các câu hỏi thiết kế (độ dài phiên, núm khám phá) chỉ dùng validation.
+Các số liệu trên tập kiểm tra ngoài bảng chính (mục 6) có được bằng cách chạy lại các mô hình với tham số đã chốt, chỉ đo thêm metric, không chọn lại tham số. Trước khi đo, nhóm kiểm tra rằng NDCG@10 của lần chạy lại trùng với kết quả đánh giá chính thức trên tập kiểm tra ở mọi mô hình (\textbar Δ\textbar{} \textless{} 10⁻⁶). Các câu hỏi thiết kế (độ dài phiên, tham số khám phá) chỉ dùng tập validation.
 
 \subsection{5.13 Đánh giá online}\label{ux111uxe1nh-giuxe1-online}
 
-\textbf{Vì sao cần.} Đáp án offline chỉ gồm những gì user tự tìm ra dưới hệ thống cũ (exposure bias, feedback loop), nên offline không đo được giá trị của gợi ý mới lạ: chế độ khám phá mất NDCG offline (mục 6.8) nhưng chưa biết người nghe có thích hơn không.
+\textbf{Động cơ.} Đáp án offline chỉ gồm những bài người dùng tự tìm đến dưới hệ thống gợi ý cũ (exposure bias, feedback loop), do đó đánh giá offline không đo được giá trị của gợi ý mới lạ: chế độ khám phá làm giảm NDCG offline (mục 6.8), nhưng chưa rõ người nghe có thích các gợi ý này hơn hay không.
 
-\textbf{Vì sao một thiết kế, so trong từng người.} L8 nêu ba cách: A/B testing, multi-armed bandit, interleaving. Ban đầu nhóm định A/B hai chế độ (7 + 3 với 2 + 8), nhưng với khoảng 30 người thử thì mỗi nhóm chỉ khoảng 15 người và chỉ thấy được khác biệt rất lớn (bảng cỡ mẫu dưới). Nhóm đổi sang đánh giá \textbf{một} danh sách có đủ ba nguồn bài và so các nguồn \textbf{trong cùng người thử}: mỗi người chấm cả ba loại bài trong cùng danh sách, nên khác biệt về gu giữa người với người bị loại khỏi phép so (cùng ý với interleaving). Bandit cần lưu lượng liên tục, không hợp với một buổi thử.
+\textbf{Lựa chọn thiết kế: so sánh trong cùng người thử.} Bài giảng L8 nêu ba phương pháp đánh giá online: A/B testing, multi-armed bandit và interleaving. Với khoảng 30 người thử, A/B testing hai chế độ (7 + 3 và 2 + 8) chỉ có khoảng 15 người mỗi nhóm và chỉ phát hiện được khác biệt rất lớn (bảng cỡ mẫu bên dưới). Vì vậy nhóm đánh giá \textbf{một} danh sách chứa đủ ba nguồn bài và so sánh các nguồn \textbf{trong cùng người thử}: mỗi người chấm cả ba loại bài trong cùng danh sách, nên khác biệt về gu giữa các cá nhân bị loại khỏi phép so sánh (cùng nguyên lý với interleaving). Bandit đòi hỏi lưu lượng người dùng liên tục, không phù hợp với một đợt thử nghiệm ngắn.
 
-\textbf{Thiết kế} (chốt 08/12).
+\textbf{Thiết kế.}
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Mỗi danh sách 10 bài = 5 + 2 + 3:} 5 bài đầu của mô hình chính v2 đã chốt (kho cũ), \textbf{tối đa 2 bài một nghệ sĩ} trong cả danh sách (không giới hạn thì mô hình hay cho cả 5 bài cùng một nghệ sĩ, do bias nghe liền nhau cùng nghệ sĩ của dữ liệu, mục 2.4; offline v2 không giới hạn); 2 bài của nghệ sĩ người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài \textbf{kho mới} (bài phát hành từ 2010, mục 5.12), cả 3 \textbf{theo gu} (nghệ sĩ tương tự và thể loại, cùng công thức với nghệ sĩ mới của v2). Kho mới bù chỗ kho chính là nhạc 2005--2009 còn người thử nghe nhạc 2026. Bản đầu dành 1 chỗ cho bài mới phổ biến làm mốc so, nhưng bài phổ biến giống nhau cho mọi người nên lặp ở mọi vòng và lệch gu; nhóm bỏ khỏi buổi thử (mốc này chỉ còn ở kệ khi dùng bình thường).
+  \textbf{Mỗi danh sách 10 bài = 5 + 2 + 3:} 5 bài đầu của mô hình chính v2 đã chốt (kho cũ), mỗi nghệ sĩ có tối đa 2 bài trong cả danh sách (nếu không giới hạn, mô hình thường đưa cả 5 bài của cùng một nghệ sĩ do bias nghe liền nhau cùng nghệ sĩ trong dữ liệu, mục 2.4; đánh giá offline của v2 không áp dụng giới hạn này); 2 bài của nghệ sĩ mà người thử chưa biết (kho cũ, mỗi nghệ sĩ 1 bài, chọn theo nghệ sĩ tương tự và thể loại, mục 6.11); 3 bài từ kho mới (bài phát hành từ 2010, mục 4.6), cả 3 đều chọn theo gu (nghệ sĩ tương tự và thể loại, cùng công thức với phần nghệ sĩ mới của v2). Kho mới bù cho việc kho chính chỉ gồm nhạc 2005--2009 trong khi người thử nghe nhạc của năm 2026. Thiết kế không giữ chỗ cho bài mới phổ biến làm mốc so sánh: các bài này giống nhau với mọi người nên lặp lại ở mọi vòng và lệch gu; mốc này chỉ được dùng trong khối gợi ý bài mới phát hành khi sử dụng thông thường.
 \item
-  \textbf{Không lặp bài:} server loại mọi bài đã hiện cho người thử ở các vòng trước, để không bài nào bị chấm hai lần.
+  \textbf{Không lặp bài:} hệ thống loại mọi bài đã hiển thị cho người thử ở các vòng trước, nên không bài nào được chấm hai lần.
 \item
-  \textbf{Mọi người thử cùng thiết kế}, không chia nhóm. Dùng bình thường app vẫn có ba chế độ (10 + 0, 7 + 3, 2 + 8) và kệ 5 bài mới; so ba chế độ đã làm offline (mục 6.11).
+  \textbf{Cùng một thiết kế cho mọi người thử}, không chia nhóm. Khi sử dụng thông thường, ứng dụng vẫn có ba chế độ (10 + 0, 7 + 3, 2 + 8) và khối 5 bài mới phát hành; việc so sánh ba chế độ đã được thực hiện offline (mục 6.11).
 \item
-  \textbf{Xáo thứ tự:} 10 bài được xáo ngẫu nhiên, nên ba nguồn trung bình ở cùng vị trí, không bị lẫn position bias (L8 tr.7) khi so với nhau.
+  \textbf{Xáo thứ tự:} 10 bài được xáo ngẫu nhiên, nên vị trí trung bình của ba nguồn là như nhau và phép so sánh giữa các nguồn không bị lẫn position bias (L8 tr.7).
 \item
-  \textbf{Không lộ nguồn bài:} mỗi bài chỉ hiện tên bài, nghệ sĩ, nút nghe thử. Không lý do gợi ý (``X giống Y'' làm lộ bài của nghệ sĩ mới), không nhãn kho; ảnh bìa không lấy từ kho (chỉ bài kho mới có) mà app lấy từ Deezer cho cả 10 bài theo cùng một cách. Bài kho cũ được tìm trên Deezer theo tên nên đôi khi không có đoạn nghe thử hay ảnh bìa; server ghi lại từng bài (\texttt{online\_\allowbreak{}preview.\allowbreak{}jsonl}) để tách yếu tố này khi so sánh. Server vẫn ghi đủ nguồn bài, nghệ sĩ đã biết hay chưa vào log hiển thị.
+  \textbf{Không lộ nguồn bài:} mỗi bài chỉ hiển thị tên bài, nghệ sĩ và nút nghe thử; không có lý do gợi ý (dạng ``X giống Y'' sẽ làm lộ bài của nghệ sĩ mới) và không có nhãn kho. Ảnh bìa không lấy từ kho (chỉ bài kho mới có ảnh bìa) mà được ứng dụng lấy từ Deezer cho cả 10 bài theo cùng một cách. Bài kho cũ được tìm trên Deezer theo tên nên đôi khi không có đoạn nghe thử hoặc ảnh bìa; hệ thống ghi nhận điều này cho từng bài để tách yếu tố này khi so sánh. Nguồn bài và việc nghệ sĩ đã biết hay chưa vẫn được ghi đầy đủ vào nhật ký hiển thị.
 \item
-  \textbf{Kịch bản:} người thử dùng chế độ user mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Mỗi vòng chấm \textbf{đủ 10/10} bài bằng ♥/⊘ (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm \textbf{+} đưa một bài vào phiên (tính là ♥) để nhận danh sách mới. Mục tiêu 10 vòng (ứng với phiên 10 lượt của dữ liệu), ít nhất 5. Khi bấm ``Kết thúc'' hoặc xong 10 vòng, người thử trả lời phiếu hài lòng 4 câu (có thể bỏ qua; M7).
+  \textbf{Kịch bản:} người thử dùng chế độ người dùng mới, tự chọn 3 nghệ sĩ và 3 bài mình thích. Ở mỗi vòng, người thử chấm đủ 10/10 bài bằng thích (♥) hoặc không thích (⊘) (bài chưa biết thì nghe thử 30 giây; không có nút bỏ qua), rồi bấm \textbf{+} để đưa một bài vào phiên (tính là ♥) và nhận danh sách mới. Mục tiêu là 10 vòng (tương ứng phiên 10 lượt trong dữ liệu), tối thiểu 5 vòng. Khi bấm ``Kết thúc'' hoặc hoàn thành 10 vòng, người thử trả lời phiếu hài lòng 4 câu (có thể bỏ qua; M7).
 \item
-  \textbf{Nhiều metric, không chỉ một} (L8 tr.16), tính theo từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây (của đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp), và số vòng mỗi người làm (mức độ muốn dùng tiếp). Bài của nghệ sĩ mới được ♥ gần với \textbf{serendipity} của L8 (tr.12).
+  \textbf{Nhiều metric thay vì một} (L8 tr.16), tính riêng cho từng nguồn bài: tỷ lệ ♥, tỷ lệ ⊘, tỷ lệ nghe ≥ 20 giây (trên đoạn nghe thử 30 giây), tỷ lệ được chọn bằng + (bài người thử muốn nghe tiếp) và số vòng mỗi người hoàn thành (mức độ muốn tiếp tục sử dụng). Bài của nghệ sĩ mới được ♥ gần với khái niệm serendipity trong L8 (tr.12).
 \item
-  \textbf{Cách so:} với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua người thử; kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử (\texttt{scripts/\allowbreak{}app/\allowbreak{}interleave\_\allowbreak{}report.\allowbreak{}py}). Đơn vị độc lập là người thử, không phải lượt. Chỉ tính bài đã được chấm (app bắt chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm là danh sách bỏ dở); người chưa chấm bài nào không vào phép so; kiểm định chính xác trên mọi cách đổi dấu khi có đến 16 người (cần ít nhất 6 người thì p mới có thể dưới 0,05).
+  \textbf{Cách so sánh:} với mỗi người thử, tính hiệu tỷ lệ giữa hai nguồn, rồi lấy trung bình qua các người thử; dùng kiểm định hoán vị dấu (đảo dấu hiệu của từng người) và khoảng tin cậy bootstrap theo người thử. Đơn vị độc lập là người thử, không phải lượt chấm. Chỉ tính các bài đã được chấm (ứng dụng yêu cầu chấm đủ 10/10 trước khi bấm +, nên bài chưa chấm thuộc danh sách bị bỏ dở); người chưa chấm bài nào không được đưa vào phép so sánh; khi có không quá 16 người, kiểm định được tính chính xác trên mọi cách đổi dấu (cần ít nhất 6 người thì p mới có thể nhỏ hơn 0,05).
 \item
-  \textbf{Theo vòng:} tỷ lệ ♥ theo số bài đã có trong phiên (0--9), bản online của mục 6.4 (offline chỉ đo được đến 5 bài).
+  \textbf{Theo vòng:} tỷ lệ ♥ theo số bài đã có trong phiên (0--9), là phiên bản online của mục 6.4 (offline chỉ đo được đến 5 bài).
 \item
-  \textbf{Theo nhóm người thử, không chỉ số tổng} (L8 tr.16): theo số nghệ sĩ có trong kho 2005--2009 trong lựa chọn ở form (0 / 1 / từ 2). Với 0 nghệ sĩ, 7 bài kho cũ chỉ bám nghệ sĩ được API dịch sang (gần như luôn theo thể loại), nên kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ. Lời chào nhắc người thử, nếu có, chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà họ thật sự thích.
+  \textbf{Theo nhóm người thử, không chỉ số tổng} (L8 tr.16): chia theo số nghệ sĩ có trong kho 2005--2009 trong lựa chọn ở biểu mẫu ban đầu (0 / 1 / từ 2). Với nhóm 0 nghệ sĩ, 7 bài kho cũ chỉ dựa trên các nghệ sĩ được API ánh xạ sang (gần như luôn theo thể loại), nên kết luận về mô hình chính được rút ra từ nhóm có ít nhất 1 nghệ sĩ. Lời chào đầu ứng dụng đề nghị người thử, nếu có thể, chọn ít nhất 1 nghệ sĩ đã nổi tiếng trước 2010 mà họ thật sự thích.
 \end{itemize}
 
-\textbf{Giả thuyết và cách đọc kết quả} (chốt 08/12/2026, \textbf{trước khi có dữ liệu buổi thử}, ghi vào lịch sử commit trước buổi thử; script tự áp quy tắc đọc, \texttt{interleave\_\allowbreak{}report.\allowbreak{}reading}). Mục đích: kết luận không phụ thuộc vào việc nhóm chọn phép so nào sau khi đã thấy số.
+\textbf{Giả thuyết và quy tắc đọc kết quả} (chốt trước khi thu dữ liệu và lưu trong lịch sử phiên bản của mã nguồn; quy tắc đọc được áp dụng tự động khi phân tích). Mục đích là để kết luận không phụ thuộc vào việc chọn phép so sánh sau khi đã thấy số liệu.
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Câu hỏi chính (H1): người nghe thật có thích bài của nghệ sĩ quen hơn bài của nghệ sĩ mới không?} Offline, mô hình gợi ý 100\% nghệ sĩ quen và chế độ khám phá mất NDCG (mục 6.8), nhưng metric offline thưởng cho việc lặp lại thói quen của dữ liệu (mục 2.4, 6.10), nên offline không biết cái giá đó có thật với người nghe không. H1: ở người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở form, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới. Kiểm định hai phía, α = 0,05. Đây là phép so sạch nhất: hai loại bài cùng kho 2005--2009, cùng mô hình, chỉ khác nghệ sĩ quen hay mới.
+  \textbf{Câu hỏi chính (H1): người nghe thật có thích bài của nghệ sĩ quen hơn bài của nghệ sĩ mới không?} Trong đánh giá offline, mô hình gợi ý 100\% nghệ sĩ quen và chế độ khám phá làm giảm NDCG (mục 6.8), nhưng metric offline thưởng cho việc lặp lại thói quen trong dữ liệu (mục 2.4, 6.10), nên offline không cho biết cái giá đó có thật đối với người nghe hay không. H1: ở những người thử có ít nhất 1 nghệ sĩ kho cũ trong lựa chọn ở biểu mẫu, tỷ lệ ♥ của 5 bài mô hình chính khác tỷ lệ ♥ của 2 bài nghệ sĩ mới. Kiểm định hai phía, α = 0,05. Đây là phép so sánh sạch nhất: hai loại bài cùng thuộc kho 2005--2009, cùng một mô hình, chỉ khác ở chỗ nghệ sĩ quen hay mới.
 \end{itemize}
 
 {\def\LTcaptype{none} % do not increment counter
@@ -465,7 +477,7 @@ Các số trên test ngoài bảng chính (mục 6) là \textbf{chạy lại mô
 \begin{minipage}[b]{\linewidth}\raggedright
 Kết quả H1
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Đọc là
+Diễn giải
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -481,52 +493,52 @@ Còn lại & Chưa đủ bằng chứng; \textbf{không} kết luận ``không k
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Độ vững của H1} (cùng phép so trên ba tập con): (a) chỉ danh sách đầu (phiên trống, trước khi phần kho cũ cạn dần qua các vòng và trước khi phiên lái gợi ý); (b) chỉ bài nghe thử được (\texttt{online\_\allowbreak{}preview.\allowbreak{}jsonl}: bài kho cũ tìm trên Deezer theo tên, đôi khi không có đoạn nghe thử); (c) mọi người thử, cả nhóm 0 nghệ sĩ kho cũ. Kết luận H1 chỉ được coi là vững khi cả ba tập con cho hiệu cùng chiều với kết quả chính và không tập con nào có ý nghĩa theo chiều ngược lại (tập con ít dữ liệu hơn, nhất là (a), nên không đòi hỏi có ý nghĩa riêng); với ``khác biệt nhỏ'': không tập con nào có ý nghĩa theo chiều nào.
+  \textbf{Độ vững của H1} (cùng phép so trên ba tập con): (a) chỉ danh sách đầu (phiên trống, trước khi phần kho cũ cạn dần qua các vòng và trước khi phiên định hướng gợi ý); (b) chỉ bài nghe thử được (bài kho cũ được tìm trên Deezer theo tên, đôi khi không có đoạn nghe thử); (c) mọi người thử, kể cả nhóm 0 nghệ sĩ kho cũ. Kết luận H1 chỉ được coi là vững khi cả ba tập con cho hiệu cùng chiều với kết quả chính và không tập con nào có ý nghĩa theo chiều ngược lại (các tập con có ít dữ liệu hơn, nhất là (a), nên không yêu cầu từng tập con có ý nghĩa riêng); với kết luận ``khác biệt nhỏ'', yêu cầu không tập con nào có ý nghĩa theo bất kỳ chiều nào.
 \item
-  \textbf{Phân tích mô tả} (có báo p nhưng không dùng làm kiểm định: nhiều phép so, không hiệu chỉnh; cùng nhóm có ít nhất 1 nghệ sĩ kho cũ):
+  \textbf{Phân tích mô tả} (có báo cáo p nhưng không dùng làm kiểm định vì có nhiều phép so sánh và không hiệu chỉnh; cùng nhóm có ít nhất 1 nghệ sĩ kho cũ):
 
   \begin{itemize}
   \tightlist
   \item
-    \emph{M1 --- mô hình chính với kho mới:} độ lệch thời đại của dữ liệu. Kho mới cao hơn được đọc là giới hạn của dữ liệu 2005--2009 cộng lợi thế của bài mới (quen thuộc, nổi bật nhất của nghệ sĩ, luôn nghe thử được), \textbf{không} phải mô hình kho mới tốt hơn; gần bằng thì mô hình chính bù được độ cũ của kho; mô hình chính cao hơn thì cách chấm bài mới (nghệ sĩ, thể loại) còn yếu.
+    \emph{M1 --- mô hình chính với kho mới:} độ lệch thời đại của dữ liệu. Nếu kho mới cao hơn, kết quả được hiểu là giới hạn của dữ liệu 2005--2009 cộng với lợi thế của bài mới (quen thuộc, nổi bật nhất của nghệ sĩ, luôn nghe thử được), không phải mô hình chọn bài kho mới tốt hơn; nếu gần bằng, mô hình chính bù được độ cũ của kho; nếu mô hình chính cao hơn, cách chấm điểm bài mới (nghệ sĩ, thể loại) còn yếu.
   \item
-    \emph{M2 --- kho mới, nghệ sĩ đã biết với chưa biết:} nghệ sĩ quyết định sự yêu thích đến đâu (offline: ưa thích nghệ sĩ là nguồn đóng góp lớn nhất, mục 6.3).
+    \emph{M2 --- kho mới, nghệ sĩ đã biết với chưa biết:} mức độ nghệ sĩ quyết định sự yêu thích (offline: ưa thích nghệ sĩ là nguồn đóng góp lớn nhất, mục 6.3).
   \item
-    \emph{M3 --- danh sách đầu với các danh sách sau, theo từng nguồn:} bản online của mục 6.4. ♥ tăng khi đã có phiên là dấu hiệu cập nhật theo phiên có ích với người thật; chỉ phần kho cũ giảm thì nghi phần kho cũ cạn dần (giới hạn thiết kế), cả ba nguồn cùng giảm thì nghi người thử mỏi.
+    \emph{M3 --- danh sách đầu với các danh sách sau, theo từng nguồn:} phiên bản online của mục 6.4. Nếu ♥ tăng khi đã có phiên, đó là dấu hiệu cập nhật theo phiên có ích với người thật; nếu chỉ phần kho cũ giảm, nguyên nhân có thể là phần kho cũ cạn dần (giới hạn của thiết kế); nếu cả ba nguồn cùng giảm, nguyên nhân có thể là người thử mệt mỏi.
   \item
     \emph{M4 --- theo nhóm 0 / 1 / từ 2 nghệ sĩ kho cũ:} giới hạn độ phủ của dữ liệu (cold-start do dữ liệu, không do mô hình).
   \item
     \emph{M5 --- ♥ mà không nghe đủ 20 giây:} tỷ lệ thích bài đã biết sẵn; cho thấy độ chênh giữa phản hồi ngầm (offline chỉ có lượt nghe) và phản hồi trực tiếp (L8).
   \item
-    \emph{M6 --- số vòng mỗi người làm:} mức muốn dùng tiếp.
+    \emph{M6 --- số vòng mỗi người hoàn thành:} mức độ muốn tiếp tục sử dụng.
   \item
-    \emph{M7 --- độ hài lòng tự đánh giá} (thêm 08/12, trước khi có dữ liệu): phiếu 4 câu ở cuối buổi, thang đồng ý 1--5, rút gọn từ ResQue (Pu, Chen \& Hu 2011): hài lòng chung, hợp gu (độ chính xác cảm nhận), tìm được bài hay nghệ sĩ mới mình thích (khám phá), muốn dùng tiếp. Báo trung bình, phân bố và tỷ lệ đồng ý (4--5) từng câu, theo nhóm nghệ sĩ kho cũ, và tương quan Spearman giữa hài lòng chung với tỷ lệ ♥ của chính người đó. Đây là đánh giá cả hệ thống (danh sách trộn), không tách được nguồn bài. Đọc: hài lòng cao mà tỷ lệ ♥ thấp (hay ngược lại) cho thấy ♥ từng bài chưa nói hết trải nghiệm; câu khám phá thấp trong khi hợp gu cao là dấu hiệu bong bóng nghệ sĩ quen (mục 6.10) ở người thật.
+    \emph{M7 --- độ hài lòng tự đánh giá:} phiếu 4 câu ở cuối phiên thử nghiệm, thang đồng ý 1--5, rút gọn từ ResQue (Pu, Chen \& Hu 2011): hài lòng chung, hợp gu (độ chính xác cảm nhận), tìm được bài hoặc nghệ sĩ mới mình thích (khám phá), muốn tiếp tục sử dụng. Báo cáo trung bình, phân bố và tỷ lệ đồng ý (4--5) của từng câu, theo nhóm nghệ sĩ kho cũ, và tương quan Spearman giữa hài lòng chung với tỷ lệ ♥ của chính người đó. Đây là đánh giá cả hệ thống (danh sách trộn), không tách được theo nguồn bài. Cách diễn giải: nếu hài lòng cao mà tỷ lệ ♥ thấp (hoặc ngược lại), ♥ từng bài chưa phản ánh hết trải nghiệm; nếu câu khám phá thấp trong khi câu hợp gu cao, đó là dấu hiệu của bong bóng nghệ sĩ quen (mục 6.10) ở người thật.
   \end{itemize}
 \item
-  \textbf{Quy tắc dữ liệu} (định trước): chỉ danh sách của chế độ thử; bỏ mã của thành viên nhóm thử trên link thật, ghi vào \texttt{md/\allowbreak{}results/\allowbreak{}online\_\allowbreak{}exclude.\allowbreak{}txt} (kèm lý do) trước khi chạy phân tích; chỉ tính bài đã chấm; đơn vị là người thử.
+  \textbf{Quy tắc dữ liệu} (định trước): chỉ dùng danh sách của chế độ thử nghiệm; loại mã của thành viên nhóm đã thử trên đường dẫn thật và ghi vào danh sách mã bị loại trừ (kèm lý do) trước khi phân tích; chỉ tính bài đã chấm; đơn vị phân tích là người thử.
 \item
-  \textbf{Buổi thử không trả lời:} mô hình nào chính xác hơn (kết quả offline A/B/C vẫn là bằng chứng về độ chính xác); giá trị của một chế độ khi dùng riêng; hiệu quả lâu dài.
+  \textbf{Phạm vi không trả lời được:} thử nghiệm không trả lời mô hình nào chính xác hơn (kết quả offline A/B/C vẫn là bằng chứng về độ chính xác), giá trị của một chế độ khi dùng riêng, và hiệu quả lâu dài.
 \end{itemize}
 
 \textbf{Mô tả nghiên cứu} (L8, ``Nghiên cứu thực nghiệm''):
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2097}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7903}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2031}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7969}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Đặc trưng
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Pilot của nhóm
+Thử nghiệm của nhóm
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Đối tượng & Sinh viên 18--30 tuổi, \textbf{không} gồm thành viên nhóm; 43 người thử (tối 08/12, chốt dữ liệu lúc 21:20) \\
+Đối tượng & Sinh viên 18--30 tuổi, \textbf{không} gồm thành viên nhóm; 43 người thử (dữ liệu thu ngày 08/12/2026) \\
 Phương pháp & Thực nghiệm trong cùng người thử (within-subject): mỗi người thấy cả ba nguồn bài, trộn và xáo trong cùng danh sách \\
-Bối cảnh & Có hướng dẫn ngắn, trên máy của người thử, qua một link chung; mỗi trình duyệt nhận một mã ẩn danh tự cấp (\texttt{tester\_\allowbreak{}01}, \ldots), không thu thông tin cá nhân \\
+Bối cảnh & Có hướng dẫn ngắn, thực hiện trên máy của người thử qua một đường dẫn chung; mỗi trình duyệt nhận một mã ẩn danh tự cấp (\texttt{tester\_\allowbreak{}01}, \ldots), không thu thông tin cá nhân \\
 \end{longtable}
 }
 
@@ -544,31 +556,31 @@ d nhỏ nhất & 1,00 & 0,78 & 0,67 & 0,53 \\
 \end{longtable}
 }
 
-Với A/B hai nhóm, mỗi nhóm 15 người cần d khoảng 1,06; so cặp trên cả 30 người cần khoảng một nửa. Vẫn là mẫu nhỏ: kết quả pilot là chỉ dấu, không phải kết luận. Chia nhóm kho cũ / kho mới còn ít người hơn nữa.
+Với A/B testing hai nhóm, mỗi nhóm 15 người cần d khoảng 1,06; so sánh cặp trên cả 30 người cần khoảng một nửa. Mẫu vẫn nhỏ: kết quả thử nghiệm là chỉ dấu, không phải kết luận. Các phân tích theo nhóm kho cũ / kho mới còn ít người hơn nữa.
 
-\textbf{Giới hạn (theo L8).} So trong cùng danh sách đo \textbf{ưa thích tương đối} giữa các nguồn, không phải giá trị của một chế độ dùng riêng (danh sách 5 + 2 + 3 không phải chế độ nào của app); bài kho mới có lợi thế quen thuộc và mới phát hành nên so mô hình chính với kho mới lẫn cả độ lệch thời đại của kho (2005--2009), không chỉ chất lượng mô hình; danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa đánh giá offline, và buổi thử không có mốc bài mới phổ biến để so; danh sách theo gu hay gợi ý bài mới của chính nghệ sĩ người thử đã chọn, nên tách thêm theo nghệ sĩ đã biết / chưa biết. Thêm: tín hiệu ngắn hạn (like trong một buổi, không đo việc quay lại, tr.16); hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ ♥ (giống precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với app dùng bình thường. Ở người có ít nhất 1 nghệ sĩ kho cũ, bấm + bài của nghệ sĩ chỉ có ở kho mới không đổi 7 bài kho cũ, và vì không lặp bài nên mỗi vòng lấy bài xếp thấp hơn của cùng một bảng xếp hạng: phần kho cũ có thể kém dần theo vòng vì thiết kế (lý do có phân tích (a) và M3). Người thử nhận ra thời đại của bài qua tên bài và nghệ sĩ, nên so mô hình chính với kho mới không hoàn toàn mù.
+\textbf{Giới hạn (theo L8).} So sánh trong cùng danh sách đo mức ưa thích tương đối giữa các nguồn, không phải giá trị của một chế độ khi dùng riêng (danh sách 5 + 2 + 3 không phải là chế độ nào của ứng dụng). Bài kho mới có lợi thế quen thuộc và mới phát hành, nên phép so mô hình chính với kho mới bao gồm cả độ lệch thời đại của kho (2005--2009), không chỉ chất lượng mô hình. Danh sách kho mới theo gu chỉ dùng nghệ sĩ và thể loại, chưa được đánh giá offline, và thử nghiệm không có mốc bài mới phổ biến để so sánh; danh sách theo gu thường gợi ý bài mới của chính nghệ sĩ mà người thử đã chọn, nên kết quả được tách thêm theo nghệ sĩ đã biết / chưa biết. Ngoài ra: tín hiệu chỉ là ngắn hạn (lượt thích trong một phiên, không đo việc quay lại, tr.16); có hiệu ứng mới lạ; mẫu nhỏ và thuận tiện (bạn bè, người quen của nhóm, tr.13 user-selection bias); chỉ biết đánh giá của bài được gợi ý nên đo được tỷ lệ ♥ (tương tự precision) chứ không đo được recall (tr.29); thứ tự xáo ngẫu nhiên khác với khi sử dụng ứng dụng thông thường. Ở người có ít nhất 1 nghệ sĩ kho cũ, bấm + cho bài của nghệ sĩ chỉ có ở kho mới không làm thay đổi 7 bài kho cũ, và vì không lặp bài nên mỗi vòng lấy các bài xếp thấp hơn của cùng một bảng xếp hạng: phần kho cũ có thể kém dần theo vòng do thiết kế (đây là lý do có phân tích (a) và M3). Người thử nhận ra thời đại của bài qua tên bài và nghệ sĩ, nên phép so mô hình chính với kho mới không hoàn toàn mù.
 
-Kết quả và kết luận ở cuối mục này, điền từ \texttt{md/\allowbreak{}results/\allowbreak{}online\_\allowbreak{}interleave.\allowbreak{}json} (\texttt{scripts/\allowbreak{}app/\allowbreak{}interleave\_\allowbreak{}report.\allowbreak{}py\ -\/\allowbreak{}-until\ \textless{}giờ\ chốt\textgreater{}}).
+Kết quả và kết luận được trình bày ở cuối mục này.
 
-\textbf{3 bài kho mới trong danh sách.} Cả 3 chọn \textbf{theo gu} (công thức mục 4.6, mỗi nghệ sĩ 1 bài), xáo cùng 7 bài còn lại; người thử không biết bài nào từ đâu. Một trong 3 chỗ dành cho bài mới của một nghệ sĩ người thử đã chọn ở form (nghệ sĩ đó có 5 bài ứng viên thay vì 2): không có chỗ này, nghệ sĩ tương tự (β = 4) luôn xếp trên chính nghệ sĩ đã chọn và bài của aespa, wave to earth không bao giờ hiện. Log ghi \texttt{known\_\allowbreak{}artist} nên vẫn tách được bài của nghệ sĩ quen khi so sánh.
+\textbf{3 bài kho mới trong danh sách.} Cả 3 bài được chọn theo gu (công thức mục 4.6, mỗi nghệ sĩ 1 bài), xáo trộn cùng 7 bài còn lại; người thử không biết nguồn của từng bài. Một trong 3 chỗ dành cho bài mới của một nghệ sĩ mà người thử đã chọn ở biểu mẫu (nghệ sĩ đó có 5 bài ứng viên thay vì 2): nếu không có chỗ này, nghệ sĩ tương tự (β = 4) luôn xếp trên chính nghệ sĩ đã chọn và bài của aespa, wave to earth không bao giờ xuất hiện. Nhật ký ghi lại bài có thuộc nghệ sĩ người thử đã biết hay không, nên vẫn tách được bài của nghệ sĩ quen khi so sánh.
 
 \begin{itemize}
 \tightlist
 \item
-  Bản đầu dành 1 chỗ cho \textbf{bài mới phổ biến} (giống nhau cho mọi người, tương ứng MostPop offline) để so với bài theo gu. Thử với ba kiểu gu (V-pop, K-pop, Âu Mỹ) thấy bài phổ biến lặp ở mọi vòng và lệch gu (fan K-pop gặp bài Giáng sinh của Ed Sheeran), nên nhóm bỏ khỏi buổi thử. So theo gu với phổ biến chỉ còn ở kệ 5 bài khi dùng bình thường (team-draft, Radlinski et al.~2008; interleaving, L8 tr.15); buổi thử không có số liệu cho câu hỏi này.
+  Phiên bản đầu dành 1 chỗ cho bài mới phổ biến (giống nhau cho mọi người, tương ứng MostPop offline) để so sánh với bài theo gu. Thử với ba kiểu gu (V-pop, K-pop, Âu Mỹ) cho thấy bài phổ biến lặp lại ở mọi vòng và lệch gu (người hâm mộ K-pop nhận được bài Giáng sinh của Ed Sheeran), nên nhóm loại bỏ chỗ này khỏi thử nghiệm với người dùng. So sánh bài theo gu với bài phổ biến chỉ còn ở khối gợi ý bài mới phát hành (5 bài) khi sử dụng bình thường (team-draft, Radlinski et al.~2008; interleaving, L8 tr.15); thử nghiệm với người dùng không có số liệu cho câu hỏi này.
 \item
-  \textbf{Không lặp bài:} trong buổi thử, server loại mọi bài đã hiện cho người thử ở các vòng trước (cả kho cũ lẫn kho mới), đọc từ log hiển thị. Không có bước này thì bài được ♥ nhưng không được chọn bằng + quay lại ở vòng sau và bị chấm hai lần.
+  \textbf{Không lặp bài:} trong thử nghiệm, máy chủ loại mọi bài đã hiển thị cho người thử ở các vòng trước (cả kho cũ lẫn kho mới), dựa trên nhật ký hiển thị. Nếu không có bước này, bài được ♥ nhưng không được chọn bằng + sẽ xuất hiện lại ở vòng sau và bị đánh giá hai lần.
 \item
   Ứng viên: 2 bài nổi bật nhất nghe thử được của mỗi nghệ sĩ (21.031 bài), để vài trăm lượt nghe không bị dàn mỏng trên toàn kho.
 \item
-  Mọi danh sách đã hiển thị được ghi lại (\texttt{md/\allowbreak{}results/\allowbreak{}online\_\allowbreak{}impressions.\allowbreak{}jsonl}): người thử, vị trí, nguồn bài, nghệ sĩ quen hay mới, lựa chọn ở form, phiên, phiên bản mô hình; mỗi lần tìm đoạn nghe thử ghi bài đó có nghe thử / ảnh bìa hay không (\texttt{online\_\allowbreak{}preview.\allowbreak{}jsonl}).
+  Mọi danh sách đã hiển thị đều được ghi vào nhật ký: người thử, vị trí, nguồn bài, nghệ sĩ quen hay mới, lựa chọn ở biểu mẫu, phiên, phiên bản mô hình; mỗi lần tìm đoạn nghe thử đều ghi lại bài đó có đoạn nghe thử / ảnh bìa hay không.
 \end{itemize}
 
-\textbf{Kết quả buổi thử.} 43 người thử, 318 danh sách đã hiển thị; trung bình 6,5 vòng mỗi người (vòng = danh sách đã chấm đủ 10/10; chỉ tính bài đã được chấm, bài của danh sách bỏ dở không vào mẫu số), 34 người đủ 5 vòng, 18 người đủ 10 vòng (M6). Dữ liệu chốt lúc 21:20 ngày 08/12 (mọi dòng log ghi sau mốc này không được tính; app vẫn mở để demo). Thiết kế không đặt trước mốc dừng hay cỡ mẫu tối thiểu; nhóm dừng vì hạn nộp báo cáo. Trong lúc thu, nhóm có xem kết quả tạm vài lần; H1 chưa lần nào có ý nghĩa, và dừng khi kết quả chưa có ý nghĩa không làm tăng sai lầm loại I.
+\textbf{Kết quả thử nghiệm với người dùng.} 43 người thử, 318 danh sách đã hiển thị; trung bình 6,5 vòng mỗi người (vòng = danh sách đã được đánh giá đủ 10/10; chỉ tính bài đã được đánh giá, bài của danh sách bỏ dở không vào mẫu số), 34 người đủ 5 vòng, 18 người đủ 10 vòng (M6). Dữ liệu được chốt lúc 21:20 ngày 08/12; mọi bản ghi nhật ký sau mốc này không được tính. Thiết kế không đăng ký trước quy tắc dừng hay cỡ mẫu tối thiểu; việc thu thập dừng lại do hạn nộp báo cáo. Trong quá trình thu thập, nhóm có xem kết quả tạm thời một số lần; H1 chưa lần nào có ý nghĩa thống kê, và việc dừng khi kết quả chưa có ý nghĩa không làm tăng sai lầm loại I.
 
-\textbf{Giả thuyết chính H1} (nghệ sĩ quen với nghệ sĩ mới; người thử có ít nhất 1 nghệ sĩ kho cũ, 18 người): ♥ mô hình chính 61\%, ♥ nghệ sĩ mới 54\%; nghệ sĩ mới − mô hình chính = −6,5 điểm \% (KTC 95\% −18,8 \ldots{} 5,8; p = 0,320); 9 người có mô hình chính cao hơn, 5 người có nghệ sĩ mới cao hơn, 4 người bằng nhau. \textbf{Đọc theo quy tắc định trước: chưa đủ bằng chứng} (p ≥ 0,05, KTC rộng). Không kết luận được loại nào được thích hơn, cũng không kết luận là như nhau.
+\textbf{Giả thuyết chính H1} (nghệ sĩ quen so với nghệ sĩ mới; người thử có ít nhất 1 nghệ sĩ kho cũ, 18 người): ♥ mô hình chính 61\%, ♥ nghệ sĩ mới 54\%; nghệ sĩ mới − mô hình chính = −6,5 điểm \% (KTC 95\% −18,8 \ldots{} 5,8; p = 0,320); 9 người có mô hình chính cao hơn, 5 người có nghệ sĩ mới cao hơn, 4 người bằng nhau. Theo quy tắc diễn giải đã định trước: \emph{chưa đủ bằng chứng} (p ≥ 0,05, KTC rộng). Không thể kết luận nguồn nào được ưa thích hơn, cũng không thể kết luận hai nguồn như nhau.
 
-\textbf{Độ vững} (cùng phép so trên ba tập con; cột kho mới là M1, chỉ để mô tả).
+\textbf{Độ vững} (cùng phép so sánh trên ba tập con; cột kho mới là M1, chỉ mang tính mô tả).
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -586,11 +598,11 @@ Người thử
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Nghệ sĩ mới − mô hình chính
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Đọc
+Diễn giải
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Kho mới − mô hình chính
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Đọc
+Diễn giải
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -606,18 +618,18 @@ Kho mới − mô hình chính
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1927}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1193}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1009}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1009}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1376}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1468}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2018}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1892}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1351}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0991}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0991}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1351}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1441}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1982}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Nguồn bài
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Bài đã chấm
+Bài đã đánh giá
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Tỷ lệ ♥
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -641,7 +653,7 @@ Kho mới (3 chỗ) & 857 & 73\% & 27\% & 2\% & 17\% & 97\% \\
 \end{longtable}
 }
 
-\textbf{So trong từng người thử} (hiệu tỷ lệ của mỗi người, trung bình qua người thử; KTC 95\% bootstrap theo người thử, chỉ hiện khi có từ 8 người; p của kiểm định hoán vị dấu, chính xác trên mọi cách đổi dấu khi có đến 16 người; số người có vế đầu cao hơn / thấp hơn).
+\textbf{So sánh trong từng người thử} (hiệu tỷ lệ của mỗi người, lấy trung bình qua người thử; KTC 95\% bootstrap theo người thử, chỉ báo cáo khi có từ 8 người; p của kiểm định hoán vị dấu, tính chính xác trên mọi cách đổi dấu khi có tối đa 16 người; số người có vế đầu cao hơn / thấp hơn).
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -718,7 +730,7 @@ Kho mới & 15 & 73\% & 68\% & −5,3 & 0,446 \\
 \end{longtable}
 }
 
-\textbf{M7 --- độ hài lòng tự đánh giá} (phiếu cuối buổi, thang 1 = hoàn toàn không đồng ý \ldots{} 5 = hoàn toàn đồng ý; 32 người trả lời, 1 người bỏ qua; đánh giá cả danh sách trộn, không tách nguồn bài).
+\textbf{M7 --- độ hài lòng tự đánh giá} (phiếu khảo sát cuối thử nghiệm, thang 1 = hoàn toàn không đồng ý \ldots{} 5 = hoàn toàn đồng ý; 32 người trả lời, 1 người bỏ qua; đánh giá cả danh sách trộn, không tách nguồn bài).
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -750,24 +762,24 @@ Muốn dùng ứng dụng gợi ý như thế này để tìm nhạc & 32 & 3,47
 \end{longtable}
 }
 
-Thêm: hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ 3,50 (14 người), nhóm 0 nghệ sĩ 3,33 (18 người); tương quan Spearman giữa hài lòng chung và tỷ lệ ♥ của từng người ρ = 0,52 (p = 0,002, 32 người); 4 góp ý bằng chữ (đọc riêng, không chấm điểm).
+Ngoài ra: hài lòng chung ở nhóm có ít nhất 1 nghệ sĩ kho cũ 3,50 (14 người), nhóm 0 nghệ sĩ 3,33 (18 người); tương quan Spearman giữa hài lòng chung và tỷ lệ ♥ của từng người ρ = 0,52 (p = 0,002, 32 người); 4 góp ý dạng văn bản (được xem xét riêng, không chấm điểm).
 
-\textbf{Phân tích khám phá (đặt ra sau khi đã xem dữ liệu, không nằm trong phần chốt trước; chỉ để mô tả, không dùng để kết luận H1).}
+\textbf{Phân tích khám phá} (được đặt ra sau khi đã xem dữ liệu, không thuộc phần đăng ký trước; chỉ mang tính mô tả, không dùng để kết luận về H1).
 
-\emph{Cách người thử nghe.} 1.535 lượt bấm nghe có ghi thời lượng; trung vị 3,5 giây, 64\% lượt dưới 5 giây, chỉ 4\% lượt đủ 20 giây. Người thử nghe vài giây để nhận ra bài rồi chấm, và bấm ♥ thẳng cho bài đã biết mà không bấm nghe. Vì thế metric ``nghe ≥ 20 giây'' chốt trước (theo ngưỡng của bài báo, đặt cho người nghe cả bài) rất thấp ở mọi nguồn và không phân biệt được các nguồn; ♥ ở đây phản ánh việc nhận ra và thích bài hơn là thời gian nghe. Metric này vẫn giữ trong bảng như đã chốt; lần sau nên chốt trước ``có bấm nghe'' thay cho ngưỡng 20 giây.
+\emph{Cách người thử nghe.} 1.535 lượt bấm nghe có ghi thời lượng; trung vị 3,5 giây, 64\% lượt dưới 5 giây, chỉ 4\% lượt đủ 20 giây. Người thử nghe vài giây để nhận ra bài rồi đánh giá, và bấm ♥ trực tiếp cho bài đã biết mà không bấm nghe. Do đó metric ``nghe ≥ 20 giây'' được chốt trước (theo ngưỡng của bài báo, vốn đặt cho người nghe trọn bài) có giá trị rất thấp ở mọi nguồn và không phân biệt được các nguồn; ♥ ở đây phản ánh việc nhận ra và thích bài hơn là thời gian nghe. Metric này vẫn được giữ trong bảng như đã chốt; nghiên cứu tiếp theo nên chốt trước metric ``có bấm nghe'' thay cho ngưỡng 20 giây.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1772}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1646}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1646}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2785}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2152}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1728}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1852}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1605}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2716}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2099}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Nguồn
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Bài đã chấm
+Bài đã đánh giá
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Có bấm nghe
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -785,7 +797,7 @@ Kho mới & 857 & 53\% & 49\% & 3,4 \\
 \end{longtable}
 }
 
-\emph{Bài được tương tác đầu tiên} (bấm nghe, ♥ hoặc ⊘ đầu tiên của mỗi danh sách; log ghi đến giây, thứ tự trong một log là thứ tự thật; 301 danh sách, bỏ 1 danh sách mà ♥/⊘ đầu và lần nghe đầu cùng giây trên hai bài khác nhau). Lần đầu là bấm nghe ở 165 danh sách, ♥ ở 110, ⊘ ở 21. Bài ở vị trí 1 được chạm đầu tiên ở 72\% danh sách: người thử đi từ trên xuống, nên bảng ``mọi danh sách'' chủ yếu đo vị trí (thứ tự đã trộn ngẫu nhiên nên vẫn so được với tỷ lệ chỗ); bảng ``bỏ qua vị trí 1'' chỉ giữ danh sách mà người thử bỏ bài đầu để chạm một bài khác, là dấu hiệu sạch hơn của bài thu hút sự chú ý. Kỳ vọng = tỷ lệ chỗ của nguồn đó trong danh sách (bảng sau không tính bài ở vị trí 1); hiệu = thực tế − kỳ vọng, tính trong từng người thử.
+\emph{Bài được tương tác đầu tiên} (lần bấm nghe, ♥ hoặc ⊘ đầu tiên của mỗi danh sách; nhật ký ghi thời điểm đến giây, thứ tự trong cùng một nhật ký là thứ tự thực; 301 danh sách, loại 1 danh sách có ♥/⊘ đầu tiên và lần nghe đầu tiên cùng giây trên hai bài khác nhau). Tương tác đầu tiên là bấm nghe ở 165 danh sách, ♥ ở 110, ⊘ ở 21. Bài ở vị trí 1 được tương tác đầu tiên ở 72\% danh sách: người thử duyệt từ trên xuống, nên bảng ``mọi danh sách'' chủ yếu đo hiệu ứng vị trí (thứ tự đã được trộn ngẫu nhiên nên vẫn so sánh được với tỷ lệ chỗ); bảng ``bỏ qua vị trí 1'' chỉ giữ các danh sách mà người thử bỏ qua bài đầu để tương tác với một bài khác, là dấu hiệu rõ hơn về bài thu hút sự chú ý. Tỷ lệ kỳ vọng là tỷ lệ chỗ của nguồn đó trong danh sách (bảng sau không tính bài ở vị trí 1); hiệu là thực tế trừ kỳ vọng, tính trong từng người thử.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -822,34 +834,34 @@ Bỏ qua vị trí 1 (84 danh sách, 31 người) & Kho mới & 47 & 56\% & 31\%
 \end{longtable}
 }
 
-Đọc: bài kho mới (bài hiện nay, thường đã quen) được chạm trước nhiều hơn tỷ lệ chỗ của nó thì cùng chiều với M1; vì đặt ra sau khi xem dữ liệu và có nhiều phép so, các p ở đây chỉ để tham khảo.
+Việc bài kho mới (bài hiện nay, thường đã quen thuộc) được tương tác đầu tiên nhiều hơn tỷ lệ chỗ của nó là cùng chiều với M1. Do phân tích được đặt ra sau khi xem dữ liệu và gồm nhiều phép so sánh, các giá trị p ở đây chỉ mang tính tham khảo.
 
-\textbf{Kết luận buổi thử} (dữ liệu chốt lúc 21:20 ngày 08/12).
+\textbf{Kết luận thử nghiệm với người dùng} (dữ liệu chốt lúc 21:20 ngày 08/12).
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{H1 --- chưa đủ bằng chứng.} Ở 18 người có ít nhất 1 nghệ sĩ kho cũ, bài mô hình chính được ♥ 61\%, bài nghệ sĩ mới 54\%. Chênh lệch nghiêng về mô hình chính (9 người so với 5) nhưng KTC 95\% (−18,8 \ldots{} 5,8 điểm) còn chứa 0. Điều nói được: nếu bài nghệ sĩ mới có được thích hơn thì hơn không quá khoảng 5,8 điểm; chưa nói được mô hình chính hơn. Không tập con kiểm tra độ vững nào ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ). Với 18 người, phép so chỉ thấy được hiệu ứng khá lớn (bảng cỡ mẫu): cần thêm người có gu nằm trong kho cũ.
+  \textbf{H1: chưa đủ bằng chứng.} Ở 18 người có ít nhất 1 nghệ sĩ kho cũ, bài mô hình chính được ♥ 61\%, bài nghệ sĩ mới 54\%. Chênh lệch nghiêng về mô hình chính (9 người so với 5) nhưng KTC 95\% (−18,8 \ldots{} 5,8 điểm) vẫn chứa 0. Kết quả cho phép khẳng định rằng nếu bài nghệ sĩ mới được ưa thích hơn thì mức chênh không vượt quá khoảng 5,8 điểm, nhưng chưa cho phép khẳng định mô hình chính tốt hơn. Không tập con kiểm tra độ vững nào ngược chiều có ý nghĩa (danh sách đầu: chưa đủ bằng chứng, bài nghe thử được: chưa đủ bằng chứng, mọi người thử: khác biệt nhỏ). Với 18 người, phép so sánh chỉ phát hiện được hiệu ứng khá lớn (bảng cỡ mẫu); cần thêm người thử có gu nằm trong kho cũ.
 \item
-  \textbf{Khoảng cách với bài hiện nay chủ yếu đến từ độ cũ của dữ liệu.} Ở người không có nghệ sĩ nào trong kho cũ (22 người), bài kho mới được ♥ hơn bài mô hình chính 34,8 điểm (p \textless{} 0,001); ở người có nghệ sĩ trong kho cũ chỉ hơn 9,0 điểm (p = 0,193; chưa rõ chiều). Đây là cold-start do dữ liệu (L8): đúng lý do nhóm thêm kho bài mới.
+  \textbf{Khoảng cách với bài hiện nay chủ yếu đến từ độ cũ của dữ liệu.} Ở người không có nghệ sĩ nào trong kho cũ (22 người), bài kho mới được ♥ hơn bài mô hình chính 34,8 điểm (p \textless{} 0,001); ở người có nghệ sĩ trong kho cũ chỉ hơn 9,0 điểm (p = 0,193; chưa rõ chiều). Đây là cold-start do dữ liệu (L8), cũng là lý do nhóm bổ sung kho bài mới.
 \item
-  \textbf{♥ trong buổi thử phản ánh việc nhận ra bài nhiều hơn việc khám phá.} Trong kho mới, bài của nghệ sĩ người thử đã biết được ♥ hơn nghệ sĩ chưa biết 15,7 điểm; gần như mọi ♥ không kèm nghe đủ 20 giây (M5), trung vị chỉ 3,5 giây mỗi lượt nghe; bài kho mới được chạm đầu tiên nhiều hơn tỷ lệ chỗ (phân tích khám phá). Phản hồi trực tiếp trong một buổi thiên về bài quen, nên giá trị của khám phá cần đo dài hơn (quay lại, nghe hết bài).
+  \textbf{♥ trong thử nghiệm phản ánh việc nhận ra bài nhiều hơn việc khám phá.} Trong kho mới, bài của nghệ sĩ người thử đã biết được ♥ nhiều hơn nghệ sĩ chưa biết 15,7 điểm; gần như mọi ♥ không kèm theo việc nghe đủ 20 giây (M5), trung vị chỉ 3,5 giây mỗi lượt nghe; bài kho mới được tương tác đầu tiên nhiều hơn tỷ lệ chỗ (phân tích khám phá). Phản hồi trực tiếp trong một lần thử thiên về bài quen, nên giá trị của khám phá cần được đo trong thời gian dài hơn (tỷ lệ quay lại, nghe hết bài).
 \item
-  \textbf{Hài lòng ở mức vừa phải:} hài lòng chung 3,41/5 (32 người); người ♥ nhiều hơn thì hài lòng hơn (ρ = 0,52, p = 0,002), nên tỷ lệ ♥ là thước đo hợp lý cho trải nghiệm.
+  \textbf{Mức hài lòng vừa phải:} hài lòng chung 3,41/5 (32 người); người ♥ nhiều hơn thì hài lòng hơn (ρ = 0,52, p = 0,002), nên tỷ lệ ♥ là thước đo hợp lý cho trải nghiệm.
 \item
-  \textbf{Với dự án:} kết quả online không mâu thuẫn với offline. Ở người có gu nằm trong kho, không có dấu hiệu mô hình chính thua bài nghệ sĩ mới, và chênh lệch với bài hiện nay không có ý nghĩa; giới hạn lớn nhất với người dùng 2026 là kho 2005--2009. Đây là chỉ dấu từ một pilot nhỏ, không phải kết luận chắc chắn.
+  \textbf{Ý nghĩa đối với hệ thống:} kết quả online không mâu thuẫn với kết quả offline. Ở người dùng có gu nằm trong kho, không có dấu hiệu mô hình chính kém hơn bài nghệ sĩ mới, và chênh lệch với bài hiện nay không có ý nghĩa thống kê; giới hạn lớn nhất đối với người dùng năm 2026 là kho dữ liệu 2005--2009. Đây là chỉ dấu từ một thử nghiệm quy mô nhỏ, không phải kết luận chắc chắn.
 \end{enumerate}
 
-\textbf{Tỷ lệ ♥ theo số bài đã có trong phiên} (bản online của mục 6.4; 0 = danh sách đầu, chỉ dựa trên nghệ sĩ và bài đã chọn; offline chỉ đo được đến 5 bài).
+\textbf{Tỷ lệ ♥ theo số bài đã có trong phiên} (phiên bản online của mục 6.4; 0 = danh sách đầu, chỉ dựa trên nghệ sĩ và bài đã chọn; đánh giá offline chỉ đo được đến 5 bài).
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2059}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1912}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1618}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1912}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1857}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1571}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2143}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Số bài trong phiên
@@ -860,7 +872,7 @@ nghệ sĩ mới
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 kho mới
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Bài đã chấm
+Bài đã đánh giá
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -879,7 +891,7 @@ Bài đã chấm
 \end{longtable}
 }
 
-\textbf{Tách theo số nghệ sĩ kho cũ trong lựa chọn ở form} (nghệ sĩ đã chọn và nghệ sĩ của bài đã chọn). Kho cũ 2005--2009 gần như không có V-pop và có rất ít K-pop hiện nay (đo trên 60 nghệ sĩ: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24). Người thử không có nghệ sĩ nào trong kho cũ thì 7 bài kho cũ chỉ bám nghệ sĩ được ``dịch'' sang (gần như luôn theo thể loại, trừ K-pop dịch sang BoA / Lee Hyori / Se7en), kể cả khi bấm + bài kho mới; với người có ít nhất 1 nghệ sĩ, bài kho mới của nghệ sĩ chỉ có ở kho mới không lái 7 bài này, để phần dịch không lấn át nghệ sĩ thật. Vì vậy kết luận về mô hình chính lấy từ nhóm có ít nhất 1 nghệ sĩ.
+\textbf{Phân tách theo số nghệ sĩ kho cũ trong lựa chọn ở biểu mẫu} (nghệ sĩ đã chọn và nghệ sĩ của bài đã chọn). Kho cũ 2005--2009 gần như không có V-pop và có rất ít K-pop hiện nay (đo trên 60 nghệ sĩ: V-pop 0/20, K-pop 2/16, Âu Mỹ 11/24). Với người thử không có nghệ sĩ nào trong kho cũ, 7 bài kho cũ chỉ dựa vào các nghệ sĩ được ánh xạ (``dịch'') sang (gần như luôn theo thể loại, trừ K-pop được ánh xạ sang BoA / Lee Hyori / Se7en), kể cả khi người thử bấm + cho bài kho mới; với người có ít nhất 1 nghệ sĩ, bài kho mới của nghệ sĩ chỉ có ở kho mới không tác động đến 7 bài này, để phần ánh xạ không lấn át nghệ sĩ thực. Vì vậy kết luận về mô hình chính được rút ra từ nhóm có ít nhất 1 nghệ sĩ.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -919,20 +931,20 @@ Từ 1 nghệ sĩ có trong kho cũ (nhóm dùng để đánh giá mô hình ch�
 \begin{itemize}
 \tightlist
 \item
-  68 test tự động: không rò rỉ tương lai (lịch sử \textless{} thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen\_w = 0) ⇒ đúng v1; phân tích buổi thử (interleaving bài kho mới, so trong từng người thử).
+  68 kiểm thử tự động xác nhận: không rò rỉ tương lai (lịch sử \textless{} thời điểm gợi ý, dữ liệu học trước mốc), đáp án B không chứa 3 bài đầu, ngữ cảnh không đọc lượt cần đoán, mọi trọng số phụ = 0 ⇒ đúng ALS gốc, cách tính hạng nhanh của C khớp tuyệt đối cách tính đầy đủ; v2 tắt (β = gen\_w = 0) ⇒ đúng v1; phân tích thử nghiệm với người dùng (interleaving bài kho mới, so sánh trong từng người tham gia).
 \item
-  Tham số chốt trước khi chấm test: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; test chấm 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Script chấm test từ chối chạy lại khi đã có kết quả.
+  Tham số được cố định trước khi chấm tập kiểm tra: A 2026-11-19 10:16:21, B 2026-11-19 10:57:52, C 2026-11-19 11:22:27; tập kiểm tra được chấm lúc 2026-11-19 11:27:01, 2026-11-19 11:31:21, 2026-11-19 11:57:49. Chương trình chấm tập kiểm tra từ chối chạy lại khi đã có kết quả.
 \item
-  Cùng tập truy vấn và catalog cho mọi mô hình trong mỗi kịch bản; seed 42.
+  Trong mỗi kịch bản, mọi mô hình dùng cùng tập truy vấn và cùng catalog; seed 42.
 \item
-  Đính chính trong quá trình làm (ghi trong HISTORY): bản thử đầu của C đã bỏ nhầm đáp án ngoài Top-50K (số bị đẩy cao); một lỗi mặc định ngữ cảnh N ở đường tính nhanh của C được phát hiện và sửa trước khi chấm test.
+  Các lỗi được đính chính trong quá trình thực hiện: phiên bản đầu tiên của kịch bản C đã loại nhầm các đáp án ngoài Top-50K (làm kết quả bị đẩy cao); một lỗi giá trị mặc định của ngữ cảnh N trong cách tính nhanh của C đã được phát hiện và sửa trước khi chấm tập kiểm tra.
 \end{itemize}
 
-\subsection{5.15 Đánh giá v2 và người dùng mới (bổ sung 07/12)}\label{ux111uxe1nh-giuxe1-v2-vuxe0-ngux1b0ux1eddi-duxf9ng-mux1edbi-bux1ed5-sung-0712}
+\subsection{5.15 Đánh giá v2 và người dùng mới}\label{ux111uxe1nh-giuxe1-v2-vuxe0-ngux1b0ux1eddi-duxf9ng-mux1edbi}
 
-\textbf{Đây là thí nghiệm bổ sung sau khi đã chấm test v1 (19/11).} Nhóm đã thấy kết quả test v1, nên mọi lựa chọn của v2 chỉ dựa trên validation, rồi chấm test \textbf{một lần} cho mỗi tình huống (\texttt{scripts/\allowbreak{}v2\_\allowbreak{}experiments.\allowbreak{}py}, \texttt{scripts/\allowbreak{}v2\_\allowbreak{}c.\allowbreak{}py}; script từ chối chấm lại nếu file kết quả test đã tồn tại).
+\textbf{Thí nghiệm bổ sung sau khi đã có kết quả v1 trên tập kiểm tra.} Do nhóm đã biết kết quả v1 trên tập kiểm tra, mọi lựa chọn của v2 chỉ dựa trên validation, sau đó tập kiểm tra được đánh giá \textbf{một lần} cho mỗi tình huống (quy trình thực nghiệm từ chối đánh giá lại khi kết quả trên tập kiểm tra đã tồn tại).
 
-\textbf{Mô phỏng người dùng mới (Acold, Bcold).} Dùng đúng các truy vấn của A và B, nhưng giấu toàn bộ lịch sử của user; thay bằng những gì một người mới sẽ điền vào form: \textbf{3 nghệ sĩ và 3 bài nghe nhiều nhất} trong lịch sử đã giấu (\texttt{scripts/\allowbreak{}bench/\allowbreak{}cold.\allowbreak{}py}). Đáp án giữ nguyên. Vector ALS được fold-in từ các lựa chọn này, giống hệt cách app xử lý form.
+\textbf{Mô phỏng người dùng mới (Acold, Bcold).} Sử dụng đúng các truy vấn của A và B, nhưng ẩn toàn bộ lịch sử của người dùng; thay vào đó là những gì một người mới sẽ điền vào biểu mẫu: 3 nghệ sĩ và 3 bài nghe nhiều nhất trong lịch sử đã ẩn. Đáp án giữ nguyên. Vector ALS được fold-in từ các lựa chọn này, giống hệt cách ứng dụng xử lý biểu mẫu.
 
 \textbf{Chọn tham số trên validation, hai giai đoạn:}
 
@@ -942,11 +954,11 @@ Từ 1 nghệ sĩ có trong kho cũ (nhóm dùng để đánh giá mô hình ch�
 \item
   \emph{1a:} β ∈ \{0; 0,25; 0,5; 1; 2\} × gen\_w ∈ \{0; 0,5; 1; 2; 4\} × biến thể thể loại (coarse/fine). \emph{1b:} art\_eps × art\_w × giới hạn bài mỗi nghệ sĩ (× w\_song cho người mới).
 \item
-  \emph{Chọn lại đồng thời:} nhân ×\{0,5; 1; 2\} các trọng số als\_w, knn\_w, β, gen\_w, art\_recent/art\_prefix, mk\_w quanh điểm tốt nhất, vì thêm thành phần mới làm trọng số cũ không còn tối ưu.
+  \emph{Chọn lại đồng thời:} nhân ×\{0,5; 1; 2\} các trọng số als\_w, knn\_w, β, gen\_w, art\_recent/art\_prefix, mk\_w quanh điểm tốt nhất, vì việc thêm thành phần mới làm các trọng số cũ không còn tối ưu.
 \end{enumerate}
 
 Số cấu hình đã thử: A 140, B 167, Acold 644, Bcold 887.
 
-\textbf{Độ vững của mô phỏng người mới.} Cách chọn seed là một giả định, nên nhóm chạy lại trên validation với 12 cách chọn khác (mục 6.11): 3 nghệ sĩ ngẫu nhiên (6 lần rút), chỉ nghệ sĩ, 5 nghệ sĩ, form đầy đủ 10 lựa chọn, 3 nghệ sĩ + 10 bài, nghệ sĩ ngẫu nhiên trong toàn lịch sử.
+\textbf{Độ vững của mô phỏng người mới.} Cách chọn seed là một giả định, nên nhóm chạy lại trên validation với 12 cách chọn khác (mục 6.11): 3 nghệ sĩ ngẫu nhiên (6 lần rút), chỉ nghệ sĩ, 5 nghệ sĩ, biểu mẫu đầy đủ 10 lựa chọn, 3 nghệ sĩ + 10 bài, nghệ sĩ ngẫu nhiên trong toàn bộ lịch sử.
 
-\textbf{Kịch bản C} dùng lưới nhỏ hơn vì đường chấm điểm đầy đủ chậm (3.662 truy vấn validation, khoảng 30 giây mỗi cấu hình): 1a art\_w × art\_prefix × β × gen\_w; 1b art\_eps × biến thể thể loại × mức β, gen\_w; 2 nhân ×\{0,5; 1; 2\} knn\_w, mk\_w, rep\_w, art\_w. Không dùng giới hạn bài mỗi nghệ sĩ vì C chỉ xếp hạng một đáp án.
+\textbf{Kịch bản C} dùng lưới nhỏ hơn vì quy trình chấm điểm đầy đủ chậm (3.662 truy vấn validation, khoảng 30 giây mỗi cấu hình): 1a art\_w × art\_prefix × β × gen\_w; 1b art\_eps × biến thể thể loại × mức β, gen\_w; 2 nhân ×\{0,5; 1; 2\} knn\_w, mk\_w, rep\_w, art\_w. Không dùng giới hạn số bài mỗi nghệ sĩ vì C chỉ xếp hạng một đáp án.

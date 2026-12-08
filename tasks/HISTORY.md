@@ -968,6 +968,25 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
 - **Code:** `signal_statistics.d7_section`, dòng D7 trong `section()`; `build_report.CHAPTERS`. Dựng lại REPORT.md/html
   và LaTeX (78 trang). Slide chưa sửa (chỉ sửa khi được duyệt).
 
+**08/12/2026 (~23:30) — Biên tập ngôn ngữ toàn báo cáo theo văn phong báo cáo khoa học**
+- **Yêu cầu:** coi đây là báo cáo khoa học; sửa ngôn từ, bỏ các chú thích, lời giải thích kiểu ghi chú làm việc.
+- **Đã sửa (ở nguồn: `report_text/*.md`, `build_report.py`, `baseline_report.py`, `signal_statistics.py`,
+  `parameter_report.py`, `l8_report.py`, `v2_report.py`):** bỏ ngày tháng ghi quá trình làm ("bổ sung 07/12",
+  "chốt 08/12", "đo lại 07/12"; giữ mốc chia dữ liệu, việc chốt giả thuyết trước khi thu dữ liệu và giờ chốt dữ liệu
+  thử nghiệm); bỏ đường dẫn file, tên script, tên JSON khỏi thân bài (giữ ở mục cài đặt 7.3, chương 8, Phụ lục B);
+  bỏ lời dẫn hội thoại ("Đọc:", "Điều nói được:", "Nhóm không giấu điều này", "lần sau nên"), giảm in đậm, thay
+  "→" trong câu bằng lời; thống nhất thuật ngữ (người dùng, ứng dụng, nhật ký, đường dẫn, tập kiểm tra, kiểm thử
+  tự động, thử nghiệm với người dùng, khối gợi ý bài mới phát hành, biểu mẫu); "góp ý của cô" thành "góp ý của giảng
+  viên", nêu một lần ở 1.1; bỏ nhãn nội bộ "Bước 2/5/6/7" (dùng "vòng 1/2/3" của Phụ lục A); sửa tham chiếu sai còn
+  sót ("3.5.1" thành "5.5.1", "3.11.2" thành "5.11.2", "mục 5.12" thành "4.6"); bỏ hai chỗ giữ chỗ trống (ảnh chụp màn
+  hình 7.4, dòng thư viện giao diện ở chương 8). Nhãn lưu trong file kết quả cũ ("toàn log", "truy vấn test A
+  (Bước 2)", "Bài mới với user", "quy tắc của app") đổi khi dựng báo cáo (`build_report.DATA_LABELS`), không chạy lại
+  thí nghiệm; tiêu đề hình "test" thành "tập kiểm tra".
+- **Thêm:** một gạch đầu dòng long tail ở 1.2 (số lấy từ 6.6: Recall@10 ở B với bài chưa ai nghe 0,127, bài 1
+  người nghe 0,150, ALS gốc 0; trừ điểm phổ biến không giúp).
+- **Kiểm tra:** so mọi số thập phân / phần trăm / số nghìn giữa bản cũ và bản mới: không số nào mất, chỉ thêm hai
+  số của gạch đầu dòng long tail; số mục không đổi; 68 test qua; LaTeX biên dịch được (81 trang).
+
 ---
 
 ## Việc tiếp theo

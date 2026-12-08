@@ -6,9 +6,9 @@
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2353}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2773}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4874}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2314}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2810}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4876}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Bài giảng
@@ -21,9 +21,9 @@ Trong hệ thống của nhóm
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-L2--L3 Lọc cộng tác & Phân tích ma trận cho phản hồi ngầm (Weighted ALS); fold-in user mới & \textbf{Implicit ALS} (Hu, Koren \& Volinsky 2008) làm nền; fold-in để cập nhật vector user theo phiên gần nhất, khung giờ, và cho user mới \\
-L4 Gợi ý dựa trên nội dung & Hồ sơ người dùng theo thuộc tính của bài & \textbf{Ưa thích nghệ sĩ}: hồ sơ user là phân bố nghệ sĩ trong lịch sử, phiên gần nhất và phiên hiện tại. Nội dung audio, lời bài hát (D6) chỉ thống kê (chương 3): phủ 13\% số bài và có dấu hiệu rò rỉ, nên không dùng \\
-L5 Gợi ý dựa trên tri thức & Hỏi trực tiếp nhu cầu, sở thích & Form user mới: chọn nghệ sĩ/bài yêu thích, chuyển thành lịch sử giả rồi fold-in (4.4) \\
+L2--L3 Lọc cộng tác & Phân tích ma trận cho phản hồi ngầm (Weighted ALS); fold-in người dùng mới & \textbf{Implicit ALS} (Hu, Koren \& Volinsky 2008) làm nền; fold-in để cập nhật vector người dùng theo phiên gần nhất, khung giờ, và cho người dùng mới \\
+L4 Gợi ý dựa trên nội dung & Hồ sơ người dùng theo thuộc tính của bài & \textbf{Ưa thích nghệ sĩ}: hồ sơ người dùng là phân bố nghệ sĩ trong lịch sử, phiên gần nhất và phiên hiện tại. Nội dung audio, lời bài hát (D6) chỉ được thống kê (chương 3): phủ 13\% số bài và có dấu hiệu rò rỉ, nên không dùng \\
+L5 Gợi ý dựa trên tri thức & Hỏi trực tiếp nhu cầu, sở thích & Biểu mẫu cho người dùng mới: chọn nghệ sĩ/bài yêu thích, chuyển thành lịch sử giả rồi fold-in (4.4) \\
 L6 Gợi ý dựa trên phiên & Item-to-item similarity trên phiên; xác suất có điều kiện theo thứ tự & \textbf{ItemKNN-phiên} (cosine đồng xuất hiện trong phiên, 100 láng giềng mỗi bài); \textbf{Markov chuyển tiếp} (đếm bài \emph{i} nghe ngay sau bài \emph{j}) \\
 L7 Kết hợp các kỹ thuật & Lai song song có trọng số; lai chuyển dịch; lai kết hợp ở giao diện & Tổng có trọng số các thành phần trên (4.2); đổi bộ trọng số theo số bài trong phiên (4.3); trộn danh sách chính xác/khám phá trên giao diện (4.3) \\
 L8 Đánh giá & Offline, online, bias & Chương 5 và 6 \\
@@ -31,38 +31,38 @@ L6, L9--L10 Học sâu (RNN, SASRec, học tương phản) & Mô hình chuỗi n
 \end{longtable}
 }
 
-Nguyên tắc chọn: chỉ thêm một thành phần khi số đo trên dữ liệu (chương 3) cho thấy có tín hiệu, và giữ
-nó khi nó tăng NDCG@10 trên validation (Phụ lục A). Nhờ vậy mô hình gồm các thành phần đơn giản, mỗi thành
-phần giải thích được và có thể dùng làm lý do gợi ý.
+Nguyên tắc lựa chọn: một thành phần chỉ được thêm khi số đo trên dữ liệu (chương 3) cho thấy có tín hiệu,
+và chỉ được giữ khi làm tăng NDCG@10 trên validation (Phụ lục A). Nhờ vậy, mô hình gồm các thành phần đơn
+giản, mỗi thành phần đều giải thích được và có thể dùng làm lý do gợi ý.
 
-Vì sao chưa dùng học sâu: ở giữa phiên, các thành phần đếm (ItemKNN, Markov) đã nắm quy luật mạnh nhất là
-thứ tự album; các nghiên cứu so sánh cho thấy baseline đơn giản được tinh chỉnh tốt thường ngang hoặc hơn
-mạng nơ-ron trong gợi ý theo phiên (mục 6.9). Nhóm ưu tiên đánh giá kỹ mô hình hiện có hơn là thêm mô hình
-khi chưa chỉ ra được lỗ hổng cụ thể mà mô hình mới sẽ lấp.
+Nhóm chưa dùng học sâu vì ở giữa phiên, các thành phần đếm (ItemKNN, Markov) đã nắm được quy luật mạnh nhất
+là thứ tự album; các nghiên cứu so sánh cho thấy baseline đơn giản được tinh chỉnh tốt thường ngang bằng
+hoặc tốt hơn mạng nơ-ron trong gợi ý theo phiên (mục 6.9). Nhóm ưu tiên đánh giá kỹ mô hình hiện có thay vì
+thêm mô hình khi chưa chỉ ra được lỗ hổng cụ thể mà mô hình mới sẽ lấp.
 
 \subsection{4.2 Các thành phần và công thức chấm điểm}\label{cuxe1c-thuxe0nh-phux1ea7n-vuxe0-cuxf4ng-thux1ee9c-chux1ea5m-ux111iux1ec3m}
 
-Một bộ chấm điểm chung cho cả ba kịch bản (\texttt{scripts/\allowbreak{}bench/\allowbreak{}hybrid.\allowbreak{}py}); dữ liệu được đưa vào theo ba cách:
+Cả ba kịch bản dùng chung một bộ chấm điểm; dữ liệu được đưa vào mô hình theo ba cách:
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2597}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2468}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4935}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2716}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2346}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4938}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Cách
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Nguồn dữ liệu
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Làm gì
+Cách thực hiện
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Đổi dữ liệu học của ALS & D1, D4 & Học thêm log validation trước khi chấm test; giảm trọng số lượt nghe cũ \texttt{exp(−tuổi/\allowbreak{}τ)} \\
-Đổi vector user lúc gợi ý & D3a, D5 & \texttt{u\ =\ (1−λ−γ)·u\_\allowbreak{}dài\ hạn\ +\ λ·u\_\allowbreak{}phiên\ gần\ nhất\ +\ γ·u\_\allowbreak{}cùng\ khung\ giờ} (fold-in, không học lại) \\
+Đổi dữ liệu học của ALS & D1, D4 & Học thêm nhật ký validation trước khi chấm tập kiểm tra; giảm trọng số lượt nghe cũ \texttt{exp(−tuổi/\allowbreak{}τ)} \\
+Đổi vector người dùng lúc gợi ý & D3a, D5 & \texttt{u\ =\ (1−λ−γ)·u\_\allowbreak{}dài\ hạn\ +\ λ·u\_\allowbreak{}phiên\ gần\ nhất\ +\ γ·u\_\allowbreak{}cùng\ khung\ giờ} (fold-in, không học lại) \\
 Cộng điểm có trọng số & Nghệ sĩ (D2), D3b, D3c & \texttt{+\ log(ưa\ thích\ nghệ\ sĩ)\ +\ ItemKNN-phiên\ +\ log(1\ +\ Markov)} \\
 \end{longtable}
 }
@@ -81,7 +81,7 @@ Cộng điểm có trọng số & Nghệ sĩ (D2), D3b, D3c & \texttt{+\ log(ưa
 \item
   \textbf{Ưa thích nghệ sĩ:} phân bố nghệ sĩ trong lịch sử, phiên gần nhất và (ở B) 3 bài đầu phiên.
 \item
-  Mọi cấu trúc chỉ học từ dữ liệu học của chế độ tương ứng; trọng số chọn trên validation. Khi mọi trọng số phụ bằng 0, mô hình trùng đúng ALS gốc (có test tự động).
+  Mọi cấu trúc chỉ học từ dữ liệu học của chế độ tương ứng; trọng số được chọn trên validation. Khi mọi trọng số phụ bằng 0, mô hình trùng khớp với ALS gốc (được xác nhận bằng kiểm thử tự động).
 \end{itemize}
 
 \subsection{4.3 Kiểu lai ghép (bài giảng L7)}\label{kiux1ec3u-lai-ghuxe9p-buxe0i-giux1ea3ng-l7}
@@ -90,8 +90,8 @@ Cộng điểm có trọng số & Nghệ sĩ (D2), D3b, D3c & \texttt{+\ log(ưa
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Lai song song có trọng số.} Điểm cuối là tổng có trọng số của các thành phần (4.2). Trọng số chọn trên
-  validation bằng grid search (Phụ lục A), không học động theo từng user.
+  \textbf{Lai song song có trọng số.} Điểm cuối là tổng có trọng số của các thành phần (4.2). Trọng số được chọn
+  trên validation bằng tìm kiếm lưới (grid search, Phụ lục A), không học động theo từng người dùng.
 \item
   \textbf{Lai chuyển dịch.} Hệ thống có hai bộ trọng số: bộ A khi phiên chưa có bài nào (chỉ dựa vào lịch sử,
   ALS và nghệ sĩ đóng vai trò chính) và bộ B từ bài đầu tiên của phiên (ItemKNN-phiên, Markov và nghệ sĩ
@@ -100,58 +100,58 @@ Cộng điểm có trọng số & Nghệ sĩ (D2), D3b, D3c & \texttt{+\ log(ưa
 \item
   \textbf{Lai kết hợp ở giao diện.} Chế độ \emph{khám phá} giữ tối đa m = 2 bài của nghệ sĩ quen, các chỗ còn lại là
   bài tốt nhất của từng nghệ sĩ mới (mục 6.8). Trong thử nghiệm online, mỗi danh sách trộn 5 bài
-  mô hình chính, 2 bài nghệ sĩ mới và 3 bài kho mới, xáo thứ tự (mục 5.13).
+  mô hình chính, 2 bài nghệ sĩ mới và 3 bài kho mới, được xáo thứ tự (mục 5.13).
 \end{enumerate}
 
 \subsection{4.4 Gợi ý trực tuyến trong hệ thống thử nghiệm}\label{gux1ee3i-uxfd-trux1ef1c-tuyux1ebfn-trong-hux1ec7-thux1ed1ng-thux1eed-nghiux1ec7m}
 
-Hệ thống thử nghiệm (chương 7) dùng \textbf{đúng công thức chấm điểm} của benchmark, viết lại cho một yêu cầu
-(\texttt{scripts/\allowbreak{}app/\allowbreak{}recommender.\allowbreak{}py}):
+Hệ thống thử nghiệm (chương 7) dùng đúng công thức chấm điểm của benchmark (bộ đánh giá offline), được cài
+đặt lại để xử lý từng yêu cầu riêng lẻ:
 
 \begin{itemize}
 \tightlist
 \item
   \textbf{Không huấn luyện lại khi người dùng nghe thêm bài.} Mỗi yêu cầu gồm lịch sử và các bài trong phiên;
-  vector user được cập nhật bằng fold-in, còn ItemKNN, Markov và ưa thích nghệ sĩ chỉ là phép tra bảng.
+  vector người dùng được cập nhật bằng fold-in, còn ItemKNN, Markov và ưa thích nghệ sĩ chỉ là phép tra bảng.
   Thời gian trả lời 0,03--0,08 giây.
 \item
-  \textbf{Mô hình triển khai} học một lần trên toàn bộ log với đúng siêu tham số đã chốt (khoảng 30 giây). Số
-  liệu đánh giá vẫn chỉ lấy từ benchmark.
+  \textbf{Mô hình triển khai} được học một lần trên toàn bộ nhật ký nghe với đúng bộ siêu tham số đã chọn (khoảng
+  30 giây). Mọi số liệu đánh giá vẫn chỉ lấy từ benchmark.
 \item
-  \textbf{Kiểm tra tương đương} (\texttt{scripts/\allowbreak{}app/\allowbreak{}check\_\allowbreak{}equivalence.\allowbreak{}py}): trên 40 truy vấn validation cho mỗi trường
-  hợp (A, B, Acold, Bcold, cả v1 và v2), top-10 của app trùng hoàn toàn với bộ chấm benchmark; chênh lệch điểm
-  ≤ 7,6·10⁻⁶.
+  \textbf{Kiểm tra tương đương:} trên 40 truy vấn validation cho mỗi trường hợp (A, B, Acold, Bcold, cả v1 và v2),
+  top-10 của ứng dụng trùng hoàn toàn với bộ chấm benchmark; chênh lệch điểm ≤ 7,6·10⁻⁶.
 \item
-  \textbf{Tham số theo tình huống (v2, mục 4.5):} phiên rỗng dùng bộ A, từ 1 bài dùng bộ B; người dùng mới (form)
-  dùng Acold / Bcold. Phiên không giới hạn số bài: 9 bài gần nhất là phiên, bài cũ hơn gộp vào lịch sử.
+  \textbf{Tham số theo tình huống (v2, mục 4.5):} phiên rỗng dùng bộ A, từ 1 bài dùng bộ B; người dùng mới (nhập
+  qua biểu mẫu) dùng Acold / Bcold. Phiên không giới hạn số bài: 9 bài gần nhất được coi là phiên, các bài cũ
+  hơn được gộp vào lịch sử.
 \item
-  \textbf{User mới:} nghệ sĩ/bài được chọn chuyển thành lịch sử giả (bài đã chọn, lặp \texttt{w\_\allowbreak{}song} lần, + 5 bài nổi bật
-  của mỗi nghệ sĩ đã chọn), rồi fold-in vào ALS và dùng như một user bình thường.
+  \textbf{Người dùng mới:} nghệ sĩ/bài được chọn chuyển thành lịch sử giả (bài đã chọn, lặp \texttt{w\_\allowbreak{}song} lần, cùng 5 bài
+  nổi bật của mỗi nghệ sĩ đã chọn), rồi được fold-in vào ALS và xử lý như một người dùng bình thường.
 \item
   \textbf{Lý do gợi ý} lấy từ thành phần đóng góp nhiều điểm nhất cho bài đó: Markov (``thường được nghe ngay sau
   \emph{X}, n lần''), ItemKNN (``hay được nghe cùng phiên với \emph{X}''), nghệ sĩ (``bạn đã nghe n lượt của \emph{X}''), nghệ sĩ tương tự
   (``\emph{Y} giống \emph{X}, nghệ sĩ bạn đang nghe''), thể loại, ALS (``người có gu giống bạn hay nghe bài này'').
 \end{itemize}
 
-\subsection{4.5 v2: nghệ sĩ tương tự và thể loại (bổ sung 07/12)}\label{v2-nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1-vuxe0-thux1ec3-loux1ea1i-bux1ed5-sung-0712}
+\subsection{4.5 v2: nghệ sĩ tương tự và thể loại}\label{v2-nghux1ec7-sux129-tux1b0ux1a1ng-tux1ef1-vuxe0-thux1ec3-loux1ea1i}
 
-\textbf{Lỗ hổng cần lấp.} Thành phần nghệ sĩ của v1 là \texttt{art\_\allowbreak{}w\ ·\ log(aff(a)\ +\ 10⁻⁵)}: nghệ sĩ user chưa nghe bị phạt rất nặng, nên top-10 gần như chỉ gồm nghệ sĩ quen (mục 6.5). Với \textbf{người dùng mới} chỉ chọn vài nghệ sĩ trong form, điều đó nghĩa là chỉ gợi ý đúng 2--3 nghệ sĩ đó. v2 thêm hai nguồn tri thức nội dung (bài giảng L4) vào \textbf{cùng tổng có trọng số}, không thêm mô hình mới:
+\textbf{Hạn chế cần khắc phục.} Thành phần nghệ sĩ của v1 là \texttt{art\_\allowbreak{}w\ ·\ log(aff(a)\ +\ 10⁻⁵)}: nghệ sĩ mà người dùng chưa nghe bị phạt rất nặng, nên top-10 gần như chỉ gồm nghệ sĩ quen (mục 6.5). Với người dùng mới chỉ chọn vài nghệ sĩ trong biểu mẫu, điều này có nghĩa là hệ thống chỉ gợi ý đúng 2--3 nghệ sĩ đó. v2 bổ sung hai nguồn tri thức nội dung (bài giảng L4) vào cùng tổng có trọng số, không thêm mô hình mới:
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Nghệ sĩ tương tự (β).} \texttt{aff′\ =\ aff\ +\ β\ ·\ aff·S}, với \texttt{S{[}a,\ b{]}\ =\ 1\ −\ (hạng\ −\ 1)/\allowbreak{}20} theo danh sách ``related'' (20 nghệ sĩ) của Deezer, đối xứng bằng max. Nghệ sĩ chưa nghe nhưng giống nghệ sĩ user nghe nhiều được nâng lên. Đi kèm \texttt{art\_\allowbreak{}eps} thay cho hằng 10⁻⁵ (mức phạt nghệ sĩ hoàn toàn lạ).
+  \textbf{Nghệ sĩ tương tự (β).} \texttt{aff′\ =\ aff\ +\ β\ ·\ aff·S}, với \texttt{S{[}a,\ b{]}\ =\ 1\ −\ (hạng\ −\ 1)/\allowbreak{}20} theo danh sách ``related'' (20 nghệ sĩ) của Deezer, đối xứng hóa bằng max. Nghệ sĩ chưa nghe nhưng tương tự nghệ sĩ mà người dùng nghe nhiều được nâng điểm. Đi kèm là tham số \texttt{art\_\allowbreak{}eps} thay cho hằng số 10⁻⁵ (mức phạt đối với nghệ sĩ hoàn toàn lạ).
 \item
-  \textbf{Hồ sơ thể loại (gen\_w).} \texttt{gen\_\allowbreak{}w\ ·\ cos(aff·G,\ G{[}a{]})}: G là 20 thể loại gốc của Deezer (theo album) (biến thể \emph{coarse}), hoặc ghép thêm genre/tag của metadata bộ dữ liệu (\emph{fine}).
+  \textbf{Hồ sơ thể loại (gen\_w).} \texttt{gen\_\allowbreak{}w\ ·\ cos(aff·G,\ G{[}a{]})}: G là 20 thể loại gốc của Deezer (theo album) (biến thể \emph{coarse}), hoặc ghép thêm genre/tag trong metadata của bộ dữ liệu (\emph{fine}).
 \item
-  \textbf{Giới hạn bài mỗi nghệ sĩ} trong top-10 (\texttt{max\_\allowbreak{}per\_\allowbreak{}artist}), và với người mới, \textbf{trọng số của bài được chọn} so với bài nổi bật của nghệ sĩ được chọn (\texttt{w\_\allowbreak{}song}).
+  \textbf{Giới hạn số bài mỗi nghệ sĩ} trong top-10 (\texttt{max\_\allowbreak{}per\_\allowbreak{}artist}), và với người mới, trọng số của bài được chọn so với bài nổi bật của nghệ sĩ được chọn (\texttt{w\_\allowbreak{}song}).
 \item
-  Khi β = gen\_w = 0, \texttt{art\_\allowbreak{}eps} = 10⁻⁵ và không giới hạn, điểm bằng đúng v1 (test tự động \texttt{scripts/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}v2.\allowbreak{}py}).
+  Khi β = gen\_w = 0, \texttt{art\_\allowbreak{}eps} = 10⁻⁵ và không giới hạn số bài, điểm số trùng khớp với v1 (đã xác nhận bằng kiểm thử tự động).
 \end{itemize}
 
-Nguồn: Deezer API công khai (không cần khóa), tra theo tên nghệ sĩ; 95,9\% trong 16.145 tên nghệ sĩ kho cũ đã tra (các nghệ sĩ nhiều người nghe) khớp được một nghệ sĩ Deezer. Chỉ tên nghệ sĩ được gửi lên Deezer.
+Nguồn dữ liệu: Deezer API công khai (không cần khóa), tra cứu theo tên nghệ sĩ; 95,9\% trong 16.145 tên nghệ sĩ kho cũ đã tra cứu (các nghệ sĩ có nhiều người nghe) khớp được với một nghệ sĩ trên Deezer. Chỉ tên nghệ sĩ được gửi tới Deezer.
 
-\textbf{Bộ tham số cho từng tình huống} (\texttt{md/\allowbreak{}results/\allowbreak{}v2\_\allowbreak{}params.\allowbreak{}json}, app chọn theo số bài trong phiên và việc người dùng có lịch sử hay không):
+\textbf{Bộ tham số cho từng tình huống} (ứng dụng chọn bộ tham số theo số bài trong phiên và việc người dùng có lịch sử hay không):
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -184,22 +184,22 @@ C --- bài kế tiếp (protocol bài báo) & 0 & 4 (coarse) & 10⁻⁵ & art\_w
 \end{longtable}
 }
 
-Với user có lịch sử (A, B), validation chọn \textbf{β = 0 và gen\_w = 0}: lịch sử dài đã đủ cho biết nghệ sĩ user thích, tín hiệu Deezer không thêm được gì đo được. Nghệ sĩ tương tự và thể loại chỉ được chọn khi thiếu lịch sử (Acold, Bcold).
+Với người dùng có lịch sử (A, B), validation chọn β = 0 và gen\_w = 0: lịch sử dài đã đủ để xác định nghệ sĩ người dùng ưa thích, tín hiệu Deezer không mang lại cải thiện đo được. Nghệ sĩ tương tự và thể loại chỉ được chọn khi thiếu lịch sử (Acold, Bcold).
 
-\subsection{4.6 Kệ ``Bài mới phát hành'' trong hệ thống thử nghiệm}\label{kux1ec7-buxe0i-mux1edbi-phuxe1t-huxe0nh-trong-hux1ec7-thux1ed1ng-thux1eed-nghiux1ec7m}
+\subsection{4.6 Khối gợi ý ``Bài mới phát hành'' trong hệ thống thử nghiệm}\label{khux1ed1i-gux1ee3i-uxfd-buxe0i-mux1edbi-phuxe1t-huxe0nh-trong-hux1ec7-thux1ed1ng-thux1eed-nghiux1ec7m}
 
-Người thử năm 2026 ít nghe nhạc 2005--2009 của bộ dữ liệu, nên app có thêm \textbf{kho bài mới} (mục 7): kệ 5 bài dưới 10 gợi ý chính khi dùng bình thường, và 3 trên 10 bài của mỗi danh sách trong buổi thử (mục 5.13). Bài mới \textbf{không có lượt nghe nào} trong dữ liệu (cold-start phía bài), nên kệ chấm điểm bằng chính thành phần nghệ sĩ và thể loại của v2, áp lên nghệ sĩ Deezer:
+Người dùng năm 2026 ít nghe nhạc giai đoạn 2005--2009 của bộ dữ liệu, nên ứng dụng có thêm \textbf{kho bài mới} (mục 7): khối gợi ý bài mới phát hành gồm 5 bài đặt dưới 10 gợi ý chính khi sử dụng bình thường, và 3 trên 10 bài của mỗi danh sách trong thử nghiệm với người dùng (mục 5.13). Bài mới không có lượt nghe nào trong dữ liệu (cold-start phía bài), nên khối này chấm điểm bằng chính thành phần nghệ sĩ và thể loại của v2, áp dụng cho nghệ sĩ Deezer:
 
 \texttt{điểm(bài)\ =\ art\_\allowbreak{}w\ ·\ log(P{[}X{]}\ +\ β\ ·\ Σ\_\allowbreak{}Y\ S{[}X,\ Y{]}·P{[}Y{]}\ +\ art\_\allowbreak{}eps)\ +\ gen\_\allowbreak{}w\ ·\ cos(hồ\ sơ\ thể\ loại,\ G{[}X{]})\ +\ 0,1\ ·\ log(1\ +\ rank\ Deezer)}
 
 \begin{itemize}
 \tightlist
 \item
-  X là nghệ sĩ của bài; P là hồ sơ nghệ sĩ của người dùng: lịch sử hoặc lựa chọn trong form (nghệ sĩ kho cũ được ánh xạ sang Deezer) cộng 2 × các nghệ sĩ trong phiên đang nghe, kể cả bài của kho mới.
+  X là nghệ sĩ của bài; P là hồ sơ nghệ sĩ của người dùng: lịch sử hoặc lựa chọn trong biểu mẫu (nghệ sĩ kho cũ được ánh xạ sang Deezer) cộng 2 × các nghệ sĩ trong phiên đang nghe, kể cả bài của kho mới.
 \item
-  β, gen\_w, art\_eps, art\_w lấy đúng bộ Acold đã chốt (với kho mới, ai cũng là ``người mới'').
+  β, gen\_w, art\_eps, art\_w lấy đúng bộ tham số Acold đã chốt (với kho mới, mọi người dùng đều là ``người mới'').
 \item
-  Số hạng cuối chỉ để xếp các bài của cùng một nghệ sĩ (bài nổi bật trước). Mỗi nghệ sĩ tối đa 1 bài trên kệ.
+  Số hạng cuối chỉ dùng để xếp các bài của cùng một nghệ sĩ (bài nổi bật trước). Mỗi nghệ sĩ có tối đa 1 bài trong khối gợi ý.
 \item
-  Nghệ sĩ chỉ có trong kho mới mà người thử chọn trong form được \textbf{dịch} sang tối đa 3 nghệ sĩ kho cũ gần nhất (danh sách tương tự, không có thì nghệ sĩ nhiều người nghe nhất cùng thể loại) để 10 gợi ý chính vẫn chạy; app hiện cho người thử thấy bản dịch. Riêng nghệ sĩ K-pop dịch sang K-pop thập niên 2000 có trong kho cũ (BoA, Lee Hyori, Se7en): thể loại ``Asian Music'' của Deezer gộp J-pop với K-pop và nghệ sĩ K-pop kho cũ đều dưới 30 người nghe, nên cách chung dịch mọi nghệ sĩ K-pop thành cùng vài nghệ sĩ J-pop.
+  Nghệ sĩ chỉ có trong kho mới mà người thử chọn trong biểu mẫu được ánh xạ (``dịch'') sang tối đa 3 nghệ sĩ kho cũ gần nhất (theo danh sách tương tự; nếu không có thì lấy nghệ sĩ nhiều người nghe nhất cùng thể loại) để 10 gợi ý chính vẫn hoạt động; ứng dụng hiển thị kết quả ánh xạ cho người thử. Riêng nghệ sĩ K-pop được ánh xạ sang nghệ sĩ K-pop thập niên 2000 có trong kho cũ (BoA, Lee Hyori, Se7en): thể loại ``Asian Music'' của Deezer gộp J-pop với K-pop và các nghệ sĩ K-pop trong kho cũ đều có dưới 30 người nghe, nên cách ánh xạ chung sẽ biến mọi nghệ sĩ K-pop thành cùng một vài nghệ sĩ J-pop.
 \end{itemize}

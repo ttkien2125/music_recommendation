@@ -65,8 +65,8 @@ def build():
     ch = iter(CHAPTERS)
     w(f"# {TITLE}\n")
     w("Nhóm 3 · IT4613 Hệ gợi ý · Đỗ Đức Thành, Lưu Trọng Nghĩa, Trần Trung Kiên · báo cáo ngày 10/12/2026\n")
-    w("Dữ liệu MMMR-Data-LLM (LastFM-1K). Số liệu sinh tự động từ `md/results/*.json` bằng "
-      "`scripts/build_report.py`. Lịch sử quá trình làm: [tasks/HISTORY.md](../tasks/HISTORY.md).\n")
+    w("Dữ liệu: MMMR-Data-LLM (LastFM-1K). Mọi số liệu trong báo cáo được sinh tự động từ kết quả thí nghiệm; "
+      "cách chạy lại được trình bày ở Phụ lục B.\n")
     w("**Mục lục:** " + " · ".join(CHAPTERS) + " · Phụ lục A. Quy trình chọn tham số · "
       "Phụ lục B. Tham số đã chốt và cách chạy lại\n")
 
@@ -103,11 +103,11 @@ def build():
     w(v["online_shelf"])
     w("### 5.14 Kiểm soát chất lượng\n")
     w(b["qc"])
-    w("### 5.15 Đánh giá v2 và người dùng mới (bổ sung 07/12)\n")
+    w("### 5.15 Đánh giá v2 và người dùng mới\n")
     w(v["protocol"])
 
     w(f"## {next(ch)}\n")
-    w("### 6.1 Kết quả test kịch bản A và B\n")
+    w("### 6.1 Kết quả trên tập kiểm tra: kịch bản A và B\n")
     w(b["test_ab"])
     w(e["accuracy"])
     w("### 6.2 Kịch bản C — so với bài báo gốc\n")
@@ -124,7 +124,7 @@ def build():
     w("### 6.6 Long tail và hiệu chỉnh popularity bias (IPS)\n")
     w(b["longtail"])
     w(e["ips"])
-    w("### 6.7 Theo mức độ hoạt động của user\n")
+    w("### 6.7 Theo mức độ hoạt động của người dùng\n")
     w(e["activity"])
     w("### 6.8 Chế độ khám phá: đường đánh đổi\n")
     w(e["explore"])
@@ -132,12 +132,12 @@ def build():
     w(b["why"])
     w("### 6.10 Học được bias có phải điểm cộng?\n")
     w(e["bias_discussion"])
-    w("### 6.11 v2 và người dùng mới (bổ sung 07/12)\n")
+    w("### 6.11 v2 và người dùng mới\n")
     w(v["results"])
 
     w(f"## {next(ch)}\n")
     w(number(shift(text("system.md")), 7) + "\n")
-    w("### 7.5 Kho bài mới, kệ và nghe thử (bổ sung 08/12)\n")
+    w("### 7.5 Kho bài mới, danh sách bài mới phát hành và nghe thử\n")
     w(v["catalogue"])
     w(f"\n## {next(ch)}\n")
     w(number(shift(text("reuse.md")), 8) + "\n")
@@ -150,9 +150,20 @@ def build():
     w(number(shift(parameter_report.section()), "A") + "\n")
     w("## Phụ lục B — Tham số đã chốt và cách chạy lại\n")
     w(b["appendix"])
-    OUT.write_text("\n".join(L), encoding="utf-8")
+    doc = "\n".join(L)
+    for old, new in DATA_LABELS.items():
+        doc = doc.replace(old, new)
+    OUT.write_text(doc, encoding="utf-8")
     export_html()
     return OUT
+
+
+# Row / column labels stored as keys in result files written earlier (signals.json, l8_eval_c.json,
+# session_curve_cold.json); renamed here for the report so the experiments need not be rerun.
+DATA_LABELS = {"tất cả phiên (toàn log)": "tất cả phiên (toàn bộ nhật ký)",
+               "truy vấn test A (Bước 2)": "truy vấn tập kiểm tra A",
+               "Bài mới với user": "Bài mới với người dùng",
+               "quy tắc của app": "quy tắc của ứng dụng"}
 
 
 CSS = """body{font-family:system-ui,sans-serif;max-width:1120px;margin:32px auto;padding:0 20px;color:#172033;background:white;line-height:1.65}

@@ -6,9 +6,9 @@
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3158}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2719}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4123}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3248}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2650}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4103}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Dữ liệu
@@ -21,10 +21,10 @@ Dùng để
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-MMMR-Data-LLM (log LastFM-1K làm giàu, file \texttt{user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv}) & Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) & Toàn bộ huấn luyện và đánh giá \\
-LastFM-1K gốc & Celma (2010), \emph{Music Recommendation and Discovery}, Springer & Nguồn log của bộ trên \\
+MMMR-Data-LLM (nhật ký LastFM-1K đã được làm giàu, tệp \texttt{user\_\allowbreak{}sessions\_\allowbreak{}with\_\allowbreak{}completion.\allowbreak{}csv}) & Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) & Toàn bộ huấn luyện và đánh giá \\
+LastFM-1K gốc & Celma (2010), \emph{Music Recommendation and Discovery}, Springer & Nguồn nhật ký gốc của bộ trên \\
 Bảng kết quả của bài báo & arXiv:2606.00125, Bảng 5 & Đối chiếu ở kịch bản C \\
-Deezer API công khai (\texttt{api.\allowbreak{}deezer.\allowbreak{}com}, không cần khóa) & Deezer; dùng phi thương mại, ghi nguồn trên giao diện & Nghệ sĩ tương tự và thể loại (v2, mục 4.5); kho bài mới 127 nghìn bài; link nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu file nhạc \\
+Deezer API công khai (\texttt{api.\allowbreak{}deezer.\allowbreak{}com}, không cần khóa) & Deezer; dùng phi thương mại, ghi nguồn trên giao diện & Nghệ sĩ tương tự và thể loại (v2, mục 4.5); kho bài mới 127 nghìn bài; đường dẫn nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu tệp nhạc \\
 \end{longtable}
 }
 
@@ -32,9 +32,9 @@ Deezer API công khai (\texttt{api.\allowbreak{}deezer.\allowbreak{}com}, không
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3529}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2059}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4412}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3810}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2222}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3968}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Gói
@@ -49,17 +49,16 @@ Dùng để
 \endlastfoot
 implicit & 0.7.3 & Implicit ALS, BPR (huấn luyện, fold-in) \\
 numpy, scipy & 2.2.6, 1.15.3 & Ma trận thưa, chấm điểm, ItemKNN, Markov \\
-pandas & 2.3.3 & Đọc và xử lý log \\
+pandas & 2.3.3 & Đọc và xử lý nhật ký nghe \\
 matplotlib & 3.10.9 & Biểu đồ \\
 markdown-it-py & 4.3.0 & Xuất báo cáo HTML \\
-pytest & 9.2.0 & 68 test tự động \\
-Thư viện chuẩn Python (\texttt{http.\allowbreak{}server}) & 3.10 & API cho app \\
-\emph{Thư viện giao diện} & & \emph{(bổ sung theo danh sách của thành viên làm giao diện)} \\
+pytest & 9.2.0 & 68 kiểm thử tự động \\
+Thư viện chuẩn Python (\texttt{http.\allowbreak{}server}) & 3.10 & API cho ứng dụng \\
 \end{longtable}
 }
 
-Danh sách đầy đủ phiên bản: \texttt{requirements-benchmark.\allowbreak{}txt}. Toàn bộ mã nguồn trong \texttt{scripts/} do nhóm viết;
-không sao chép mã của dự án khác.
+Danh sách đầy đủ phiên bản nằm trong \texttt{requirements-benchmark.\allowbreak{}txt}. Toàn bộ mã nguồn trong \texttt{scripts/} do nhóm
+tự viết, không sao chép mã của dự án khác.
 
 \subsection{8.3 Phương pháp của người khác}\label{phux1b0ux1a1ng-phuxe1p-cux1ee7a-ngux1b0ux1eddi-khuxe1c}
 

@@ -2,10 +2,10 @@
 
 | Dữ liệu | Nguồn | Dùng để |
 | --- | --- | --- |
-| MMMR-Data-LLM (log LastFM-1K làm giàu, file `user_sessions_with_completion.csv`) | Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) | Toàn bộ huấn luyện và đánh giá |
-| LastFM-1K gốc | Celma (2010), *Music Recommendation and Discovery*, Springer | Nguồn log của bộ trên |
+| MMMR-Data-LLM (nhật ký LastFM-1K đã được làm giàu, tệp `user_sessions_with_completion.csv`) | Kandagatla et al., arXiv:2606.00125; Zenodo (MD5 khớp) | Toàn bộ huấn luyện và đánh giá |
+| LastFM-1K gốc | Celma (2010), *Music Recommendation and Discovery*, Springer | Nguồn nhật ký gốc của bộ trên |
 | Bảng kết quả của bài báo | arXiv:2606.00125, Bảng 5 | Đối chiếu ở kịch bản C |
-| Deezer API công khai (`api.deezer.com`, không cần khóa) | Deezer; dùng phi thương mại, ghi nguồn trên giao diện | Nghệ sĩ tương tự và thể loại (v2, mục 4.5); kho bài mới 127 nghìn bài; link nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu file nhạc |
+| Deezer API công khai (`api.deezer.com`, không cần khóa) | Deezer; dùng phi thương mại, ghi nguồn trên giao diện | Nghệ sĩ tương tự và thể loại (v2, mục 4.5); kho bài mới 127 nghìn bài; đường dẫn nghe thử 30 giây. Chỉ lưu metadata và mã bài, không lưu tệp nhạc |
 
 ## Gói phần mềm
 
@@ -13,15 +13,14 @@
 | --- | --- | --- |
 | implicit | 0.7.3 | Implicit ALS, BPR (huấn luyện, fold-in) |
 | numpy, scipy | 2.2.6, 1.15.3 | Ma trận thưa, chấm điểm, ItemKNN, Markov |
-| pandas | 2.3.3 | Đọc và xử lý log |
+| pandas | 2.3.3 | Đọc và xử lý nhật ký nghe |
 | matplotlib | 3.10.9 | Biểu đồ |
 | markdown-it-py | 4.3.0 | Xuất báo cáo HTML |
-| pytest | 9.2.0 | 68 test tự động |
-| Thư viện chuẩn Python (`http.server`) | 3.10 | API cho app |
-| *Thư viện giao diện* | | *(bổ sung theo danh sách của thành viên làm giao diện)* |
+| pytest | 9.2.0 | 68 kiểm thử tự động |
+| Thư viện chuẩn Python (`http.server`) | 3.10 | API cho ứng dụng |
 
-Danh sách đầy đủ phiên bản: `requirements-benchmark.txt`. Toàn bộ mã nguồn trong `scripts/` do nhóm viết;
-không sao chép mã của dự án khác.
+Danh sách đầy đủ phiên bản nằm trong `requirements-benchmark.txt`. Toàn bộ mã nguồn trong `scripts/` do nhóm
+tự viết, không sao chép mã của dự án khác.
 
 ## Phương pháp của người khác
 
