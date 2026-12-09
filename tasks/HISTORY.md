@@ -1095,6 +1095,12 @@ Kết quả: `md/results/step6_val_{A,B,C}.json`. NDCG@10 sau mỗi lần thêm 
   chứng; độ vững giữ nguyên. M1 +9,6 điểm % (p = 0,076), M2 +16,8 điểm % (p = 0,007), nhóm 0 nghệ sĩ +35,0 điểm %;
   hài lòng chung 3,34/5, Spearman ρ = 0,50. Mọi kết luận không đổi. PDF 52 trang, 68 test qua.
 
+**09/12/2026 — Draft nội dung thuyết trình cuối kỳ**
+- **Vì sao:** chuẩn bị buổi trình bày ~15 phút chiều 10/12; slide chỉ sửa sau khi nội dung được duyệt.
+- **Làm gì:** viết `md/THUYET_TRINH_DRAFT.md`: 16 slide kèm thời lượng, người nói gợi ý, lời thoại, hình cần dùng, kịch
+  bản demo, bảng chuẩn bị hỏi đáp và việc cần làm. Mọi số liệu lấy từ `md/REPORT.md` bản đã nộp.
+- **Kết quả:** chờ nhóm duyệt; sau đó sửa tại chỗ `md/Music_Recsys.pptx`.
+
 ---
 
 ## Việc tiếp theo
